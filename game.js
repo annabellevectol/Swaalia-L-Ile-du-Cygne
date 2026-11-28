@@ -5225,8 +5225,10 @@ function tetEnd() {
 }
 const tetMove = (dx, dy) => { const c = TET.cur; if (!c || TET.state !== 'play') return false; if (tetHit(c.m, c.x + dx, c.y + dy)) return false; c.x += dx; c.y += dy; if (dy === 0 && TET.lockT > 0 && TET.lockN < 15) { TET.lockT = .0001; TET.lockN++; } return true; };
 function tetTurn() {
-  const c = TET.cur; if (!c || TET.state !== 'play' || c.id === 1) return; const m = tetRot(c.m);
-  for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, -1], [2, -1]]) if (!tetHit(m, c.x + dx, c.y + dy)) { c.m = m; c.x += dx; c.y += dy; if (TET.lockT > 0 && TET.lockN < 15) { TET.lockT = .0001; TET.lockN++; } blip(620, .05, 'sine', .05); return; }
+  const c = TET.cur; if (!c || TET.state !== 'play' || c.id === 1) return;
+  const K = [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0], [0, -2], [-1, -2], [1, -2], [-2, -1], [2, -1], [0, 1], [-1, 1], [1, 1]];
+  const cw = tetRot(c.m), ccw = tetRot(tetRot(cw));   // dans un coin serré, si elle ne peut pas tourner dans un sens, on essaie l'autre
+  for (const m of [cw, ccw]) for (const [dx, dy] of K) if (!tetHit(m, c.x + dx, c.y + dy)) { c.m = m; c.x += dx; c.y += dy; if (TET.lockT > 0 && TET.lockN < 15) { TET.lockT = .0001; TET.lockN++; } blip(620, .05, 'sine', .05); return; }
 }
 function tetHold() {
   if (TET.state !== 'play' || !TET.canHold) return; const id = TET.cur.id; TET.canHold = false;
