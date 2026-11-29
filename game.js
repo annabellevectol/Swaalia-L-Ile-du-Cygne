@@ -6979,7 +6979,7 @@ function drawBagOnFrame(c, sheet, name, box, o) {
   c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (v === 'front') {
     const w = clamp(bw * .74, 20, 34), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * .7;
-    strap(x0 + bw * .04, y0 - hh * .2, cx - w * .22, cy - h * .5, 3.4);
+    strap(x0 + bw * .06, y0 + hh * .05, cx - w * .22, cy - h * .45, 3);   // la bretelle part de l'épaule
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
     const pa = BAGIMG.patches; if (o.patch !== null && o.patch !== undefined && pa.complete && pa.naturalWidth) { const pw = w * .3, px = cx, py = cy - h * .16, sx = (o.patch % 5) * 96, sy = Math.floor(o.patch / 5) * 96; c.drawImage(pa, sx, sy, 96, 96, px - pw / 2, py - pw / 2, pw, pw); }
     for (const st of (o.bagStk || [])) { const sc = stickerCanvas(st.id, null); if (!sc) continue; const sw = w * .26, sh = sw * sc.height / sc.width; c.drawImage(sc, cx - w / 2 + st.u * w - sw / 2, cy - h / 2 + st.v * h - sh / 2, sw, sh); }
