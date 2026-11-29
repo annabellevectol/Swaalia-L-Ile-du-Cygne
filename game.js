@@ -6978,7 +6978,7 @@ function drawBagOnFrame(c, sheet, name, box, o) {
   const strap = (ax, ay, bx, by, w) => { c.save(); c.lineCap = 'butt'; c.strokeStyle = '#6b5a86'; c.lineWidth = w + 1.6; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = ec; c.lineWidth = w; c.stroke(); c.strokeStyle = '#efe3c4'; c.lineWidth = w * .45; c.stroke(); c.restore(); };
   c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (v === 'front') {
-    const w = clamp(bw * .74, 20, 34), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * .7;
+    const diag = /^d[rl]/.test(name), w = clamp(bw * .74, 20, 34), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * (diag ? .6 : .7);   // 3/4 : sac un peu plus haut, bretelle plus courte
     strap(x0 + bw * .06, y0 + hh * .05, cx - w * .22, cy - h * .45, 3);   // la bretelle part de l'épaule
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
     const pa = BAGIMG.patches; if (o.patch !== null && o.patch !== undefined && pa.complete && pa.naturalWidth) { const pw = w * .3, px = cx, py = cy - h * .16, sx = (o.patch % 5) * 96, sy = Math.floor(o.patch / 5) * 96; c.drawImage(pa, sx, sy, 96, 96, px - pw / 2, py - pw / 2, pw, pw); }
@@ -6988,7 +6988,7 @@ function drawBagOnFrame(c, sheet, name, box, o) {
     strap(cx + w * .12, cy - h * .4, x1 - bw * .14, y0 + hh * .04, 3.2);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
   } else {
-    const h = clamp(hh * .29, 18, 28), w = h * spr.width / spr.height, dir = v === 'right' ? 1 : -1, cx = (x0 + x1) / 2 - dir * bw * .05, cy = y0 + hh * .7;
+    const h = clamp(hh * .29, 18, 28), w = h * spr.width / spr.height, dir = v === 'right' ? 1 : -1, cx = (x0 + x1) / 2 - dir * bw * .05, cy = y0 + hh * .58;
     strap((x0 + x1) / 2 - dir * bw * .1, y0 + hh * .05, cx - dir * w * .1, cy - h * .45, 3);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
   }
@@ -7085,7 +7085,10 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
       const pts = v === 'front' ? [x0 + bw * .04, y0 - hh * .2, x0 + bw * .86, y0 + hh * .6] : v === 'right' ? [x0 + bw * .3, y0 - hh * .2, x0 + bw * .7, y0 + hh * .58] : [x0 + bw * .7, y0 - hh * .2, x0 + bw * .3, y0 + hh * .58];
       c.save(); c.globalCompositeOperation = 'source-atop'; c.lineCap = 'butt'; c.beginPath(); c.moveTo(pts[0], pts[1]); c.lineTo(pts[2], pts[3]); c.strokeStyle = '#3a2010'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#7a4a26'; c.lineWidth = 3.4; c.stroke(); c.restore(); } }
   if (o.neck) drawNeckOnFrame(c, sheet, name, box || (MBOX[sheet] && MBOX[sheet][MY[sheet].names.indexOf(name.replace(/^(f?)d[rl]/, '$1down'))]), o);
-  if (o.bagOn) drawBagOnFrame(c, sheet, name, box, o);
+  if (o.bagOn) { const side = /^(right|left)\d/.test(name), pre = side ? c.getImageData(0, 0, 256, 256) : null; drawBagOnFrame(c, sheet, name, box, o);
+    if (pre) { const cur = c.getImageData(0, 0, 256, 256), p = pre.data, q = cur.data;   // de profil : le bras (peau) repasse devant le sac
+      for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 200) continue; const r = p[i], gg = p[i + 1], b = p[i + 2]; if (r > 70 && r < 190 && gg > 35 && gg < 130 && b > 20 && b < 110 && r - b > 25 && r - gg > 15 && r - gg < 70) { q[i] = r; q[i + 1] = gg; q[i + 2] = b; q[i + 3] = p[i + 3]; } }
+      c.putImageData(cur, 0, 0); } }
   if (o.brL || o.brR) drawBraceOnFrame(c, sheet, i, o);
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
