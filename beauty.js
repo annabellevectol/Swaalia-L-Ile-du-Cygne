@@ -5,7 +5,7 @@
   const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
   const N = { hair: 6, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
   for (const k in N) for (let i = 0; i < N[k]; i++) IM[k + i] = load(k + i + '.png');
-  const WT = ['shampoo', 'shower', 'pitcher', 'towel', 'dryer', 'comb']; WT.forEach(t => IM['ico_' + t] = load('ico_' + t + '.png'));
+  const WT = ['shampoo', 'shower', 'dryer', 'comb'];   // ni pichet ni serviette : la douchette rince, le sèche-cheveux sèche WT.forEach(t => IM['ico_' + t] = load('ico_' + t + '.png'));
   const WTL = { shampoo: 'Shampoing', shower: 'Douchette', pitcher: 'Pichet', towel: 'Serviette', dryer: 'Sèche-cheveux', comb: 'Coiffer' };
   let wtool = 'shampoo', foamC, wetC; const DROPS = []; let dropT = 0;
   function dropTick() {   // les gouttes tombent tant qu'il en reste
