@@ -37,6 +37,7 @@
   @keyframes ldGrow{0%{width:0}85%,100%{width:102%}}
   #ldScr .ldTxt{position:relative;margin-top:10px;font-weight:800;font-size:18px;color:#4b2a7a;text-shadow:0 0 6px #fff,0 0 3px #fff}
   .wdTabs button[data-part="glasses"]{display:none !important}
+#miniMenu button.go.mmI{font-size:40px !important;line-height:1.1 !important;padding:8px 0 !important;min-height:64px}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head><body>
 <!DOCTYPE html>
@@ -1019,14 +1020,13 @@
 </div>
 <div id="miniMenu" class="overlay">
   <div class="card panel">
-    <h1>Mini-jeux</h1>
-    <p>À quoi veux-tu jouer ?</p>
-    <button id="mmPaint" class="go">🎨 Dessiner</button>
-    <button id="mmMem" class="go">🃏 Memory</button>
-    <button id="mmPuz" class="go">🧩 Puzzle</button>
-    <button id="mmRyt" class="go">🥁 Rythme avec Kykah</button>
-    <button id="mmTet" class="go wide">Blocs cosy</button>
-    <button id="mmX" class="go alt">Plus tard</button>
+    <h1>🎲</h1>
+    <button id="mmPaint" class="go mmI" aria-label="Dessiner">🎨</button>
+    <button id="mmMem" class="go mmI" aria-label="Memory">🃏</button>
+    <button id="mmPuz" class="go mmI" aria-label="Puzzle">🧩</button>
+    <button id="mmRyt" class="go mmI" aria-label="Rythme avec Kykah">🥁</button>
+    <button id="mmTet" class="go wide mmI" aria-label="Blocs cosy">🧱</button>
+    <button id="mmX" class="go alt mmI" aria-label="Plus tard">✖️</button>
   </div>
 </div>
 <div id="tetris">
@@ -1121,7 +1121,7 @@
           <div class="tiles"><button id="setSound" class="go alt wide tile"><span class="ti">🔊</span><span class="tl">Son</span></button></div>
         </div>
       </details>
-      <button id="setTips" class="go alt wide" style="margin:4px 0">💡 Astuces du jeu</button><button id="setOff" class="go alt wide" style="margin:4px 0">📥 Jouer hors ligne</button><div id="setVer" style="text-align:center;font-size:11px;opacity:.6;margin:2px 0">version 410</div>
+      <button id="setTips" class="go alt wide" style="margin:4px 0">💡 Astuces du jeu</button><button id="setOff" class="go alt wide" style="margin:4px 0">📥 Jouer hors ligne</button><div id="setVer" style="text-align:center;font-size:11px;opacity:.6;margin:2px 0">version 411</div>
       <details class="setGroup">
         <summary>✨ Affichage et confort</summary>
         <div class="setKid">
@@ -1193,12 +1193,12 @@
 <script src="grass.js"></script>
 <script src="npcs.js?v=87"></script>
 <div id="flyAsk">🪽 Veux-tu atterrir ici ?<br><button id="flyY">Oui, je me pose</button><button id="flyN">Non, je vole</button></div>
-<script src="myah.js?v=8"></script>
+<script src="myah.js?v=9"></script>
 <script src="mymask.js?v=5"></script>
 <script src="sprites.js?v=200"></script>
 <script src="art.js"></script>
-<script src="beauty.js?v=9"></script>
-<script src="game.js?v=410"></script>
+<script src="beauty.js?v=10"></script>
+<script src="game.js?v=411"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
