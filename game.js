@@ -5758,7 +5758,7 @@ const hslHex2 = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), f = n => { 
 const hexHsl = hx => { const r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, b = parseInt(hx.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, sat = 0; if (d) { sat = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return { h, s: sat, l }; };
 function wdNeckUi() {
   const tabs = document.querySelector('.wdTabs'); if (!tabs) return; let t = document.getElementById('wdNeckT');
-  if (!t) { t = document.createElement('button'); t.id = 'wdNeckT'; t.dataset.part = 'neck'; t.innerHTML = '<img src="assets/wdico/neck.png" alt="" class="wdIco"><span>Collier</span>'; t.addEventListener('click', () => wdTab('neck')); tabs.appendChild(t); }
+  if (!t) { t = document.createElement('button'); t.id = 'wdNeckT'; t.dataset.part = 'neck'; t.innerHTML = '<img src="assets/wdico/neck.png" alt="" class="wdIco"><span>Collier</span>'; t.addEventListener('click', () => wdTab('neck')); const sv = tabs.querySelector('[data-part="saved"]'); tabs.insertBefore(t, sv || null); }   // Collier avant « Mes tenues »
   t.style.display = mini.neck || (mini.necks && Object.keys(mini.necks).length) ? '' : 'none';
   let p = document.getElementById('wdNeckEd');
   if (!p) {
@@ -7030,11 +7030,11 @@ function drawNeckOnFrame(c, sheet, name, box, o) {
   const v = neckView(sheet, name); if (!v || !box || !NECKIMG.naturalWidth) return;
   const x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3], bw = x1 - x0, hh = y1 - y0, idx = v === 'front' ? 0 : (v === '34' || v === '34m') ? 1 : v === 'back' ? 2 : 3, b = NB[idx];
   const sy0 = idx === 3 ? b[1] : b[1] + (b[3] - b[1]) * NECK_CUT, sw = b[2] - b[0], sh = b[3] - sy0, dir = (v === 'left' || v === '34m') ? -1 : 1;
-  const w = idx === 3 ? bw * .15 : bw * NECK_W, h = w * sh / sw, cx = (x0 + x1) / 2 + (idx === 3 ? dir * bw * .1 : idx === 1 ? dir * bw * .02 : 0), top = y0 + hh * NECK_Y;
+  const w = idx === 3 ? bw * .15 : bw * (idx === 1 ? .95 : NECK_W), h = Math.min(w * sh / sw, hh * .32), cx = (x0 + x1) / 2 + (idx === 3 ? dir * bw * .1 : idx === 1 ? dir * bw * .02 : 0), top = y0 + hh * NECK_Y;
   c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high'; c.translate(cx, top); if (dir < 0) c.scale(-1, 1);
   c.drawImage(neckSrc(o), idx * 192 + b[0], sy0, sw, sh, -w / 2, 0, w, h); c.restore();
 }
-const NECK_CUT = .3, NECK_W = .9, NECK_Y = -.03;
+const NECK_CUT = .3, NECK_W = .6, NECK_Y = .02;   // nouvelle Myah : collier plus étroit, à la base du cou
 const PATIMG = new Image(); PATIMG.src = 'assets/patterns.jpg?v=2'; PATIMG.onload = () => { outfitDirty = true; };   // 24 motifs (4 × 6 cases de 96 px)
 const _patC = {};
 function patFill(cx, n, px) { const key = n + '_' + px; if (!_patC[key]) { const t = document.createElement('canvas'); t.width = t.height = px; t.getContext('2d').drawImage(PATIMG, (n % 4) * 96 + 2, Math.floor(n / 4) * 96 + 2, 92, 92, 0, 0, px, px); _patC[key] = t; } return cx.createPattern(_patC[key], 'repeat'); }

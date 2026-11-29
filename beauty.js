@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=12';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=13';
   const load = n => { const i = new Image(); i.src = A + n + V; return i; };
   const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
   const N = { hair: 6, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
@@ -80,7 +80,7 @@
   function drawHands(g) {
     prepNails(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, main.width, main.height); if (!IM.hands.naturalWidth) return; g.translate(-hand * HW / 2, 0); g.drawImage(IM.hands, 0, 0, HW, HH);
     B.nails.forEach((nl, i) => { const M = nailMasks[i]; if (!M) return; const t = cv(HW, HH), q = t.getContext('2d');
-      if (nl.col) { q.fillStyle = nl.col; q.fillRect(0, 0, HW, HH); if (nl.gl) { q.fillStyle = q.createPattern(glitterTile(light(nl.col)), 'repeat'); q.fillRect(0, 0, HW, HH); } }
+      if (nl.col) { q.fillStyle = nl.col; q.fillRect(0, 0, HW, HH); if (nl.gl) { q.fillStyle = q.createPattern(glitterTile(light(nl.col)), 'repeat'); q.fillRect(0, 0, HW, HH); const tw = performance.now() / 260, pt = q.createPattern(glitterTile('#ffffff'), 'repeat'); pt.setTransform && pt.setTransform(new DOMMatrix([1, 0, 0, 1, (Math.floor(tw) % 7) * 37, (Math.floor(tw) % 5) * 53])); q.fillStyle = pt; q.globalAlpha = .55 + .45 * Math.abs(Math.sin(tw)); q.globalCompositeOperation = 'lighter'; q.fillRect(0, 0, HW, HH); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; } }
       for (const s of nl.stk) { const im = IM['stk' + s.i], bw = M.b[2] - M.b[0], w = Math.max(14, bw * .5), h = w * im.height / im.width; q.drawImage(im, s.x - w / 2, s.y - h / 2, w, h); }
       q.globalCompositeOperation = 'destination-in'; q.drawImage(M.c, 0, 0); g.save(); if (nl.col) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .95; } g.drawImage(t, 0, 0); g.restore();
       if (nl.col) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; const t2 = cv(HW, HH), q2 = t2.getContext('2d'); q2.drawImage(IM.hands, 0, 0, HW, HH); q2.globalCompositeOperation = 'destination-in'; q2.drawImage(M.c, 0, 0); g.drawImage(t2, 0, 0); g.restore(); } });
@@ -165,6 +165,7 @@
   }
   function download() { const t = tab === 'nail' ? main : snapshot(W, H); t.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'myah-beaute.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
   function frame() { const t = snapshot(540, 405); if (window.beautyToFrame) window.beautyToFrame(t.toDataURL('image/jpeg', .88)); const b = ov.querySelector('#btFr'); b.textContent = '✔'; setTimeout(() => b.textContent = '🖼️', 2200); }
+  setInterval(() => { if (!ov || ov.style.display !== 'flex' || down) return; const g = Object.values(B.mk || {}).some(m => m && m.gl) || (B.nails || []).some(n => n.gl && n.col); if (g) render(); }, 130);   // les paillettes scintillent
   function open() { if (!ov) { build(); reset(); } ov.style.display = 'flex'; tab = 'hair'; ui(); Object.values(IM).forEach(i => { if (!i.complete) i.onload = () => render(); }); }
   function close() { ov.style.display = 'none'; reset(); if (window.beautyClosed) window.beautyClosed(); }
   window.openBeauty = open; window.beautyOpen = () => ov && ov.style.display === 'flex';
