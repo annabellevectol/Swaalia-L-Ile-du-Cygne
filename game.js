@@ -7273,7 +7273,7 @@ function myahPose0() {
   if (t === 'none' && (p.state === 'free' || p.state === 'talk' || p.state === 'cine')) {
     const d4 = p.dir4 || 'down', mv = p.state === 'free' && Math.hypot(p.mvx || 0, p.mvy || 0) > .1;
     if (mv || p.state !== 'free') _idleSince = time;
-    if (STR.pre > 0) return { sheet: 'pose', name: 'scope', flip: f, lift: 0 };   // pose longue-vue : elle contemple les étoiles
+    if (STR.pre > 0) return okS('scope') ? { sheet: 'scope', name: 'scope1', flip: f, lift: 0 } : { sheet: 'pose', name: 'scope', flip: f, lift: 0 };   // pose longue-vue (nouvelle Myah)   // pose longue-vue : elle contemple les étoiles
     if (time < (p.surprise || 0)) return { sheet: 'pose', name: 'surprise', flip: false, lift: 0 };   // aïe ! (crabe qui pince)
     if (MI.deliv && p.state === 'free') return { sheet: 'pose', name: MI.deliv.kind === 'lettre' ? 'letter' : 'gift', flip: false, lift: mv ? Math.abs(Math.sin(time * 8.5)) * 1.5 : 0 };   // elle tient la lettre / le cadeau reçu
     if (p.state === 'talk') { if (!_wasTalk) _waveT = time; _wasTalk = true; if (time - _waveT < 1.5) return { sheet: 'pose', name: 'wave', flip: false, lift: 0 }; } else _wasTalk = false;   // elle salue en commençant à parler
