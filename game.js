@@ -6978,17 +6978,17 @@ function drawBagOnFrame(c, sheet, name, box, o) {
   const strap = (ax, ay, bx, by, w) => { c.save(); c.lineCap = 'butt'; c.strokeStyle = '#6b5a86'; c.lineWidth = w + 1.6; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = ec; c.lineWidth = w; c.stroke(); c.strokeStyle = '#efe3c4'; c.lineWidth = w * .45; c.stroke(); c.restore(); };
   c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (v === 'front') {
-    const w = clamp(bw * .95, 24, 44), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * .605;
+    const w = clamp(bw * .74, 20, 34), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * .7;
     strap(x0 + bw * .04, y0 - hh * .2, cx - w * .22, cy - h * .5, 3.4);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
     const pa = BAGIMG.patches; if (o.patch !== null && o.patch !== undefined && pa.complete && pa.naturalWidth) { const pw = w * .3, px = cx, py = cy - h * .16, sx = (o.patch % 5) * 96, sy = Math.floor(o.patch / 5) * 96; c.drawImage(pa, sx, sy, 96, 96, px - pw / 2, py - pw / 2, pw, pw); }
     for (const st of (o.bagStk || [])) { const sc = stickerCanvas(st.id, null); if (!sc) continue; const sw = w * .26, sh = sw * sc.height / sc.width; c.drawImage(sc, cx - w / 2 + st.u * w - sw / 2, cy - h / 2 + st.v * h - sh / 2, sw, sh); }
   } else if (v === 'back') {
-    const w = clamp(bw * 1.1, 28, 50), h = w * spr.height / spr.width, cx = x0 + w * .3, cy = y0 + hh * .605;
+    const w = clamp(bw * .86, 22, 40), h = w * spr.height / spr.width, cx = x0 + w * .3, cy = y0 + hh * .7;
     strap(cx + w * .12, cy - h * .4, x1 - bw * .14, y0 + hh * .04, 3.2);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
   } else {
-    const h = clamp(hh * .36, 22, 34), w = h * spr.width / spr.height, dir = v === 'right' ? 1 : -1, cx = (x0 + x1) / 2 - dir * bw * .05, cy = y0 + hh * .625;
+    const h = clamp(hh * .29, 18, 28), w = h * spr.width / spr.height, dir = v === 'right' ? 1 : -1, cx = (x0 + x1) / 2 - dir * bw * .05, cy = y0 + hh * .7;
     strap((x0 + x1) / 2 - dir * bw * .1, y0 + hh * .05, cx - dir * w * .1, cy - h * .45, 3);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
   }
