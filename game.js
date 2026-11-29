@@ -328,11 +328,11 @@ const CHAT = {
   romi: [
     ['Cette musique, c\'est mon petit secret. Je te la prêterai peut-être.'],
     ['Je dois surveiller Lila et Kito... enfin, un peu de loin.'],
-    ['Ma planche, c\'est comme les ailes : ça donne l\'impression de voler.'],
+    ['La musique, c\'est comme les ailes : quand j\'ai mon casque, j\'ai l\'impression de voler.'],
     ['Le soir, quand on rentre tous ensemble à la maison, c\'est mon moment préféré. Mais chut, ne le répète pas.'],
     ['Les crabes courent plus vite que moi. Mais je m\'entraîne !'],
     ['Je connais les meilleurs coins de pêche. Le ponton, le matin, c\'est superbe.'],
-    ['Papa dit que je réparerai des bateaux comme lui. Moi, je préfère les rouler sur une planche.'],
+    ['Papa dit que je réparerai des bateaux comme lui. Moi, je préfère enregistrer le bruit des vagues contre leur coque.'],
     ['Si tu aimes les défis, reviens me voir un peu plus tard.'],
   ],
   kykah: [
@@ -364,7 +364,7 @@ const CHAT_END = {
   poggi: [['Les cocotiers donnent des noix plus grosses que jamais ! C\'est l\'eau du lac, j\'en suis sûr. 🥥'], ['Quelle fête sur la plage, hein ? J\'ai encore mal aux pieds d\'avoir tant dansé ! 💃']],
   kito: [['Gaaa ! Cy-gne ! 🦢'], ['Mymy ! Mymy ! 💛']],
   lila: [['Avec ma loupe, je regarde les petits poissons dans l\'eau claire. On voit même leurs écailles ! 🔍'], ['Tu m\'apprendras à voler sur Gaïkin, dis ? Juste un tout petit tour ?']],
-  romi: [['Franchement, Myah… ce que tu as fait, c\'est trop stylé. 😎'], ['Avec l\'eau claire, je peux enfin skater jusqu\'au ponton sans glisser dans la boue !']],
+  romi: [['Franchement, Myah… ce que tu as fait, c\'est trop stylé. 😎'], ['Avec l\'eau claire, le bruit de la rivière est revenu… je l\'ai enregistré pour ma prochaine musique ! 🎧']],
   kykah: [['Les plus beaux coquillages reviennent sur la plage depuis que l\'eau est propre ! 🐚'], ['J\'ai fait un collier en souvenir de la fête. Il brille comme les plumes de Gaïkin !']],
   gardien: [['J\'ai noté dans mon carnet : 14 espèces d\'oiseaux sont revenues au bord du lac cette saison. 📒'], ['Je vois Gaïkin voler tous les soirs dans ma longue-vue. Quel spectacle ! 🔭'], ['Les oiseaux chantent de nouveau au-dessus du lac. Mon carnet n\'a plus assez de pages ! 🐦']],
 };
@@ -945,7 +945,7 @@ const EXTRAS = [
   { key: 'kahn', who: 'Kahn, ton papa, le poissonnier', spot: 'sud', dx: 142, dy: -23, flip: false, chal: true, still: true, via: [[219, 341], [210, 298], [170, 278], [130, 245]], lines: ['Ma puce ! Te voilà ! Aujourd\'hui, on a du travail avec Zyno : les filets se remplissent vite sur la plage.', 'Tu veux bien m\'aider à pêcher ? Je te réserve un trésor rare !'] },
   { key: 'kito', who: 'Kito, le bébé de la marchande', spot: 'bas', dx: -26, dy: 6, flip: false, kid: true, follow: 'kykah', lines: ['Gouuu ! Ba-ba !', 'Kito agite son petit perroquet rouge. Il ne quitte jamais sa maman.'] },
   { key: 'lila', who: 'Lila, la fille de Kykah et de Poggi', spot: 'bas', dx: KID_BEACH.lila[0], dy: KID_BEACH.lila[1], flip: false, kid: true, lines: ['Salut Myah ! Moi, c\'est Lila. Maman vend des coquillages et papa récolte les fruits et les légumes de l\'île.', 'Avec ma loupe et mon carnet, je cherche des indices partout sur l\'île. Même mon perroquet m\'aide !'] },
-  { key: 'romi', who: 'Romi, le grand frère', spot: 'bas', dx: KID_BEACH.romi[0], dy: KID_BEACH.romi[1], flip: false, kid: true, lines: ['Salut Myah. Moi, c\'est Romi, le grand frère de Lila et de Kito.', 'Je glisse partout avec ma planche. Maman dit que j\'écoute trop de musique, mais j\'entends quand même tout.'] },
+  { key: 'romi', who: 'Romi, le grand frère', spot: 'bas', dx: KID_BEACH.romi[0], dy: KID_BEACH.romi[1], flip: false, kid: true, lines: ['Salut Myah. Moi, c\'est Romi, le grand frère de Lila et de Kito.', 'Moi, je ne quitte jamais mon casque : je compose mes propres musiques. Maman dit que j\'écoute trop fort, mais j\'entends quand même tout.'] },
 ].map(e => { const st = D.stands[e.spot]; e.sprite = npcSprite(e.key); e.x = st[0] + e.dx; e.y = st[1] + e.dy; Object.defineProperty(e, 'portrait', { get() { return npcPortrait(e.sprite); } }); return e; });
 const YUR = { key: 'gardien', who: 'Yurii, l\'ornithologue', lines: ['Bonjour Myah ! Je suis Yurii, l\'ornithologue : je suis les oiseaux de l\'île depuis l\'observatoire. 🦜', 'Depuis que Gaïkin est parti, je cherche son ombre dans le ciel chaque soir. Prends la longue-vue : tu verras peut-être quelque chose ! 🔭'] };
 YUR.sprite = npcSprite('gardien'); Object.defineProperty(YUR, 'portrait', { get() { return npcPortrait(YUR.sprite); } });
@@ -3078,26 +3078,32 @@ const RAILS = [[[372,181.0],[596,251.3],[596,260.3],[372,190.0]],[[390.8,194.9],
 const BED_SPOT = [838, 288], BED_ANG = -69 * Math.PI / 180;
    // illustrations de Myah endormie : emplacement dans le décor
 
-const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep_side.png'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
+const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep2.png?v=1'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
 let bedAsk = 'bottom', askQ = null, crabChoiceNew = false;
 function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
 const BEDS = { top: { head: [802, 84], k: .95 }, bottom: { head: [802, 186], k: .95 } };
-const imgShower = new Image(); imgShower.src = 'assets/myah/bath_shower.png';   // dessin de Myah sans lunettes pour se laver
-const imgShowerHair = new Image(); imgShowerHair.src = '';   // masque des cheveux, pour les recolorer
-const showerCache = {};
-function showerSprite() {   // le dessin de la douche, avec les cheveux de la couleur choisie dans la valise
-  const c = outfit.hair; if (!c || !imgShower.naturalWidth || !imgShowerHair.naturalWidth) return imgShower;
-  const key = Math.round(c.h) + ',' + Math.round(c.s * 100) + ',' + Math.round(c.l * 100); if (showerCache[key]) return showerCache[key];
-  const w = imgShower.naturalWidth, h = imgShower.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), L = document.createElement('canvas'); L.width = w; L.height = h; const lx = L.getContext('2d');
-  x.drawImage(imgShower, 0, 0);
-  lx.drawImage(imgShower, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(imgShowerHair, 0, 0);
-  x.globalCompositeOperation = 'destination-out'; x.drawImage(imgShowerHair, 0, 0);
+const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=1';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
+const _shFr = []; function showerSprite() {
+  if (!imgShower.naturalWidth) return imgShower;
+  const n = Math.round(imgShower.naturalWidth / 246), seq = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1], k = seq[Math.floor(performance.now() / 160) % seq.length] % n;
+  if (!_shFr[k]) { const c = document.createElement('canvas'); c.width = 246; c.height = 324; c.getContext('2d').drawImage(imgShower, k * 246, 0, 246, 324, 0, 0, 246, 324); _shFr[k] = c; }
+  return _shFr[k];
+}
+function tintPart(base, mask, c, cache) {   // recolore une zone (masque) d'une image avec la couleur choisie dans la valise
+  if (!c || !base.naturalWidth || !mask.naturalWidth) return base;
+  const key = Math.round(c.h) + ',' + Math.round(c.s * 100) + ',' + Math.round(c.l * 100); if (cache[key]) return cache[key];
+  const w = base.naturalWidth, h = base.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), L = document.createElement('canvas'); L.width = w; L.height = h; const lx = L.getContext('2d');
+  x.drawImage(base, 0, 0);
+  lx.drawImage(base, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0, w, h);
+  x.globalCompositeOperation = 'destination-out'; x.drawImage(mask, 0, 0, w, h);
   lx.globalCompositeOperation = 'color'; lx.fillStyle = hslStr(c); lx.fillRect(0, 0, w, h);
   lx.globalCompositeOperation = 'lighter'; lx.fillStyle = 'hsl(' + Math.round(c.h) + ',' + Math.round(c.s * 90) + '%,' + Math.round(c.l * 52) + '%)'; lx.fillRect(0, 0, w, h);
-  lx.globalCompositeOperation = 'destination-in'; lx.drawImage(imgShowerHair, 0, 0);
+  lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0, w, h);
   x.globalCompositeOperation = 'source-over'; x.drawImage(L, 0, 0);
-  showerCache[key] = cv; return cv;
+  cache[key] = cv; return cv;
 }
+const imgSleepHair = new Image(); imgSleepHair.src = 'assets/myah/sleep2_hair.png?v=1'; const _slCache = {};
+const sleepSprite = () => tintPart(imgSleep, imgSleepHair, outfit.hair, _slCache);
 const FOAM = [[352,64,50],[318,92,44],[388,92,44],[352,112,56],[296,128,40],[410,128,40],[330,150,38],[376,150,38],[352,160,34],[282,166,32],[424,166,32],[278,200,26],[430,200,26],[300,110,30],[404,110,30],[352,38,30],[330,60,26],[376,62,26],[266,150,24],[440,150,24]];   // mousse sur les cheveux (px du dessin)
 const SHOWER_BOX_PX = 246; const SHOWER_BOX = [902.4, 404.7, 85.3, 112.3];   // illustration de Myah sous la douche (dessin fourni)
 const SHOWER = { x: 945, y: 517, head: [948, 376], r: 55 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
@@ -5650,8 +5656,8 @@ const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
 const SEATS = [
   { id: 'sofa', line: [[462, 592], [545, 606], [605, 645], [668, 594]], ap: [612, 668], pos: [590, 596], dir: 'down', cut: 2, drop: 53, fg: null, legs: true, spr: { n: 'sit34', f: true, at: [568, 590] } },
-  { id: 'chairL', off: true, ap: [765, 615], pos: [790, 600], dir: 'right', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: false, at: [786, 618] } },
-  { id: 'chairR', ap: [1012, 615], pos: [982, 600], dir: 'left', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: true, at: [985, 618] } },
+  { id: 'chairL', off: true, ap: [765, 615], pos: [790, 600], dir: 'right', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: false, at: [812, 602] } },
+  { id: 'chairR', ap: [1012, 615], pos: [982, 600], dir: 'left', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: true, at: [967, 606] } },
   { id: 'careL', sc: SC_CARE, ap: [237, 827], pos: [243, 872], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [243, 876] } },
   { id: 'careR', sc: SC_CARE, ap: [433, 952], pos: [387, 960], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [387, 964] } },
   { id: 'hallL', sc: SC_HALL, ap: [237, 827], pos: [243, 872], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [243, 876] } },
@@ -6349,7 +6355,7 @@ function renderInterior(vw, vh) {
   if (IN.floor === 0) doorPointHalo(IN_EXIT[0], IN_EXIT[1]);
   const drawLie = () => {   // Myah endormie : l'illustration du lit (dessin fourni) remplace le lit vide
     const B = IN.lie.kob ? { head: KOB_BED.head } : BEDS[IN.lie.bed];
-    if (imgSleep.complete && imgSleep.naturalWidth) { const W = SLP.w, H = W * imgSleep.naturalHeight / imgSleep.naturalWidth, br = 1 + .012 * Math.sin(IN.t * 1.6); const kb = IN.lie.kob ? -1 : 1; ctx.save(); ctx.translate(B.head[0] + SLP.dx * kb, B.head[1] + SLP.dy + (IN.lie.bed === 'top' ? 20 : 4)); ctx.rotate(SLP.rot * kb); ctx.scale(kb, br); ctx.drawImage(imgSleep, -W * .16, -H * .5, W, H); ctx.restore(); }   // Myah endormie sur le lit du décor, drap un peu transparent
+    if (imgSleep.complete && imgSleep.naturalWidth) { const W = SLP.w, H = W * imgSleep.naturalHeight / imgSleep.naturalWidth, br = 1 + .012 * Math.sin(IN.t * 1.6); const kb = IN.lie.kob ? -1 : 1; ctx.save(); ctx.translate(B.head[0] + SLP.dx * kb, B.head[1] + SLP.dy + (IN.lie.bed === 'top' ? 20 : 4)); ctx.rotate(SLP.rot * kb); ctx.scale(kb, br); ctx.drawImage(sleepSprite(), -W * .16, -H * .5, W, H); ctx.restore(); }   // Myah endormie sur le lit du décor, drap un peu transparent
     // petits Z qui montent
     ctx.save(); ctx.textAlign = 'center'; ctx.font = 'italic 800 15px Pacifico, "Trebuchet MS", sans-serif';
     for (let i = 0; i < 3; i++) { const u = ((IN.t * .32 + i / 3) % 1); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2d6f78'; ctx.lineWidth = 3; const zx = B.head[0] - 18 + u * 14 + i * 4, zy = B.head[1] - 22 - u * 46; ctx.font = (11 + i * 3) + 'px Pacifico, "Trebuchet MS", sans-serif'; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); }
@@ -6377,9 +6383,13 @@ function renderInterior(vw, vh) {
     const t = IN.sit.seat, o = myahPose(), k = Math.min(1, IN.sit.t / .35), dy = t.drop * k;
     const pi = img.m_pose, sp = t.spr && pi && pi.complete && pi.naturalWidth ? t.spr : null;
     if (sp) {   // vraie pose assise : l'image dédiée, posée sur le siège (le point de repère = le bassin)
-      const AN = { sit1: [130, 138], sit2: [128, 142], sitp: [132, 147], sit34: [140, 144], sit34b: [149, 146], sitkick: [153, 147], sitb: [128, 154] }[sp.n], s = MS * (FIX.pose[sp.n] || 1) * IN_K;
+      const nw = img.m_sit && img.m_sit.complete && img.m_sit.naturalWidth, tq = /^sit(34|p)/.test(sp.n), nn = nw ? (tq ? 'sit34' : 'sit1') : sp.n;   // nouvelle Myah assise (animée) : face ou trois-quarts
+      const AN = { sit1: [130, 138], sit2: [128, 142], sitp: [132, 147], sit34: [140, 144], sit34b: [149, 146], sitkick: [153, 147], sitb: [128, 154] }[nn], s = MS * (FIX.pose[nn] || 1) * IN_K;
       const x = sp.at[0] - (sp.f ? -1 : 1) * (AN[0] - 128) * s, y = sp.at[1] - (AN[1] - 212) * s - 8 * (1 - ease(k));
-      ctx.save(); ctx.globalAlpha = 1; myFrame('pose', sp.n, x, y, sp.f, 0, IN_K); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 1;
+      if (nw) { const fi = Math.floor(IN.sit.t * 5) % 8 + 1, fs = FIX.pose[nn] || 1, nm = (tq ? 't' : 'f') + fi; const cutY = sp.at[1] + 20; if (t.fg === 'table') { ctx.beginPath(); ctx.rect(x - 200, y - 400, 400, cutY - (y - 400)); ctx.clip(); } ctx.translate(x, y); ctx.scale(fs, fs); ctx.translate(-x, -y); myFrame('sit', nm, x, y, sp.f, 0, IN_K); IN._sitUp = { x, y, fs, nm, f: sp.f, cut: cutY }; }
+      else { IN._sitUp = null; myFrame('pose', sp.n, x, y, sp.f, 0, IN_K); }
+      ctx.restore();
     } else {
     ctx.save(); ctx.beginPath(); ctx.rect(t.pos[0] - 120, t.pos[1] - 260, 240, 260 + t.cut); ctx.clip(); ctx.globalAlpha = 1;
     myFrame(o.sheet, o.name, t.pos[0], t.pos[1] + dy, o.flip, 0, IN_K); ctx.restore();
@@ -6401,6 +6411,7 @@ function renderInterior(vw, vh) {
       ctx.restore();
     }
     if (t.fg === 'table') { ctx.save(); ctx.beginPath(); TABLE_FG.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(SC.img, 0, 0); if (SC === SC_HOME) drawTblItems(2); ctx.restore(); }
+    if (t.fg === 'table' && IN._sitUp) { const u = IN._sitUp; ctx.save(); ctx.beginPath(); ctx.rect(u.x - 200, u.y - 400, 400, u.cut - (u.y - 400)); ctx.clip(); ctx.translate(u.x, u.y); ctx.scale(u.fs, u.fs); ctx.translate(-u.x, -u.y); myFrame('sit', u.nm, u.x, u.y, u.f, 0, IN_K); ctx.restore(); }   // le haut du corps passe devant la table, les jambes restent dessous
   };
   const bridgeRopeFg = () => {   // les cordes du pont suspendu passent devant Myah, on la voit entre les cordes
     if (!(IN.x > 912 && IN.x < 1046 && IN.y > 138 && IN.y < 186)) return;
@@ -6883,7 +6894,7 @@ const MS = 0.26;   // pixels de carte par pixel de case (Myah ≈ 48 px de haut)
 const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(MY[k].names.map(n => [n, .69]))]));   // nouvelle Myah : toutes les images à la même échelle
 { const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet']) for (const n in FIX[sh]) if (/^(right|left|down|up|dr|dl)[1-8]$/.test(n)) FIX[sh][n] = .69 * 1.106; for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
-const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png' + (k === 'walk' ? '?v=8' : '?v=3'); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
+const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=20'; MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
 const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
 const STK = [   // stickers : objets de l'île (trim = part du bas retirée : terre, eau)
   { id: 'flower1', k: 'flower1', trim: .2, n: 'Frangipanier' }, { id: 'flower4', k: 'flower4', trim: .2, n: 'Hibiscus' }, { id: 'flower8', k: 'flower8', trim: .2, n: 'Passiflore' },
@@ -6997,7 +7008,8 @@ const LUNETTES = [{ id: 'heart', nm: 'Lunettes cœur', shell: 15 }, { id: 'star'
 const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=2'; BPIMG[k] = im; });
 const GLMK = {}; function glMask(id, sh) { if (!id) return null; GLMK[id] = GLMK[id] || {}; if (!GLMK[id][sh]) { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/mk_' + sh + '_glass.png?v=8'; GLMK[id][sh] = im; } const m = GLMK[id][sh]; return m.naturalWidth ? m : null; }
 const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=6'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
-const mySrc = (sh, o) => { const g = o && o.glassId ? glImg(o.glassId, sh) : null; return g && g.naturalWidth ? g : img['m_' + sh]; };
+const mySrc = (sh, o) => { if (o) { o.glassId = null; o.glasses = null; }   // lunettes non modifiables pour l'instant
+  const g = o && o.glassId ? glImg(o.glassId, sh) : null; return g && g.naturalWidth ? g : img['m_' + sh]; };
 const BIJ_IMG = {}; BIJOUX.forEach(b => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/neck/' + b.id + '.png?v=1'; BIJ_IMG[b.id] = im; });
 const bijOwned = id => !!(mini.necks && mini.necks[id]);
 const neckSrc = o => { const im = o && o.neckId && BIJ_IMG[o.neckId]; return im && im.naturalWidth ? im : neckSheet(o.neckCols); };
@@ -7193,7 +7205,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   if (!mv) bwPh = 0;
   const ph = Math.floor(bwPh) % N;
   if (!stair && mv && !inn && onStairs(x, y)) stair = true;
-  if (stair && mv) { const v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir, asc = (player.mvy || 0) <= .15; return { sheet: 'stair', name: v + ((asc ? 0 : 4) + Math.floor(bwPh / 2) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
+  if (stair && mv) { const v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir, asc = (player.mvy || 0) <= .15; return { sheet: 'stair', name: v + ((asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
   const tk = tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
   if (sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
   const idl = IDLE_FR[sheet] ? IDLE_FR[sheet][dir === 'left' ? 'right' : dir === 'dl' ? 'dr' : dir] : 0;   // à l'arrêt avec un objet : une image de la nouvelle planche (les anciennes étaient plus ternes)
@@ -7203,7 +7215,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   }
   return { sheet, name: dir + (mv ? ph + 1 : 1), flip: false, lift: mv ? Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.7 : 0 };   // elle glisse avec un petit rebond
 }
-const TIPROD = {"cast1": [-74, -202], "cast2": [122, -170], "cast3": [118, -174], "reel1": [114, -184], "reel2": [84, -194], "reel3": [84, -194], "caught1": [60, -201], "caught2": [-24, -193], "caught3": [-44, -194]};   // bout de la canne (nouvelles poses de pêche)
+const TIPROD = {"cast1": [120, -101], "cast2": [115, -114], "cast3": [99, -141], "reel1": [85, -156], "reel2": [129, -85], "reel3": [129, -67], "caught1": [129, -69], "caught2": [0, -168], "caught3": [-14, -181]};   // bout de la canne (nouvelles poses de pêche)
 let _idleSince = 0, _wasTalk = false, _waveT = 0;
 function myahPose() {   // (anciennes planches panier / filet / canne supprimées : tout passe par la nouvelle Myah)
   const o = myahPose0(); if (o.sheet === 'fish' || o.sheet === 'basket' || o.sheet === 'net') return bareWalk(player.dir4 || 'down', false, false, 0); return o;
@@ -7217,7 +7229,7 @@ function myahPose0() {
     else if (ph === 'bite' || ph === 'fight') name = cyc(['reel1', 'reel2'], 5);
     else if (ph === 'reel') name = p.fr >= 18 ? pick3(['caught1', 'caught2', 'caught3'], (p.fr - 18) / 2.4) : pick3(['reel1', 'reel2', 'reel3'], p.fr - 15);
     const pkF = img.m_pose, okP = pkF && pkF.complete && pkF.naturalWidth && myIdx.pose && myIdx.pose.fcau !== undefined;
-    if (okP && ph === 'reel' && p.fr >= 18) return { sheet: 'pose', name: 'fcau', flip: f, lift: 0 };   // poisson brandi (planche corps entier)
+    if (false && okP && ph === 'reel' && p.fr >= 18) return { sheet: 'pose', name: 'fcau', flip: f, lift: 0 };   // poisson brandi (planche corps entier)
     const wr = img.m_walkrod, ok = wr && wr.complete && wr.naturalWidth && myIdx.walkrod && myIdx.walkrod[name] !== undefined;   // nouvelle pose : bras + canne sur le corps de la marche
     return { sheet: ok ? 'walkrod' : 'fish', name, flip: f, lift: 0 };
   }
@@ -7225,9 +7237,9 @@ function myahPose0() {
   if (p.state === 'act' || KS) {
     const u = KS ? clamp(KS.t / .5, 0, 1) : clamp(p.fr / 25, 0, 1), act = KS ? { kind: 'net', got: KS.got } : ACT0;
     const okS = k => { const im = img['m_' + k]; return !!(im && im.complete && im.naturalWidth); };   // nouvelles poses (bras + objet sur le corps de la marche) si chargées
-    const pk = img.m_pose; if (act.kind === 'pick' && pk && pk.complete && pk.naturalWidth && u < .9) return { sheet: 'pose', name: u < .12 ? 'cr1' : u < .24 ? 'cr2' : u < .78 ? cyc(['cr4', 'cr4', 'cr3'], 3) : 'cr5', flip: f, lift: 0 };   // vraie accroupie (image dédiée)
+    const pk = img.m_pose; if (false && act.kind === 'pick' && pk && pk.complete && pk.naturalWidth && u < .9) return { sheet: 'pose', name: u < .12 ? 'cr1' : u < .24 ? 'cr2' : u < .78 ? cyc(['cr4', 'cr4', 'cr3'], 3) : 'cr5', flip: f, lift: 0 };   // vraie accroupie (image dédiée)
     if (act.kind === 'pick') return { sheet: okS('walkbask') ? 'walkbask' : 'basket', name: u < .18 ? 'crouch' : u < .78 ? 'crouchidle' : u < .9 ? 'crouch' : 'idle', flip: f, lift: 0 };
-    if (pk && pk.complete && pk.naturalWidth && myIdx.pose && myIdx.pose.nsw1 !== undefined && u >= .2 && u < .85) {   // coup d'épuisette : poses corps entier (élan → fente → bras levés si prise)
+    if (false && pk && pk.complete && pk.naturalWidth && myIdx.pose && myIdx.pose.nsw1 !== undefined && u >= .2 && u < .85) {   // coup d'épuisette : poses corps entier (élan → fente → bras levés si prise)
       if (u < .36) return { sheet: 'pose', name: 'nsw1', flip: f, lift: 0 };
       if (u < .62) return { sheet: 'pose', name: 'nsw2', flip: f, lift: 0 };
       if (act.got) return { sheet: 'pose', name: 'nwin', flip: f, lift: 0 };
@@ -8150,7 +8162,7 @@ function kykahShop(e, free, epOnly, list, title) {
     else if (ksTab === 'ep') h += '<div class="kg">' + EPL.map(x => { const ok = (inv[x.pay] || 0) >= x.n; return '<div class="kk' + (ok ? '' : ' z') + '">' + (x.emo ? '<div class="ki" style="font-size:48px;line-height:1.2;text-align:center;filter:hue-rotate(45deg) saturate(1.3)">' + x.emo + '</div>' : '<img class="ki" src="assets/spr/ing_' + x.img + '.png?v=2" alt="">') + '<div class="kn">' + x.nm + '</div><div class="kp">' + x.n + ' ' + x.payN + '</div><div class="kp">Tu as ' + (inv[x.pay] || 0) + ' ' + x.payN + ' · en stock : ' + (inv[x.k] || 0) + '</div><button class="kb" data-ep="' + x.k + '" ' + (ok ? '' : 'disabled') + '>Échanger</button></div>'; }).join('') + '</div><div class="kNote">' + (list ? 'De quoi cuisiner chez Nuna : le lait de coco, le citron vert et la citronnelle parfument ses plats de poisson.' : 'Tout ce qu\'il faut pour le gâteau de maïs : un sac de farine et un sachet de sucre par gâteau. Le pot d\'épices et la boîte d\'œufs (3 par gâteau) servent pour deux gâteaux.') + '</div>';
     else if (ksTab === 'bij') { const isl = list ? 'kob' : 'swan';
       h += '<div class="kg">' + BIJOUX.filter(b => b.isl === isl).map(b => { const own = bijOwned(b.id), have = inv.shell | 0, ok = !own && have >= b.shell && (inv.perle | 0) >= (b.perle | 0), pc = Math.min(100, Math.round(have * 100 / b.shell));
-        return '<div class="kk' + (own || ok ? '' : ' z') + '"' + (b.leg ? ' style="border-color:#e8b630;background:#fff4cf"' : '') + '><img class="ki" src="assets/neck/' + b.id + '.png?v=1" alt="" style="object-fit:cover;object-position:0 0;aspect-ratio:1"><div class="kn">' + (b.leg ? '✨ ' : '') + b.nm + '</div><div class="kp">' + b.shell + ' coquillages' + (b.perle ? ' + ' + b.perle + ' perles (tu en as ' + (inv.perle | 0) + ')' : '') + '</div>' + (b.leg && !own ? '<div style="height:10px;border-radius:6px;background:#f0e0b8;overflow:hidden;margin:4px 6px"><div style="height:100%;width:' + pc + '%;background:linear-gradient(90deg,#f5cf55,#e8a530)"></div></div><div class="kp">' + Math.min(have, b.shell) + ' / ' + b.shell + ' 🐚</div>' : '') + '<button class="kb" data-bj="' + b.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') + BR_LIST.filter(b => b[4] === isl).map(bd => { const [id, nm, sh, pe] = bd, own = !!(mini.br && mini.br[id]), ok = !own && brCan(bd); return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/wdico/br_' + id + '.png" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + nm + '</div><div class="kp">' + brCost(bd) + '</div><button class="kb" data-bra="' + id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Acheté' : 'Acheter') + '</button></div>'; }).join('') + tamaCard(isl) + (isl === 'swan' ? LUNETTES.map(l => { const own = !!(mini.glasses && mini.glasses[l.id]), ok = !own && (inv.shell | 0) >= l.shell; return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/myah/gl_icon_' + l.id + '.png?v=1" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + l.nm + '</div><div class="kp">' + l.shell + ' coquillages</div><button class="kb" data-gla="' + l.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') : '') + '</div><div class="kNote">' + (isl === 'kob' ? 'Des bijoux de l\'île Koala.' : 'Des bijoux de l\'île du Cygne.') + ' Les colliers dorés sont précieux : mets tes coquillages de côté ! Change de collier au vestiaire, dans le coffre à tenues.</div>'; }
+        return '<div class="kk' + (own || ok ? '' : ' z') + '"' + (b.leg ? ' style="border-color:#e8b630;background:#fff4cf"' : '') + '><img class="ki" src="assets/neck/' + b.id + '.png?v=1" alt="" style="object-fit:cover;object-position:0 0;aspect-ratio:1"><div class="kn">' + (b.leg ? '✨ ' : '') + b.nm + '</div><div class="kp">' + b.shell + ' coquillages' + (b.perle ? ' + ' + b.perle + ' perles (tu en as ' + (inv.perle | 0) + ')' : '') + '</div>' + (b.leg && !own ? '<div style="height:10px;border-radius:6px;background:#f0e0b8;overflow:hidden;margin:4px 6px"><div style="height:100%;width:' + pc + '%;background:linear-gradient(90deg,#f5cf55,#e8a530)"></div></div><div class="kp">' + Math.min(have, b.shell) + ' / ' + b.shell + ' 🐚</div>' : '') + '<button class="kb" data-bj="' + b.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') + BR_LIST.filter(b => b[4] === isl).map(bd => { const [id, nm, sh, pe] = bd, own = !!(mini.br && mini.br[id]), ok = !own && brCan(bd); return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/wdico/br_' + id + '.png" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + nm + '</div><div class="kp">' + brCost(bd) + '</div><button class="kb" data-bra="' + id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Acheté' : 'Acheter') + '</button></div>'; }).join('') + tamaCard(isl) + (false ? LUNETTES.map(l => { const own = !!(mini.glasses && mini.glasses[l.id]), ok = !own && (inv.shell | 0) >= l.shell; return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/myah/gl_icon_' + l.id + '.png?v=1" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + l.nm + '</div><div class="kp">' + l.shell + ' coquillages</div><button class="kb" data-gla="' + l.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') : '') + '</div><div class="kNote">' + (isl === 'kob' ? 'Des bijoux de l\'île Koala.' : 'Des bijoux de l\'île du Cygne.') + ' Les colliers dorés sont précieux : mets tes coquillages de côté ! Change de collier au vestiaire, dans le coffre à tenues.</div>'; }
     else if (ksTab === 'aq') h += '<div class="kg">' + items.filter(i => i.id.startsWith('aq')).map(card).join('') + '</div><div class="kNote">Les poissons du jour changent chaque jour.</div>';
     else {
       const vg = dayVeg();
