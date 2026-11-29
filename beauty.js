@@ -10,7 +10,7 @@
   let wtool = 'shampoo', foamC, wetC; const DROPS = []; let dropT = 0;
   function dropTick() {   // les gouttes tombent tant qu'il en reste
     const now = performance.now(), dt = Math.min(.05, (now - (dropTick.l || now)) / 1000); dropTick.l = now;
-    if (down && ptr && tab === 'hair' && B.wash && (wtool === 'shower' || wtool === 'pitcher')) for (let i = 0; i < (wtool === 'pitcher' ? 2 : 3); i++) DROPS.push({ x: ptr[0] + 20 + (Math.random() - .5) * 110, y: ptr[1] + 10 + Math.random() * 20, vx: (Math.random() - .5) * 40, vy: 120 + Math.random() * 100, r: 6 + Math.random() * 6, life: .35 + Math.random() * .3 });
+    if (down && ptr && tab === 'hair' && B.wash && (wtool === 'shower' || wtool === 'pitcher')) for (let i = 0; i < (wtool === 'pitcher' ? 2 : 3); i++) DROPS.push({ x: ptr[0] + 60 + (Math.random() - .5) * 130, y: ptr[1] - 40 + Math.random() * 20, vx: (Math.random() - .5) * 40, vy: 120 + Math.random() * 100, r: 6 + Math.random() * 6, life: .35 + Math.random() * .3 });
     for (let i = DROPS.length - 1; i >= 0; i--) { const d = DROPS[i]; d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; if (d.life <= 0 || d.y > H + 20) DROPS.splice(i, 1); }
     render(); if (DROPS.length || down) requestAnimationFrame(dropTick); else dropTick.l = 0;
   }
@@ -39,16 +39,18 @@
     }
     g.putImageData(d, 0, 0); tintCache.set(key, t); return t;
   }
-  const glitCv = {}; function glitterTile(c) { if (glitCv[c]) return glitCv[c]; const t = cv(256, 256), g = t.getContext('2d'); g.drawImage(IM.glitter, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.drawImage(IM.glitter, 0, 0); return (glitCv[c] = t); }
+  const glitCv = {}; function glitterTile(c) { if (glitCv[c]) return glitCv[c]; if (!IM.glitter.naturalWidth) return cv(8, 8); /* pas encore chargée */ const t = cv(256, 256), g = t.getContext('2d'); g.drawImage(IM.glitter, 0, 0, 256, 256); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.drawImage(IM.glitter, 0, 0); return (glitCv[c] = t); }
   const light = c => { const [r, g, b] = hex(c); return '#' + [r, g, b].map(v => Math.round(v + (255 - v) * .55).toString(16).padStart(2, '0')).join(''); };
   // ---------- dessin du visage ----------
   const tmp = cv(W, H), tg = tmp.getContext('2d');
   function drawMakeup(g) {
     for (const z of ZONES) { const m = B.mk[z]; if (!m || !m.col) continue;
       tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.clearRect(0, 0, W, H); tg.fillStyle = m.col; tg.fillRect(0, 0, W, H);
-      if (m.gl) { tg.fillStyle = tg.createPattern(glitterTile(light(m.col)), 'repeat'); tg.fillRect(0, 0, W, H); }
+
       tg.globalCompositeOperation = 'destination-in'; if (z !== 'yeux') tg.drawImage(paint[z], 0, 0); tg.drawImage(IM['z_' + z], 0, 0, W, H);
       g.save(); g.globalAlpha = ZA[z]; if (z === 'yeux') g.globalCompositeOperation = 'color'; g.drawImage(tmp, 0, 0); g.restore();
+      if (m.gl && z !== 'yeux') { tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.fillStyle = tg.createPattern(glitterTile(light(m.col)), 'repeat'); tg.fillRect(0, 0, W, H); tg.fillStyle = tg.createPattern(glitterTile('#ffffff'), 'repeat'); tg.globalAlpha = .6; tg.fillRect(0, 0, W, H); tg.globalAlpha = 1;
+        tg.globalCompositeOperation = 'destination-in'; tg.drawImage(paint[z], 0, 0); tg.drawImage(IM['z_' + z], 0, 0, W, H); g.drawImage(tmp, 0, 0); }   // paillettes bien visibles par-dessus
       if (z === 'yeux') { g.save(); g.globalAlpha = .35; g.drawImage(tmp, 0, 0); g.restore(); } }
   }
   function drawFace(g) {
@@ -65,7 +67,7 @@
           g.fillStyle = '#bfe6ff'; g.strokeStyle = 'rgba(70,140,200,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(d.x, d.y - d.r * 2.2); g.quadraticCurveTo(d.x + d.r * 1.1, d.y - d.r * .2, d.x, d.y + d.r); g.quadraticCurveTo(d.x - d.r * 1.1, d.y - d.r * .2, d.x, d.y - d.r * 2.2); g.fill(); g.stroke();
           g.globalAlpha = .9 * a; g.fillStyle = '#fff'; g.beginPath(); g.arc(d.x - d.r * .3, d.y - d.r * .5, d.r * .28, 0, 7); g.fill(); }
         g.restore(); }
-      if (down && ptr && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool], iw = wtool === 'dryer' ? 220 : 170; g.drawImage(ic, ptr[0] - (wtool === 'shower' ? 60 : 20), ptr[1] - iw * 1.05, iw, iw * ic.height / ic.width); }
+      if (down && ptr && tab === 'hair' && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool], ih = wtool === 'shampoo' ? 290 : 310, iw = ih * ic.width / ic.height; g.drawImage(ic, ptr[0] - iw * (wtool === 'shower' ? .3 : .15), ptr[1] - ih * .95, iw, ih); }   // outils à la même hauteur
     } else if (B.hair >= 0) g.drawImage(tinted(IM['hair' + B.hair], B.hairCol, 'hair'), 0, 0, W, H);
     for (const c of B.clips) { const im = tinted(IM['clip' + c.i], c.col, 'jewel'), w = 70 * c.s, h = w * (im.height / im.width); g.drawImage(im, c.x - w / 2, c.y - h / 2, w, h); }
     if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
@@ -108,7 +110,7 @@
     ov.querySelector('#btDl').onclick = download; ov.querySelector('#btFr').onclick = frame;
     main.addEventListener('pointerdown', e => { e.preventDefault(); main.setPointerCapture(e.pointerId); down = pos(e); ptr = down; act(down, true); if (tab === 'hair' && (wtool === 'shower' || wtool === 'pitcher')) requestAnimationFrame(dropTick); });
     main.addEventListener('pointermove', e => { const p = pos(e); ptr = tab === 'nail' ? [p[0] + hand * HW / 2, p[1]] : p; if (down) act(p, false); else if (tab === 'nail') render(); });
-    const up = () => { down = null; if (tab === 'nail') { ptr = null; render(); } };
+    const up = () => { down = null; lastP = null; ptr = null; render(); };
     main.addEventListener('pointerleave', () => { if (tab === 'nail' && !down) { ptr = null; render(); } }); main.addEventListener('pointerup', up); main.addEventListener('pointercancel', up);
   }
   const pos = e => { const r = main.getBoundingClientRect(), s = Math.min(r.width / main.width, r.height / main.height), ox = (r.width - main.width * s) / 2, oy = (r.height - main.height * s) / 2; return [(e.clientX - r.left - ox) / s, (e.clientY - r.top - oy) / s]; };
@@ -124,7 +126,7 @@
       const g = paint[zone].getContext('2d'); if (!erase) B.mk[zone] = { col, gl: glit }; g.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = zone === 'liner' ? 14 : 34;
       g.beginPath(); if (first || !lastP) { g.arc(p[0], p[1], g.lineWidth / 2, 0, 7); g.fill(); } else { g.moveTo(lastP[0], lastP[1]); g.lineTo(p[0], p[1]); g.stroke(); } lastP = p; if (first) lastP = p; render(); return; }
     if (tab === 'bij' && first) { const hit = B.clips.findIndex(c => Math.hypot(c.x - p[0], c.y - p[1]) < 32 * c.s); if (hit >= 0) { B.clips.splice(hit, 1); } else if (B.clips.length < 8) B.clips.push({ i: clipSel, x: p[0], y: p[1], s: 1, col: null }); render(); return; }
-    if (tab === 'nail') { p = [p[0] + hand * HW / 2, p[1]]; ptr = p; const x = Math.round(p[0]), y = Math.round(p[1]); if (!NL || x < 0 || y < 0 || x >= HW || y >= HH) return; let n = 0; for (let dy = -6; dy <= 6 && !n; dy += 3) for (let dx = -6; dx <= 6 && !n; dx += 3) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < HW && yy < HH) n = NL[yy * HW + xx]; } if (!n) return render();
+    if (tab === 'nail') { p = [p[0] + hand * HW / 2, p[1]]; ptr = p; const x = Math.round(p[0]), y = Math.round(p[1]); if (!NL) return; const xc = Math.max(0, Math.min(HW - 1, x)), yc = Math.max(0, Math.min(HH - 1, y)); let n = NL[yc * HW + xc] || 0; if (!n) { let bd = 1e9; nailMasks.forEach((M, i) => { if (!M) return; const cx = (M.b[0] + M.b[2]) / 2, cy = (M.b[1] + M.b[3]) / 2, d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; n = i + 1; } }); if (bd > 170) n = 0; } if (!n) return render();   // on touche près d'un ongle : c'est le plus proche qui est verni
       const nl = B.nails[n - 1];
       if (nailTool === 'polish') { nl.col = erase ? null : col; nl.gl = glit; if (erase) nl.stk = []; }
       else if (first) { const hit = nl.stk.findIndex(s => Math.hypot(s.x - x, s.y - y) < 10); if (hit >= 0) nl.stk.splice(hit, 1); else { nl.stk.push({ i: stkSel, x, y }); if (nl.stk.length > 3) nl.stk.shift(); } }
