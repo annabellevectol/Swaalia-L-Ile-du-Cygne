@@ -1,0 +1,140 @@
+// Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
+(function () {
+  const A = 'assets/beauty/', W = 650, H = 724, V = '?v=1';
+  const load = n => { const i = new Image(); i.src = A + n + V; return i; };
+  const IM = { face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
+  const N = { hair: 6, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
+  for (const k in N) for (let i = 0; i < N[k]; i++) IM[k + i] = load(k + i + '.png');
+  const ZONES = ['fard', 'joues', 'gloss', 'liner', 'yeux'];
+  ZONES.forEach(z => IM['z_' + z] = load('z_' + z + '.png'));
+  const PAL = ['#f6a5c0', '#f48fb1', '#e57373', '#ffb38a', '#ffd27f', '#fff08a', '#c5e1a5', '#80cbc4', '#81d4fa', '#90a4f8', '#b39ddb', '#ce93d8', '#ffffff', '#bdbdbd', '#8d6e63', '#3e2723', '#212121'];
+  const ZA = { fard: .72, joues: .38, gloss: .5, liner: .95, yeux: .85 };
+  const ZL = { fard: 'Paupières', joues: 'Joues', gloss: 'Gloss', liner: 'Eye-liner', yeux: 'Yeux' };
+  const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  let hand = 0, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
+  const reset = () => { B = { hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; paint = {}; ZONES.forEach(z => paint[z] = cv(W, H)); tintCache.clear(); };
+  // ---------- teinture des objets ----------
+  const tintCache = new Map();
+  const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  function tinted(img, c, mode) {
+    if (!c || !img.naturalWidth) return img; const key = img.src + c + mode; if (tintCache.has(key)) return tintCache.get(key);
+    const t = cv(img.naturalWidth, img.naturalHeight), g = t.getContext('2d'); g.drawImage(img, 0, 0);
+    const d = g.getImageData(0, 0, t.width, t.height), p = d.data, [cr, cg, cb] = hex(c);
+    for (let i = 0; i < p.length; i += 4) {
+      if (p[i + 3] < 8) continue; const r = p[i], gg = p[i + 1], b = p[i + 2], mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), s = mx ? (mx - mn) / mx : 0;
+      if (mode === 'white') { if (s > .2 || mx < 140) continue; const k = mx / 255; p[i] = cr * k; p[i + 1] = cg * k; p[i + 2] = cb * k; }
+      else if (mode === 'jewel') { if (!((s > .12 || mx > 220) && mx > 115)) continue; const l = (mx + mn) / 510, k = Math.min(1.25, l / .72); p[i] = Math.min(255, cr * k); p[i + 1] = Math.min(255, cg * k); p[i + 2] = Math.min(255, cb * k); }
+      else { if (mx < 28) continue; const l = (mx + mn) / 510, k = .35 + l * 1.4; p[i] = Math.min(255, cr * k); p[i + 1] = Math.min(255, cg * k); p[i + 2] = Math.min(255, cb * k); }   // cheveux : on garde le relief des mèches
+    }
+    g.putImageData(d, 0, 0); tintCache.set(key, t); return t;
+  }
+  const glitCv = {}; function glitterTile(c) { if (glitCv[c]) return glitCv[c]; const t = cv(256, 256), g = t.getContext('2d'); g.drawImage(IM.glitter, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = c; g.fillRect(0, 0, 256, 256); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.drawImage(IM.glitter, 0, 0); return (glitCv[c] = t); }
+  const light = c => { const [r, g, b] = hex(c); return '#' + [r, g, b].map(v => Math.round(v + (255 - v) * .55).toString(16).padStart(2, '0')).join(''); };
+  // ---------- dessin du visage ----------
+  const tmp = cv(W, H), tg = tmp.getContext('2d');
+  function drawMakeup(g) {
+    for (const z of ZONES) { const m = B.mk[z]; if (!m || !m.col) continue;
+      tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.clearRect(0, 0, W, H); tg.fillStyle = m.col; tg.fillRect(0, 0, W, H);
+      if (m.gl) { tg.fillStyle = tg.createPattern(glitterTile(light(m.col)), 'repeat'); tg.fillRect(0, 0, W, H); }
+      tg.globalCompositeOperation = 'destination-in'; if (z !== 'yeux') tg.drawImage(paint[z], 0, 0); tg.drawImage(IM['z_' + z], 0, 0, W, H);
+      g.save(); g.globalAlpha = ZA[z]; if (z === 'yeux') g.globalCompositeOperation = 'color'; g.drawImage(tmp, 0, 0); g.restore();
+      if (z === 'yeux') { g.save(); g.globalAlpha = .35; g.drawImage(tmp, 0, 0); g.restore(); } }
+  }
+  function drawFace(g) {
+    g.clearRect(0, 0, W, H); const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#fde7f3'); bg.addColorStop(1, '#e6dcfb'); g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    if (IM.face.naturalWidth) g.drawImage(IM.face, 0, 0, W, H);
+    if (B.top >= 0) g.drawImage(tinted(IM['top' + B.top], B.topCol, 'white'), 0, 0, W, H);
+    if (B.neck >= 0) g.drawImage(tinted(IM['neck' + B.neck], B.neckCol, 'jewel'), 0, 0, W, H);
+    drawMakeup(g);
+    if (B.ear >= 0) g.drawImage(tinted(IM['ear' + B.ear], B.earCol, 'jewel'), 0, 0, W, H);
+    if (B.hair >= 0) g.drawImage(tinted(IM['hair' + B.hair], B.hairCol, 'hair'), 0, 0, W, H);
+    for (const c of B.clips) { const im = tinted(IM['clip' + c.i], c.col, 'jewel'), w = 70 * c.s, h = w * (im.height / im.width); g.drawImage(im, c.x - w / 2, c.y - h / 2, w, h); }
+    if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
+  }
+  // ---------- manucure ----------
+  let NL = null, nailMasks = [], HW = 988, HH = 474;
+  function prepNails() { if (NL || !IM.nails.naturalWidth) return; HW = IM.nails.naturalWidth; HH = IM.nails.naturalHeight; const t = cv(HW, HH), g = t.getContext('2d'); g.drawImage(IM.nails, 0, 0); const d = g.getImageData(0, 0, HW, HH).data; NL = new Uint8Array(HW * HH);
+    for (let i = 0; i < NL.length; i++) if (d[i * 4 + 3] > 100) NL[i] = Math.round(d[i * 4] / 20);
+    for (let n = 1; n <= 10; n++) { const m = cv(HW, HH), mg = m.getContext('2d'), md = mg.createImageData(HW, HH); let x0 = HW, y0 = HH, x1 = 0, y1 = 0; for (let i = 0; i < NL.length; i++) if (NL[i] === n) { md.data[i * 4 + 3] = 255; const x = i % HW, y = (i / HW) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } mg.putImageData(md, 0, 0); nailMasks[n - 1] = { c: m, b: [x0, y0, x1, y1] }; } }
+  function drawHands(g) {
+    prepNails(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, main.width, main.height); if (!IM.hands.naturalWidth) return; g.translate(-hand * HW / 2, 0); g.drawImage(IM.hands, 0, 0, HW, HH);
+    B.nails.forEach((nl, i) => { const M = nailMasks[i]; if (!M) return; const t = cv(HW, HH), q = t.getContext('2d');
+      if (nl.col) { q.fillStyle = nl.col; q.fillRect(0, 0, HW, HH); if (nl.gl) { q.fillStyle = q.createPattern(glitterTile(light(nl.col)), 'repeat'); q.fillRect(0, 0, HW, HH); } }
+      for (const s of nl.stk) { const im = IM['stk' + s.i], bw = M.b[2] - M.b[0], w = Math.max(14, bw * .5), h = w * im.height / im.width; q.drawImage(im, s.x - w / 2, s.y - h / 2, w, h); }
+      q.globalCompositeOperation = 'destination-in'; q.drawImage(M.c, 0, 0); g.save(); if (nl.col) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .95; } g.drawImage(t, 0, 0); g.restore();
+      if (nl.col) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; const t2 = cv(HW, HH), q2 = t2.getContext('2d'); q2.drawImage(IM.hands, 0, 0, HW, HH); q2.globalCompositeOperation = 'destination-in'; q2.drawImage(M.c, 0, 0); g.drawImage(t2, 0, 0); g.restore(); } });
+    if (ptr && nailTool === 'polish' && IM.brush.naturalWidth) { g.drawImage(IM.brush, ptr[0] - 8, ptr[1] - IM.brush.height + 18, IM.brush.width, IM.brush.height); }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  // ---------- interface ----------
+  const css = `#btOv{position:fixed;inset:0;z-index:9000;background:rgba(40,20,60,.55);display:none;align-items:center;justify-content:center;font-family:inherit}
+#btBox{overflow-y:auto;background:#fff7fb;border-radius:22px;border:3px solid #e8b4d4;width:min(96vw,520px);max-height:96vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#btTop{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fde3f1}#btTop b{flex:1;text-align:center;color:#8a3a78;font-size:19px}
+#btTop button,#btBot button{border:0;border-radius:14px;background:#fff;padding:7px 10px;font-size:15px;box-shadow:0 2px 0 #d9a7c8;color:#6b2f63}
+#btCv{position:relative!important;left:auto!important;top:auto!important;transform:none!important;z-index:auto!important;height:44vh;width:100%;object-fit:contain;margin:0 auto;touch-action:none;background:#f3e8fb;display:block;border-radius:12px}
+#btTabs{display:flex;gap:4px;padding:6px;overflow-x:auto}#btTabs button{flex:1;border:0;border-radius:12px;padding:7px 4px;background:#fff;font-size:13px;color:#6b2f63;white-space:nowrap;box-shadow:0 2px 0 #e0c2d8}#btTabs button.on{background:#f8bbd9;font-weight:700}
+#btOpts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 8px;max-height:20vh;overflow-y:auto}#btOpts .it{width:52px;height:52px;border-radius:12px;background:#f1e4f7 center/contain no-repeat;border:2px solid #f0d3e6}#btOpts .it.on{border-color:#d0407a;box-shadow:0 0 0 2px #f8bbd9}
+#btOpts .tx{border:0;border-radius:12px;padding:7px 9px;background:#fff;color:#6b2f63;box-shadow:0 2px 0 #e0c2d8;font-size:13px}#btOpts .tx.on{background:#f8bbd9;font-weight:700}
+#btPal{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:4px 8px}#btPal i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6b3cc}#btPal i.on{box-shadow:0 0 0 3px #d0407a}
+#btBot{display:flex;gap:6px;justify-content:center;padding:6px 8px 10px;flex-wrap:wrap}`;
+  function build() {
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    ov = document.createElement('div'); ov.id = 'btOv'; ov.innerHTML = `<div id="btBox"><div id="btTop"><button id="btX">✕</button><b>💄 Salle de beauté</b><button id="btR" title="Tout effacer">↺</button></div>
+<canvas id="btCv" width="${W}" height="${H}"></canvas><div id="btTabs"></div><div id="btOpts"></div><div id="btPal"></div>
+<div id="btBot"><button id="btDl">📥 Télécharger</button><button id="btFr">🖼️ Encadrer</button></div></div>`;
+    document.body.appendChild(ov); main = ov.querySelector('#btCv'); ctx = main.getContext('2d');
+    const T = [['hair', '💇 Coiffure'], ['mk', '💄 Maquillage'], ['bij', '💍 Bijoux'], ['top', '👚 Hauts'], ['nail', '💅 Ongles']];
+    const tabs = ov.querySelector('#btTabs'); T.forEach(([k, l]) => { const b = document.createElement('button'); b.textContent = l; b.dataset.t = k; b.onclick = () => { tab = k; ui(); }; tabs.appendChild(b); });
+    ov.querySelector('#btX').onclick = close; ov.querySelector('#btR').onclick = () => { reset(); ui(); };
+    ov.querySelector('#btDl').onclick = download; ov.querySelector('#btFr').onclick = frame;
+    main.addEventListener('pointerdown', e => { e.preventDefault(); main.setPointerCapture(e.pointerId); down = pos(e); ptr = down; act(down, true); });
+    main.addEventListener('pointermove', e => { const p = pos(e); ptr = tab === 'nail' ? [p[0] + hand * HW / 2, p[1]] : p; if (down) act(p, false); else if (tab === 'nail') render(); });
+    const up = () => { down = null; if (tab === 'nail') { ptr = null; render(); } };
+    main.addEventListener('pointerleave', () => { if (tab === 'nail' && !down) { ptr = null; render(); } }); main.addEventListener('pointerup', up); main.addEventListener('pointercancel', up);
+  }
+  const pos = e => { const r = main.getBoundingClientRect(), s = Math.min(r.width / main.width, r.height / main.height), ox = (r.width - main.width * s) / 2, oy = (r.height - main.height * s) / 2; return [(e.clientX - r.left - ox) / s, (e.clientY - r.top - oy) / s]; };
+  let lastP = null;
+  function act(p, first) {
+    if (tab === 'mk') { if (zone === 'yeux') { if (first) { B.mk.yeux = erase ? null : { col, gl: false }; render(); } return; }
+      const g = paint[zone].getContext('2d'); if (!erase) B.mk[zone] = { col, gl: glit }; g.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = zone === 'liner' ? 14 : 34;
+      g.beginPath(); if (first || !lastP) { g.arc(p[0], p[1], g.lineWidth / 2, 0, 7); g.fill(); } else { g.moveTo(lastP[0], lastP[1]); g.lineTo(p[0], p[1]); g.stroke(); } lastP = p; if (first) lastP = p; render(); return; }
+    if (tab === 'bij' && first) { const hit = B.clips.findIndex(c => Math.hypot(c.x - p[0], c.y - p[1]) < 32 * c.s); if (hit >= 0) { B.clips.splice(hit, 1); } else if (B.clips.length < 8) B.clips.push({ i: clipSel, x: p[0], y: p[1], s: 1, col: null }); render(); return; }
+    if (tab === 'nail') { p = [p[0] + hand * HW / 2, p[1]]; ptr = p; const x = Math.round(p[0]), y = Math.round(p[1]); if (!NL || x < 0 || y < 0 || x >= HW || y >= HH) return; let n = 0; for (let dy = -6; dy <= 6 && !n; dy += 3) for (let dx = -6; dx <= 6 && !n; dx += 3) { const xx = x + dx, yy = y + dy; if (xx >= 0 && yy >= 0 && xx < HW && yy < HH) n = NL[yy * HW + xx]; } if (!n) return render();
+      const nl = B.nails[n - 1];
+      if (nailTool === 'polish') { nl.col = erase ? null : col; nl.gl = glit; if (erase) nl.stk = []; }
+      else if (first) { const hit = nl.stk.findIndex(s => Math.hypot(s.x - x, s.y - y) < 10); if (hit >= 0) nl.stk.splice(hit, 1); else { nl.stk.push({ i: stkSel, x, y }); if (nl.stk.length > 3) nl.stk.shift(); } }
+      render(); }
+  }
+  function render() { if (tab === 'nail') { if (main.width !== HW / 2) { main.width = HW / 2; main.height = HH; } drawHands(ctx); } else { if (main.width !== W) { main.width = W; main.height = H; } drawFace(ctx); } }
+  function opt(cls, html, on, fn, img) { const b = document.createElement(img ? 'div' : 'button'); b.className = cls + (on ? ' on' : ''); if (img) b.style.backgroundImage = 'url(' + A + img + V + ')'; else b.innerHTML = html; b.onclick = fn; return b; }
+  function ui() {
+    ov.querySelectorAll('#btTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    const O = ov.querySelector('#btOpts'), P = ov.querySelector('#btPal'); O.innerHTML = ''; P.innerHTML = '';
+    let target = null;   // ce que la palette colore
+    if (tab === 'hair') { O.appendChild(opt('tx', 'Sans', B.hair < 0, () => { B.hair = -1; ui(); })); for (let i = 0; i < N.hair; i++) O.appendChild(opt('it', '', B.hair === i, () => { B.hair = i; ui(); }, 'hair' + i + '.png')); target = c => B.hairCol = c; }
+    if (tab === 'top') { O.appendChild(opt('tx', 'Débardeur', B.top < 0, () => { B.top = -1; ui(); })); for (let i = 0; i < N.top; i++) O.appendChild(opt('it', '', B.top === i, () => { B.top = i; ui(); }, 'top' + i + '.png')); target = c => B.topCol = c; }
+    if (tab === 'mk') { ZONES.forEach(z => O.appendChild(opt('tx', ZL[z], zone === z && !erase, () => { zone = z; erase = false; ui(); })));
+      O.appendChild(opt('tx', '✨ Paillettes', glit, () => { glit = !glit; if (B.mk[zone] && zone !== 'yeux') B.mk[zone].gl = glit; ui(); })); O.appendChild(opt('tx', '🧽 Gomme', erase, () => { erase = !erase; ui(); }));
+      target = c => { erase = false; if (B.mk[zone]) B.mk[zone].col = c; }; }
+    if (tab === 'bij') { const sub = ov.dataset.bij || 'ear';
+      [['ear', 'Boucles'], ['neck', 'Colliers'], ['glass', 'Lunettes'], ['clip', 'Barrettes']].forEach(([k, l]) => O.appendChild(opt('tx', l, sub === k, () => { ov.dataset.bij = k; ui(); })));
+      O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%';
+      if (sub === 'clip') { for (let i = 0; i < N.clip; i++) O.appendChild(opt('it', '', clipSel === i, () => { clipSel = i; ui(); }, 'clip' + i + '.png')); target = c => { if (B.clips.length) B.clips[B.clips.length - 1].col = c; }; }
+      else { O.appendChild(opt('tx', 'Aucun', B[sub] < 0, () => { B[sub] = -1; ui(); })); for (let i = 0; i < N[sub]; i++) O.appendChild(opt('it', '', B[sub] === i, () => { B[sub] = i; ui(); }, sub + i + '.png')); target = c => B[sub + 'Col'] = c; } }
+    if (tab === 'nail') { O.appendChild(opt('tx', hand ? '👉 Main gauche' : 'Main droite 👉', false, () => { hand = 1 - hand; ui(); })); O.appendChild(opt('tx', '💅 Vernis', nailTool === 'polish' && !erase, () => { nailTool = 'polish'; erase = false; ui(); })); O.appendChild(opt('tx', '✨ Paillettes', glit, () => { glit = !glit; ui(); })); O.appendChild(opt('tx', '🧽 Dissolvant', erase, () => { nailTool = 'polish'; erase = !erase; ui(); })); O.appendChild(opt('tx', '⭐ Stickers', nailTool === 'stk', () => { nailTool = 'stk'; ui(); }));
+      if (nailTool === 'stk') { O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%'; for (let i = 0; i < N.stk; i++) O.appendChild(opt('it', '', stkSel === i, () => { stkSel = i; ui(); }, 'stk' + i + '.png')); } }
+    PAL.forEach(c => { const i = document.createElement('i'); i.style.background = c; if (c === col) i.className = 'on'; i.onclick = () => { col = c; if (target) target(c); ui(); }; P.appendChild(i); });
+    P.style.display = tab === 'nail' && nailTool === 'stk' ? 'none' : '';
+    render();
+  }
+  function snapshot(w, h) {   // l'image finale (visage) sur un fond doux
+    const t = cv(w, h), g = t.getContext('2d'), f = cv(W, H); drawFace(f.getContext('2d'));
+    const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#fde7f3'); bg.addColorStop(1, '#e6dcfb'); g.fillStyle = bg; g.fillRect(0, 0, w, h);
+    const s = Math.min(w / W, h / H); g.drawImage(f, (w - W * s) / 2, (h - H * s) / 2, W * s, H * s); return t;
+  }
+  function download() { const t = tab === 'nail' ? main : snapshot(W, H); t.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'myah-beaute.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
+  function frame() { const t = snapshot(540, 405); if (window.beautyToFrame) window.beautyToFrame(t.toDataURL('image/jpeg', .88)); const b = ov.querySelector('#btFr'); b.textContent = '✔ Rangé avec tes dessins'; setTimeout(() => b.textContent = '🖼️ Encadrer', 2200); }
+  function open() { if (!ov) { build(); reset(); } ov.style.display = 'flex'; tab = 'hair'; ui(); Object.values(IM).forEach(i => { if (!i.complete) i.onload = () => render(); }); }
+  function close() { ov.style.display = 'none'; reset(); if (window.beautyClosed) window.beautyClosed(); }
+  window.openBeauty = open; window.beautyOpen = () => ov && ov.style.display === 'flex';
+})();
