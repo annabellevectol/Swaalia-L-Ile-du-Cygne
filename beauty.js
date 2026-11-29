@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=13';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=14';
   const load = n => { const i = new Image(); i.src = A + n + V; return i; };
   const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
   const N = { hair: 6, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
@@ -22,8 +22,8 @@
   const ZA = { fard: .72, joues: .38, gloss: .5, liner: .95, yeux: .85 };
   const ZL = { fard: 'Paupières', joues: 'Joues', gloss: 'Gloss', liner: 'Eye-liner', yeux: 'Yeux' };
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  let hand = 0, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
-  const reset = () => { B = { hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; paint = {}; ZONES.forEach(z => paint[z] = cv(W, H)); foamC = cv(W, H); wetC = cv(W, H); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
+  let hand = 0, gpaint = {}, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
+  const reset = () => { B = { hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; paint = {}; gpaint = {}; ZONES.forEach(z => { paint[z] = cv(W, H); gpaint[z] = cv(W, H); }); foamC = cv(W, H); wetC = cv(W, H); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
   // ---------- teinture des objets ----------
   const tintCache = new Map();
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -44,13 +44,13 @@
   // ---------- dessin du visage ----------
   const tmp = cv(W, H), tg = tmp.getContext('2d');
   function drawMakeup(g) {
-    for (const z of ZONES) { const m = B.mk[z]; if (!m || !m.col) continue;
-      tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.clearRect(0, 0, W, H); tg.fillStyle = m.col; tg.fillRect(0, 0, W, H);
-
+    for (const z of ZONES) { const m = B.mk[z]; if (!m || !(m.col || m.gcol)) continue;
+      if (m.col) { tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.clearRect(0, 0, W, H); tg.fillStyle = m.col; tg.fillRect(0, 0, W, H);
       tg.globalCompositeOperation = 'destination-in'; if (z !== 'yeux') tg.drawImage(paint[z], 0, 0); tg.drawImage(IM['z_' + z], 0, 0, W, H);
-      g.save(); g.globalAlpha = ZA[z]; if (z === 'yeux') g.globalCompositeOperation = 'color'; g.drawImage(tmp, 0, 0); g.restore();
-      if (m.gl && z !== 'yeux') { tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, W, H); tg.fillStyle = tg.createPattern(glitterTile(light(m.col)), 'repeat'); tg.fillRect(0, 0, W, H); tg.fillStyle = tg.createPattern(glitterTile('#ffffff'), 'repeat'); tg.globalAlpha = .6; tg.fillRect(0, 0, W, H); tg.globalAlpha = 1;
-        tg.globalCompositeOperation = 'destination-in'; tg.drawImage(paint[z], 0, 0); tg.drawImage(IM['z_' + z], 0, 0, W, H); g.drawImage(tmp, 0, 0); }   // paillettes bien visibles par-dessus
+      g.save(); g.globalAlpha = ZA[z]; if (z === 'yeux') g.globalCompositeOperation = 'color'; g.drawImage(tmp, 0, 0); g.restore(); }
+      if (m.gcol && z !== 'yeux') { tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = 1; tg.clearRect(0, 0, W, H); tg.fillStyle = tg.createPattern(glitterTile(m.gcol), 'repeat'); tg.fillRect(0, 0, W, H); tg.fillRect(0, 0, W, H);   /* couleur des paillettes bien marquée */
+        { const tw = performance.now() / 260, pt = tg.createPattern(glitterTile('#ffffff'), 'repeat'); pt.setTransform && pt.setTransform(new DOMMatrix([1, 0, 0, 1, (Math.floor(tw) % 7) * 37, (Math.floor(tw) % 5) * 53])); tg.fillStyle = pt; tg.globalAlpha = .2 + .3 * Math.abs(Math.sin(tw)); tg.globalCompositeOperation = 'lighter'; tg.fillRect(0, 0, W, H); tg.globalAlpha = 1; }
+        tg.globalCompositeOperation = 'destination-in'; tg.drawImage(gpaint[z], 0, 0); tg.drawImage(IM['z_' + z], 0, 0, W, H); g.drawImage(tmp, 0, 0); }   // paillettes : leur propre couche et leur propre couleur
       if (z === 'yeux') { g.save(); g.globalAlpha = .35; g.drawImage(tmp, 0, 0); g.restore(); } }
   }
   function drawFace(g) {
@@ -123,8 +123,11 @@
       else { brush(wetC, 'destination-out', 46); }
       lastP = p; render(); return; }
     if (tab === 'mk') { if (zone === 'yeux') { if (first) { B.mk.yeux = erase ? null : { col, gl: false }; render(); } return; }
-      const g = paint[zone].getContext('2d'); if (!erase) B.mk[zone] = { col, gl: glit }; g.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = zone === 'liner' ? 14 : 34;
-      g.beginPath(); if (first || !lastP) { g.arc(p[0], p[1], g.lineWidth / 2, 0, 7); g.fill(); } else { g.moveTo(lastP[0], lastP[1]); g.lineTo(p[0], p[1]); g.stroke(); } lastP = p; if (first) lastP = p; render(); return; }
+      const m = B.mk[zone] = B.mk[zone] || {}; if (!erase) { if (glit) m.gcol = col; else m.col = col; }   // ✨ actif : on pose des paillettes (sur la couleur ou seules)
+      const layers = erase ? [paint[zone], gpaint[zone]] : [glit ? gpaint[zone] : paint[zone]];
+      for (const L of layers) { const g = L.getContext('2d'); g.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = zone === 'liner' ? 14 : 34;
+      g.beginPath(); if (first || !lastP) { g.arc(p[0], p[1], g.lineWidth / 2, 0, 7); g.fill(); } else { g.moveTo(lastP[0], lastP[1]); g.lineTo(p[0], p[1]); g.stroke(); } }
+      lastP = p; if (first) lastP = p; render(); return; }
     if (tab === 'bij' && first) { const hit = B.clips.findIndex(c => Math.hypot(c.x - p[0], c.y - p[1]) < 32 * c.s); if (hit >= 0) { B.clips.splice(hit, 1); } else if (B.clips.length < 8) B.clips.push({ i: clipSel, x: p[0], y: p[1], s: 1, col: null }); render(); return; }
     if (tab === 'nail') { p = [p[0] + hand * HW / 2, p[1]]; ptr = p; const x = Math.round(p[0]), y = Math.round(p[1]); if (!NL) return; const xc = Math.max(0, Math.min(HW - 1, x)), yc = Math.max(0, Math.min(HH - 1, y)); let n = NL[yc * HW + xc] || 0; if (!n) { let bd = 1e9; nailMasks.forEach((M, i) => { if (!M) return; const cx = (M.b[0] + M.b[2]) / 2, cy = (M.b[1] + M.b[3]) / 2, d = Math.hypot(cx - x, cy - y); if (d < bd) { bd = d; n = i + 1; } }); if (bd > 170) n = 0; } if (!n) return render();   // on touche près d'un ongle : c'est le plus proche qui est verni
       const nl = B.nails[n - 1];
@@ -145,8 +148,8 @@
       target = c => B.hairCol = c; }
     if (tab === 'top') { O.appendChild(opt('tx', '🚫', B.top < 0, () => { B.top = -1; ui(); })); for (let i = 0; i < N.top; i++) O.appendChild(opt('it', '', B.top === i, () => { B.top = i; ui(); }, 'top' + i + '.png')); target = c => B.topCol = c; }
     if (tab === 'mk') { ZONES.forEach(z => O.appendChild(opt('tx', ZI[z], zone === z && !erase, () => { zone = z; erase = false; ui(); })));
-      O.appendChild(opt('tx', '✨', glit, () => { glit = !glit; if (B.mk[zone] && zone !== 'yeux') B.mk[zone].gl = glit; ui(); })); O.appendChild(opt('tx', '🧽', erase, () => { erase = !erase; ui(); }));
-      target = c => { erase = false; if (B.mk[zone]) B.mk[zone].col = c; }; }
+      O.appendChild(opt('tx', '✨', glit, () => { glit = !glit; erase = false; ui(); })); O.appendChild(opt('tx', '🧽', erase, () => { erase = !erase; ui(); }));
+      target = c => { erase = false; const m = B.mk[zone]; if (m) { if (glit && zone !== 'yeux') { if (m.gcol) m.gcol = c; } else if (m.col) m.col = c; } }; }
     if (tab === 'bij') { const sub = ov.dataset.bij || 'ear';
       [['ear', '💎'], ['neck', '📿'], ['glass', '👓'], ['clip', '<img src="' + A + 'clip0.png' + V + '">']].forEach(([k, l]) => O.appendChild(opt('tx', l, sub === k, () => { ov.dataset.bij = k; ui(); })));
       O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%';
@@ -165,7 +168,7 @@
   }
   function download() { const t = tab === 'nail' ? main : snapshot(W, H); t.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'myah-beaute.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
   function frame() { const t = snapshot(540, 405); if (window.beautyToFrame) window.beautyToFrame(t.toDataURL('image/jpeg', .88)); const b = ov.querySelector('#btFr'); b.textContent = '✔'; setTimeout(() => b.textContent = '🖼️', 2200); }
-  setInterval(() => { if (!ov || ov.style.display !== 'flex' || down) return; const g = Object.values(B.mk || {}).some(m => m && m.gl) || (B.nails || []).some(n => n.gl && n.col); if (g) render(); }, 130);   // les paillettes scintillent
+  setInterval(() => { if (!ov || ov.style.display !== 'flex' || down) return; const g = Object.values(B.mk || {}).some(m => m && m.gcol) || (B.nails || []).some(n => n.gl && n.col); if (g) render(); }, 130);   // les paillettes scintillent
   function open() { if (!ov) { build(); reset(); } ov.style.display = 'flex'; tab = 'hair'; ui(); Object.values(IM).forEach(i => { if (!i.complete) i.onload = () => render(); }); }
   function close() { ov.style.display = 'none'; reset(); if (window.beautyClosed) window.beautyClosed(); }
   window.openBeauty = open; window.beautyOpen = () => ov && ov.style.display === 'flex';
