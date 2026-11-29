@@ -5,12 +5,12 @@
   const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
   const N = { hair: 6, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
   for (const k in N) for (let i = 0; i < N[k]; i++) IM[k + i] = load(k + i + '.png');
-  const WT = ['shampoo', 'shower', 'dryer', 'comb'];   // ni pichet ni serviette : la douchette rince, le sèche-cheveux sèche WT.forEach(t => IM['ico_' + t] = load('ico_' + t + '.png'));
+  const WT = ['shampoo', 'shower', 'dryer', 'comb'];   /* ni pichet ni serviette */ WT.forEach(t => IM['ico_' + t] = load('ico_' + t + '.png'));
   const WTL = { shampoo: 'Shampoing', shower: 'Douchette', pitcher: 'Pichet', towel: 'Serviette', dryer: 'Sèche-cheveux', comb: 'Coiffer' };
   let wtool = 'shampoo', foamC, wetC; const DROPS = []; let dropT = 0;
   function dropTick() {   // les gouttes tombent tant qu'il en reste
     const now = performance.now(), dt = Math.min(.05, (now - (dropTick.l || now)) / 1000); dropTick.l = now;
-    if (down && ptr && tab === 'hair' && B.wash && (wtool === 'shower' || wtool === 'pitcher')) for (let i = 0; i < (wtool === 'pitcher' ? 2 : 3); i++) DROPS.push({ x: ptr[0] + (Math.random() - .5) * (wtool === 'pitcher' ? 40 : 90), y: ptr[1] + 30 + Math.random() * 20, vx: (Math.random() - .5) * 40, vy: 120 + Math.random() * 100, r: 6 + Math.random() * 6, life: .35 + Math.random() * .3 });
+    if (down && ptr && tab === 'hair' && B.wash && (wtool === 'shower' || wtool === 'pitcher')) for (let i = 0; i < (wtool === 'pitcher' ? 2 : 3); i++) DROPS.push({ x: ptr[0] + 20 + (Math.random() - .5) * 110, y: ptr[1] + 10 + Math.random() * 20, vx: (Math.random() - .5) * 40, vy: 120 + Math.random() * 100, r: 6 + Math.random() * 6, life: .35 + Math.random() * .3 });
     for (let i = DROPS.length - 1; i >= 0; i--) { const d = DROPS[i]; d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; if (d.life <= 0 || d.y > H + 20) DROPS.splice(i, 1); }
     render(); if (DROPS.length || down) requestAnimationFrame(dropTick); else dropTick.l = 0;
   }
@@ -65,7 +65,7 @@
           g.fillStyle = '#bfe6ff'; g.strokeStyle = 'rgba(70,140,200,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(d.x, d.y - d.r * 2.2); g.quadraticCurveTo(d.x + d.r * 1.1, d.y - d.r * .2, d.x, d.y + d.r); g.quadraticCurveTo(d.x - d.r * 1.1, d.y - d.r * .2, d.x, d.y - d.r * 2.2); g.fill(); g.stroke();
           g.globalAlpha = .9 * a; g.fillStyle = '#fff'; g.beginPath(); g.arc(d.x - d.r * .3, d.y - d.r * .5, d.r * .28, 0, 7); g.fill(); }
         g.restore(); }
-      if (down && ptr && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool]; g.drawImage(ic, ptr[0] - 10, ptr[1] - 110, 100, 100 * ic.height / ic.width); }
+      if (down && ptr && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool], iw = wtool === 'dryer' ? 220 : 170; g.drawImage(ic, ptr[0] - (wtool === 'shower' ? 60 : 20), ptr[1] - iw * 1.05, iw, iw * ic.height / ic.width); }
     } else if (B.hair >= 0) g.drawImage(tinted(IM['hair' + B.hair], B.hairCol, 'hair'), 0, 0, W, H);
     for (const c of B.clips) { const im = tinted(IM['clip' + c.i], c.col, 'jewel'), w = 70 * c.s, h = w * (im.height / im.width); g.drawImage(im, c.x - w / 2, c.y - h / 2, w, h); }
     if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
