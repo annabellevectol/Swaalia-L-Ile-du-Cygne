@@ -862,6 +862,19 @@ function offerMonkey(an) {
     });
   });
 }
+function offerCat(an) {   // donner des friandises à Sukah : un paquet par don (comme la banane du singe)
+  clearInput(); faceTo(an.x); player.state = 'talk';
+  let o = document.getElementById('offer'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'offer';
+  o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:pan-y';
+  const btn = i => inv['treat' + i] > 0 ? '<button data-t="' + i + '" style="all:unset;cursor:pointer;display:block;margin:6px auto 0;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c">' + TREAT_NAME[i] + ' (' + inv['treat' + i] + ')</button>' : '';
+  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:6px">Donner des friandises à Sukah ?</div><div style="font-size:13px;color:#7a5a36;margin-bottom:4px">Un paquet par don</div>' + [0, 1, 2].map(btn).join('') + '<button id="offNo" style="all:unset;cursor:pointer;display:inline-block;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
+  document.body.appendChild(o);
+  const stop = e => { e.preventDefault(); e.stopPropagation(); audio(); };
+  o.addEventListener('pointerdown', e => e.stopPropagation());
+  o.querySelector('#offNo').addEventListener('pointerdown', e => { stop(e); o.remove(); player.state = 'free'; clearInput(); actBlock = time + .6; });
+  o.querySelectorAll('button[data-t]').forEach(b => b.addEventListener('pointerdown', e => { stop(e); const i = +b.dataset.t; if (!(inv['treat' + i] > 0)) return; o.remove(); player.state = 'free'; giveTreat(an, i); }));
+}
 let cvDown = false; cv.addEventListener('pointerdown', () => { cvDown = true; });
 cv.addEventListener('pointerup', e => {   // toucher le singe : si Myah est près de lui, c'est comme appuyer sur Action
   const was = cvDown; cvDown = false; if (!was || document.getElementById('offer') || time < actBlock) return;
@@ -882,7 +895,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
     if (crabAction()) return true;
     let an = null, bd3 = 34; for (const a of MI.animals) { if (a.hidden) continue; const d = dist(a.x, a.y - a.h / 2, p.x, p.y - 12); if (d < bd3 && !(fishNow && d > 20)) { bd3 = d; an = a; } }
     if (an && an.id === 'singe' && handsFull()) an = null;   // mains occupées : l'action sert à cueillir, pas à parler à Jukii
-    if (an && an.id === 'chat' && treatTotal() > 0 && giveTreat(an)) return true;   // Sukah accepte les friandises
+    if (an && an.id === 'chat' && treatTotal() > 0 && !document.getElementById('offer')) { offerCat(an); return true; }   // Sukah : on choisit le paquet de friandises à donner   // Sukah accepte les friandises
     if (an && an.id === 'singe' && an.asleep) { say(ANIMAL_TXT.singeDort[Math.floor(Math.random() * 2)], 3); return true; }   // Jukii dort : on ne le réveille pas
     if (an && an.id === 'singe' && inv.banana > 0 && !document.getElementById('offer')) { offerMonkey(an); return true; }   // le singe accepte les bananes
     if (an && an.heart <= 0) { an.heart = 1.6; an.wait = Math.max(an.wait, 2); faceTo(an.x); mini.pet = (mini.pet || 0) + 1; blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); burst(an.x, an.y - an.h, 6, ['#ff8fc4', '#ffd0e6', '#fff'], false); const T = ANIMAL_TXT[an.id]; say(T[Math.floor(Math.random() * T.length)], 2.6); save(); return true; } }
@@ -1078,6 +1091,7 @@ function drawLegendSpr(g, o) {
     if (o.land) { const st = GKST[(n => n < 30 ? n : 58 - n)(Math.floor(t * 9) % 58)];
       if (o.first && st.complete && st.naturalWidth) { const hh = GK_H * .75 / s * st.naturalHeight / 560, hw = hh * st.naturalWidth / st.naturalHeight, fx = 0; g.drawImage(st, fx - .529 * hw, -.88 * hh, hw, hh); }
       else { const hh = GK_H / s * gp.naturalHeight / GKS[0].naturalHeight, hw = hh * gp.naturalWidth / gp.naturalHeight; g.drawImage(gp, -hw * .5, -hh, hw, hh); } }   // debout sur la terre ferme : plus petit, pattes au sol
+    else if (GKFL[0].naturalWidth) { const fl = GKFL[(n => n < 30 ? n : 58 - n)(Math.floor(t * 8) % 58)], hw0 = GK_LW / s, hh0 = hw0 * GKL[0].naturalHeight / GKL[0].naturalWidth, hw = hw0 * 1.12, hh = hw * fl.naturalHeight / fl.naturalWidth; if (fl.complete && fl.naturalWidth) g.drawImage(fl, -hw0 * .62, -hh0 * .86 + (hh0 - hh) + hh0 * .04, hw, hh); }   /* Gaïkin flotte sur le lac (GIF) */
     else { const hw0 = GK_LW / s, hw = hw0 * gp.naturalWidth / GKL[0].naturalWidth, hh = hw * gp.naturalHeight / gp.naturalWidth, hh0 = hw0 * GKL[0].naturalHeight / GKL[0].naturalWidth; g.drawImage(gp, -hw0 * .62, -hh0 * .86 + (hh0 - hh), hw, hh); } }
   else if (o.float1 && GKFL[0].naturalWidth) { const fl = GKFL[(n => n < 30 ? n : 58 - n)(Math.floor(t * 8) % 58)], hw = w * 1.95, hh = hw * fl.naturalHeight / fl.naturalWidth, hh0 = hw * 577 / 900; g.scale(-1, 1); if (fl.complete && fl.naturalWidth) g.drawImage(fl, -hw * .62, -hh0 * .86 + (hh0 - hh), hw, hh); }
   else if (hq && hq.complete && hq.naturalWidth) { const hw = flying ? w * 1.75 : w * 1.95, hh = hw * hq.naturalHeight / hq.naturalWidth; g.scale(-1, 1); g.drawImage(hq, flying ? -hw * .5 : -hw * .62, flying ? -hh * .55 : -hh * .86, hw, hh); }   // Gaïkin en haute qualité (regarde à droite)
@@ -1744,8 +1758,8 @@ function jarsExpire() {   // au bout de 3 jours, le bocal offert est rendu à My
 }
 const TREAT_NAME = ['Croquettes de Sukah', 'Petits poissons croquants', 'Kitty Bites'], treatTotal = () => (inv.treat0 || 0) + (inv.treat1 || 0) + (inv.treat2 || 0);
 const dayTreats = () => { const d = mini.dayNo || 0; return [d % 3, (d + 1) % 3]; }, dayVeg = () => { const d = mini.dayNo || 0, n = VEG.length; return [d % n, (d + 3) % n]; };   // 2 friandises et 2 légumes demandés, qui changent chaque jour de jeu
-function giveTreat(an) {
-  const t = [0, 1, 2].find(i => inv['treat' + i] > 0); if (t === undefined) return false;
+function giveTreat(an, ti) {
+  const t = ti != null ? ti : [0, 1, 2].find(i => inv['treat' + i] > 0); if (t === undefined || !(inv['treat' + t] > 0)) return false;
   inv['treat' + t]--; mini.fed = (mini.fed || 0) + 1; if (an.id === 'chat') catFeed(); an.heart = 3.4; an.wait = Math.max(an.wait, 4); faceTo(an.x); save(); renderHud();
   blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); try { sfx.star(); } catch (e) {}
   burst(an.x, an.y - an.h, 10, ['#ff8fc4', '#ffd0e6', '#fff'], false);
