@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=34';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=35';
   // images chargées seulement quand on s'en sert (sinon trop de mémoire sur iPhone : le jeu se fermait)
   const IM = {}, lazy = (k, n) => { let i = null; Object.defineProperty(IM, k, { configurable: true, enumerable: true, get() { if (!i) { i = new Image(); i.onload = () => { if (ov && ov.style.display === 'flex') render(); }; i.src = A + n + V; } return i; } }); };
   const load = n => n;   // (nom seulement : lazy() fait le reste)
@@ -158,12 +158,11 @@
 #btOpts .it.big{width:68px;height:68px;background-size:88%}#btOpts .tx{border:0;border-radius:12px;padding:7px 9px;background:#fff;color:#6b2f63;box-shadow:0 2px 0 #e0c2d8;font-size:13px}#btOpts .tx.on{background:#f8bbd9;font-weight:700}
 #btOW{display:flex;align-items:stretch}#btOW #btOpts{flex:1}#btSB{width:16px;margin:4px 6px 4px 0;border-radius:8px;background:#f1e4f7;position:relative;touch-action:none;display:none}#btSB i{position:absolute;left:2px;right:2px;border-radius:6px;background:#d98cc0;min-height:24px}
 #btPal{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:4px 8px}#btPal i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6b3cc}#btPal i.on{box-shadow:0 0 0 3px #d0407a}
-#btOpts .tx{font-size:24px;min-width:48px;min-height:46px;padding:4px 8px}#btOpts .tx img,#btTabs button img{height:34px;vertical-align:middle}#btTabs button{font-size:24px}#btBot button{font-size:26px;padding:6px 18px}#btBot button img{height:40px;vertical-align:middle}#btBot{display:flex;gap:6px;justify-content:center;padding:6px 8px 10px;flex-wrap:wrap}`;
+#btOpts .tx{font-size:24px;min-width:48px;min-height:46px;padding:4px 8px}#btOpts .tx img,#btTabs button img{height:34px;vertical-align:middle}#btTabs button{font-size:24px}#btBot button{font-size:26px;padding:6px 18px}#btTop button img{height:22px;width:22px;object-fit:contain;vertical-align:middle;display:block}#btTop button{min-width:38px;min-height:34px;display:flex;align-items:center;justify-content:center}#btBot{display:flex;gap:6px;justify-content:center;padding:6px 8px 10px;flex-wrap:wrap}`;
   function build() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-    ov = document.createElement('div'); ov.id = 'btOv'; ov.innerHTML = `<div id="btBox"><div id="btTop"><button id="btX">✕</button><b>💄 Salle de beauté</b><button id="btR" title="Tout effacer">↺</button></div>
-<canvas id="btCv" width="${W}" height="${H}"></canvas><div id="btTabs"></div><div id="btOW"><div id="btOpts"></div><div id="btSB"><i></i></div></div><div id="btPal"></div>
-<div id="btBot"><button id="btDl" aria-label="Télécharger">${IC('save')}</button><button id="btFr" aria-label="Encadrer">${IC('frame')}</button></div></div>`;
+    ov = document.createElement('div'); ov.id = 'btOv'; ov.innerHTML = `<div id="btBox"><div id="btTop"><button id="btX">✕</button><b>💄 Salle de beauté</b><button id="btDl" aria-label="Télécharger">${IC('save')}</button><button id="btFr" aria-label="Encadrer">${IC('frame')}</button><button id="btR" title="Tout effacer">↺</button></div>
+<canvas id="btCv" width="${W}" height="${H}"></canvas><div id="btTabs"></div><div id="btOW"><div id="btOpts"></div><div id="btSB"><i></i></div></div><div id="btPal"></div></div>`;
     document.body.appendChild(ov); main = ov.querySelector('#btCv'); ctx = main.getContext('2d');
     const T = [['hair', IC('hairbrush')], ['mk', IC('palette')], ['bij', IC('bijoux')], ['fb', IC('dress')], ['nail', IC('polish')]];
     const tabs = ov.querySelector('#btTabs'); T.forEach(([k, l]) => { const b = document.createElement('button'); b.innerHTML = l; b.dataset.t = k; b.onclick = () => { tab = k; ui(); }; tabs.appendChild(b); });
