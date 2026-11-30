@@ -38,14 +38,18 @@
   #ldScr .ldTxt{position:relative;margin-top:10px;font-weight:800;font-size:18px;color:#4b2a7a;text-shadow:0 0 6px #fff,0 0 3px #fff}
   .wdTabs button[data-part="glasses"]{display:none !important}
 #miniMenu button.go.mmI{font-size:40px !important;line-height:1.1 !important;padding:8px 0 !important;min-height:64px}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+</style><link rel="preload" as="image" href="assets/map.jpg" fetchpriority="high"><link rel="manifest" href="manifest.webmanifest"><script>/* démarrage plus rapide : les images du jeu (personnages, animations, mini-jeux) attendent que l'écran titre soit affiché */
+(function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!d||!d.set)return;var Q=[],go=false,re=/assets\/(npc3|spr\/|myah\/(ride|fly3|bp|gl_)|gaikin|beauty|tetris|rythme|wdico|cadres|neck\/|walk)/;
+Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)},set:function(v){if(go||!re.test(String(v)))d.set.call(this,v);else Q.push([this,v]);}});
+function rel(){if(go)return;go=true;Object.defineProperty(HTMLImageElement.prototype,'src',d);for(var i=0;i<Q.length;i++)d.set.call(Q[i][0],Q[i][1]);Q=null;}
+window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){setTimeout(rel,500)})});setTimeout(rel,4000);})();</script><link rel="apple-touch-icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head><body>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <!-- v764 -->
 <title>Swaalia – L'Île du Cygne</title>
 <link rel="icon" href="data:,">
@@ -1121,7 +1125,7 @@
           <div class="tiles"><button id="setSound" class="go alt wide tile"><span class="ti">🔊</span><span class="tl">Son</span></button></div>
         </div>
       </details>
-      <button id="setTips" class="go alt wide" style="margin:4px 0">💡 Astuces du jeu</button><button id="setOff" class="go alt wide" style="margin:4px 0">📥 Jouer hors ligne</button><div id="setVer" style="text-align:center;font-size:11px;opacity:.6;margin:2px 0">version 489</div>
+      <button id="setTips" class="go alt wide" style="margin:4px 0">💡 Astuces du jeu</button><button id="setOff" class="go alt wide" style="margin:4px 0">📥 Jouer hors ligne</button><div id="setVer" style="text-align:center;font-size:11px;opacity:.6;margin:2px 0">version 490</div>
       <details class="setGroup">
         <summary>✨ Affichage et confort</summary>
         <div class="setKid">
@@ -1197,8 +1201,8 @@
 <script src="mymask.js?v=8"></script>
 <script src="sprites.js?v=200"></script>
 <script src="art.js"></script>
-<script src="beauty.js?v=39"></script>
-<script src="game.js?v=489"></script>
+<script src="beauty.js?v=40"></script>
+<script src="game.js?v=490"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
