@@ -8412,7 +8412,7 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
     if (bk) {
       stop(e); const v = VEG[+bk.dataset.k]; if (!(inv[v.k] > 0)) return; inv[v.k]--; o.remove(); save(); renderHud(); sfx.star();
       burst(player.x, player.y - 30, 18, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '+ ❤', '#ff7eb6');
-      const vn = v.n.toLowerCase(), VG = [['Oh, des ' + vn + ' ! Merci beaucoup Myah, c\'est un beau cadeau ! 💛'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois ! 🌟'], ['Des ' + vn + ' tout frais ! Ça sent bon le potager. Merci Myah ! 🌱'], ['Quelle belle récolte ! Je vais en faire quelque chose de bon ce soir. 😊'], ['Merci Myah ! Tu as la main verte, ça se voit ! 🍀'], ['Pour moi ? Oh, c\'est trop gentil ! Je les garde précieusement. 💛'], ['Ils sont magnifiques ! Tu t\'occupes vraiment bien de ton potager. 🌻']], L = VG[Math.floor(Math.random() * VG.length)];
+      const vn = v.n.toLowerCase(), VG = [['Oh, des ' + vn + ' ! Merci beaucoup Myah, c\'est un beau cadeau !'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois !'], ['Des ' + vn + ' tout frais ! Ça sent bon le potager. Merci Myah !'], ['Quelle belle récolte ! Je vais en faire quelque chose de bon ce soir.'], ['Merci Myah ! Tu as la main verte, ça se voit !'], ['Pour moi ? Oh, c\'est trop gentil ! Je les garde précieusement.'], ['Ils sont magnifiques ! Tu t\'occupes vraiment bien de ton potager.']], L = VG[Math.floor(Math.random() * VG.length)];
       giveAnim({ [v.k]: 1 }, () => openDialog(who, L, () => { after && after(); }, portrait));
     }
   });
