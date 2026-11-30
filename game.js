@@ -3554,11 +3554,11 @@ const KOB_H = { okai: 56, bimba: 52, tobi: 41, maia: 52, tomba: 54, koki: 56, nu
 const KOB_GV = { okai: 'fsu', koki: 'fsu', kev: 'fsu', tobi: 'fsu', tomba: 'fsu', nuna: 'fsu', bimba: 'fsu', maia: 'fsu' }, KOB_GF = {};
 for (const k in KOB_GV) { KOB_GF[k] = {}; for (const v of KOB_GV[k]) KOB_GF[k][v] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_' + v + i + '.png?v=2' })); }
 const KOB_GFACE = { okai: 'r', koki: 'r', kev: 'r', tobi: 'l', tomba: 'r', nuna: 'r', bimba: 'r', maia: 'r' };   // sens du profil dans les GIF
-const KOB_ANI = {}, KOB_ANIS = {}, KOB_KOAG = {}, gif30 = (k, v) => Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_' + v + i + '.png?v=1' }));
+const KOB_ANI = {}, KOB_ANIS = {}, KOB_KOAG = {}, gif30 = (k, v) => Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_' + v + i + '.png?v=2' }));
 ['wallaby', 'kookaburra', 'quokka', 'echidne', 'phalanger', 'ornitho'].forEach(k => { KOB_ANI[k] = gif30(k, 'a'); });   // de face
 ['bandicoot', 'souris'].forEach(k => { KOB_ANIS[k] = gif30(k, 's'); });   // de profil (même sens que la planche)
 ['zuki', 'lumi', 'mini'].forEach(k => { KOB_KOAG[k] = gif30(k, 'k'); KOB_KOAG[k + '_s'] = gif30(k, 'n'); });   // guérie / enrhumée
-const KOB_SICK = {}; ['bandicoot', 'souris', 'phalanger', 'ornitho'].forEach(k => { KOB_SICK[k] = gif30(k, 'm'); });   // animaux malades (avant le soin)   // la famille koala guérie
+const KOB_SICK = {}; ['bandicoot', 'souris', 'phalanger', 'ornitho', 'wallaby', 'kookaburra', 'quokka', 'echidne'].forEach(k => { KOB_SICK[k] = gif30(k, 'm'); });   // animaux malades (avant le soin)   // la famille koala guérie
 const KOB_FACE = { okai: 'l', bimba: 'l', tobi: 'r', maia: 'l', tomba: 'l', koki: 'l', nuna: 'r', kev: 'r' };   // sens du profil sur la planche
 const KOB_TALK = {
   maia: { who: 'Docteur Tarah', first: ['Bonjour ! Tu es Myah, la petite fille de l\'île du Cygne ? Zyno nous avait prévenus !', 'Je suis le docteur Tarah. Les koalas de l\'île ont attrapé un gros rhume : ils éternuent, ils ont sommeil et n\'ont plus très faim.', 'Pas d\'inquiétude, on sait les soigner. Mais il nous manque des plantes pour préparer les remèdes.', 'Tu veux bien nous aider à les chercher ? Va voir Okaï, il connaît toutes les plantes de l\'île !'], again: ['Merci d\'être là, Myah. Avec ton aide, les koalas vont vite guérir !', 'Va voir Okaï, il t\'attend près du jardin.'] },
