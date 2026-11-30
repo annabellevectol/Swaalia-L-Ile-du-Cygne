@@ -4695,7 +4695,9 @@ function icTouch(q) {
   const N_LM = mk(420, 640, gx('lila'), 0, [[420, 640], [445, 660], [400, 630], [430, 680]]), N_RM = mk(372, 660, gx('romi'), 0, [[372, 660], [385, 640], [365, 685], [400, 650]]);
   const NJN = QUESTS.find(q => q.id === 'bleu'), N_NJ = mk(520, 650, NJN, 0, [[520, 650], [560, 690], [480, 620], [540, 600]]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
-  const KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => KS[[0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]] });   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
+  const KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) KSD.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sd' + i) }));
+  const pp = L => L[(n => n < L.length ? n : 2 * L.length - 2 - n)(Math.floor(time * 7) % (2 * L.length - 2))];   /* va-et-vient : boucle sans à-coup */
+  const N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => { const m = [0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]; return m === 0 && KSA.length ? pp(KSA) : m === 2 && KSD.length ? pp(KSD) : KS[m]; } });   /* Kito animé sur le canapé (GIF) */   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
   const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
   const KYK_K = carry(gx('kykah'), 'kykah_k'), MAN_K = carry(MAN, 'maman_k'), MH_GET = N_MH.get, KYK_GET = N_K.get;
   N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [346, 572];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
@@ -4721,6 +4723,7 @@ function icTouch(q) {
   Object.defineProperty(SC_MUS, 'npc', { configurable: true, get: () => nearestN(SC_MUS.npcs()) });
 }
 // la nuit, les habitants qui ont un lit dorment dedans : Miraaï et Kahn (grand lit) et Nijan (lit superposé) chez Myah, la famille Ukaï, Zyno dans sa cabine
+const KZZ = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/kito_zz' + i + '.png' }));
 const SLP_IMG = new Image(); SLP_IMG.src = 'assets/sleepers.png?v=62'; const SLP_M = {"maman": [0, 0, 260, 198], "kahn": [262, 0, 260, 184], "frere": [524, 0, 260, 188], "pecheur": [786, 0, 260, 189], "couple": [0, 200, 260, 152], "romi": [262, 200, 260, 206], "lila": [524, 200, 260, 184], "kito": [786, 200, 260, 248], "parents": [0, 450, 260, 153]};
 const sleepNow = () => isEve() && dayT > .72;
 {
@@ -4761,6 +4764,7 @@ const sleepNow = () => isEve() && dayT > .72;
   }
   window.drawSleepers = () => { if (!sleepNow() || !SLP_IMG.complete || !SLP_IMG.naturalWidth) return; let any = false;
     SL.forEach(([k, sc, x, y, w, a, fl, ok]) => { if (sc !== SC || !ok()) return; any = true; const m = SLP_M[k], h = w * m[3] / m[2], mk = MK[k];
+      if (k === 'kito') { const f = (n => n < 30 ? n : 58 - n)(Math.floor(time * 6) % 58), im = KZZ[f]; if (im.complete && im.naturalWidth) { const kh = w * .6, kw = kh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (!fl) ctx.scale(-1, 1); ctx.drawImage(im, -kw / 2, -kh / 2, kw, kh); ctx.restore(); return; } }   /* Kito dort (GIF) */
       if (QZ[k]) { const c = quilt(k + '_' + x + '_' + y, k, sc, x, y, w, h, a, m, fl); if (c) { const cl = CL[k] && CL[k][y < 150 ? 0 : 1]; ctx.save(); if (cl) { poly(cl); ctx.clip(); } ctx.drawImage(c, 0, 0); ctx.restore(); return; } }
       ctx.save(); if (mk) { poly(MAT[mk]); ctx.clip(); } ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (fl) ctx.scale(-1, 1); ctx.drawImage(SLP_IMG, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); ctx.restore(); });
     const fg = any && (SC === SC_HOME ? FG.home : SC === SC_UKAI ? FG.ukai : null); if (fg && SC.img.complete) fg.forEach(P => { ctx.save(); poly(P); ctx.clip(); ctx.drawImage(SC.img, 0, 0); ctx.restore(); }); };
