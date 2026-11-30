@@ -1,9 +1,9 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=14';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=15';
   const load = n => { const i = new Image(); i.src = A + n + V; return i; };
   const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
-  const N = { hair: 6, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
+  const N = { hair: 12, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
   for (const k in N) for (let i = 0; i < N[k]; i++) IM[k + i] = load(k + i + '.png');
   const WT = ['shampoo', 'shower', 'dryer', 'comb'];   /* ni pichet ni serviette */ WT.forEach(t => IM['ico_' + t] = load('ico_' + t + '.png'));
   const WTL = { shampoo: 'Shampoing', shower: 'Douchette', pitcher: 'Pichet', towel: 'Serviette', dryer: 'Sèche-cheveux', comb: 'Coiffer' };
@@ -125,7 +125,7 @@
     if (tab === 'mk') { if (zone === 'yeux') { if (first) { B.mk.yeux = erase ? null : { col, gl: false }; render(); } return; }
       const m = B.mk[zone] = B.mk[zone] || {}; if (!erase) { if (glit) m.gcol = col; else m.col = col; }   // ✨ actif : on pose des paillettes (sur la couleur ou seules)
       const layers = erase ? [paint[zone], gpaint[zone]] : [glit ? gpaint[zone] : paint[zone]];
-      for (const L of layers) { const g = L.getContext('2d'); g.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = zone === 'liner' ? 14 : 34;
+      for (const L of layers) { const g = L.getContext('2d'); g.globalCompositeOperation = erase ? 'destination-out' : 'source-over'; g.strokeStyle = g.fillStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = zone === 'liner' ? 32 : 34;   /* eye-liner : pinceau large (la forme reste guidée par la zone), plus facile au doigt */
       g.beginPath(); if (first || !lastP) { g.arc(p[0], p[1], g.lineWidth / 2, 0, 7); g.fill(); } else { g.moveTo(lastP[0], lastP[1]); g.lineTo(p[0], p[1]); g.stroke(); } }
       lastP = p; if (first) lastP = p; render(); return; }
     if (tab === 'bij' && first) { const hit = B.clips.findIndex(c => Math.hypot(c.x - p[0], c.y - p[1]) < 32 * c.s); if (hit >= 0) { B.clips.splice(hit, 1); } else if (B.clips.length < 8) B.clips.push({ i: clipSel, x: p[0], y: p[1], s: 1, col: null }); render(); return; }
