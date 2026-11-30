@@ -555,7 +555,7 @@ const MI = { flies: [], pebble: null, ripples: [], star: null, nextStar: 14, wis
 const isEve = () => { const t = dayAuto ? dayT : .1; return t >= .55 && t < .92; };   // le soir et la nuit : certains habitants rentrent, des bâtiments ferment
 const nightAmt = () => Math.max(0, Math.min(1, (dayState().tint[3] - .12) / .22));
 
-const MIM = {}; ['huitre','shell0','shell1','shell2','shell3','shell4','shell5','shell6','shell7','shell8','nuit_luciole','nuit_fleur','nuit_poisson','nuit_meduse','an_chat','an_tortue','an_crabe','crab0','chauve','chouette','crab1','crab2','crab3','crab4','an_singe','colib0','colib1','perroquet'].forEach(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png'; MIM[n] = i; });
+const MIM = {}; ['chat_w0','chat_w1','chat_w2','chat_w3','chat_w4','chat_w5','chat_w6','chat_w7','chat_e0','chat_e1','chat_e2','chat_e3','chat_e4','chat_e5','chat_e6','chat_e7','singe_w0','singe_w1','singe_w2','singe_w3','singe_w4','singe_w5','singe_w6','singe_w7','singe_e0','singe_e1','singe_e2','singe_e3','singe_e4','singe_e5','singe_z0','huitre','shell0','shell1','shell2','shell3','shell4','shell5','shell6','shell7','shell8','nuit_luciole','nuit_fleur','nuit_poisson','nuit_meduse','an_chat','an_tortue','an_crabe','crab0','chauve','chouette','crab1','crab2','crab3','crab4','an_singe','colib0','colib1','perroquet'].forEach(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png'; MIM[n] = i; });
 const mimOk = n => MIM[n] && MIM[n].complete && MIM[n].naturalWidth;
 MI.items = []; MI.animals = []; MI.itemT = 0;
 const SHELL_IDS = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'];
@@ -610,7 +610,7 @@ function miniWorldUpdate(dt, ns) {
   if (!MI.animals.length && started) miniAnimalsInit();
   for (const a of MI.animals) {
     a.heart = Math.max(0, a.heart - dt); a.wait -= dt;
-    if (a.id === 'chat' || a.id === 'singe' || a.id === 'tortue') { a.tx = a.x; a.ty = a.y; }   // le chat, le singe et la tortue restent à leur place
+    if (a.id === 'tortue' || ((a.id === 'singe' || a.id === 'chat') && (a.asleep || dist(a.tx, a.ty, a.hx, a.hy) > 34))) { a.tx = a.x; a.ty = a.y; }   /* Jukii fait de petites promenades autour de son arbre */   // le chat, le singe et la tortue restent à leur place
     if (a.id === 'crabe') {   // le crabe reste sur une zone de sable dégagée, et il n'est pas toujours là : il sort, se promène, puis se cache dans le sable
       let Z = CRAB_ZONE; const inZ = (x, y) => Math.hypot((x - Z[0]) / Z[2], (y - Z[1]) / Z[3]) < 1 && walkable(x, y) && !propBlocked(x, y);
       if (a.cyc === undefined) { a.cyc = 6 + Math.random() * 10; a.hidden = true; }
@@ -649,8 +649,35 @@ function drawCrab(a) {   // le crabe a plusieurs poses : marche, pinces levées 
   ctx.translate(a.x, a.y - bob - (a.flash && a.flash.p === 4 ? Math.sin(Math.min(1, (1.1 - a.flash.t) * 2) * Math.PI) * 6 : 0)); if ((k === 0 || k === 3) && a.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   if (a.catch) { const bw = 40, bx = a.x - bw / 2, by = a.y - h - 10; ctx.save(); ctx.fillStyle = 'rgba(40,30,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#7ddc6a'; ctx.fillRect(bx + bw * crZone()[0], by, bw * (crZone()[1] - crZone()[0]), 4); ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * u - 1.5, by - 2, 3.4, 8); ctx.restore(); }
 }
+function drawCat(a) {   // Sukah : marche, puis mange ses croquettes à l'arrêt
+  const mv = dist(a.x, a.y, a.tx, a.ty) > 1.5, E = [0, 0, 0, 1, 2, 3, 4, 5, 4, 5, 6, 7, 7, 7];
+  const k = mv ? 'chat_w' + (Math.floor(time * 9) % 8) : 'chat_e' + E[Math.floor((time + (a.hx || 0) * .01) * 2.6) % E.length];
+  if (!mimOk(k)) return false;
+  const im = MIM[k], h = k[5] === 'w' ? 13.7 : 15.9, w = h * im.naturalWidth / im.naturalHeight, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 3 : 0;
+  ctx.save(); ctx.globalAlpha = NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .3, 2.4, 0, 0, TAU); ctx.fill();
+  ctx.translate(a.x, a.y + 1 - bob); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+  if (a.heart > 0) { const u = 1 - a.heart / 1.6; ctx.save(); ctx.globalAlpha = 1 - u; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💕', a.x + Math.sin(u * 9) * 4, a.y - h - 4 - u * 18); ctx.restore(); }
+  return true;
+}
+const SINGE_H = { w: 15.7, e: 15.2, z: 7.2 };
+function drawMonkey(a) {   // Jukii : marche à quatre pattes, mange sa banane à l'arrêt, dort roulé en boule le soir
+  const mv = dist(a.x, a.y, a.tx, a.ty) > 1.5;
+  let k, flip = false;
+  if (a.asleep) k = 'singe_z0';
+  else if (mv) { k = 'singe_w' + (Math.floor(time * 9) % 8); flip = a.face > 0; }   // le GIF regarde à gauche
+  else { const E = [0, 0, 1, 2, 3, 2, 3, 4, 5, 5, 5, 5], t = Math.floor((time + (a.hx || 0) * .01) * 3.2) % E.length; k = 'singe_e' + E[t]; flip = a.face < 0; }
+  if (!mimOk(k)) return false;
+  const im = MIM[k], h = SINGE_H[k[6]], w = h * im.naturalWidth / im.naturalHeight, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 4.5 : 0;
+  ctx.save(); ctx.globalAlpha = NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * (a.asleep ? .42 : .34), 2.6, 0, 0, TAU); ctx.fill();
+  ctx.translate(a.x, a.y + 1 - bob); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+  if (a.asleep) { ctx.save(); ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(40,30,60,.7)'; ctx.lineWidth = 2; ctx.textAlign = 'center'; for (let j = 0; j < 3; j++) { const u = ((time * .5 + j / 3) % 1); ctx.globalAlpha = Math.sin(u * Math.PI); const zx = a.x - w * .3 + u * 7 + j * 2, zy = a.y - h - 3 - u * 14; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); } ctx.restore(); }
+  if (a.heart > 0) { const u = 1 - a.heart / 1.6; ctx.save(); ctx.globalAlpha = 1 - u; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💕', a.x + Math.sin(u * 9) * 4, a.y - h - 4 - u * 18); ctx.restore(); }
+  return true;
+}
 function drawAnimal(a) {
     if (a.id === 'crabe' && (!a.hidden || a.flash)) { drawCrab(a); return; }
+    if (a.id === 'singe' && !a.hidden && drawMonkey(a)) return;
+    if (a.id === 'chat' && !a.hidden && drawCat(a)) return;
     if (a.hidden || !mimOk(a.img)) return; const im = MIM[a.img], h = a.h, w = h * im.naturalWidth / im.naturalHeight, mv = dist(a.x, a.y, a.tx, a.ty) > 1.5, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 4.5 : mv ? Math.abs(Math.sin(time * 9)) * 1.6 : (a.id === 'chat' || a.id === 'singe') ? 0 : Math.sin(time * 2 + a.x) * .5;
     ctx.save(); ctx.globalAlpha = a.id === 'crabe' ? .7 : NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .38, 3, 0, 0, TAU); ctx.fill(); ctx.translate(a.x, a.y + (a.id === 'singe' ? 2.5 : 0) - bob); if (a.asleep) { ctx.translate(0, -h * .5); ctx.rotate(.55); ctx.translate(0, h * .5); }  ctx.scale(a.face > 0 ? (a.id === 'chat' || a.id === 'singe' ? 1 : -1) : (a.id === 'chat' || a.id === 'singe' ? -1 : 1), 1); if (a.id === 'tortue') { ctx.translate(0, -h / 2); ctx.rotate(a.rot || 0); ctx.translate(0, h / 2); } ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
     if (a.catch) { const bw = 40, bx = a.x - bw / 2, by = a.y - h - 12, u = a.catch.t / a.catch.T; ctx.save(); ctx.fillStyle = 'rgba(40,30,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#7ddc6a'; ctx.fillRect(bx + bw * crZone()[0], by, bw * (crZone()[1] - crZone()[0]), 4); ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * u - 1.5, by - 2, 3.4, 8); ctx.restore(); }
