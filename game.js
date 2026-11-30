@@ -2717,6 +2717,7 @@ function summon() {
   swanWait = null;
   player.mount = isWater(player.x, player.y) && !walkable(player.x, player.y) ? 'float' : 'fly';
   player.alt = player.mount === 'fly' ? 170 : 90; player.altT = player.mount === 'fly' ? 52 : 0;
+  if (player.mount === 'fly' && walkable(player.x, player.y) && RIDE2.take[0].naturalWidth) { player.alt = 0; player.altT = 0; player.takeT = time; }   /* décollage depuis le sol */
   sfx.mount(); burst(player.x, player.y - 40, 24, ['#fff', '#d9c2ff', '#fff3b0'], true); setAnim('idle');
   say('Cygne : ⤴ / X pour voler ou flotter, bouton Action pour descendre', 4);
 }
@@ -2751,6 +2752,7 @@ function gkPuffDraw() {   // petits nuages de Gaïkin (descente de Myah)
 }
 function swanWaitHere() {   // Myah descend ici, Gaïkin l'attend un peu à l'écart (hors de la porte)
   const p = player; if (!p.mount) return;
+  if (p.mount === 'fly' && p.alt > 3 && !p._landed && walkable(p.x, p.y)) { p.altT = 0; p.waitLand = true; return; }   /* il se pose d'abord (atterrissage) */
   const w = p.mount === 'fly' ? (walkable(p.x, p.y) ? [p.x, p.y] : nearestWalk(p.x, p.y, 40)) : nearestWalk(p.x, p.y, 70);
   if (!w) { sfx.no(); return say('Pose-toi sur la terre ferme pour que Gaïkin t\'attende', 3); }
   const doors = HOUSES.map(h => h.door).filter(Boolean); let best = null, bs = -1e9;
@@ -6747,6 +6749,7 @@ function update(dt) {
     if (phase === 'returned' && !endingSeen && storyOn() && p.state === 'free' && !dlg.open && !cine && !document.getElementById('stOv')) { rideT += dt; if (rideT > 28) { rideT = 0; startEnding(); } }
     if (moving) tryMove(p.mount === 'fly' ? (run ? 220 : 155) : (run ? 66 : 47));
     p.alt += (p.altT - p.alt) * Math.min(1, dt * 5); if (Math.abs(p.altT - p.alt) < .6) p.alt = p.altT;
+    if (p.waitLand && p.alt < 3) { p.waitLand = false; p._landed = true; swanWaitHere(); p._landed = false; }
     if (p.dismounting && p.alt < 3) { p.dismounting = false; { const sp = swanSpot(); GK_PUFF.push({ x: p.x, y: p.y, t: time }, { x: sp[0], y: sp[1], t: time }); } p.mount = null; p.alt = 0; sfx.hop(); setAnim('idle'); }
     p.fr = (p.fr + dt * 10) % 18;
   } else if (p.state === 'free') {
@@ -7529,9 +7532,22 @@ function marker(x, y, sym, col) {
 }
 const RIDE_IMG = new Image(); RIDE_IMG.src = 'assets/myah/swanride.png?v=2';
 const RIDE = {"fd": [0, 0, 394, 243], "fu": [398, 0, 332, 242], "fs": [734, 0, 299, 252], "wd": [1037, 0, 202, 228], "wr": [1243, 0, 317, 233], "wl": [1564, 0, 324, 238]}, RIDE_S = .27 / 1.25;   // planche « Myah sur Gaïkin » (fd/fu/fs : en vol, de face/de dos/de côté ; wd/wr/wl : sur l'eau)
+const RIDE2 = {}; ['fu', 'fs', 'land', 'take'].forEach(k => { RIDE2[k] = Array.from({ length: 30 }, (_, i) => { const im = Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '.png' }); FLYM[im.src] = { ov: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_shoe.png' }) }; return im; }); });   /* Myah sur Gaïkin (GIF) : vol de dos / de profil, décollage, atterrissage ; la tenue choisie est recolorée */
+const RIDE2_S = .22;
+function drawRide2(x, y, im, ground, flip, alt) {
+  if (!im || !im.complete || !im.naturalWidth) return false;
+  const w = im.naturalWidth * RIDE2_S, h = im.naturalHeight * RIDE2_S;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,' + (.26 * Math.max(.25, 1 - alt / 220)) + ')'; ctx.beginPath(); ctx.ellipse(x, y + 3, w * .22, w * .055, 0, 0, TAU); ctx.fill();
+  ctx.translate(x, y - alt); if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(flyTint(im), -w / 2, ground ? -h * .96 : -h * .62 + Math.sin(time * 8.5) * 2, w, h); ctx.restore(); return true;
+}
 function drawRide(x, y, mode, alt) {
+  const p = player, fc = player.face, pp = L => L[(n => n < 30 ? n : 58 - n)(Math.floor(time * 10) % 58)];
+  if (mode === 'fly' && p.takeT != null) { const f = Math.floor((time - p.takeT) * 10); if (f >= 30) { p.takeT = null; p.altT = 52; } else if (drawRide2(x, y, RIDE2.take[f], true, fc < 0, 0)) return true; }
+  if (mode === 'fly' && (p.dismounting || p.waitLand) && alt < 45) { const f = Math.min(29, Math.floor((1 - alt / 45) * 29)); if (drawRide2(x, y, RIDE2.land[f], alt < 3, fc < 0, alt < 3 ? 0 : alt * .5)) return true; }
+  if (mode === 'fly' && player.dir4 !== 'down') { const up = player.dir4 === 'up'; if (drawRide2(x, y, pp(RIDE2[up ? 'fu' : 'fs']), false, up ? false : fc < 0, alt)) return true; }
   if (!RIDE_IMG.complete || !RIDE_IMG.naturalWidth) return false;
-  const d4 = player.dir4, fc = player.face; let k, flip = false;
+  const d4 = player.dir4; let k, flip = false;
   if (mode === 'fly') { k = d4 === 'down' ? 'fd' : d4 === 'up' ? 'fu' : 'fs'; flip = k === 'fs' && fc < 0; } else k = d4 === 'down' ? 'wd' : (fc < 0 ? 'wl' : 'wr');
   const r = RIDE[k], w = r[2] * RIDE_S, h = r[3] * RIDE_S, fl = mode === 'fly';
   ctx.save();
