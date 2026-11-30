@@ -64,6 +64,7 @@ const cell = (m, x, y) => { const cx = Math.floor(x / C), cy = Math.floor(y / C)
 const HOUSE_BLK = [[[288, 168], [378, 168], [378, 234], [352, 244], [288, 243]]];   // la maison au toit de chaume près du ponton : on ne la traverse plus
 const inPolyW = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
 for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) if (HOUSE_BLK.some(P => inPolyW(P, cx * C + C / 2, cy * C + C / 2))) WALK[cy * GW + cx] = 0;
+for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const x = cx * C + C / 2, y = cy * C + C / 2; if (x > 425 && x < 470 && y > 288 && y < 312) WALK[cy * GW + cx] = 1; }   // le chemin au pied du pont en arc : on y passe sans accrocher
 const walkable = (x, y) => cell(WALK, x, y) === 1;
 const isWater = (x, y) => cell(SEA, x, y) === 1 || cell(POND, x, y) === 1;
 function snapMask(m, x, y, R = 60) {
@@ -328,11 +329,11 @@ const CHAT = {
   romi: [
     ['Cette musique, c\'est mon petit secret. Je te la prêterai peut-être.'],
     ['Je dois surveiller Lila et Kito... enfin, un peu de loin.'],
-    ['Ma planche, c\'est comme les ailes : ça donne l\'impression de voler.'],
+    ['La musique, c\'est comme les ailes : quand j\'ai mon casque, j\'ai l\'impression de voler.'],
     ['Le soir, quand on rentre tous ensemble à la maison, c\'est mon moment préféré. Mais chut, ne le répète pas.'],
     ['Les crabes courent plus vite que moi. Mais je m\'entraîne !'],
     ['Je connais les meilleurs coins de pêche. Le ponton, le matin, c\'est superbe.'],
-    ['Papa dit que je réparerai des bateaux comme lui. Moi, je préfère les rouler sur une planche.'],
+    ['Papa dit que je réparerai des bateaux comme lui. Moi, je préfère enregistrer le bruit des vagues contre leur coque.'],
     ['Si tu aimes les défis, reviens me voir un peu plus tard.'],
   ],
   kykah: [
@@ -364,7 +365,7 @@ const CHAT_END = {
   poggi: [['Les cocotiers donnent des noix plus grosses que jamais ! C\'est l\'eau du lac, j\'en suis sûr. 🥥'], ['Quelle fête sur la plage, hein ? J\'ai encore mal aux pieds d\'avoir tant dansé ! 💃']],
   kito: [['Gaaa ! Cy-gne ! 🦢'], ['Mymy ! Mymy ! 💛']],
   lila: [['Avec ma loupe, je regarde les petits poissons dans l\'eau claire. On voit même leurs écailles ! 🔍'], ['Tu m\'apprendras à voler sur Gaïkin, dis ? Juste un tout petit tour ?']],
-  romi: [['Franchement, Myah… ce que tu as fait, c\'est trop stylé. 😎'], ['Avec l\'eau claire, je peux enfin skater jusqu\'au ponton sans glisser dans la boue !']],
+  romi: [['Franchement, Myah… ce que tu as fait, c\'est trop stylé. 😎'], ['Avec l\'eau claire, le bruit de la rivière est revenu… je l\'ai enregistré pour ma prochaine musique ! 🎧']],
   kykah: [['Les plus beaux coquillages reviennent sur la plage depuis que l\'eau est propre ! 🐚'], ['J\'ai fait un collier en souvenir de la fête. Il brille comme les plumes de Gaïkin !']],
   gardien: [['J\'ai noté dans mon carnet : 14 espèces d\'oiseaux sont revenues au bord du lac cette saison. 📒'], ['Je vois Gaïkin voler tous les soirs dans ma longue-vue. Quel spectacle ! 🔭'], ['Les oiseaux chantent de nouveau au-dessus du lac. Mon carnet n\'a plus assez de pages ! 🐦']],
 };
@@ -554,13 +555,14 @@ const MI = { flies: [], pebble: null, ripples: [], star: null, nextStar: 14, wis
 const isEve = () => { const t = dayAuto ? dayT : .1; return t >= .55 && t < .92; };   // le soir et la nuit : certains habitants rentrent, des bâtiments ferment
 const nightAmt = () => Math.max(0, Math.min(1, (dayState().tint[3] - .12) / .22));
 
-const MIM = {}; ['huitre','shell0','shell1','shell2','shell3','shell4','shell5','shell6','shell7','shell8','nuit_luciole','nuit_fleur','nuit_poisson','nuit_meduse','an_chat','an_tortue','an_crabe','crab0','chauve','chouette','crab1','crab2','crab3','crab4','an_singe','colib0','colib1','perroquet'].forEach(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png'; MIM[n] = i; });
+const MIM = {}; ['chat_w0','chat_w1','chat_w2','chat_w3','chat_w4','chat_w5','chat_w6','chat_w7','chat_e0','chat_e1','chat_e2','chat_e3','chat_e4','chat_e5','chat_e6','chat_e7','singe_w0','singe_w1','singe_w2','singe_w3','singe_w4','singe_w5','singe_w6','singe_w7','singe_e0','singe_e1','singe_e2','singe_e3','singe_e4','singe_e5','singe_z0','huitre','shell0','shell1','shell2','shell3','shell4','shell5','shell6','shell7','shell8','nuit_luciole','nuit_fleur','nuit_poisson','nuit_meduse','an_chat','an_tortue','an_crabe','crab0','chauve','chouette','crab1','crab2','crab3','crab4','an_singe','colib0','colib1','perroquet'].forEach(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png'; MIM[n] = i; });
 const mimOk = n => MIM[n] && MIM[n].complete && MIM[n].naturalWidth;
 MI.items = []; MI.animals = []; MI.itemT = 0;
 const SHELL_IDS = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'];
 function beachSpot() {
   for (let k = 0; k < 120; k++) {
     const x = 40 + Math.random() * (W - 80), y = 40 + Math.random() * (H - 80); if (!walkable(x, y)) continue;
+    if ([[0, 0], [18, 0], [-18, 0], [0, 18], [0, -18]].some(d => onStairs(x + d[0], y + d[1]))) continue;   // jamais sur une échelle ou un escalier
     if ([[26, 0], [-26, 0], [0, 20], [0, -20]].some(d => cell(SEA, x + d[0], y + d[1]) === 1)) return [x, y];
   } return null;
 }
@@ -608,7 +610,7 @@ function miniWorldUpdate(dt, ns) {
   if (!MI.animals.length && started) miniAnimalsInit();
   for (const a of MI.animals) {
     a.heart = Math.max(0, a.heart - dt); a.wait -= dt;
-    if (a.id === 'chat' || a.id === 'singe' || a.id === 'tortue') { a.tx = a.x; a.ty = a.y; }   // le chat, le singe et la tortue restent à leur place
+    if (a.id === 'tortue' || ((a.id === 'singe' || a.id === 'chat') && (a.asleep || dist(a.tx, a.ty, a.hx, a.hy) > 34))) { a.tx = a.x; a.ty = a.y; }   /* Jukii fait de petites promenades autour de son arbre */   // le chat, le singe et la tortue restent à leur place
     if (a.id === 'crabe') {   // le crabe reste sur une zone de sable dégagée, et il n'est pas toujours là : il sort, se promène, puis se cache dans le sable
       let Z = CRAB_ZONE; const inZ = (x, y) => Math.hypot((x - Z[0]) / Z[2], (y - Z[1]) / Z[3]) < 1 && walkable(x, y) && !propBlocked(x, y);
       if (a.cyc === undefined) { a.cyc = 6 + Math.random() * 10; a.hidden = true; }
@@ -627,7 +629,7 @@ function miniWorldUpdate(dt, ns) {
     if (a.id === 'singe') {   // Jukii dort le soir devant le poste de soin, et retourne dans sa jungle le matin
       const wantSleep = a.asleep ? ns > .3 : ns > .55;
       if (a.dayX === undefined) { a.dayX = a.hx; a.dayY = a.hy; }
-      if (wantSleep !== !!a.asleep) { a.asleep = wantSleep; const q = wantSleep ? (walkable(364, 252) ? [364, 252] : nearestWalk(364, 252)) : [a.dayX, a.dayY]; if (q) { a.x = a.tx = q[0]; a.y = a.ty = q[1]; a.hx = q[0]; a.hy = q[1]; a.face = wantSleep ? -1 : 1; } }
+      if (wantSleep !== !!a.asleep) { a.asleep = wantSleep; const q = wantSleep ? (walkable(324, 251) ? [324, 251] : nearestWalk(324, 251)) : [a.dayX, a.dayY]; if (q) { a.x = a.tx = q[0]; a.y = a.ty = q[1]; a.hx = q[0]; a.hy = q[1]; a.face = wantSleep ? -1 : 1; } }
       if (a.asleep) { a.tx = a.x; a.ty = a.y; a.react = 0; a.was = true; }
     }
     if (a.id === 'singe' && !a.asleep) {   // le singe s'anime quand Myah passe devant lui
@@ -647,8 +649,38 @@ function drawCrab(a) {   // le crabe a plusieurs poses : marche, pinces levées 
   ctx.translate(a.x, a.y - bob - (a.flash && a.flash.p === 4 ? Math.sin(Math.min(1, (1.1 - a.flash.t) * 2) * Math.PI) * 6 : 0)); if ((k === 0 || k === 3) && a.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   if (a.catch) { const bw = 40, bx = a.x - bw / 2, by = a.y - h - 10; ctx.save(); ctx.fillStyle = 'rgba(40,30,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#7ddc6a'; ctx.fillRect(bx + bw * crZone()[0], by, bw * (crZone()[1] - crZone()[0]), 4); ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * u - 1.5, by - 2, 3.4, 8); ctx.restore(); }
 }
+function catFeed() { const c = MI.animals.find(a => a.id === 'chat'); if (c) { c.eatT = time + 5.4; c.tx = c.x; c.ty = c.y; } }   /* à brancher : quand Myah donne des croquettes à Sukah */
+function drawCat(a) {   // Sukah : marche, puis mange ses croquettes à l'arrêt
+  const mv = dist(a.x, a.y, a.tx, a.ty) > 1.5, E = [0, 0, 0, 1, 2, 3, 4, 5, 4, 5, 6, 7, 7, 7];
+  if (!mv && !(a.eatT > time)) return false;   /* à l'arrêt : l'image assise habituelle ; les croquettes seulement quand Myah lui en donne (catFeed) */
+  const k = mv ? 'chat_w' + (Math.floor(time * 9) % 8) : 'chat_e' + E[Math.min(E.length - 1, Math.floor((time - a.eatT + 5.4) * 2.6))];
+  if (!mimOk(k)) return false;
+  const im = MIM[k], h = k[5] === 'w' ? 13.7 : 15.9, w = h * im.naturalWidth / im.naturalHeight, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 3 : 0;
+  ctx.save(); ctx.globalAlpha = NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .3, 2.4, 0, 0, TAU); ctx.fill();
+  ctx.translate(a.x, a.y + 1 - bob); if (a.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+  if (a.heart > 0) { const u = 1 - a.heart / 1.6; ctx.save(); ctx.globalAlpha = 1 - u; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💕', a.x + Math.sin(u * 9) * 4, a.y - h - 4 - u * 18); ctx.restore(); }
+  return true;
+}
+const SINGE_H = { w: 15.7, e: 15.2, z: 7.2 };
+function drawMonkey(a) {   // Jukii : marche à quatre pattes, mange sa banane à l'arrêt, dort roulé en boule le soir
+  const mv = dist(a.x, a.y, a.tx, a.ty) > 1.5;
+  let k, flip = false;
+  if (a.asleep) k = 'singe_z0';
+  else if (mv) { k = 'singe_w' + (Math.floor(time * 9) % 8); flip = a.face > 0; }   // le GIF regarde à gauche
+  else if (a.eatT > time) { const E = [0, 1, 2, 3, 2, 3, 4, 5, 5, 5, 5, 5, 5, 5], t = Math.min(E.length - 1, Math.floor((time - a.eatT + 4.4) * 3.2)); k = 'singe_e' + E[t]; flip = a.face < 0; }   /* il mange la banane que Myah lui offre */
+  else return false;   /* sinon : son image assise habituelle */
+  if (!mimOk(k)) return false;
+  const im = MIM[k], h = SINGE_H[k[6]], w = h * im.naturalWidth / im.naturalHeight, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 4.5 : 0;
+  ctx.save(); ctx.globalAlpha = NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * (a.asleep ? .42 : .34), 2.6, 0, 0, TAU); ctx.fill();
+  ctx.translate(a.x, a.y + 1 - bob); if (flip) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
+  if (a.asleep) { ctx.save(); ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(40,30,60,.7)'; ctx.lineWidth = 2; ctx.textAlign = 'center'; for (let j = 0; j < 3; j++) { const u = ((time * .5 + j / 3) % 1); ctx.globalAlpha = Math.sin(u * Math.PI); const zx = a.x - w * .3 + u * 7 + j * 2, zy = a.y - h - 3 - u * 14; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); } ctx.restore(); }
+  if (a.heart > 0) { const u = 1 - a.heart / 1.6; ctx.save(); ctx.globalAlpha = 1 - u; ctx.font = '12px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('💕', a.x + Math.sin(u * 9) * 4, a.y - h - 4 - u * 18); ctx.restore(); }
+  return true;
+}
 function drawAnimal(a) {
     if (a.id === 'crabe' && (!a.hidden || a.flash)) { drawCrab(a); return; }
+    if (a.id === 'singe' && !a.hidden && drawMonkey(a)) return;
+    if (a.id === 'chat' && !a.hidden && drawCat(a)) return;
     if (a.hidden || !mimOk(a.img)) return; const im = MIM[a.img], h = a.h, w = h * im.naturalWidth / im.naturalHeight, mv = dist(a.x, a.y, a.tx, a.ty) > 1.5, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 4.5 : mv ? Math.abs(Math.sin(time * 9)) * 1.6 : (a.id === 'chat' || a.id === 'singe') ? 0 : Math.sin(time * 2 + a.x) * .5;
     ctx.save(); ctx.globalAlpha = a.id === 'crabe' ? .7 : NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .38, 3, 0, 0, TAU); ctx.fill(); ctx.translate(a.x, a.y + (a.id === 'singe' ? 2.5 : 0) - bob); if (a.asleep) { ctx.translate(0, -h * .5); ctx.rotate(.55); ctx.translate(0, h * .5); }  ctx.scale(a.face > 0 ? (a.id === 'chat' || a.id === 'singe' ? 1 : -1) : (a.id === 'chat' || a.id === 'singe' ? -1 : 1), 1); if (a.id === 'tortue') { ctx.translate(0, -h / 2); ctx.rotate(a.rot || 0); ctx.translate(0, h / 2); } ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
     if (a.catch) { const bw = 40, bx = a.x - bw / 2, by = a.y - h - 12, u = a.catch.t / a.catch.T; ctx.save(); ctx.fillStyle = 'rgba(40,30,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#7ddc6a'; ctx.fillRect(bx + bw * crZone()[0], by, bw * (crZone()[1] - crZone()[0]), 4); ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * u - 1.5, by - 2, 3.4, 8); ctx.restore(); }
@@ -822,7 +854,7 @@ function offerMonkey(an) {
   o.querySelector('#offYes').addEventListener('pointerdown', e => {
     stop(e); if (!(inv.banana > 0)) return; inv.banana--; o.remove(); save(); renderHud(); sfx.star();
     ((n, f) => f())({ banana: 1 }, () => {   // le petit singe : pas d'image de remise, il mange tout de suite
-      an.react = 3; an.heart = 2.4; an.wait = Math.max(an.wait, 3); an.face = player.x > an.x ? 1 : -1; mini.pet = (mini.pet || 0) + 1;
+      an.react = 0; an.eatT = time + 4.4; an.tx = an.x; an.ty = an.y; an.heart = 2.4; an.wait = Math.max(an.wait, 3); an.face = player.x > an.x ? 1 : -1; mini.pet = (mini.pet || 0) + 1;
       burst(an.x, an.y - an.h, 18, ['#ff8fc4', '#ffd0e6', '#fff', '#ffe27a'], true); floatText(an.x, an.y - an.h - 14, '+ ❤', '#ff7eb6');
       blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); blip(an.snd[0] * 1.5, .14, 'triangle', .06, .22);
       say('Jukii raffole des bananes ! Hou hou hou ! 🐒', 3.4); player.state = 'free';
@@ -867,7 +899,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=31'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
+Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=39'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
@@ -882,7 +914,7 @@ function npcPortrait(sp) {
   return (sp.portrait = c.toDataURL());
 }
 function matchSkin(c, key) {   // même teinte de peau que Myah (137,100,66) pour les habitants ; le petit frère garde sa couleur d'origine
-  if (key === 'frere') return;
+  if (/^frere/.test(key)) return;
   try {
     const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), a = d.data, T = [137, 100, 66], isSk = i => { const r = a[i], gg = a[i + 1], b = a[i + 2], mx = Math.max(r, gg, b), s = (mx - Math.min(r, gg, b)) / (mx + 1e-9); return a[i + 3] > 200 && r > gg && gg > b && s > .3 && s < .8 && mx > 80 && mx < 210 && gg - b > 10 && r - gg < 70; };
     for (let i = 3; i < a.length; i += 4) if (a[i] > 24 && a[i] < 255) a[i] = Math.min(255, a[i] * 1.55 + 14);   // moins de transparence (ailes, bords)
@@ -911,7 +943,7 @@ function npcBake(sp, nk = NK, slot = 'baked') {
   const m = sp.m; let w = m.w, h = m.h, src = im;
   const tw = Math.min(m.w, Math.ceil(m.w * sp.sc * nk)), th = Math.min(m.h, Math.ceil(m.h * sp.sc * nk));
   while (w / 2 > tw) { w = Math.round(w / 2); h = Math.round(h / 2); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); src = c; }
-  const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = sp.key === 'kito' ? 'contrast(1.14) saturate(1.22)' : 'contrast(1.06)'; g.drawImage(src, 0, 0, tw, th); g.filter = 'none'; matchSkin(c, sp.key); solidWings(c); opaqueAll(c);
+  const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = /^kito/.test(sp.key) ? 'contrast(1.14) saturate(1.22)' : 'contrast(1.06)'; g.drawImage(src, 0, 0, tw, th); g.filter = 'none'; matchSkin(c, sp.key); solidWings(c); opaqueAll(c);
   return (sp[slot] = c);
 }
 const PARROT = new Image(); PARROT.src = 'assets/npc3/perroquet_kito.png?v=32';
@@ -919,13 +951,13 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   if (!PARROT.complete || !PARROT.naturalWidth) return; k = k || 1; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); ctx.restore(); const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight, hop = Math.max(0, Math.sin(time * 3.1)) * 1.6;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x + 13 * k, y, 4 * k, 1.4 * k, 0, 0, TAU); ctx.fill(); ctx.drawImage(PARROT, x + 13 * k - w / 2, y - h - hop * k, w, h); ctx.restore();
 }
-const NPC_SX = {};   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = {}, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, kykah_r: 1.12, kykah_l: 1.12, kykah_u: 1.12, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
-  const fr = sp.key === 'frere';   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
+  const fr = /^frere/.test(sp.key);   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
   ctx.save(); ctx.translate(x, y - (sp.bob || 0)); ctx.scale(flip ? -1 : 1, 1); ctx.globalAlpha = 1;
-  const sx = NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
+  const sx = NPC_SXW[sp.key.replace(/\d+$/, '')] || NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
   ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .7; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .6; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
   if (/^kito/.test(sp.key)) drawKitoParrot(x, y, (m.feet - m.head) * s / 17);   // le perroquet de Kito, dehors comme dans les maisons renforcées (3 passes)
 }
@@ -945,7 +977,7 @@ const EXTRAS = [
   { key: 'kahn', who: 'Kahn, ton papa, le poissonnier', spot: 'sud', dx: 142, dy: -23, flip: false, chal: true, still: true, via: [[219, 341], [210, 298], [170, 278], [130, 245]], lines: ['Ma puce ! Te voilà ! Aujourd\'hui, on a du travail avec Zyno : les filets se remplissent vite sur la plage.', 'Tu veux bien m\'aider à pêcher ? Je te réserve un trésor rare !'] },
   { key: 'kito', who: 'Kito, le bébé de la marchande', spot: 'bas', dx: -26, dy: 6, flip: false, kid: true, follow: 'kykah', lines: ['Gouuu ! Ba-ba !', 'Kito agite son petit perroquet rouge. Il ne quitte jamais sa maman.'] },
   { key: 'lila', who: 'Lila, la fille de Kykah et de Poggi', spot: 'bas', dx: KID_BEACH.lila[0], dy: KID_BEACH.lila[1], flip: false, kid: true, lines: ['Salut Myah ! Moi, c\'est Lila. Maman vend des coquillages et papa récolte les fruits et les légumes de l\'île.', 'Avec ma loupe et mon carnet, je cherche des indices partout sur l\'île. Même mon perroquet m\'aide !'] },
-  { key: 'romi', who: 'Romi, le grand frère', spot: 'bas', dx: KID_BEACH.romi[0], dy: KID_BEACH.romi[1], flip: false, kid: true, lines: ['Salut Myah. Moi, c\'est Romi, le grand frère de Lila et de Kito.', 'Je glisse partout avec ma planche. Maman dit que j\'écoute trop de musique, mais j\'entends quand même tout.'] },
+  { key: 'romi', who: 'Romi, le grand frère', spot: 'bas', dx: KID_BEACH.romi[0], dy: KID_BEACH.romi[1], flip: false, kid: true, lines: ['Salut Myah. Moi, c\'est Romi, le grand frère de Lila et de Kito.', 'Moi, je ne quitte jamais mon casque : je compose mes propres musiques. Maman dit que j\'écoute trop fort, mais j\'entends quand même tout.'] },
 ].map(e => { const st = D.stands[e.spot]; e.sprite = npcSprite(e.key); e.x = st[0] + e.dx; e.y = st[1] + e.dy; Object.defineProperty(e, 'portrait', { get() { return npcPortrait(e.sprite); } }); return e; });
 const YUR = { key: 'gardien', who: 'Yurii, l\'ornithologue', lines: ['Bonjour Myah ! Je suis Yurii, l\'ornithologue : je suis les oiseaux de l\'île depuis l\'observatoire. 🦜', 'Depuis que Gaïkin est parti, je cherche son ombre dans le ciel chaque soir. Prends la longue-vue : tu verras peut-être quelque chose ! 🔭'] };
 YUR.sprite = npcSprite('gardien'); Object.defineProperty(YUR, 'portrait', { get() { return npcPortrait(YUR.sprite); } });
@@ -1698,7 +1730,7 @@ const TREAT_NAME = ['Croquettes de Sukah', 'Petits poissons croquants', 'Kitty B
 const dayTreats = () => { const d = mini.dayNo || 0; return [d % 3, (d + 1) % 3]; }, dayVeg = () => { const d = mini.dayNo || 0, n = VEG.length; return [d % n, (d + 3) % n]; };   // 2 friandises et 2 légumes demandés, qui changent chaque jour de jeu
 function giveTreat(an) {
   const t = [0, 1, 2].find(i => inv['treat' + i] > 0); if (t === undefined) return false;
-  inv['treat' + t]--; mini.fed = (mini.fed || 0) + 1; an.heart = 3.4; an.wait = Math.max(an.wait, 4); faceTo(an.x); save(); renderHud();
+  inv['treat' + t]--; mini.fed = (mini.fed || 0) + 1; if (an.id === 'chat') catFeed(); an.heart = 3.4; an.wait = Math.max(an.wait, 4); faceTo(an.x); save(); renderHud();
   blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); try { sfx.star(); } catch (e) {}
   burst(an.x, an.y - an.h, 10, ['#ff8fc4', '#ffd0e6', '#fff'], false);
   for (let i = 0; i < 5; i++) setTimeout(() => floatText(an.x + (i - 2) * 7, an.y - an.h - 8 - (i % 2) * 7, '❤', '#ff5c9a'), i * 230);
@@ -2029,7 +2061,7 @@ function doAction() {
   }
   if (tool === 'basket') {
     const b = nearestItem(bananas, player.x, player.y, R_PICK), f = nearestItem(flowers, player.x, player.y, R_PICK);
-    const t = (b && f) ? (dist(b.x, b.y, player.x, player.y) < dist(f.x, f.y, player.x, player.y) ? b : f) : (b || f);
+    const t = b || f;   // près d'un arbre : on cueille toujours le fruit, pas la fleur à côté
     if (t) { faceTo(t.x); act.kind = 'pick'; act.target = t; act.done = false; player.state = 'act'; setAnim('basket'); return; }
     if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons 🦋, il faut le filet [filet] (touche 2)', 'net');
     if (waterNear()) return hint('Pour pêcher 🐟, il faut la canne [canne] (touche 3)', 'fish');
@@ -2786,7 +2818,7 @@ let dpr = 1;
 
 /* ----- les PNJ se promènent tranquillement près de chez eux ----- */
 const ALLNPC = () => QUESTS.concat(EXTRAS);
-ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
+ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = npcWalkSet(kk); if (NP[kk + '_c_d0']) n.sprWC = npcWalkSet(kk + '_c'); if (NP[kk + '_su_r0']) { n.sprSU = npcWalkSet(kk + '_su'); n.sprSD = npcWalkSet(kk + '_sd'); } n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
 const KID_PAT = { lila: ['beach', 'museum', 'beach', 'ukai', 'museum', 'beach'], romi: ['museum', 'beach', 'ukai', 'beach', 'beach', 'museum'] };   // où sont Lila et Romi aux 6 moments de la journée (le soir : à la maison avec les parents)
 const kidLoc = k => { if (isEve()) return 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
 /* ----- défis de Lila et de Romi : un objet rare à gagner, en 3 minutes (sans chrono en mode calme) ----- */
@@ -2872,10 +2904,15 @@ function syncKids() {   // Lila et Romi vont de la plage au musée ou à la mais
   }
 }
 function npcPathOk(x0, y0, x1, y1) { const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 4); for (let i = 1; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (!walkable(x, y)) return false; } return true; }
+function npcWalkSet(kk) { const W = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) W[d] = fs; } return W; }   /* marche animée (images des GIF) */
 function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand il marche
+  const WS = n.carry && n.sprWC ? n.sprWC : n.sprW;
+  if (n.moving && n.sprSU && !IN.on && onStairs(n.x, n.y)) { const dx = n.tx - n.x, dy = n.ty - n.y, fs = (dy < 0 ? n.sprSU : n.sprSD)[dx < 0 ? 'l' : 'r']; if (fs) { const f = fs[Math.floor(n.walkPh / TAU * fs.length) % fs.length]; f.bob = 0; return f; } }   /* escalier de pierre : il monte / descend de profil */
+  if (!n.moving && n.carry && n.sprWC && n.sprWC.d) { const f = n.sprWC.d[0]; f.bob = 0; return f; }   /* Kahn arrêté avec sa caisse */
   if (!n.moving || !n.sprD) return n.sprite;
   const dx = n.tx - n.x, dy = n.ty - n.y;
   const sp = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? n.sprD.l : n.sprD.r) : (dy < 0 ? n.sprD.u : n.sprite);
+  const fs = WS && WS[sp === n.sprite ? 'd' : sp === n.sprD.u ? 'u' : sp === n.sprD.l ? 'l' : 'r']; if (fs) { const f = fs[Math.floor(n.walkPh / TAU * fs.length) % fs.length]; f.bob = 0; return f; }
   sp.bob = Math.abs(Math.sin(n.walkPh)) * 1.5; return sp;
 }
 const NPC_WANDER = true;   // petits trajets autour de chez eux
@@ -2972,7 +3009,8 @@ function commute(dt) {
       continue;
     }
     const tgt = want ? houseOf(want).door : [n.hx, n.hy], tkey = want || 'home';
-    if (!want && !n._route && dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30)) { n._rt = null; continue; }   // il est chez lui
+    if (!want && !n._route && (dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30) || (n.kb && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
+    if (want && n.kb) { if (n.kb.st === 'toPier' || n.kb.st === 'toStall') n.moving = false; n.kb = null; n.carry = false; }
     if (n._rt !== tkey) { if (!n._go) n._go = time + rnd(0, 50); if (time < n._go) continue; n._go = 0; n._rt = tkey; n._route = routeFor(n, tgt, !want); n._ri = 0; if (!n._route) { if (want) { n._in = want; n._away = true; n.x = n.y = -999; } n._rt = null; continue; } }
     if (!n._route) continue;
     if (dlg.open || cine || p.state === 'talk') { n.moving = false; continue; }
@@ -2984,6 +3022,27 @@ function commute(dt) {
     n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
 }
+const KAHN_WALK = true, KAHN_PIER = [226, 388];   /* allers-retours plage : en attente de l'avis d'Annabelle */   // au pied du ponton de la plage
+function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une caisse de poissons, la pose à l'étal, attend, et recommence
+  const p = player, kb = n.kb || (n.kb = { st: 'stall', t: time + rnd(6, 12) });
+  if (dlg.open || cine || p.state === 'talk' || dist(n.x, n.y, p.x, p.y) < 34) { n.moving = false; return; }
+  if (kb.st === 'stall' || kb.st === 'pier') {
+    n.moving = false; if (time < kb.t) return;
+    const back = kb.st === 'pier', tg = back ? [n.hx, n.hy] : (nearestWalk(KAHN_PIER[0], KAHN_PIER[1]) || KAHN_PIER);
+    kb.r = routeFind(n.x, n.y, tg[0], tg[1]); kb.i = 0;
+    if (!kb.r) { kb.st = 'stall'; kb.t = time + 30; n.carry = false; return; }
+    kb.r = kb.r.concat([tg]); kb.st = back ? 'toStall' : 'toPier'; return;
+  }
+  const q = kb.r[Math.min(kb.i, kb.r.length - 1)], dx = q[0] - n.x, dy = q[1] - n.y, d = Math.hypot(dx, dy);
+  if (d < 1.2) {
+    if (kb.i < kb.r.length - 1) { kb.i++; return; }
+    n.moving = false;
+    if (kb.st === 'toPier') { kb.st = 'pier'; kb.t = time + rnd(2, 3.5); n.carry = true; }   // il prend la caisse sur le ponton
+    else { kb.st = 'stall'; kb.t = time + rnd(14, 26); n.carry = false; n.x = n.hx; n.y = n.hy; }   // il pose la caisse sur l'étal
+    return;
+  }
+  const st = Math.min(d, 6 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
+}
 function updateNpcs(dt) {
   if (party) { ALLNPC().forEach(n => { n.moving = false; n.sprite.bob = (Math.sin(time * 4 + (n.x || 0) * .37) * .5 + .5) * 1.6; }); return; }   // la fête : tout le monde reste autour de la table et danse un peu
   commute(dt);
@@ -2991,7 +3050,7 @@ function updateNpcs(dt) {
   for (const n of all) {
     if (n._away) { n.moving = false; continue; }
     if (n._route || (!n.follow && n._rt)) { n.sprite.bob = 0; continue; }   // en route : géré par commute()
-    n.sprite.bob = (Math.sin(time * 2.4 + (n.hx || 0) * .37) * .5 + .5) * 1.1;   // petit rebond tranquille à l'arrêt
+    n.sprite.bob = 0;   // à l'arrêt : posé au sol, plus de rebond (les persos ne flottent plus)
     if (n.sprD) for (const k in n.sprD) n.sprD[k].bob = 0;
     if (n.follow) {   // le bébé suit sa maman, toujours à côté d'elle
       const f = EXTRAS.find(e => e.key === n.follow); if (f._away) continue;
@@ -2999,7 +3058,7 @@ function updateNpcs(dt) {
       if (d > 2) { const st = Math.min(d, 7.5 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (walkable(nx, ny)) { n.walkPh += st / 9 * Math.PI; n.x = nx; n.y = ny; n.tx = tx; n.ty = ty; n.moving = true; } else n.moving = false; } else n.moving = false;
       continue;
     }
-    if (n.still) { n.moving = false; continue; }   // Kahn reste derrière son établi
+    if (n.still) { if (KAHN_WALK && n.key === 'kahn' && !n._in) kahnBeach(n, dt); else n.moving = false; continue; }   // Kahn : allers-retours entre le ponton et son étal
     if (!NPC_WANDER) { n.moving = false; continue; }
     const dp = dist(n.x, n.y, p.x, p.y);
     if (dlg.open || cine || p.state === 'talk' || dp < 52) { n.moving = false; continue; }   // on s'arrête quand Myah approche ou parle
@@ -3035,7 +3094,7 @@ const MUS_LOFT = [[238, 306], [278, 297], [318, 290], [358, 286], [398, 285], [4
 const MUS_LIT = [[-300, -500], [1100, -500], [1100, 379], [740, 379], [740, 379], [700, 358], [660, 340], [620, 325], [580, 311], [562, 306], [558, 392], [525, 414], [465, 430], [397, 436], [330, 430], [270, 414], [242, 392], [238, 306], [200, 318], [160, 332], [120, 349], [80, 369], [40, 391], [30, 397], [-300, 397]];   // tout ce qui reste éclairé à l'étage (le toit et le balcon)
 const DK_UP = .72;   // à l'étage le bas est assombri (pas tout noir)
 const DARK_LOW = [[0,342],[367,262],[594,334],[690,303],[755,301],[850,354],[1022,283],[1275,358],[1375,358],[1375,768],[0,768]];   // tout ce qui est sous l'étage, échelle comprise : assombri quand Myah est en haut, s'éclaircit quand elle descend
-const SDB_TRIG = [752, 588, 15];   // point de déclenchement : en bas de l'échelle, tout contre la chaise (rayon ≈ 0,5 cm)
+const SDB_TRIG = [752, 588, 42];   // point de déclenchement : en bas de l'échelle, tout contre la chaise (rayon ≈ 0,5 cm)
 const imgUkSdb = new Image(); imgUkSdb.src = 'assets/ukai_sdb_ferme.png'; const UK_SDB_BOX = [767, 324], UK_SDB_TRIG = [915, 600, 50];   // maison Ukaï : murs de la salle de bain, qui s'effacent quand Myah s'approche
 const sdbNear = () => {
   if (SC === SC_UKAI && IN.floor === 0) {
@@ -3049,7 +3108,7 @@ const sdbNear = () => {
   const inGate = IN.x > 735 && IN.x < 870 && IN.y > 548 && IN.y < 612;                 // le passage entre la chaise et l'entrée
   const inBath = IN.x >= 782 && IN.x < 1290 && IN.y < sdbLine(IN.x) + 4;                // dans la salle de bain
   const inCorner = IN.x > 1040 && IN.x < 1290 && IN.y > sdbLine(IN.x) - 90 && IN.y < sdbLine(IN.x) + 90;   // l'angle avant-droit de la salle de bain (près du poteau) : elle reste ouverte pour que Myah ne soit jamais coincée
-  const want = nearP || inCorner || (!!IN.sdbOn && (inGate || inBath));
+  const want = nearP || inGate || inCorner || (!!IN.sdbOn && inBath);   // on s'approche du passage : la salle de bain s'ouvre toujours
   if (want) { IN.sdbOn = true; IN.sdbOff = 0; }
   else if (IN.sdbOn) { if (!IN.sdbOff) IN.sdbOff = IN.t + 20; if (IN.t >= IN.sdbOff) { IN.sdbOn = false; IN.sdbOff = 0; } }   // on sort : le passage reste ouvert encore 20 s avant de se refermer
   return IN.sdbOn;
@@ -3078,26 +3137,32 @@ const RAILS = [[[372,181.0],[596,251.3],[596,260.3],[372,190.0]],[[390.8,194.9],
 const BED_SPOT = [838, 288], BED_ANG = -69 * Math.PI / 180;
    // illustrations de Myah endormie : emplacement dans le décor
 
-const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep_side.png'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
+const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep2.png?v=1'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
 let bedAsk = 'bottom', askQ = null, crabChoiceNew = false;
 function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
 const BEDS = { top: { head: [802, 84], k: .95 }, bottom: { head: [802, 186], k: .95 } };
-const imgShower = new Image(); imgShower.src = 'assets/myah/bath_shower.png';   // dessin de Myah sans lunettes pour se laver
-const imgShowerHair = new Image(); imgShowerHair.src = '';   // masque des cheveux, pour les recolorer
-const showerCache = {};
-function showerSprite() {   // le dessin de la douche, avec les cheveux de la couleur choisie dans la valise
-  const c = outfit.hair; if (!c || !imgShower.naturalWidth || !imgShowerHair.naturalWidth) return imgShower;
-  const key = Math.round(c.h) + ',' + Math.round(c.s * 100) + ',' + Math.round(c.l * 100); if (showerCache[key]) return showerCache[key];
-  const w = imgShower.naturalWidth, h = imgShower.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), L = document.createElement('canvas'); L.width = w; L.height = h; const lx = L.getContext('2d');
-  x.drawImage(imgShower, 0, 0);
-  lx.drawImage(imgShower, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(imgShowerHair, 0, 0);
-  x.globalCompositeOperation = 'destination-out'; x.drawImage(imgShowerHair, 0, 0);
+const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=1';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
+const _shFr = []; function showerSprite() {
+  if (!imgShower.naturalWidth) return imgShower;
+  const n = Math.round(imgShower.naturalWidth / 246), seq = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1], k = seq[Math.floor(performance.now() / 160) % seq.length] % n;
+  if (!_shFr[k]) { const c = document.createElement('canvas'); c.width = 246; c.height = 324; c.getContext('2d').drawImage(imgShower, k * 246, 0, 246, 324, 0, 0, 246, 324); _shFr[k] = c; }
+  return _shFr[k];
+}
+function tintPart(base, mask, c, cache) {   // recolore une zone (masque) d'une image avec la couleur choisie dans la valise
+  if (!c || !base.naturalWidth || !mask.naturalWidth) return base;
+  const key = Math.round(c.h) + ',' + Math.round(c.s * 100) + ',' + Math.round(c.l * 100); if (cache[key]) return cache[key];
+  const w = base.naturalWidth, h = base.naturalHeight, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'), L = document.createElement('canvas'); L.width = w; L.height = h; const lx = L.getContext('2d');
+  x.drawImage(base, 0, 0);
+  lx.drawImage(base, 0, 0); lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0, w, h);
+  x.globalCompositeOperation = 'destination-out'; x.drawImage(mask, 0, 0, w, h);
   lx.globalCompositeOperation = 'color'; lx.fillStyle = hslStr(c); lx.fillRect(0, 0, w, h);
   lx.globalCompositeOperation = 'lighter'; lx.fillStyle = 'hsl(' + Math.round(c.h) + ',' + Math.round(c.s * 90) + '%,' + Math.round(c.l * 52) + '%)'; lx.fillRect(0, 0, w, h);
-  lx.globalCompositeOperation = 'destination-in'; lx.drawImage(imgShowerHair, 0, 0);
+  lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0, w, h);
   x.globalCompositeOperation = 'source-over'; x.drawImage(L, 0, 0);
-  showerCache[key] = cv; return cv;
+  cache[key] = cv; return cv;
 }
+const imgSleepHair = new Image(); imgSleepHair.src = 'assets/myah/sleep2_hair.png?v=1'; const _slCache = {};
+const sleepSprite = () => tintPart(imgSleep, imgSleepHair, outfit.hair, _slCache);
 const FOAM = [[352,64,50],[318,92,44],[388,92,44],[352,112,56],[296,128,40],[410,128,40],[330,150,38],[376,150,38],[352,160,34],[282,166,32],[424,166,32],[278,200,26],[430,200,26],[300,110,30],[404,110,30],[352,38,30],[330,60,26],[376,62,26],[266,150,24],[440,150,24]];   // mousse sur les cheveux (px du dessin)
 const SHOWER_BOX_PX = 246; const SHOWER_BOX = [902.4, 404.7, 85.3, 112.3];   // illustration de Myah sous la douche (dessin fourni)
 const SHOWER = { x: 945, y: 517, head: [948, 376], r: 55 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
@@ -4631,7 +4696,7 @@ function icTouch(q) {
   const NJN = QUESTS.find(q => q.id === 'bleu'), N_NJ = mk(520, 650, NJN, 0, [[520, 650], [560, 690], [480, 620], [540, 600]]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
   const KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => KS[[0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]] });   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
-  const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') } });   // la maman qui porte Kito dans ses bras
+  const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
   const KYK_K = carry(gx('kykah'), 'kykah_k'), MAN_K = carry(MAN, 'maman_k'), MH_GET = N_MH.get, KYK_GET = N_K.get;
   N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [346, 572];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
   SC_HOME.npcs = () => {
@@ -5225,8 +5290,10 @@ function tetEnd() {
 }
 const tetMove = (dx, dy) => { const c = TET.cur; if (!c || TET.state !== 'play') return false; if (tetHit(c.m, c.x + dx, c.y + dy)) return false; c.x += dx; c.y += dy; if (dy === 0 && TET.lockT > 0 && TET.lockN < 15) { TET.lockT = .0001; TET.lockN++; } return true; };
 function tetTurn() {
-  const c = TET.cur; if (!c || TET.state !== 'play' || c.id === 1) return; const m = tetRot(c.m);
-  for (const [dx, dy] of [[0, 0], [-1, 0], [1, 0], [-2, 0], [2, 0], [0, -1], [-1, -1], [1, -1], [0, 1], [-1, 1], [1, 1], [0, -2], [-2, -1], [2, -1]]) if (!tetHit(m, c.x + dx, c.y + dy)) { c.m = m; c.x += dx; c.y += dy; if (TET.lockT > 0 && TET.lockN < 15) { TET.lockT = .0001; TET.lockN++; } blip(620, .05, 'sine', .05); return; }
+  const c = TET.cur; if (!c || TET.state !== 'play' || c.id === 1) return;
+  const K = [[0, 0], [-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [-2, 0], [2, 0], [0, -2], [-1, -2], [1, -2], [-2, -1], [2, -1], [0, 1], [-1, 1], [1, 1]];
+  const cw = tetRot(c.m), ccw = tetRot(tetRot(cw));   // dans un coin serré, si elle ne peut pas tourner dans un sens, on essaie l'autre
+  for (const m of [cw, ccw]) for (const [dx, dy] of K) if (!tetHit(m, c.x + dx, c.y + dy)) { c.m = m; c.x += dx; c.y += dy; if (TET.lockT > 0 && TET.lockN < 15) { TET.lockT = .0001; TET.lockN++; } blip(620, .05, 'sine', .05); return; }
 }
 function tetHold() {
   if (TET.state !== 'play' || !TET.canHold) return; const id = TET.cur.id; TET.canHold = false;
@@ -5647,9 +5714,9 @@ const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk 
 const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30 / (IN.zs || 1);   // la question qui s'ouvre toute seule : tout près du coffre
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
 const SEATS = [
-  { id: 'sofa', line: [[462, 592], [545, 606], [605, 645], [668, 594]], ap: [612, 668], pos: [590, 596], dir: 'down', cut: 2, drop: 53, fg: null, legs: true, spr: { n: 'sit34', f: true, at: [568, 590] } },
-  { id: 'chairL', off: true, ap: [765, 615], pos: [790, 600], dir: 'right', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: false, at: [786, 618] } },
-  { id: 'chairR', ap: [1012, 615], pos: [982, 600], dir: 'left', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: true, at: [985, 618] } },
+  { id: 'sofa', line: [[462, 592], [545, 606], [605, 645], [668, 594]], ap: [612, 668], pos: [590, 596], dir: 'down', cut: 2, drop: 53, fg: null, legs: true, spr: { n: 'sit34', f: true, at: [574, 578] } },
+  { id: 'chairL', off: true, ap: [765, 615], pos: [790, 600], dir: 'right', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: false, at: [812, 602] } },
+  { id: 'chairR', off: true, ap: [1012, 615], pos: [982, 600], dir: 'left', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: true, at: [967, 606] } },
   { id: 'careL', sc: SC_CARE, ap: [237, 827], pos: [243, 872], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [243, 876] } },
   { id: 'careR', sc: SC_CARE, ap: [433, 952], pos: [387, 960], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [387, 964] } },
   { id: 'hallL', sc: SC_HALL, ap: [237, 827], pos: [243, 872], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [243, 876] } },
@@ -5663,9 +5730,10 @@ const SEATS = [
   { id: 'wc', ap: [1150, 628], pos: [1203, 549], hl: [1205, 495], dir: 'down', cut: 22, drop: 50, fg: null, cloud: true, label: 'Aller aux toilettes' },   // les toilettes : un petit nuage cache Myah
 ];
 const TABLE_FG = [[800, 585], [830, 570], [900, 566], [965, 580], [972, 612], [940, 648], [880, 660], [820, 650], [795, 625]];   // le plateau de la table : il passe devant Myah assise
+const MIRROR = { x: 1103, y: 578, hl: [1106, 372] };   // miroir de la salle de bain (mini-jeu beauté)
+window.beautyToFrame = d => { PNT.gal.unshift({ d, hung: false }); PNT.gal = PNT.gal.slice(0, 30); paintSaveGal(); };
 const WASH = [   // se laver les mains : l'évier de la cuisine et celui de la salle de bain
   { id: 'kitchen', x: 300, y: 592, tap: [287, 448], basin: [296, 463], hl: [288, 436] },
-  { id: 'bath', x: 1103, y: 578, tap: [1099, 457], basin: [1106, 479], hl: [1100, 444] },
   { id: 'ukbath', sc: SC_UKAI, x: 895, y: 586, tap: [883, 455], basin: [905, 480], hl: [888, 440] },   // le lavabo de la salle de bain Ukaï
 ];
 const UK_WC = [1188, 604], nearUkWc = () => SC === SC_UKAI && IN.floor === 0 && !IN.sit && !IN.wash && !IN.shower && dist(IN.x, IN.y, UK_WC[0], UK_WC[1]) < 42;   // les toilettes des Ukaï : Myah n'est pas chez elle
@@ -5721,6 +5789,7 @@ function wdGlUi() {   // choix de la monture (onglet Lunettes)
   const L = LUNETTES.filter(l => mini.glasses && mini.glasses[l.id]); p.style.display = wd.part === 'glasses' && L.length ? 'flex' : 'none'; if (!L.length) return;
   const cur = wd.o.glassId || 'base'; p.innerHTML = [{ id: 'base', nm: 'Mes lunettes' }].concat(L).map(l => '<button class="mini" data-gl="' + l.id + '" style="border:3px solid ' + (cur === l.id ? '#e2574c' : '#e6cfa3') + '">' + (l.id === 'base' ? '👓 ' : l.id === 'heart' ? '💜 ' : '⭐ ') + l.nm + '</button>').join('');
 }
+const WDZ = { x0: 28, y0: 25, s: 1.28 };
 function wdDraw() {
   wdGlUi();
   if (wd.part === 'bag') wdBagUi();
@@ -5728,16 +5797,17 @@ function wdDraw() {
   const o = wd.o, cur = JSON.stringify(o), now = performance.now();   // historique pour « Retour » : un pas par série de changements
   if (wd.last !== undefined && cur !== wd.last && !wd.undoing) { if (now - (wd.lastChange || 0) > 500) { wd.hist.push(wd.last); if (wd.hist.length > 80) wd.hist.shift(); } wd.lastChange = now; wd.redo = []; }
   wd.last = cur; $('#wdUndo').disabled = !wd.hist.length; $('#wdRedo').disabled = !(wd.redo && wd.redo.length); renderFrameOutfit('walk', wdIdx(), o, wd.frame);
-  const cv = $('#wdPrev'), x = cv.getContext('2d'), k = cv.width / 256; x.clearRect(0, 0, cv.width, cv.height);
+  const cv = $('#wdPrev'), x = cv.getContext('2d'), k = cv.width / 256; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cv.width, cv.height);
+  const zoom = !(wd.part === 'brace' || wd.part === 'glasses' || wd.part === 'neck'); if (zoom) x.setTransform(WDZ.s, 0, 0, WDZ.s, -WDZ.x0 * k * WDZ.s, -WDZ.y0 * k * WDZ.s);   // Myah agrandie au maximum dans le cadre
   x.fillStyle = 'rgba(0,70,80,.18)'; x.beginPath(); x.ellipse(cv.width / 2, 213 * k, 52 * k, 9 * k, 0, 0, TAU); x.fill();
-  x.imageSmoothingEnabled = true; if (wd.part === 'brace') { x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, cv.width, cv.height); const T = WRIST && WRIST.walk && WRIST.walk[wdIdx()], q = T && (T[wd.brSide || 'r'] || T.r || T.l), zx = q ? q[0] - 26 : 60, zy = q ? q[1] - 24 : 110; x.drawImage(wd.frame, zx, zy, 52, 52, 0, 0, cv.width, cv.height); }   /* gros plan sur le poignet choisi */ else if (wd.part === 'glasses' || wd.part === 'neck') { const zy = wd.part === 'neck' ? 62 : 22, zx = wd.part === 'neck' ? 78 : 68, zw = wd.part === 'neck' ? 100 : 120; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(wd.frame, zx, zy, zw, zw, 0, 0, cv.width, cv.height); } else x.drawImage(wd.frame, 0, 0, cv.width, cv.height);   // lunettes : gros plan sur le visage
+  x.imageSmoothingEnabled = true; if (wd.part === 'brace') { x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, cv.width, cv.height); const T = WRIST && WRIST.walk && WRIST.walk[wdIdx()], q = T && (T[wd.brSide || 'r'] || T.r || T.l), zx = q ? q[0] - 26 : 60, zy = q ? q[1] - 24 : 110; x.drawImage(wd.frame, zx, zy, 52, 52, 0, 0, cv.width, cv.height); }   /* gros plan sur le poignet choisi */ else if (wd.part === 'glasses' || wd.part === 'neck') { const zy = wd.part === 'neck' ? 62 : 22, zx = wd.part === 'neck' ? 78 : 68, zw = wd.part === 'neck' ? 100 : 120; x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(wd.frame, zx, zy, zw, zw, 0, 0, cv.width, cv.height); } else if (IN.wdApiO && mini.apiOwn) { const s = apiSheet(), ai = apiIdx('down1'); if (s && (s.naturalWidth || s.width)) x.drawImage(s, (ai % 8) * 256, Math.floor(ai / 8) * 256, 256, 256, 0, 0, cv.width, cv.height); } else x.drawImage(wd.frame, 0, 0, cv.width, cv.height);   // tenue d'apicultrice : on voit la tenue (couleur et motif) dans l'aperçu   // lunettes : gros plan sur le visage
   const box = wdBox(); if (box && wd.part === 'stickers' && wd.sel >= 0 && o.stickers[wd.sel]) {   // cadre de sélection du sticker, avec des poignées pour l'étirer
     const R = wdStkRect(o.stickers[wd.sel], box), M = 6;   // le cadre est un peu plus grand que le sticker, pour que les poignées ne le cachent pas
     x.save(); x.setLineDash([6, 5]); x.lineWidth = 3; x.strokeStyle = '#fff'; x.strokeRect((R.cx - R.hw - M) * k, (R.cy - R.hh - M) * k, (R.hw + M) * 2 * k, (R.hh + M) * 2 * k); x.lineWidth = 1.5; x.strokeStyle = '#c7447a'; x.strokeRect((R.cx - R.hw - M) * k, (R.cy - R.hh - M) * k, (R.hw + M) * 2 * k, (R.hh + M) * 2 * k); x.setLineDash([]);
     WD_HANDLES.forEach(([hx, hy]) => { const px = (R.cx + hx * (R.hw + M)) * k, py = (R.cy + hy * (R.hh + M)) * k; x.beginPath(); x.arc(px, py, 7.5, 0, TAU); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2.5; x.strokeStyle = '#c7447a'; x.stroke(); });
     x.restore();
   }
-  wdDrawWheel();
+  x.setTransform(1, 0, 0, 1, 0, 0); wdDrawWheel();
   const t = wdTarget(); $('#wdLum').value = Math.round((t ? t.l : .5) * 100);
   { const hh = t ? Math.round(t.h) : 0, ss = t ? Math.round(t.s * 100) : 0; $('#wdLum').style.setProperty('--lg', 'linear-gradient(90deg,hsl(' + hh + ',' + ss + '%,12%),hsl(' + hh + ',' + ss + '%,50%),hsl(' + hh + ',' + Math.round(ss * .8) + '%,92%))'); }
 }
@@ -5745,7 +5815,7 @@ const hslHex2 = (h, sat, l) => { const a = sat * Math.min(l, 1 - l), f = n => { 
 const hexHsl = hx => { const r = parseInt(hx.slice(1, 3), 16) / 255, g = parseInt(hx.slice(3, 5), 16) / 255, b = parseInt(hx.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0, sat = 0; if (d) { sat = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return { h, s: sat, l }; };
 function wdNeckUi() {
   const tabs = document.querySelector('.wdTabs'); if (!tabs) return; let t = document.getElementById('wdNeckT');
-  if (!t) { t = document.createElement('button'); t.id = 'wdNeckT'; t.dataset.part = 'neck'; t.innerHTML = '<img src="assets/wdico/neck.png" alt="" class="wdIco"><span>Collier</span>'; t.addEventListener('click', () => wdTab('neck')); tabs.appendChild(t); }
+  if (!t) { t = document.createElement('button'); t.id = 'wdNeckT'; t.dataset.part = 'neck'; t.innerHTML = '<img src="assets/wdico/neck.png" alt="" class="wdIco"><span>Collier</span>'; t.addEventListener('click', () => wdTab('neck')); const sv = tabs.querySelector('[data-part="saved"]'); tabs.insertBefore(t, sv || null); }   // Collier avant « Mes tenues »
   t.style.display = mini.neck || (mini.necks && Object.keys(mini.necks).length) ? '' : 'none';
   let p = document.getElementById('wdNeckEd');
   if (!p) {
@@ -5807,17 +5877,17 @@ function wdPatUi() {
     p = document.createElement('div'); p.id = 'wdPat'; p.innerHTML = '<div class="wdLbl">Motifs</div><div class="g"></div><div id="wdPatSzW" style="display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0"><span>🔍 Petit</span><input id="wdPatSz" type="range" min="14" max="90" value="30" style="width:min(180px,50vw)"><span>Grand 🔍</span></div><button class="mini" id="wdPatNo" style="margin-top:6px">Sans motif</button>';
     setTimeout(() => { const r = $('#wdPatSz'); if (r) r.addEventListener('input', () => { wd.o.patSz = +r.value; wdDraw(); }); }, 0);
     const g = p.querySelector('.g'); for (let n = 0; n < 18; n++) { const i = document.createElement('i'); i.dataset.n = n; i.style.backgroundPosition = (n % 4) * 100 / 3 + '% ' + Math.floor(n / 4) * 100 / 5 + '%'; g.appendChild(i); }
-    p.addEventListener('click', e => { const t = e.target.closest('i[data-n]'), no = e.target.closest('#wdPatNo'); if (!t && !no) return; if (!wd.o.pat) wd.o.pat = { shirt: null, overall: null, bag: null }; wd.o.pat[wd.part] = t ? +t.dataset.n : null; if (t && wd.part === 'bag') wd.o.bagOn = true; wdDraw(); });
+    p.addEventListener('click', e => { const t = e.target.closest('i[data-n]'), no = e.target.closest('#wdPatNo'); if (!t && !no) return; if (!wd.o.pat) wd.o.pat = { shirt: null, overall: null, bag: null, shoes: null }; wd.o.pat[wd.part] = t ? +t.dataset.n : null; if (t && wd.part === 'bag') wd.o.bagOn = true; wdDraw(); });
     $('#wdOrig').insertAdjacentElement('afterend', p);
   }
-  const ok = wd.part === 'overall' || wd.part === 'shirt' || wd.part === 'bag'; p.style.display = ok ? 'block' : 'none';
+  const ok = wd.part === 'overall' || wd.part === 'shirt' || wd.part === 'bag' || wd.part === 'shoes'; p.style.display = ok ? 'block' : 'none';
   { const r = $('#wdPatSz'); if (r) r.value = wd.o.patSz || 30; }
   const cur = ok && wd.o && wd.o.pat ? wd.o.pat[wd.part] : null; p.querySelectorAll('i').forEach(i => i.classList.toggle('sel', cur !== null && cur !== undefined && +i.dataset.n === cur));
 }
 function wdSubUi() {   // sous-onglets Couleur / Motifs / Stickers (salopette, t-shirt, sac)
   let bar = $('#wdSub'); if (!bar) { bar = document.createElement('div'); bar.id = 'wdSub'; bar.className = 'wdTabs'; bar.style.cssText = 'margin:2px 0 6px'; $('#wdStkRow').insertAdjacentElement('beforebegin', bar);
     bar.addEventListener('click', e => { const b = e.target.closest('[data-sub]'); if (!b) return; const v = b.dataset.sub; if (v === 'stk') { wd.subFrom = wd.part === 'stickers' ? wd.subFrom : wd.part; wd.sub = 'stk'; wdTab('stickers'); return; } wd.sub = v; if (wd.part === 'stickers') wdTab(wd.subFrom || 'overall'); else { wdSubUi(); wdDraw(); } }); }
-  const base = wd.part === 'stickers' ? (wd.subFrom || 'overall') : wd.part, on = ['overall', 'shirt', 'bag'].includes(base) || wd.part === 'stickers';
+  const base = wd.part === 'stickers' ? (wd.subFrom || 'overall') : wd.part, on = ['overall', 'shirt', 'bag', 'shoes'].includes(base) || wd.part === 'stickers';
   bar.style.display = on ? 'flex' : 'none'; if (!on) { $('#wdColorCol').style.display = ''; return; }
   const sub = wd.part === 'stickers' ? 'stk' : (wd.sub === 'pat' ? 'pat' : 'col');
   bar.innerHTML = [['col', 'Couleur'], ['pat', 'Motifs']].concat(base === 'overall' ? [['stk', 'Stickers']] : []).map(([k, n]) => '<button data-sub="' + k + '" class="' + (sub === k ? 'sel' : '') + '">' + n + '</button>').join('');
@@ -6009,7 +6079,7 @@ function updateInterior(dt) {
     const tgU = (SC === SC_UKAI || SC === SC_MUS || SC === SC_MK2) ? (c ? 1 - Math.min(1, Math.max(0, c.u)) : (IN.floor === 1 ? 0 : 1)) : 0;
     if (IN.dkU == null || c) IN.dkU = tgU; else IN.dkU += (tgU - IN.dkU) * Math.min(1, dt * 6); }   // le bas de la maison est dans le noir quand on est à l'étage
   { const tg = (SC === SC_HOME || SC === SC_UKAI) && sdbNear() ? 1 : 0; IN.sdb = (IN.sdb || 0) + (tg - (IN.sdb || 0)) * Math.min(1, dt * 5); }   // la salle de bain s'ouvre / se referme
-  if (dlg.open || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
+  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
   { const ko = SC === SC_KOBHAK; if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
   if (tool !== 'none' && SC !== SC_KOBHAK) setTool('none');   // sur Kobhak, Myah garde son panier, son filet ou sa canne
   jumpQueued = false; swanQueued = false;
@@ -6106,7 +6176,7 @@ function updateInterior(dt) {
   }
   // échelle : on monte / on descend en la poussant, ou avec Action
   const L = IN_LADDER[IN.floor];
-  const nearL = IN.floor === 0 ? (SC === SC_DISP ? (IN.x > L[0] - 64 && IN.x < L[0] + 20 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .7) : (IN.x > L[0] - 38 && IN.x < L[0] + 14 && Math.abs(IN.y - L[1]) < 26 && Math.abs(ix) < .5)) : (Math.abs(IN.x - L[0]) < 24 && Math.abs(IN.y - L[1]) < 24 && Math.abs(ix) < .6 && !(IN.upT && IN.t < IN.upT));   // en haut : seulement pile au bord de l'échelle, pour ne pas basculer en descente en allant vers le coffre   // un peu plus de marge pour s'engager sur l'échelle
+  const nearL = IN.floor === 0 ? (SC === SC_DISP ? (IN.x > L[0] - 64 && IN.x < L[0] + 20 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .7) : (IN.x > L[0] - 48 && IN.x < L[0] + 24 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .8)) : (Math.abs(IN.x - L[0]) < 24 && Math.abs(IN.y - L[1]) < 24 && Math.abs(ix) < .6 && !(IN.upT && IN.t < IN.upT));   // en haut : seulement pile au bord de l'échelle, pour ne pas basculer en descente en allant vers le coffre   // un peu plus de marge pour s'engager sur l'échelle
   if (IN.askL && !nearBunkLadder() && !nearL) IN.askL = 0;
   if (nearBunkLadder() && iy < -.5) { bunkClimb(); return; }
   if (nearL && ((IN.floor === 0 && iy < -.5) || (IN.floor === 1 && iy > .5))) climb(1 - IN.floor);
@@ -6189,6 +6259,7 @@ function tapSpots() {
   if (SC === SC_UKAI && nearUkWc()) L.push({ id: 'ukwc', x: 1200, y: 500, go: ukWc });
   if (SC === SC_HOME || SC === SC_UKAI) {
     if (SC === SC_HOME && (nearShower() || dist(IN.x, IN.y, SHOWER.x, SHOWER.y) < 130)) L.push({ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, go: () => { tutDone('shower'); showerOn(); } });
+    if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; if (window.openBeauty) window.openBeauty(); } });   // le miroir : la salle de beauté
     WASH.forEach(w => { if ((w.sc || SC_HOME) === SC && dist(IN.x, IN.y, w.x, w.y) < 100) L.push({ id: 'wash', x: w.hl[0], y: w.hl[1], go: () => { tutDone('wash'); washOn(w); } }); });
   }
   if (SC === SC_OBS) SCOPE_SPOTS.forEach((s, i) => { if (dist(IN.x, IN.y, s[0], s[1]) < 120) L.push({ id: 'scope' + i, x: SCOPE_HL[i][0], y: SCOPE_HL[i][1], go: () => { actQueued = false; openScope(i); } }); });
@@ -6347,7 +6418,7 @@ function renderInterior(vw, vh) {
   if (IN.floor === 0) doorPointHalo(IN_EXIT[0], IN_EXIT[1]);
   const drawLie = () => {   // Myah endormie : l'illustration du lit (dessin fourni) remplace le lit vide
     const B = IN.lie.kob ? { head: KOB_BED.head } : BEDS[IN.lie.bed];
-    if (imgSleep.complete && imgSleep.naturalWidth) { const W = SLP.w, H = W * imgSleep.naturalHeight / imgSleep.naturalWidth, br = 1 + .012 * Math.sin(IN.t * 1.6); const kb = IN.lie.kob ? -1 : 1; ctx.save(); ctx.translate(B.head[0] + SLP.dx * kb, B.head[1] + SLP.dy + (IN.lie.bed === 'top' ? 20 : 4)); ctx.rotate(SLP.rot * kb); ctx.scale(kb, br); ctx.drawImage(imgSleep, -W * .16, -H * .5, W, H); ctx.restore(); }   // Myah endormie sur le lit du décor, drap un peu transparent
+    if (imgSleep.complete && imgSleep.naturalWidth) { const W = SLP.w, H = W * imgSleep.naturalHeight / imgSleep.naturalWidth, br = 1 + .012 * Math.sin(IN.t * 1.6); const kb = IN.lie.kob ? -1 : 1; ctx.save(); ctx.translate(B.head[0] + SLP.dx * kb, B.head[1] + SLP.dy + (IN.lie.bed === 'top' ? 20 : 4)); ctx.rotate(SLP.rot * kb); ctx.scale(kb, br); ctx.drawImage(sleepSprite(), -W * .16, -H * .5, W, H); ctx.restore(); }   // Myah endormie sur le lit du décor, drap un peu transparent
     // petits Z qui montent
     ctx.save(); ctx.textAlign = 'center'; ctx.font = 'italic 800 15px Pacifico, "Trebuchet MS", sans-serif';
     for (let i = 0; i < 3; i++) { const u = ((IN.t * .32 + i / 3) % 1); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2d6f78'; ctx.lineWidth = 3; const zx = B.head[0] - 18 + u * 14 + i * 4, zy = B.head[1] - 22 - u * 46; ctx.font = (11 + i * 3) + 'px Pacifico, "Trebuchet MS", sans-serif'; ctx.strokeText('z', zx, zy); ctx.fillText('z', zx, zy); }
@@ -6375,9 +6446,13 @@ function renderInterior(vw, vh) {
     const t = IN.sit.seat, o = myahPose(), k = Math.min(1, IN.sit.t / .35), dy = t.drop * k;
     const pi = img.m_pose, sp = t.spr && pi && pi.complete && pi.naturalWidth ? t.spr : null;
     if (sp) {   // vraie pose assise : l'image dédiée, posée sur le siège (le point de repère = le bassin)
-      const AN = { sit1: [130, 138], sit2: [128, 142], sitp: [132, 147], sit34: [140, 144], sit34b: [149, 146], sitkick: [153, 147], sitb: [128, 154] }[sp.n], s = MS * (FIX.pose[sp.n] || 1) * IN_K;
+      const nw = img.m_sit && img.m_sit.complete && img.m_sit.naturalWidth, tq = /^sit(34|p)/.test(sp.n), nn = nw ? (tq ? 'sit34' : 'sit1') : sp.n;   // nouvelle Myah assise (animée) : face ou trois-quarts
+      const AN = { sit1: [130, 138], sit2: [128, 142], sitp: [132, 147], sit34: [140, 144], sit34b: [149, 146], sitkick: [153, 147], sitb: [128, 154] }[nn], s = MS * (FIX.pose[nn] || 1) * IN_K;
       const x = sp.at[0] - (sp.f ? -1 : 1) * (AN[0] - 128) * s, y = sp.at[1] - (AN[1] - 212) * s - 8 * (1 - ease(k));
-      ctx.save(); ctx.globalAlpha = 1; myFrame('pose', sp.n, x, y, sp.f, 0, IN_K); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 1;
+      if (nw) { const fi = Math.floor(IN.sit.t * 5) % 8 + 1, fs = FIX.pose[nn] || 1, nm = (tq ? 't' : 'f') + fi; const cutY = sp.at[1] + 20; if (t.fg === 'table') { ctx.beginPath(); ctx.rect(x - 200, y - 400, 400, cutY - (y - 400)); ctx.clip(); } const ks = .8; ctx.translate(sp.at[0], sp.at[1]); ctx.scale(ks, ks); ctx.translate(-sp.at[0], -sp.at[1]); myFrame('sit', nm, x, y, sp.f, 0, IN_K); IN._sitUp = null; }   // même taille que Myah debout
+      else { IN._sitUp = null; myFrame('pose', sp.n, x, y, sp.f, 0, IN_K); }
+      ctx.restore();
     } else {
     ctx.save(); ctx.beginPath(); ctx.rect(t.pos[0] - 120, t.pos[1] - 260, 240, 260 + t.cut); ctx.clip(); ctx.globalAlpha = 1;
     myFrame(o.sheet, o.name, t.pos[0], t.pos[1] + dy, o.flip, 0, IN_K); ctx.restore();
@@ -6399,6 +6474,7 @@ function renderInterior(vw, vh) {
       ctx.restore();
     }
     if (t.fg === 'table') { ctx.save(); ctx.beginPath(); TABLE_FG.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(SC.img, 0, 0); if (SC === SC_HOME) drawTblItems(2); ctx.restore(); }
+    if (t.fg === 'table' && IN._sitUp) { const u = IN._sitUp; ctx.save(); ctx.beginPath(); ctx.rect(u.x - 200, u.y - 400, 400, u.cut - (u.y - 400)); ctx.clip(); ctx.translate(u.x, u.y); ctx.scale(u.fs, u.fs); ctx.translate(-u.x, -u.y); myFrame('sit', u.nm, u.x, u.y, u.f, 0, IN_K); ctx.restore(); }   // le haut du corps passe devant la table, les jambes restent dessous
   };
   const bridgeRopeFg = () => {   // les cordes du pont suspendu passent devant Myah, on la voit entre les cordes
     if (!(IN.x > 912 && IN.x < 1046 && IN.y > 138 && IN.y < 186)) return;
@@ -6434,6 +6510,7 @@ function renderInterior(vw, vh) {
     drawMy0(); if (IN.smoke && time - IN.smoke < .9) { const k = (time - IN.smoke) / .9, x = IN.hive ? LAD.x : IN.x, y = IN.hive ? LAD.y : IN.y; if (FLYC.complete && FLYC.naturalWidth) { const h = 58 + k * 16, w = h * FLYC.naturalWidth / FLYC.naturalHeight; ctx.save(); ctx.globalAlpha = .9 * (1 - k * k); ctx.drawImage(FLYC, x - w / 2, y - h * .92, w, h); ctx.restore(); } } if (SC === SC_KOBHAK && IN.hive && IN.hive.top && !IN.hive.busy) drawHalo({ x: RUCHE.x, y: RUCHE.y - 16, r: 11, dot: true });   // en haut de l'échelle : le point lumineux sur la ruche, par-dessus Myah
   if (SC === SC_MK2 && IN.x > 1040 && IN.y > 640 && SC.img.complete) { ctx.save(); ctx.beginPath(); ROPE_FG.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(SC.img, 0, 0); ctx.restore(); } for (const [P, ok] of [[TOMBA_FG, IN.y < 554 && IN.x > 985 && IN.x < 1185], [SHOP_FG, IN.y < 500 && IN.x > 275 && IN.x < 450]]) if (SC === SC_KOBHAK && ok) { ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); const ds = dayState(), a = KOB_IMG[ds.A.n], b = KOB_IMG[ds.B.n]; if (a && a.naturalWidth) ctx.drawImage(a, 0, 0, IN_W, IN_H); if (b && b !== a && ds.u > 0 && b.naturalWidth) { ctx.globalAlpha = ds.u; ctx.drawImage(b, 0, 0, IN_W, IN_H); } ctx.restore(); } if (SC === SC_KOBHAK) bridgeRopeFg(); if (SC === SC_KOBHAK && IN.y < 292 && IN.x > 330 && IN.x < 440) treeFg(); };
   const drawMy0 = () => { if (IN.wf) { const f = IN.wf, set = FLYI[f.fd === 'up' ? 'up' : f.fd === 'side' ? 'side' : 'down'], im = set[Math.floor(time * 4.5) % 4], fl = f.fd === 'side' && player.face < 0; ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y, 14, 5, 0, 0, TAU); ctx.fill(); ctx.restore(); if (im.complete && im.naturalWidth) { const h = 36 * SC.K, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.translate(IN.x, IN.y - f.alt - Math.sin(time * 2) * 2); if (fl) ctx.scale(-1, 1); ctx.drawImage(flyTint(im), -w / 2, -h, w, h); ctx.restore(); } return; } if (IN.hive && SC === SC_KOBHAK) { drawHiveMyah(); return; } if (CARE && SC === SC_KOBHAK) { careDrawMyah(); return; } if (IN.wm) { wmDrawMyah(); return; } if (IN.lie) { drawLie(); return; } if (IN.sit) { drawSit(); return; } { const kr = kobScene() ? 46 * IN_K * .76 * .2 : 34; ctx.save(); ctx.fillStyle = kobScene() ? 'rgba(0,0,0,.24)' : 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y + (kobScene() ? -2 : 4), kr, kobScene() ? kr * .38 : 12, 0, 0, TAU); ctx.fill(); ctx.restore(); }   // île du Koala : même ombre discrète que sur l'île du Cygne
+    if (SC === SC_HOME && (IN.shower || (IN.steam || 0) > .45)) return;   // sous la douche : seulement le dessin de la douche (pas de Myah en double)
     const o = myahPose(); ctx.save(); ctx.globalAlpha = 1 * (1 - Math.min(1, .8 * ease(Math.max(IN.steam || 0, puffAmt())) + (SC === SC_HOME ? .2 * ease(IN.steam || 0) : 0)));
     const bh = 46 * IN_K * .76, d4 = player.dir4 || 'down', bwob = Math.abs(Math.sin(time * 8)) * 1.3 * (Math.hypot(player.mvx || 0, player.mvy || 0) > .1 ? 1 : 0);
     
@@ -6525,7 +6602,7 @@ function renderInterior(vw, vh) {
       // 2) Myah dans son nuage (dessin fourni), qui respire doucement
       if (imgShower.complete && imgShower.naturalWidth && st > .01) {
         const k = 1 + .012 * Math.sin(T * 1.7); ctx.save(); ctx.globalAlpha = st; ctx.translate(SHOWER.x, fy); ctx.scale(k, 1 + .008 * Math.sin(T * 1.3 + 1)); ctx.translate(-SHOWER.x, -fy);
-        ctx.drawImage(showerSprite(), SHOWER_BOX[0], SHOWER_BOX[1], SHOWER_BOX[2], SHOWER_BOX[3]);
+        const shH = 324 / 310 * 178 * MS * IN_K * .69, shW = shH * 246 / 324; ctx.drawImage(showerSprite(), SHOWER.x - shW / 2, SHOWER.y - shH + 2, shW, shH);   // même taille que Myah en jeu
         const ks = SHOWER_BOX[2] / SHOWER_BOX_PX;
         for (let i = 0; i < 9; i++) {   // petites bulles qui s'envolent
           const u = (T * .45 + i * .37) % 1, bx = SHOWER_BOX[0] + (40 + (i * 53) % 170) * ks + Math.sin(T * 2 + i) * 2, by = SHOWER_BOX[1] + (250 - u * 250) * ks, br = (2 + (i % 3)) * ks * 2.2;
@@ -6858,7 +6935,7 @@ function updateHint() {
     }
     else if (gardenNear()) { hz = { x: GX + 3, y: GY - 6, r: 6, dot: true }; tapT = { x: GX + 3, y: GY - 6 }; t = tutHint('garden', 'Potager 🌱 — ' + (IS_TOUCH ? 'touche le bouton Action' : 'appuie sur Action')); hintAt = [GX, GY - 18]; }
     else if (!DIFF[level].halo && (tool === 'basket' || tool === 'net')) { /* niveau Défi : pas de halo, on cherche soi-même */ }
-    else if (tool === 'basket' && (nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK))) { const o = nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK); hz = { x: o.x, y: o.y + 2, r: o.tree ? 17 : 16 }; }   // assez large pour dépasser sous la fleur
+    else if (tool === 'basket' && (nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK))) { const o = nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK); hz = { x: o.x, y: o.y + 2, r: o.tree ? 11 : 16 }; }   // assez large pour dépasser sous la fleur
     else if (tool === 'net') { const b = butterflies.find(b => b.alive && dist(b.x, b.y, p.x, p.y) < 60), fl = MI.flies.find(f => !f.gone && f.life > 1 && dist(f.x, f.y - f.z, p.x, p.y - 8) < 60); if (b) hz = { x: b.x, y: b.y - b.z, r: 11, air: true }; else if (fl) hz = { x: fl.x, y: fl.y - fl.z, r: 11, air: true }; }
     else if (tool === 'fish') { if (time - hintWT > .25) { hintWT = time; hintWaterPt = waterNear(); } if (hintWaterPt && dist(hintWaterPt.x, hintWaterPt.y, p.x, p.y) < 16) { const isW = (x, y) => cell(POND, x, y) === 1 || cell(SEA, x, y) === 1, ring = (x, y) => { for (let a = 0; a < 10; a++) if (!isW(x + Math.cos(a * .628) * 11, y + Math.sin(a * .628) * 5)) return false; return isW(x, y); }; let hp = null, hd = 1e9; for (let oy = -24; oy <= 24; oy += 3) for (let ox = -24; ox <= 24; ox += 3) { const x = hintWaterPt.x + ox, y = hintWaterPt.y + oy, d = Math.hypot(ox, oy); if (d < hd && ring(x, y)) { hd = d; hp = { x, y }; } } if (hp) hz = { x: hp.x, y: hp.y, r: 9 }; else tapT = { x: hintWaterPt.x, y: hintWaterPt.y }; } }
   }
@@ -6879,9 +6956,9 @@ addEventListener('resize', resize); resize();
 const MS = 0.26;   // pixels de carte par pixel de case (Myah ≈ 48 px de haut)
 // Harmonisation des tailles : les planches n'ont pas été dessinées à la même échelle (ancrage = pieds)
 const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(MY[k].names.map(n => [n, .69]))]));   // nouvelle Myah : toutes les images à la même échelle
-{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet']) for (const n in FIX[sh]) if (/^(right|left|down|up|dr|dl)[1-8]$/.test(n)) FIX[sh][n] = .69 * 1.106; for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
+{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
-const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png' + (k === 'walk' ? '?v=8' : '?v=3'); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
+const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=26'; MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
 const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
 const STK = [   // stickers : objets de l'île (trim = part du bas retirée : terre, eau)
   { id: 'flower1', k: 'flower1', trim: .2, n: 'Frangipanier' }, { id: 'flower4', k: 'flower4', trim: .2, n: 'Hibiscus' }, { id: 'flower8', k: 'flower8', trim: .2, n: 'Passiflore' },
@@ -6905,9 +6982,9 @@ function stkGive(id) {   // un nouveau sticker pour l'album (une seule fois)
   if (!id || !STK_BY[id] || post.stk.includes(id)) return false; post.stk.push(id); save();
   setTimeout(() => { sfx.star && sfx.star(); say('🎉 Nouveau sticker : « ' + STK_BY[id].n + ' » ! Colle-le sur ta salopette au vestiaire.', 6); }, 700); return true;
 }
-const outfitEmpty = () => ({ shirt: null, overall: null, shoes: null, hair: null, glasses: null, stickers: [], bagOn: false, bag: null, patch: null, bagStk: [], neck: false, bp: false, glassId: null, neckId: null, neckCols: Array(13).fill(null), pat: { shirt: null, overall: null, bag: null } });
+const outfitEmpty = () => ({ shirt: null, overall: null, shoes: null, hair: null, glasses: null, stickers: [], bagOn: false, bag: null, patch: null, bagStk: [], neck: false, bp: false, glassId: null, neckId: null, neckCols: Array(13).fill(null), pat: { shirt: null, overall: null, bag: null, shoes: null } });
 let outfit = outfitEmpty(), outSheet = {}, outfitDirty = false;
-const isDefaultOutfit = o => !o.brL && !o.brR && !o.bp && !o.glassId && !o.neck && !(o.pat && (o.pat.shirt != null || o.pat.overall != null || o.pat.bag != null)) && !o.shirt && !o.overall && !o.shoes && !o.hair && !o.glasses && !o.stickers.length && !o.bagOn;
+const isDefaultOutfit = o => !o.brL && !o.brR && !o.bp && !o.glassId && !o.neck && !(o.pat && (o.pat.shirt != null || o.pat.overall != null || o.pat.bag != null || o.pat.shoes != null)) && !o.shirt && !o.overall && !o.shoes && !o.hair && !o.glasses && !o.stickers.length && !o.bagOn;
 const hslStr = c => 'hsl(' + Math.round(c.h) + ',' + Math.round(c.s * 100) + '%,50%)';
 function lightAdj(x, l, W, H) {   // éclaircit ou assombrit uniquement les pixels déjà présents
   if (Math.abs(l - .5) < .01) return;
@@ -6958,17 +7035,17 @@ function drawBagOnFrame(c, sheet, name, box, o) {
   const strap = (ax, ay, bx, by, w) => { c.save(); c.lineCap = 'butt'; c.strokeStyle = '#6b5a86'; c.lineWidth = w + 1.6; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); c.strokeStyle = ec; c.lineWidth = w; c.stroke(); c.strokeStyle = '#efe3c4'; c.lineWidth = w * .45; c.stroke(); c.restore(); };
   c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.imageSmoothingQuality = 'high';
   if (v === 'front') {
-    const w = clamp(bw * .95, 24, 44), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * .605;
-    strap(x0 + bw * .04, y0 - hh * .2, cx - w * .22, cy - h * .5, 3.4);
+    const diag = /^d[rl]/.test(name), w = clamp(bw * .74, 20, 34), h = w * spr.height / spr.width, cx = x1 - w * .2, cy = y0 + hh * (diag ? .6 : .7);   // 3/4 : sac un peu plus haut, bretelle plus courte
+    strap(x0 + bw * .06, y0 + hh * .05, cx - w * .22, cy - h * .45, 3);   // la bretelle part de l'épaule
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
     const pa = BAGIMG.patches; if (o.patch !== null && o.patch !== undefined && pa.complete && pa.naturalWidth) { const pw = w * .3, px = cx, py = cy - h * .16, sx = (o.patch % 5) * 96, sy = Math.floor(o.patch / 5) * 96; c.drawImage(pa, sx, sy, 96, 96, px - pw / 2, py - pw / 2, pw, pw); }
     for (const st of (o.bagStk || [])) { const sc = stickerCanvas(st.id, null); if (!sc) continue; const sw = w * .26, sh = sw * sc.height / sc.width; c.drawImage(sc, cx - w / 2 + st.u * w - sw / 2, cy - h / 2 + st.v * h - sh / 2, sw, sh); }
   } else if (v === 'back') {
-    const w = clamp(bw * 1.1, 28, 50), h = w * spr.height / spr.width, cx = x0 + w * .3, cy = y0 + hh * .605;
+    const w = clamp(bw * .86, 22, 40), h = w * spr.height / spr.width, cx = x0 + w * .3, cy = y0 + hh * .7;
     strap(cx + w * .12, cy - h * .4, x1 - bw * .14, y0 + hh * .04, 3.2);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
   } else {
-    const h = clamp(hh * .36, 22, 34), w = h * spr.width / spr.height, dir = v === 'right' ? 1 : -1, cx = (x0 + x1) / 2 - dir * bw * .05, cy = y0 + hh * .625;
+    const h = clamp(hh * .29, 18, 28), w = h * spr.width / spr.height, dir = v === 'right' ? 1 : -1, cx = (x0 + x1) / 2 - dir * bw * .05, cy = y0 + hh * .58;
     strap((x0 + x1) / 2 - dir * bw * .1, y0 + hh * .05, cx - dir * w * .1, cy - h * .45, 3);
     c.drawImage(spr, cx - w / 2, cy - h / 2, w, h);
   }
@@ -6992,28 +7069,29 @@ const BIJOUX = [   // colliers à acheter : chez Kykah (île du Cygne) et chez K
   { id: 'n_gum', nm: 'Collier de noix d\'eucalyptus', isl: 'kob', shell: 10 }, { id: 'n_kobois', nm: 'Collier petit koala en bois', isl: 'kob', shell: 12 },
   { id: 'n_opale', nm: 'Collier d\'opale', isl: 'kob', shell: 50, leg: 1 }, { id: 'n_koor', nm: 'Collier eucalyptus d\'or', isl: 'kob', shell: 60, leg: 1 }];
 const LUNETTES = [{ id: 'heart', nm: 'Lunettes cœur', shell: 15 }, { id: 'star', nm: 'Lunettes étoiles', shell: 15 }];   // montures qui remplacent les lunettes de Myah (planches redessinées)
-const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=2'; BPIMG[k] = im; });
+const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=4'; BPIMG[k] = im; });
 const GLMK = {}; function glMask(id, sh) { if (!id) return null; GLMK[id] = GLMK[id] || {}; if (!GLMK[id][sh]) { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/mk_' + sh + '_glass.png?v=8'; GLMK[id][sh] = im; } const m = GLMK[id][sh]; return m.naturalWidth ? m : null; }
 const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=6'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
-const mySrc = (sh, o) => { const g = o && o.glassId ? glImg(o.glassId, sh) : null; return g && g.naturalWidth ? g : img['m_' + sh]; };
+const mySrc = (sh, o) => { if (o) { o.glassId = null; o.glasses = null; }   // lunettes non modifiables pour l'instant
+  const g = o && o.glassId ? glImg(o.glassId, sh) : null; return g && g.naturalWidth ? g : img['m_' + sh]; };
 const BIJ_IMG = {}; BIJOUX.forEach(b => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/neck/' + b.id + '.png?v=1'; BIJ_IMG[b.id] = im; });
 const bijOwned = id => !!(mini.necks && mini.necks[id]);
 const neckSrc = o => { const im = o && o.neckId && BIJ_IMG[o.neckId]; return im && im.naturalWidth ? im : neckSheet(o.neckCols); };
 const NB = [[9, 3, 182, 189], [25, 3, 167, 189], [10, 3, 182, 189], [83, 3, 108, 188]];
 function neckView(sheet, name) {
   const v = bagViewOf(sheet, name); if (!v) return null;
-  const m = /^f?(dr|dl)\d*$/.exec(name); if (m && sheet !== 'pose') return m[1] === 'dl' ? 'left' : 'right';
+  const m = /^f?(dr|dl)\d*$/.exec(name); if (m && sheet !== 'pose') return m[1] === 'dl' ? '34m' : '34';
   return v;
 }
 function drawNeckOnFrame(c, sheet, name, box, o) {
   const v = neckView(sheet, name); if (!v || !box || !NECKIMG.naturalWidth) return;
-  const x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3], bw = x1 - x0, hh = y1 - y0, idx = v === 'front' ? 0 : (v === '34' || v === '34m') ? 1 : v === 'back' ? 2 : 3, b = NB[idx];
+  const x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3], bw = x1 - x0, hh = y1 - y0, idx = (v === 'front' || v === '34' || v === '34m') ? 0 : v === 'back' ? 2 : 3, b = NB[idx], q34 = v === '34' || v === '34m';   // de 3/4 : même dessin que de face
   const sy0 = idx === 3 ? b[1] : b[1] + (b[3] - b[1]) * NECK_CUT, sw = b[2] - b[0], sh = b[3] - sy0, dir = (v === 'left' || v === '34m') ? -1 : 1;
-  const w = idx === 3 ? bw * .15 : bw * NECK_W, h = w * sh / sw, cx = (x0 + x1) / 2 + (idx === 3 ? dir * bw * .1 : idx === 1 ? dir * bw * .02 : 0), top = y0 + hh * NECK_Y;
+  const w = idx === 3 ? bw * .15 : bw * (q34 ? .54 : NECK_W), h = Math.min(w * sh / sw, hh * .32), cx = (x0 + x1) / 2 + (idx === 3 ? dir * bw * .1 : q34 ? dir * bw * .01 : 0), top = y0 + hh * NECK_Y;
   c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high'; c.translate(cx, top); if (dir < 0) c.scale(-1, 1);
   c.drawImage(neckSrc(o), idx * 192 + b[0], sy0, sw, sh, -w / 2, 0, w, h); c.restore();
 }
-const NECK_CUT = .3, NECK_W = .9, NECK_Y = -.03;
+const NECK_CUT = .3, NECK_W = .6, NECK_Y = .02;   // nouvelle Myah : collier plus étroit, à la base du cou
 const PATIMG = new Image(); PATIMG.src = 'assets/patterns.jpg?v=2'; PATIMG.onload = () => { outfitDirty = true; };   // 24 motifs (4 × 6 cases de 96 px)
 const _patC = {};
 function patFill(cx, n, px) { const key = n + '_' + px; if (!_patC[key]) { const t = document.createElement('canvas'); t.width = t.height = px; t.getContext('2d').drawImage(PATIMG, (n % 4) * 96 + 2, Math.floor(n / 4) * 96 + 2, 92, 92, 0, 0, px, px); _patC[key] = t; } return cx.createPattern(_patC[key], 'repeat'); }
@@ -7032,14 +7110,14 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
   c.drawImage(src, sx, sy, 256, 256, 0, 0, 256, 256);
   const name = MY[sheet].names[i], box = MBOX[sheet] && MBOX[sheet][i];
   for (const [k, col] of [['ov', o.overall], ['sh', o.shirt], ['shoe', o.shoes], ['hair', o.hair], ['glass', o.glasses]]) {
-    const stk = k === 'ov' && o.stickers.length && box && !BACKFRAME.test(name), pn = o.pat ? (k === 'ov' ? o.pat.overall : k === 'sh' ? o.pat.shirt : null) : null, hasPat = pn !== null && pn !== undefined && PATIMG.naturalWidth > 0;
+    const stk = k === 'ov' && o.stickers.length && box && !BACKFRAME.test(name), pn = o.pat ? (k === 'ov' ? o.pat.overall : k === 'sh' ? o.pat.shirt : k === 'shoe' ? o.pat.shoes : null) : null, hasPat = pn !== null && pn !== undefined && PATIMG.naturalWidth > 0;
     if (!col && !stk && !hasPat) continue;
     const mk = k === 'glass' ? (o.glassId && glMask(o.glassId, sheet) ? glMask(o.glassId, sheet) : glassDil(sheet, M[k])) : M[k];
     if (!mk || sy + 256 > (mk.naturalHeight || mk.height) || sx + 256 > (mk.naturalWidth || mk.width)) continue;   // masque trop court : sans ça la couleur remplissait tout le carré
     _fx.globalCompositeOperation = 'source-over'; _fx.globalAlpha = 1; _fx.clearRect(0, 0, 256, 256); _fx.drawImage(src, sx, sy, 256, 256, 0, 0, 256, 256);
     if (k !== 'glass') { _fx.globalCompositeOperation = 'destination-in'; _fx.drawImage(mk, sx, sy, 256, 256, 0, 0, 256, 256); }
     if (k !== 'glass') { c.globalCompositeOperation = 'destination-out'; c.drawImage(mk, sx, sy, 256, 256, 0, 0, 256, 256); }
-    if (hasPat) { _fx.globalCompositeOperation = 'saturation'; _fx.fillStyle = '#808080'; _fx.fillRect(0, 0, 256, 256); if (k === 'ov') { _fx.globalCompositeOperation = 'lighter'; _fx.fillStyle = 'rgb(66,66,66)'; _fx.fillRect(0, 0, 256, 256); }
+    if (hasPat) { _fx.globalCompositeOperation = 'saturation'; _fx.fillStyle = '#808080'; _fx.fillRect(0, 0, 256, 256); if (k === 'ov' || k === 'shoe') { _fx.globalCompositeOperation = 'lighter'; _fx.fillStyle = k === 'shoe' ? 'rgb(110,110,110)' : 'rgb(66,66,66)'; _fx.fillRect(0, 0, 256, 256); }
       _fx.globalCompositeOperation = 'multiply'; _fx.fillStyle = patFill(_fx, pn, o.patSz || 30); _fx.fillRect(0, 0, 256, 256); _fx.globalCompositeOperation = 'destination-in'; _fx.drawImage(mk, sx, sy, 256, 256, 0, 0, 256, 256); }
     else if (col && k === 'sh') { _fx.globalCompositeOperation = 'multiply'; _fx.fillStyle = 'hsl(' + Math.round(col.h) + ',' + Math.round(col.s * 100) + '%,' + Math.round(Math.max(.5, col.l) * 100 + (col.l > .5 ? 0 : 6)) + '%)'; _fx.fillRect(0, 0, 256, 256); _fx.globalCompositeOperation = 'destination-in'; _fx.drawImage(mk, sx, sy, 256, 256, 0, 0, 256, 256); }   // t-shirt blanc : on multiplie (la teinte « color » ne marche pas sur du blanc)
     else if (col) { _fx.globalCompositeOperation = 'color'; _fx.fillStyle = hslStr(col); _fx.fillRect(0, 0, 256, 256);
@@ -7064,11 +7142,14 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
       const pts = v === 'front' ? [x0 + bw * .04, y0 - hh * .2, x0 + bw * .86, y0 + hh * .6] : v === 'right' ? [x0 + bw * .3, y0 - hh * .2, x0 + bw * .7, y0 + hh * .58] : [x0 + bw * .7, y0 - hh * .2, x0 + bw * .3, y0 + hh * .58];
       c.save(); c.globalCompositeOperation = 'source-atop'; c.lineCap = 'butt'; c.beginPath(); c.moveTo(pts[0], pts[1]); c.lineTo(pts[2], pts[3]); c.strokeStyle = '#3a2010'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#7a4a26'; c.lineWidth = 3.4; c.stroke(); c.restore(); } }
   if (o.neck) drawNeckOnFrame(c, sheet, name, box || (MBOX[sheet] && MBOX[sheet][MY[sheet].names.indexOf(name.replace(/^(f?)d[rl]/, '$1down'))]), o);
-  if (o.bagOn) drawBagOnFrame(c, sheet, name, box, o);
+  if (o.bagOn) { const side = /^(right|left)\d/.test(name), pre = side ? c.getImageData(0, 0, 256, 256) : null; drawBagOnFrame(c, sheet, name, box, o);
+    if (pre) { const cur = c.getImageData(0, 0, 256, 256), p = pre.data, q = cur.data;   // de profil : le bras (peau) repasse devant le sac
+      for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 200) continue; const r = p[i], gg = p[i + 1], b = p[i + 2]; if (r > 70 && r < 190 && gg > 35 && gg < 130 && b > 20 && b < 110 && r - b > 25 && r - gg > 15 && r - gg < 70) { q[i] = r; q[i + 1] = gg; q[i + 2] = b; q[i + 3] = p[i + 3]; } }
+      c.putImageData(cur, 0, 0); } }
   if (o.brL || o.brR) drawBraceOnFrame(c, sheet, i, o);
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
-let WRIST = null; fetch('assets/myah/wrist.json?v=1').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
+let WRIST = null; fetch('assets/myah/wrist.json?v=2').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
 const BR_CH = {}; ['koala', 'cygne', 'coq'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/wdico/ch_' + k + '.png?v=1'; BR_CH[k] = im; });
 const BR_LIST = [['jonc', 'Jonc', 6, 0, 'swan'], ['coq', 'Jonc coquillage', 6, 0, 'swan'], ['cygne', 'Jonc cygne', 3, 1, 'swan', { flower: 12 }], ['perles', 'Jonc à perles', 6, 3, 'kob'], ['koala', 'Jonc koala', 3, 0, 'kob', { miel: 12, racine: 1 }]];
 const BR_X = { flower: ['fleurs', () => inv.flower | 0, n => { inv.flower -= n; }], miel: ['fleurs sauvages', () => Object.values(kobD.fls || {}).reduce((a, v) => a + (v | 0), 0), n => { const F = kobD.fls || {}; for (const k of Object.keys(F)) { const t = Math.min(F[k] | 0, n); F[k] -= t; n -= t; if (!n) break; } }], racine: ['souche (racine)', () => kobHS().racine | 0, n => { kobHS().racine -= n; }] };
@@ -7111,7 +7192,7 @@ function setOutfit(o) {
   if (o && o.bagOn) { outfit.bagOn = true; const c = o.bag; if (c && isFinite(c.h) && isFinite(c.s) && isFinite(c.l)) outfit.bag = { h: +c.h, s: clamp(+c.s, 0, 1), l: clamp(+c.l, .05, .95) }; if (Number.isInteger(o.patch) && o.patch >= 0 && o.patch < 10) outfit.patch = o.patch; if (Array.isArray(o.bagStk)) outfit.bagStk = o.bagStk.filter(s => s && STK.some(d => d.id === s.id) && isFinite(s.u) && isFinite(s.v)).slice(0, 3).map(s => ({ id: s.id, u: clamp(+s.u, 0, 1), v: clamp(+s.v, 0, 1) })); }
   outfit.bp = !!(o && o.bp); ['brL', 'brR'].forEach(k => { outfit[k] = o && BR_LIST.some(b => b[0] === o[k]) ? o[k] : null; outfit[k + 'c'] = o && o[k + 'c'] ? o[k + 'c'] : {}; }); outfit.glassId = o && LUNETTES.some(l => l.id === o.glassId) ? o.glassId : null; outfit.neck = !!(o && o.neck); outfit.neckId = o && o.neckId && BIJOUX.some(b => b.id === o.neckId) ? o.neckId : null; if (o && Array.isArray(o.neckCols)) outfit.neckCols = outfit.neckCols.map((_, i) => /^#[0-9a-f]{6}$/i.test(o.neckCols[i]) ? o.neckCols[i] : null);
   outfit.patSz = o && isFinite(o.patSz) ? clamp(+o.patSz, 14, 90) : 30;
-  if (o && o.pat) ['shirt', 'overall', 'bag'].forEach(k => { const n = o.pat[k]; if (Number.isInteger(n) && n >= 0 && n < 24) outfit.pat[k] = n; });
+  if (o && o.pat) ['shirt', 'overall', 'bag', 'shoes'].forEach(k => { const n = o.pat[k]; if (Number.isInteger(n) && n >= 0 && n < 24) outfit.pat[k] = n; });
   outfitDirty = true; bakeOutfit();
 }
 setInterval(() => { if (outfitDirty) bakeOutfit(); }, 300);
@@ -7134,9 +7215,14 @@ function apiTint(src) {   // recolore toute la tenue (couleur ou motif choisis a
 }
 const apiSheet = () => apiTint(APIIMG);
 const apiOn = () => IN.apiT && (time < IN.apiT || IN.apiT === -1) && APIIMG.naturalWidth;   // la tenue n'est portée que sur l'échelle (on la personnalise au vestiaire)
+const API_D = ['right', 'left', 'down', 'up', 'dr', 'dl'];
+function apiIdx(name) {   // la tenue d'apicultrice garde l'ancienne planche (8 images par direction)
+  const m = /^(right|left|down|up|dr|dl)(\d+)$/.exec(name); if (!m) return -1; const d = API_D.indexOf(m[1]), k = +m[2];
+  if (!k) return 48 + d; const n = (MY.walk.nf && MY.walk.nf[m[1]]) || 8; return d * 8 + Math.min(7, Math.floor((k - 1) * 8 / n));
+}
 function myFrame(sheet, name, x, y, flip, lift = 0, scale = 1, cutTop = 0, cutH = 256) {
-  let api = false; if (apiOn() && /^walk(rod|bask|net)?$/.test(sheet) && myIdx.walk[name] !== undefined) { sheet = 'walk'; api = true; }
-  const i = myIdx[sheet][name]; if (i === undefined) return;
+  let api = false, i; if (apiOn() && /^walk(rod|bask|net)?$/.test(sheet) && myIdx.walk[name] !== undefined) { sheet = 'walk'; api = true; }
+  if (api) { i = apiIdx(name); if (i < 0) return; } else { i = myIdx[sheet][name]; if (i === undefined) return; }
   if (FIX[sheet]) scale *= FIX[sheet][name] || 1;
   const cols = MY[sheet].cols, sx = (i % cols) * 256, sy = Math.floor(i / cols) * 256, s = MS * scale;
   ctx.save(); ctx.translate(x, y - lift); ctx.scale(flip ? -1 : 1, 1);
@@ -7155,6 +7241,13 @@ const STAIRS = [   // escaliers extérieurs (coordonnées du jeu) : lignes bas �
   { p: [[133, 261], [163, 239]], w: 13 },
   { p: [[175, 283], [223, 312]], w: 13 },
   { p: [[561, 185], [573, 117]], w: 9 }];
+function stairSeg(x, y) {   // le tronçon d'escalier sous Myah (dans le sens bas -> haut)
+  for (const s of STAIRS) for (let i = 0; i + 1 < s.p.length; i++) {
+    const a = s.p[i], b = s.p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1);
+    if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= s.w) return [dx, dy];
+  }
+  return null;
+}
 function onStairs(x, y) {
   for (const s of STAIRS) for (let i = 0; i + 1 < s.p.length; i++) {
     const a = s.p[i], b = s.p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1);
@@ -7163,7 +7256,7 @@ function onStairs(x, y) {
   return false;
 }
 const BASK_FR = { right: [1, 2, 3, 2], left: [1, 2, 3, 2], down: [1, 2, 5, 2], up: [2, 3, 4, 5, 6, 7, 8], dr: [1, 3, 4, 5, 7], dl: [1, 3, 4, 5, 7] };
-const IDLE_FR = { walknet: { right: 3, down: 2, up: 5, dr: 1 }, walkbask: { right: 3, down: 2, up: 5, dr: 1 }, walkrod: { right: 3, down: 7, up: 1, dr: 1 } };
+const IDLE_FR = {}, IDLE_OLD = { walknet: { right: 3, down: 2, up: 5, dr: 1 }, walkbask: { right: 3, down: 2, up: 5, dr: 1 }, walkrod: { right: 3, down: 7, up: 1, dr: 1 } };
 function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : les pieds avancent au rythme réel du déplacement (plus de glissade)
   const dtw = time - bwT; bwT = time;
   const inn = IN.on, x = inn ? IN.x : player.x, y = inn ? IN.y : player.y;
@@ -7173,13 +7266,13 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   let dir = d4;
   if (mv && !String(player.state).startsWith('cine')) {
     const mx = player.mvx || 0, my = player.mvy || 0, a = (Math.atan2(my, mx) * 180 / Math.PI + 360) % 360;   // 0° = droite, 90° = bas
-    const SEC = { right: [0, 22.5], dr: [45, 22.5], down: [90, 22.5], dl: [135, 22.5], left: [180, 22.5], up: [270, 67.5] };
+    const SEC = { right: [0, 15], dr: [45, 30], down: [90, 15], dl: [135, 30], left: [180, 15], up: [270, 75] };
     const inSec = (k, m) => { const c = SEC[k][0], w = SEC[k][1] + m; let df = Math.abs(a - c) % 360; if (df > 180) df = 360 - df; return df <= w; };
-    if (bwDir && inSec(bwDir, 14)) dir = bwDir;
+    if (bwDir && inSec(bwDir, bwDir === 'up' ? 10 : 6)) dir = bwDir;
     else dir = Object.keys(SEC).find(k => inSec(k, 0)) || d4;
     bwDir = dir;
   } else bwDir = null;
-  const N = WALK_N[dir] || 8;
+  const _tk = tool === 'fish' ? 'walkrod' : tool === 'basket' ? 'walkbask' : tool === 'net' ? 'walknet' : 'walk', N = (MY[_tk] && MY[_tk].nf && MY[_tk].nf[dir]) || (MY.walk.nf && MY.walk.nf[dir]) || 8;
   if (mv && dtw > 0 && dtw < .25) {
     // un cycle complet = 2 pas ≈ 38 px ; dedans, la pièce est agrandie d'un facteur IN_K
     const CYC = { right: 30, left: 30, dr: 28, dl: 28, down: 22, up: 22 }[dir] || 26;   // longueur réelle d'un cycle = deux pas de l'écart des jambes : les pieds ne glissent plus
@@ -7191,9 +7284,9 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   if (!mv) bwPh = 0;
   const ph = Math.floor(bwPh) % N;
   if (!stair && mv && !inn && onStairs(x, y)) stair = true;
-  if (stair && mv) { const v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir, asc = (player.mvy || 0) <= .15; return { sheet: 'stair', name: v + ((asc ? 0 : 4) + Math.floor(bwPh / 2) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
+  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && Math.abs(sg[0]) >= Math.abs(sg[1]) * .5) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 1.5) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
   const tk = tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
-  if (sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
+  if (false && sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
   const idl = IDLE_FR[sheet] ? IDLE_FR[sheet][dir === 'left' ? 'right' : dir === 'dl' ? 'dr' : dir] : 0;   // à l'arrêt avec un objet : une image de la nouvelle planche (les anciennes étaient plus ternes)
   return { sheet, name: dir + (mv ? ph + 1 : (idl || 0)), flip: false, lift: mv ? Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 : 0 };   // nouvelle marche : vraies images de face, 3/4, profil et dos (jambes ouvertes) ; image « 0 » = debout les pieds joints
   if (mv && (dir === 'down' || dir === 'up')) {   // de face / de dos : les images de marche sont en 3/4 (ça fait « en diagonale ») → on garde la vraie pose de face / de dos et on la fait glisser avec un petit rebond
@@ -7201,7 +7294,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   }
   return { sheet, name: dir + (mv ? ph + 1 : 1), flip: false, lift: mv ? Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.7 : 0 };   // elle glisse avec un petit rebond
 }
-const TIPROD = {"cast1": [-74, -202], "cast2": [122, -170], "cast3": [118, -174], "reel1": [114, -184], "reel2": [84, -194], "reel3": [84, -194], "caught1": [60, -201], "caught2": [-24, -193], "caught3": [-44, -194]};   // bout de la canne (nouvelles poses de pêche)
+const TIPROD = {"cast1": [125, -105], "cast2": [120, -119], "cast3": [103, -147], "reel1": [88, -162], "reel2": [134, -88], "reel3": [134, -70], "caught1": [134, -72], "caught2": [0, -175], "caught3": [-15, -188]};   // bout de la canne (nouvelles poses de pêche)
 let _idleSince = 0, _wasTalk = false, _waveT = 0;
 function myahPose() {   // (anciennes planches panier / filet / canne supprimées : tout passe par la nouvelle Myah)
   const o = myahPose0(); if (o.sheet === 'fish' || o.sheet === 'basket' || o.sheet === 'net') return bareWalk(player.dir4 || 'down', false, false, 0); return o;
@@ -7215,7 +7308,7 @@ function myahPose0() {
     else if (ph === 'bite' || ph === 'fight') name = cyc(['reel1', 'reel2'], 5);
     else if (ph === 'reel') name = p.fr >= 18 ? pick3(['caught1', 'caught2', 'caught3'], (p.fr - 18) / 2.4) : pick3(['reel1', 'reel2', 'reel3'], p.fr - 15);
     const pkF = img.m_pose, okP = pkF && pkF.complete && pkF.naturalWidth && myIdx.pose && myIdx.pose.fcau !== undefined;
-    if (okP && ph === 'reel' && p.fr >= 18) return { sheet: 'pose', name: 'fcau', flip: f, lift: 0 };   // poisson brandi (planche corps entier)
+    if (false && okP && ph === 'reel' && p.fr >= 18) return { sheet: 'pose', name: 'fcau', flip: f, lift: 0 };   // poisson brandi (planche corps entier)
     const wr = img.m_walkrod, ok = wr && wr.complete && wr.naturalWidth && myIdx.walkrod && myIdx.walkrod[name] !== undefined;   // nouvelle pose : bras + canne sur le corps de la marche
     return { sheet: ok ? 'walkrod' : 'fish', name, flip: f, lift: 0 };
   }
@@ -7223,9 +7316,10 @@ function myahPose0() {
   if (p.state === 'act' || KS) {
     const u = KS ? clamp(KS.t / .5, 0, 1) : clamp(p.fr / 25, 0, 1), act = KS ? { kind: 'net', got: KS.got } : ACT0;
     const okS = k => { const im = img['m_' + k]; return !!(im && im.complete && im.naturalWidth); };   // nouvelles poses (bras + objet sur le corps de la marche) si chargées
-    const pk = img.m_pose; if (act.kind === 'pick' && pk && pk.complete && pk.naturalWidth && u < .9) return { sheet: 'pose', name: u < .12 ? 'cr1' : u < .24 ? 'cr2' : u < .78 ? cyc(['cr4', 'cr4', 'cr3'], 3) : 'cr5', flip: f, lift: 0 };   // vraie accroupie (image dédiée)
+    const pk = img.m_pose; if (false && act.kind === 'pick' && pk && pk.complete && pk.naturalWidth && u < .9) return { sheet: 'pose', name: u < .12 ? 'cr1' : u < .24 ? 'cr2' : u < .78 ? cyc(['cr4', 'cr4', 'cr3'], 3) : 'cr5', flip: f, lift: 0 };   // vraie accroupie (image dédiée)
+    if (act.kind === 'pick' && act.target && act.target.tree && okS('reach')) return { sheet: 'reach', name: 'reach' + (1 + Math.min(7, Math.floor(u * 8))), flip: f, lift: 0 };   // fruit dans l'arbre : sur la pointe des pieds
     if (act.kind === 'pick') return { sheet: okS('walkbask') ? 'walkbask' : 'basket', name: u < .18 ? 'crouch' : u < .78 ? 'crouchidle' : u < .9 ? 'crouch' : 'idle', flip: f, lift: 0 };
-    if (pk && pk.complete && pk.naturalWidth && myIdx.pose && myIdx.pose.nsw1 !== undefined && u >= .2 && u < .85) {   // coup d'épuisette : poses corps entier (élan → fente → bras levés si prise)
+    if (false && pk && pk.complete && pk.naturalWidth && myIdx.pose && myIdx.pose.nsw1 !== undefined && u >= .2 && u < .85) {   // coup d'épuisette : poses corps entier (élan → fente → bras levés si prise)
       if (u < .36) return { sheet: 'pose', name: 'nsw1', flip: f, lift: 0 };
       if (u < .62) return { sheet: 'pose', name: 'nsw2', flip: f, lift: 0 };
       if (act.got) return { sheet: 'pose', name: 'nwin', flip: f, lift: 0 };
@@ -7243,7 +7337,7 @@ function myahPose0() {
   if (t === 'none' && (p.state === 'free' || p.state === 'talk' || p.state === 'cine')) {
     const d4 = p.dir4 || 'down', mv = p.state === 'free' && Math.hypot(p.mvx || 0, p.mvy || 0) > .1;
     if (mv || p.state !== 'free') _idleSince = time;
-    if (STR.pre > 0) return { sheet: 'pose', name: 'scope', flip: f, lift: 0 };   // pose longue-vue : elle contemple les étoiles
+    if (STR.pre > 0) return okS('scope') ? { sheet: 'scope', name: 'scope1', flip: f, lift: 0 } : { sheet: 'pose', name: 'scope', flip: f, lift: 0 };   // pose longue-vue (nouvelle Myah)   // pose longue-vue : elle contemple les étoiles
     if (time < (p.surprise || 0)) return { sheet: 'pose', name: 'surprise', flip: false, lift: 0 };   // aïe ! (crabe qui pince)
     if (MI.deliv && p.state === 'free') return { sheet: 'pose', name: MI.deliv.kind === 'lettre' ? 'letter' : 'gift', flip: false, lift: mv ? Math.abs(Math.sin(time * 8.5)) * 1.5 : 0 };   // elle tient la lettre / le cadeau reçu
     if (p.state === 'talk') { if (!_wasTalk) _waveT = time; _wasTalk = true; if (time - _waveT < 1.5) return { sheet: 'pose', name: 'wave', flip: false, lift: 0 }; } else _wasTalk = false;   // elle salue en commençant à parler
@@ -7286,8 +7380,9 @@ function gkBridgeFg() {   // sur le lac, la queue de Gaïkin passe derrière le 
       d.data[i + 3] = inP(wx, wy) && !water ? 255 : 0; }
     g.putImageData(d, 0, 0); C.mask = m; C.k = k; C.t = document.createElement('canvas'); C.t.width = Wd; C.t.height = Hd;
   }
-  const tg = C.t.getContext('2d'); tg.globalCompositeOperation = 'copy'; tg.drawImage(im, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); tg.globalCompositeOperation = 'destination-in'; tg.drawImage(C.mask, 0, 0); tg.globalCompositeOperation = 'source-over';
-  ctx.save(); { const p = player; if (!p.mount && p.x > 330 && p.x < 425 && p.y > 200 && p.y < 280) { ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); ctx.rect(p.x - 20, p.y - 80, 40, 84); ctx.clip('evenodd'); } }   // Myah marche sur le chemin de planches : le pont repeint ne la recouvre pas
+  const tg = C.t.getContext('2d'); tg.globalCompositeOperation = 'copy'; tg.drawImage(im, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); { const B2 = img[ds.B.n]; if (B2 && B2 !== im && ds.u > .002 && B2.naturalWidth) { tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = ds.u; tg.drawImage(B2, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); tg.globalAlpha = 1; } }   // même mélange de l'heure que le décor : plus de pièce d'une autre teinte
+  tg.globalCompositeOperation = 'destination-in'; tg.drawImage(C.mask, 0, 0); tg.globalCompositeOperation = 'source-over';
+  ctx.save(); { const p = player; if (!p.mount && p.x > 330 && p.x < 425 && p.y > 200 && p.y < 280) { ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); ctx.rect(p.x - 20, p.y - 80, 40, 84); ctx.clip('evenodd'); } ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); HOUSES.forEach(h => { if (h.scene && !closedNow(h)) { const q = doorHalo(h); ctx.moveTo(q[0] + 20, q[1]); ctx.arc(q[0], q[1], 20, 0, TAU); } }); ctx.clip('evenodd'); }   /* le halo de la porte du Poste de Soin reste entier */   // Myah marche sur le chemin de planches : le pont repeint ne la recouvre pas
   ctx.drawImage(C.t, R[0], R[1], R[2], R[3]); ctx.restore();
 }
 function gkHutFg() {   // sur le lac, Gaïkin passe derrière la cabane de Kykah : on repeint la cabane pixel par pixel (sans l'eau autour)
@@ -7302,8 +7397,10 @@ function gkHutFg() {   // sur le lac, Gaïkin passe derrière la cabane de Kykah
       d.data[i + 3] = inP(wx, wy) && !water && !(wx < 500 && wy > 276) ? 255 : 0; }
     g.putImageData(d, 0, 0); C.mask = m; C.k = k; C.t = document.createElement('canvas'); C.t.width = Wd; C.t.height = Hd;
   }
-  const tg = C.t.getContext('2d'); tg.globalCompositeOperation = 'copy'; tg.drawImage(im, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); tg.globalCompositeOperation = 'destination-in'; tg.drawImage(C.mask, 0, 0); tg.globalCompositeOperation = 'source-over';
-  ctx.drawImage(C.t, R[0], R[1], R[2], R[3]);
+  const tg = C.t.getContext('2d'); tg.globalCompositeOperation = 'copy'; tg.drawImage(im, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); { const B2 = img[ds.B.n]; if (B2 && B2 !== im && ds.u > .002 && B2.naturalWidth) { tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = ds.u; tg.drawImage(B2, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); tg.globalAlpha = 1; } }   // même mélange de l'heure que le décor : plus de pièce d'une autre teinte
+  tg.globalCompositeOperation = 'destination-in'; tg.drawImage(C.mask, 0, 0); tg.globalCompositeOperation = 'source-over';
+  ctx.save(); ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); HOUSES.forEach(h => { if (h.scene && !closedNow(h)) { const q = doorHalo(h); ctx.moveTo(q[0] + 20, q[1]); ctx.arc(q[0], q[1], 20, 0, TAU); } }); ctx.clip('evenodd');   // le halo de la porte reste entier
+  ctx.drawImage(C.t, R[0], R[1], R[2], R[3]); ctx.restore();
 }
 function swanTentFg(p) {   // l'étal sous la toile, sur la plage : Myah passe derrière (comme la boutique de Koki)
   if (!(p.x > 236 && p.x < 350 && p.y > 262 && p.y < 326)) return;
@@ -7327,7 +7424,7 @@ function swanBridgeFg(p) {   // le petit pont en arc du lac : seule la main cour
   RAIL.forEach(([x, y], n) => n ? ctx.lineTo(x, y - 2.2) : ctx.moveTo(x, y - 2.2));
   for (let n = RAIL.length - 1; n >= 0; n--) ctx.lineTo(RAIL[n][0], RAIL[n][1] + 2.2);
   ctx.closePath(); ctx.rect(438, 286, 6, 20);   // poteau de devant, en bas du pont
-  ctx.clip(); ctx.drawImage(im, 378 * k, 240 * k, 70 * k, 70 * k, 378, 240, 70, 70); ctx.restore();
+  ctx.clip(); ctx.drawImage(im, 378 * k, 240 * k, 70 * k, 70 * k, 378, 240, 70, 70); { const B2 = img[ds.B.n]; if (B2 && B2 !== im && ds.u > .002 && B2.naturalWidth) { ctx.globalAlpha = ds.u; ctx.drawImage(B2, 378 * k, 240 * k, 70 * k, 70 * k, 378, 240, 70, 70); ctx.globalAlpha = 1; } } ctx.restore();
 }
 function drawMyah(x, y) { const o = myahPose(); myFrame(o.sheet, o.name, x, y, o.flip, o.lift); }
 function shadow(x, y, r = 11) { ctx.fillStyle = 'rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(x, y + 1, r, r * .38, 0, 0, TAU); ctx.fill(); }
@@ -7475,7 +7572,7 @@ function render() {
   postDraw(items);
   MI.animals.forEach(a => items.push({ y: a.y, draw() { drawAnimal(a); } }));
   MI.items.forEach(it => it.kind === 'shell' && items.push({ y: it.y - 10, draw() { drawMiniItem(it, 1); } }));   // coquillages triés avec Myah : elle passe devant
-  if (!p.mount) items.push({ y: p.y, draw() { shadow(p.x, p.y, 12); ctx.save(); ctx.globalAlpha = 1; drawMyah(p.x, p.y); ctx.restore(); swanTentFg(p); } });   // sur le pont en arc, Myah marche dessus (plus de main courante devant elle)
+  if (!p.mount) items.push({ y: p.y, draw() { shadow(p.x, p.y, 8.5); ctx.save(); ctx.globalAlpha = 1; drawMyah(p.x, p.y); ctx.restore(); swanTentFg(p); } });   // sur le pont en arc, Myah marche dessus (plus de main courante devant elle)
   else if (p.mount === 'float') items.push({ y: p.y, draw() { if (drawRide(p.x, p.y, 'float', p.alt)) return; drawLegendSpr(ctx, { x: p.x, y: p.y, s: SW_MOUNT, t: time, dir: p.face, mode: 'float', alt: p.alt, sparkle: .12, rider: drawRider }); } });
   /* le nom du lieu s'affiche seulement dans la pastille en haut de l'écran (#placeB) */
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
@@ -7720,8 +7817,8 @@ const wdApiLbl = () => { const cc = $('#wdApiC'); if (cc) { cc.style.display = m
 { const cc = document.createElement('div'); cc.id = 'wdApiC'; cc.style.cssText = 'text-align:center;margin:0 0 6px;font-size:13px;color:#4b2a7a;display:none';
   const row = (p, lb) => '<div>' + lb + ' ' + API_COL.map((c, i) => '<i data-p="' + p + '" data-c="' + i + '" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:2px;vertical-align:middle;cursor:pointer;border:1px solid #b9a37a;background:' + (c || 'linear-gradient(135deg,#e9dcbf 50%,#fff 50%)') + '"></i>').join('') + '</div>';
   cc.innerHTML = row('apiSuit', 'Couleur de la tenue') + '<div>Motif <i data-pp="-1" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:2px;vertical-align:middle;cursor:pointer;border:1px solid #b9a37a;background:#fff;font-style:normal;line-height:22px">✕</i>' + Array.from({ length: 24 }, (_, n) => '<i data-pp="' + n + '" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:2px;vertical-align:middle;cursor:pointer;border:1px solid #b9a37a;background:url(assets/patterns.jpg?v=2) -' + ((n % 4) * 96 * 22 / 92 + 1) + 'px -' + (Math.floor(n / 4) * 96 * 22 / 92 + 1) + 'px/' + (384 * 22 / 92) + 'px ' + (576 * 22 / 92) + 'px"></i>').join('') + '</div>'; $('#wdApi').after(cc);
-  cc.addEventListener('click', e => { const pp = e.target.closest('i[data-pp]'); if (pp) { const n = +pp.dataset.pp; mini.apiPat = n < 0 ? null : n; save(); wdApiLbl(); sfx.pick && sfx.pick(); return; } const i = e.target.closest('i[data-p]'); if (!i) return; mini[i.dataset.p] = +i.dataset.c; save(); wdApiLbl(); sfx.pick && sfx.pick(); }); }
-$('#wdApi').addEventListener('click', () => { if (!mini.apiOwn) { sfx.no && sfx.no(); say('La tenue d\'apicultrice se trouve chez Koki, à la boutique de la plage de l\'île aux Koalas 🐝', 4); return; } IN.wdApiO = !IN.wdApiO; wdApiLbl(); sfx.pick && sfx.pick(); }); setInterval(wdApiLbl, 500);
+  cc.addEventListener('click', e => { const pp = e.target.closest('i[data-pp]'); if (pp) { const n = +pp.dataset.pp; mini.apiPat = n < 0 ? null : n; save(); wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); return; } const i = e.target.closest('i[data-p]'); if (!i) return; mini[i.dataset.p] = +i.dataset.c; save(); wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); }); }
+$('#wdApi').addEventListener('click', () => { if (!mini.apiOwn) { sfx.no && sfx.no(); say('La tenue d\'apicultrice se trouve chez Koki, à la boutique de la plage de l\'île aux Koalas 🐝', 4); return; } IN.wdApiO = !IN.wdApiO; wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); }); setInterval(wdApiLbl, 500);
 $('#wdStkDel').addEventListener('click', () => { if (wd.sel >= 0) { wd.o.stickers.splice(wd.sel, 1); wd.sel = -1; wdDraw(); } });
 $('#wdStkClr').addEventListener('click', () => { wd.o.stickers = []; wd.sel = -1; wdDraw(); });
 press($('#wdHelpBtn'), () => { $('#wdHelp').style.display = 'grid'; });
@@ -7733,7 +7830,7 @@ $('#wdOk').addEventListener('click', () => closeWardrobe(true));
 $('#wdCancel').addEventListener('click', () => closeWardrobe(false));
 $('#wdX').addEventListener('click', () => closeWardrobe(false));
 $('#wdV').addEventListener('click', () => closeWardrobe(true));
-{ const pv = $('#wdPrev'), at = e => { const r = pv.getBoundingClientRect(), k = 256 / r.width; return [(e.clientX - r.left) * k, (e.clientY - r.top) * k]; };
+{ const pv = $('#wdPrev'), at = e => { const r = pv.getBoundingClientRect(), k = 256 / r.width; return [WDZ.x0 + (e.clientX - r.left) * k / WDZ.s, WDZ.y0 + (e.clientY - r.top) * k / WDZ.s]; };
   const endDrag = () => { wd.drag = null; };
   pv.addEventListener('pointerdown', e => {
     const box = wdBox(); if (!box || wd.part !== 'stickers') return; e.preventDefault(); const [x, y] = at(e), M = 6, reach = e.pointerType === 'mouse' ? 12 : 20; let hit = -1;
@@ -8148,7 +8245,7 @@ function kykahShop(e, free, epOnly, list, title) {
     else if (ksTab === 'ep') h += '<div class="kg">' + EPL.map(x => { const ok = (inv[x.pay] || 0) >= x.n; return '<div class="kk' + (ok ? '' : ' z') + '">' + (x.emo ? '<div class="ki" style="font-size:48px;line-height:1.2;text-align:center;filter:hue-rotate(45deg) saturate(1.3)">' + x.emo + '</div>' : '<img class="ki" src="assets/spr/ing_' + x.img + '.png?v=2" alt="">') + '<div class="kn">' + x.nm + '</div><div class="kp">' + x.n + ' ' + x.payN + '</div><div class="kp">Tu as ' + (inv[x.pay] || 0) + ' ' + x.payN + ' · en stock : ' + (inv[x.k] || 0) + '</div><button class="kb" data-ep="' + x.k + '" ' + (ok ? '' : 'disabled') + '>Échanger</button></div>'; }).join('') + '</div><div class="kNote">' + (list ? 'De quoi cuisiner chez Nuna : le lait de coco, le citron vert et la citronnelle parfument ses plats de poisson.' : 'Tout ce qu\'il faut pour le gâteau de maïs : un sac de farine et un sachet de sucre par gâteau. Le pot d\'épices et la boîte d\'œufs (3 par gâteau) servent pour deux gâteaux.') + '</div>';
     else if (ksTab === 'bij') { const isl = list ? 'kob' : 'swan';
       h += '<div class="kg">' + BIJOUX.filter(b => b.isl === isl).map(b => { const own = bijOwned(b.id), have = inv.shell | 0, ok = !own && have >= b.shell && (inv.perle | 0) >= (b.perle | 0), pc = Math.min(100, Math.round(have * 100 / b.shell));
-        return '<div class="kk' + (own || ok ? '' : ' z') + '"' + (b.leg ? ' style="border-color:#e8b630;background:#fff4cf"' : '') + '><img class="ki" src="assets/neck/' + b.id + '.png?v=1" alt="" style="object-fit:cover;object-position:0 0;aspect-ratio:1"><div class="kn">' + (b.leg ? '✨ ' : '') + b.nm + '</div><div class="kp">' + b.shell + ' coquillages' + (b.perle ? ' + ' + b.perle + ' perles (tu en as ' + (inv.perle | 0) + ')' : '') + '</div>' + (b.leg && !own ? '<div style="height:10px;border-radius:6px;background:#f0e0b8;overflow:hidden;margin:4px 6px"><div style="height:100%;width:' + pc + '%;background:linear-gradient(90deg,#f5cf55,#e8a530)"></div></div><div class="kp">' + Math.min(have, b.shell) + ' / ' + b.shell + ' 🐚</div>' : '') + '<button class="kb" data-bj="' + b.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') + BR_LIST.filter(b => b[4] === isl).map(bd => { const [id, nm, sh, pe] = bd, own = !!(mini.br && mini.br[id]), ok = !own && brCan(bd); return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/wdico/br_' + id + '.png" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + nm + '</div><div class="kp">' + brCost(bd) + '</div><button class="kb" data-bra="' + id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Acheté' : 'Acheter') + '</button></div>'; }).join('') + tamaCard(isl) + (isl === 'swan' ? LUNETTES.map(l => { const own = !!(mini.glasses && mini.glasses[l.id]), ok = !own && (inv.shell | 0) >= l.shell; return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/myah/gl_icon_' + l.id + '.png?v=1" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + l.nm + '</div><div class="kp">' + l.shell + ' coquillages</div><button class="kb" data-gla="' + l.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') : '') + '</div><div class="kNote">' + (isl === 'kob' ? 'Des bijoux de l\'île Koala.' : 'Des bijoux de l\'île du Cygne.') + ' Les colliers dorés sont précieux : mets tes coquillages de côté ! Change de collier au vestiaire, dans le coffre à tenues.</div>'; }
+        return '<div class="kk' + (own || ok ? '' : ' z') + '"' + (b.leg ? ' style="border-color:#e8b630;background:#fff4cf"' : '') + '><img class="ki" src="assets/neck/' + b.id + '.png?v=1" alt="" style="object-fit:cover;object-position:0 0;aspect-ratio:1"><div class="kn">' + (b.leg ? '✨ ' : '') + b.nm + '</div><div class="kp">' + b.shell + ' coquillages' + (b.perle ? ' + ' + b.perle + ' perles (tu en as ' + (inv.perle | 0) + ')' : '') + '</div>' + (b.leg && !own ? '<div style="height:10px;border-radius:6px;background:#f0e0b8;overflow:hidden;margin:4px 6px"><div style="height:100%;width:' + pc + '%;background:linear-gradient(90deg,#f5cf55,#e8a530)"></div></div><div class="kp">' + Math.min(have, b.shell) + ' / ' + b.shell + ' 🐚</div>' : '') + '<button class="kb" data-bj="' + b.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') + BR_LIST.filter(b => b[4] === isl).map(bd => { const [id, nm, sh, pe] = bd, own = !!(mini.br && mini.br[id]), ok = !own && brCan(bd); return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/wdico/br_' + id + '.png" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + nm + '</div><div class="kp">' + brCost(bd) + '</div><button class="kb" data-bra="' + id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Acheté' : 'Acheter') + '</button></div>'; }).join('') + tamaCard(isl) + (false ? LUNETTES.map(l => { const own = !!(mini.glasses && mini.glasses[l.id]), ok = !own && (inv.shell | 0) >= l.shell; return '<div class="kk' + (own || ok ? '' : ' z') + '"><img class="ki" src="assets/myah/gl_icon_' + l.id + '.png?v=1" alt="" style="object-fit:contain;aspect-ratio:1"><div class="kn">' + l.nm + '</div><div class="kp">' + l.shell + ' coquillages</div><button class="kb" data-gla="' + l.id + '" ' + (own || ok ? '' : 'disabled') + '>' + (own ? 'Porter' : 'Acheter') + '</button></div>'; }).join('') : '') + '</div><div class="kNote">' + (isl === 'kob' ? 'Des bijoux de l\'île Koala.' : 'Des bijoux de l\'île du Cygne.') + ' Les colliers dorés sont précieux : mets tes coquillages de côté ! Change de collier au vestiaire, dans le coffre à tenues.</div>'; }
     else if (ksTab === 'aq') h += '<div class="kg">' + items.filter(i => i.id.startsWith('aq')).map(card).join('') + '</div><div class="kNote">Les poissons du jour changent chaque jour.</div>';
     else {
       const vg = dayVeg();
