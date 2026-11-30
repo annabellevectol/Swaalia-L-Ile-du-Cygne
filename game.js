@@ -7547,7 +7547,7 @@ function marker(x, y, sym, col) {
 }
 const RIDE_IMG = new Image(); RIDE_IMG.src = 'assets/myah/swanride.png?v=2';
 const RIDE = {"fd": [0, 0, 394, 243], "fu": [398, 0, 332, 242], "fs": [734, 0, 299, 252], "wd": [1037, 0, 202, 228], "wr": [1243, 0, 317, 233], "wl": [1564, 0, 324, 238]}, RIDE_S = .27 / 1.25;   // planche « Myah sur Gaïkin » (fd/fu/fs : en vol, de face/de dos/de côté ; wd/wr/wl : sur l'eau)
-const RIDE2 = {}; ['fu', 'fs', 'land', 'take'].forEach(k => { RIDE2[k] = Array.from({ length: 30 }, (_, i) => { const im = Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '.png' }); FLYM[im.src] = { ov: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_shoe.png' }) }; return im; }); });   /* Myah sur Gaïkin (GIF) : vol de dos / de profil, décollage, atterrissage ; la tenue choisie est recolorée */
+const RIDE2 = {}; ['fu', 'fd', 'fs', 'land', 'take'].forEach(k => { RIDE2[k] = Array.from({ length: 30 }, (_, i) => { const im = Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '.png' }); FLYM[im.src] = { ov: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_shoe.png' }) }; return im; }); });   /* Myah sur Gaïkin (GIF) : vol de dos / de profil, décollage, atterrissage ; la tenue choisie est recolorée */
 const RIDE2_S = .22;
 function drawRide2(x, y, im, ground, flip, alt) {
   if (!im || !im.complete || !im.naturalWidth) return false;
@@ -7560,7 +7560,7 @@ function drawRide(x, y, mode, alt) {
   const p = player, fc = player.face, pp = L => L[(n => n < 30 ? n : 58 - n)(Math.floor(time * 7) % 58)];
   if (mode === 'fly' && p.takeT != null) { const f = Math.floor((time - p.takeT) * 10); if (f >= 30) { p.takeT = null; p.altT = 52; } else if (drawRide2(x, y, RIDE2.take[f], true, fc < 0, 0)) return true; }
   if (mode === 'fly' && (p.dismounting || p.waitLand) && alt < 45) { const f = Math.min(29, Math.floor((1 - alt / 45) * 29)); if (drawRide2(x, y, RIDE2.land[f], alt < 3, fc < 0, alt < 3 ? 0 : alt * .5)) return true; }
-  if (mode === 'fly' && player.dir4 !== 'down') { const up = player.dir4 === 'up'; if (drawRide2(x, y, pp(RIDE2[up ? 'fu' : 'fs']), false, fc < 0, alt)) return true; }
+  if (mode === 'fly') { const d = player.dir4; if (drawRide2(x, y, pp(RIDE2[d === 'up' ? 'fu' : d === 'down' ? 'fd' : 'fs']), false, d === 'down' ? false : fc < 0, alt)) return true; }   /* vol : dos, face et profil en GIF */
   if (!RIDE_IMG.complete || !RIDE_IMG.naturalWidth) return false;
   const d4 = player.dir4; let k, flip = false;
   if (mode === 'fly') { k = d4 === 'down' ? 'fd' : d4 === 'up' ? 'fu' : 'fs'; flip = k === 'fs' && fc < 0; } else k = d4 === 'down' ? 'wd' : (fc < 0 ? 'wl' : 'wr');
