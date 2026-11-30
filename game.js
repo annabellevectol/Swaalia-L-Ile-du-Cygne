@@ -3552,7 +3552,7 @@ const KOB_META = {"okai": {"f": [0, 0, 156, 240], "s": [158, 0, 117, 240], "u": 
 const KOB_H = { okai: 56, bimba: 52, tobi: 41, maia: 52, tomba: 54, koki: 56, nuna: 52, kev: 42 };
 // les habitants animés (GIF) : f = de face (à l'arrêt : 1re image), s = de profil (tourné vers la droite), u = de dos ; sinon la planche fixe
 const KOB_GV = { okai: 'fsu', koki: 'fsu', kev: 'fsu', tobi: 'fsu', tomba: 'fsu', nuna: 'fsu', bimba: 'fsu', maia: 'fsu' }, KOB_GF = {};
-for (const k in KOB_GV) { KOB_GF[k] = {}; for (const v of KOB_GV[k]) KOB_GF[k][v] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_' + v + i + '.png?v=1' })); }
+for (const k in KOB_GV) { KOB_GF[k] = {}; for (const v of KOB_GV[k]) KOB_GF[k][v] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_' + v + i + '.png?v=2' })); }
 const KOB_GFACE = { okai: 'r', koki: 'r', kev: 'r', tobi: 'l', tomba: 'r', nuna: 'r', bimba: 'r', maia: 'r' };   // sens du profil dans les GIF
 const KOB_ANI = {}; ['wallaby', 'kookaburra', 'quokka', 'echidne'].forEach(k => { KOB_ANI[k] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_a' + i + '.png?v=1' })); });
 const KOB_FACE = { okai: 'l', bimba: 'l', tobi: 'r', maia: 'l', tomba: 'l', koki: 'l', nuna: 'r', kev: 'r' };   // sens du profil sur la planche
