@@ -869,7 +869,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=31'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
+Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=32'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
@@ -2788,7 +2788,7 @@ let dpr = 1;
 
 /* ----- les PNJ se promènent tranquillement près de chez eux ----- */
 const ALLNPC = () => QUESTS.concat(EXTRAS);
-ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
+ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprF = NP[kk + '_d0'] ? Object.keys(NP).filter(k => k.startsWith(kk + '_d') && /_d\d+$/.test(k)).sort((p, q) => +p.split('_d')[1] - +q.split('_d')[1]).map(npcSprite) : null; n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
 const KID_PAT = { lila: ['beach', 'museum', 'beach', 'ukai', 'museum', 'beach'], romi: ['museum', 'beach', 'ukai', 'beach', 'beach', 'museum'] };   // où sont Lila et Romi aux 6 moments de la journée (le soir : à la maison avec les parents)
 const kidLoc = k => { if (isEve()) return 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
 /* ----- défis de Lila et de Romi : un objet rare à gagner, en 3 minutes (sans chrono en mode calme) ----- */
@@ -2878,6 +2878,7 @@ function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand 
   if (!n.moving || !n.sprD) return n.sprite;
   const dx = n.tx - n.x, dy = n.ty - n.y;
   const sp = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? n.sprD.l : n.sprD.r) : (dy < 0 ? n.sprD.u : n.sprite);
+  if (sp === n.sprite && n.sprF) { const f = n.sprF[Math.floor(n.walkPh / TAU * n.sprF.length) % n.sprF.length]; f.bob = 0; return f; }   /* marche de face animée (images du GIF) */
   sp.bob = Math.abs(Math.sin(n.walkPh)) * 1.5; return sp;
 }
 const NPC_WANDER = true;   // petits trajets autour de chez eux
