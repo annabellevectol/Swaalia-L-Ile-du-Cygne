@@ -6748,7 +6748,7 @@ function update(dt) {
     if (p.wland && p.alt < 2) { const w = walkable(p.x, p.y) ? [p.x, p.y] : nearestWalk(p.x, p.y, 200); if (w) { $('#flyAsk').classList.remove('on'); p.x = w[0]; p.y = w[1]; p.puff = time; p.mount = null; p.alt = 0; p.wland = false; setAnim('idle'); } else { p.altT = 34; p.wland = false; say('Pas d\'endroit où se poser ici : vole jusqu\'à la terre ferme !', 3); } }
   } else if (p.mount) {
     if (phase === 'returned' && !endingSeen && storyOn() && p.state === 'free' && !dlg.open && !cine && !document.getElementById('stOv')) { rideT += dt; if (rideT > 28) { rideT = 0; startEnding(); } }
-    if (moving) tryMove(p.mount === 'fly' ? (run ? 220 : 155) : (run ? 66 : 47));
+    if (moving) tryMove(p.mount === 'fly' ? (run ? 140 : 95) : (run ? 66 : 47));   /* vol sur Gaïkin plus calme */
     p.alt += (p.altT - p.alt) * Math.min(1, dt * 5); if (Math.abs(p.altT - p.alt) < .6) p.alt = p.altT;
     if (p.waitLand && p.alt < 3) { p.waitLand = false; p._landed = true; swanWaitHere(); p._landed = false; }
     if (p.dismounting && p.alt < 3) { p.dismounting = false; { const sp = swanSpot(); GK_PUFF.push({ x: p.x, y: p.y, t: time }, { x: sp[0], y: sp[1], t: time }); } p.mount = null; p.alt = 0; sfx.hop(); setAnim('idle'); }
@@ -6979,7 +6979,7 @@ function updateHint() {
   if (cine || dlg.open || p.state === 'talk') t = '';
   else if (p.mount && swanLake()) t = '';   // en vol : message seulement au-dessus de la zone d'atterrissage (voir plus bas)
   else if (p.mount === 'wings') t = '🪽 En vol ! Va où tu veux, puis touche « Voler » pour te poser';
-  else if (p.mount) t = p.mount === 'fly' ? '🦢 En vol ! ⤴ pour te poser sur l\'eau · bouton Action pour descendre' : '🦢 Sur l\'eau ! ⤴ pour reprendre l\'envol · bouton Action pour descendre';
+  else if (p.mount) t = p.mount === 'fly' ? '🦢 En vol ! Bouton Action pour descendre' : '🦢 Sur l\'eau ! ⤴ pour reprendre l\'envol · bouton Action pour descendre';
   else if (p.state === 'fishing') t = fs.phase === 'fight' ? '' : fs.phase === 'bite' ? (IS_TOUCH ? '🐟 Ça mord ! Appuie sur le bouton de pêche !' : '🐟 Ça mord ! Appuie sur Action / Espace !') : (fs.phase === 'wait' ? tutHint('fwait', 'Attends que le poisson morde… [canne]') : '');
   else if (p.state === 'free') {
     tapT = null; let near = null, bd = 1e9, nearQ = null, nearN = '', nearP = null; const nm = w => String(w || '').split(',')[0].trim();
@@ -7540,10 +7540,10 @@ function drawRide2(x, y, im, ground, flip, alt) {
   const w = im.naturalWidth * RIDE2_S, h = im.naturalHeight * RIDE2_S;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,' + (.26 * Math.max(.25, 1 - alt / 220)) + ')'; ctx.beginPath(); ctx.ellipse(x, y + 3, w * .22, w * .055, 0, 0, TAU); ctx.fill();
   ctx.translate(x, y - alt); if (flip) ctx.scale(-1, 1);
-  ctx.drawImage(flyTint(im), -w / 2, ground ? -h * .96 : -h * .62 + Math.sin(time * 8.5) * 2, w, h); ctx.restore(); return true;
+  ctx.drawImage(flyTint(im), -w / 2, ground ? -h * .96 : -h * .62 + Math.sin(time * 3) * 2, w, h); ctx.restore(); return true;
 }
 function drawRide(x, y, mode, alt) {
-  const p = player, fc = player.face, pp = L => L[(n => n < 30 ? n : 58 - n)(Math.floor(time * 10) % 58)];
+  const p = player, fc = player.face, pp = L => L[(n => n < 30 ? n : 58 - n)(Math.floor(time * 7) % 58)];
   if (mode === 'fly' && p.takeT != null) { const f = Math.floor((time - p.takeT) * 10); if (f >= 30) { p.takeT = null; p.altT = 52; } else if (drawRide2(x, y, RIDE2.take[f], true, fc < 0, 0)) return true; }
   if (mode === 'fly' && (p.dismounting || p.waitLand) && alt < 45) { const f = Math.min(29, Math.floor((1 - alt / 45) * 29)); if (drawRide2(x, y, RIDE2.land[f], alt < 3, fc < 0, alt < 3 ? 0 : alt * .5)) return true; }
   if (mode === 'fly' && player.dir4 !== 'down') { const up = player.dir4 === 'up'; if (drawRide2(x, y, pp(RIDE2[up ? 'fu' : 'fs']), false, fc < 0, alt)) return true; }
