@@ -7319,7 +7319,7 @@ function gkBridgeFg() {   // sur le lac, la queue de Gaïkin passe derrière le 
   }
   const tg = C.t.getContext('2d'); tg.globalCompositeOperation = 'copy'; tg.drawImage(im, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); { const B2 = img[ds.B.n]; if (B2 && B2 !== im && ds.u > .002 && B2.naturalWidth) { tg.globalCompositeOperation = 'source-over'; tg.globalAlpha = ds.u; tg.drawImage(B2, R[0] * k, R[1] * k, Wd, Hd, 0, 0, Wd, Hd); tg.globalAlpha = 1; } }   // même mélange de l'heure que le décor : plus de pièce d'une autre teinte
   tg.globalCompositeOperation = 'destination-in'; tg.drawImage(C.mask, 0, 0); tg.globalCompositeOperation = 'source-over';
-  ctx.save(); { const p = player; if (!p.mount && p.x > 330 && p.x < 425 && p.y > 200 && p.y < 280) { ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); ctx.rect(p.x - 20, p.y - 80, 40, 84); ctx.clip('evenodd'); } }   // Myah marche sur le chemin de planches : le pont repeint ne la recouvre pas
+  ctx.save(); { const p = player; if (!p.mount && p.x > 330 && p.x < 425 && p.y > 200 && p.y < 280) { ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); ctx.rect(p.x - 20, p.y - 80, 40, 84); ctx.clip('evenodd'); } ctx.beginPath(); ctx.rect(R[0], R[1], R[2], R[3]); HOUSES.forEach(h => { if (h.scene && !closedNow(h)) { const q = doorHalo(h); ctx.moveTo(q[0] + 20, q[1]); ctx.arc(q[0], q[1], 20, 0, TAU); } }); ctx.clip('evenodd'); }   /* le halo de la porte du Poste de Soin reste entier */   // Myah marche sur le chemin de planches : le pont repeint ne la recouvre pas
   ctx.drawImage(C.t, R[0], R[1], R[2], R[3]); ctx.restore();
 }
 function gkHutFg() {   // sur le lac, Gaïkin passe derrière la cabane de Kykah : on repeint la cabane pixel par pixel (sans l'eau autour)
