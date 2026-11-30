@@ -6926,9 +6926,9 @@ addEventListener('resize', resize); resize();
 const MS = 0.26;   // pixels de carte par pixel de case (Myah ≈ 48 px de haut)
 // Harmonisation des tailles : les planches n'ont pas été dessinées à la même échelle (ancrage = pieds)
 const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(MY[k].names.map(n => [n, .69]))]));   // nouvelle Myah : toutes les images à la même échelle
-{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet']) for (const n in FIX[sh]) if (/^(right|left|down|up|dr|dl)[1-8]$/.test(n)) FIX[sh][n] = .69 * 1.106; for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
+{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
-const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=25'; MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
+const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=26'; MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
 const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
 const STK = [   // stickers : objets de l'île (trim = part du bas retirée : terre, eau)
   { id: 'flower1', k: 'flower1', trim: .2, n: 'Frangipanier' }, { id: 'flower4', k: 'flower4', trim: .2, n: 'Hibiscus' }, { id: 'flower8', k: 'flower8', trim: .2, n: 'Passiflore' },
@@ -7039,7 +7039,7 @@ const BIJOUX = [   // colliers à acheter : chez Kykah (île du Cygne) et chez K
   { id: 'n_gum', nm: 'Collier de noix d\'eucalyptus', isl: 'kob', shell: 10 }, { id: 'n_kobois', nm: 'Collier petit koala en bois', isl: 'kob', shell: 12 },
   { id: 'n_opale', nm: 'Collier d\'opale', isl: 'kob', shell: 50, leg: 1 }, { id: 'n_koor', nm: 'Collier eucalyptus d\'or', isl: 'kob', shell: 60, leg: 1 }];
 const LUNETTES = [{ id: 'heart', nm: 'Lunettes cœur', shell: 15 }, { id: 'star', nm: 'Lunettes étoiles', shell: 15 }];   // montures qui remplacent les lunettes de Myah (planches redessinées)
-const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=3'; BPIMG[k] = im; });
+const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=4'; BPIMG[k] = im; });
 const GLMK = {}; function glMask(id, sh) { if (!id) return null; GLMK[id] = GLMK[id] || {}; if (!GLMK[id][sh]) { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/mk_' + sh + '_glass.png?v=8'; GLMK[id][sh] = im; } const m = GLMK[id][sh]; return m.naturalWidth ? m : null; }
 const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=6'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
 const mySrc = (sh, o) => { if (o) { o.glassId = null; o.glasses = null; }   // lunettes non modifiables pour l'instant
@@ -7119,7 +7119,7 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
   if (o.brL || o.brR) drawBraceOnFrame(c, sheet, i, o);
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
-let WRIST = null; fetch('assets/myah/wrist.json?v=1').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
+let WRIST = null; fetch('assets/myah/wrist.json?v=2').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
 const BR_CH = {}; ['koala', 'cygne', 'coq'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/wdico/ch_' + k + '.png?v=1'; BR_CH[k] = im; });
 const BR_LIST = [['jonc', 'Jonc', 6, 0, 'swan'], ['coq', 'Jonc coquillage', 6, 0, 'swan'], ['cygne', 'Jonc cygne', 3, 1, 'swan', { flower: 12 }], ['perles', 'Jonc à perles', 6, 3, 'kob'], ['koala', 'Jonc koala', 3, 0, 'kob', { miel: 12, racine: 1 }]];
 const BR_X = { flower: ['fleurs', () => inv.flower | 0, n => { inv.flower -= n; }], miel: ['fleurs sauvages', () => Object.values(kobD.fls || {}).reduce((a, v) => a + (v | 0), 0), n => { const F = kobD.fls || {}; for (const k of Object.keys(F)) { const t = Math.min(F[k] | 0, n); F[k] -= t; n -= t; if (!n) break; } }], racine: ['souche (racine)', () => kobHS().racine | 0, n => { kobHS().racine -= n; }] };
@@ -7257,7 +7257,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   }
   return { sheet, name: dir + (mv ? ph + 1 : 1), flip: false, lift: mv ? Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.7 : 0 };   // elle glisse avec un petit rebond
 }
-const TIPROD = {"cast1": [120, -101], "cast2": [115, -114], "cast3": [99, -141], "reel1": [85, -156], "reel2": [129, -85], "reel3": [129, -67], "caught1": [129, -69], "caught2": [0, -168], "caught3": [-14, -181]};   // bout de la canne (nouvelles poses de pêche)
+const TIPROD = {"cast1": [125, -105], "cast2": [120, -119], "cast3": [103, -147], "reel1": [88, -162], "reel2": [134, -88], "reel3": [134, -70], "caught1": [134, -72], "caught2": [0, -175], "caught3": [-15, -188]};   // bout de la canne (nouvelles poses de pêche)
 let _idleSince = 0, _wasTalk = false, _waveT = 0;
 function myahPose() {   // (anciennes planches panier / filet / canne supprimées : tout passe par la nouvelle Myah)
   const o = myahPose0(); if (o.sheet === 'fish' || o.sheet === 'basket' || o.sheet === 'net') return bareWalk(player.dir4 || 'down', false, false, 0); return o;
@@ -7535,7 +7535,7 @@ function render() {
   postDraw(items);
   MI.animals.forEach(a => items.push({ y: a.y, draw() { drawAnimal(a); } }));
   MI.items.forEach(it => it.kind === 'shell' && items.push({ y: it.y - 10, draw() { drawMiniItem(it, 1); } }));   // coquillages triés avec Myah : elle passe devant
-  if (!p.mount) items.push({ y: p.y, draw() { shadow(p.x, p.y, 12); ctx.save(); ctx.globalAlpha = 1; drawMyah(p.x, p.y); ctx.restore(); swanTentFg(p); } });   // sur le pont en arc, Myah marche dessus (plus de main courante devant elle)
+  if (!p.mount) items.push({ y: p.y, draw() { shadow(p.x, p.y, 8.5); ctx.save(); ctx.globalAlpha = 1; drawMyah(p.x, p.y); ctx.restore(); swanTentFg(p); } });   // sur le pont en arc, Myah marche dessus (plus de main courante devant elle)
   else if (p.mount === 'float') items.push({ y: p.y, draw() { if (drawRide(p.x, p.y, 'float', p.alt)) return; drawLegendSpr(ctx, { x: p.x, y: p.y, s: SW_MOUNT, t: time, dir: p.face, mode: 'float', alt: p.alt, sparkle: .12, rider: drawRider }); } });
   /* le nom du lieu s'affiche seulement dans la pastille en haut de l'écran (#placeB) */
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
