@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=26';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=28';
   // images chargées seulement quand on s'en sert (sinon trop de mémoire sur iPhone : le jeu se fermait)
   const IM = {}, lazy = (k, n) => { let i = null; Object.defineProperty(IM, k, { configurable: true, enumerable: true, get() { if (!i) { i = new Image(); i.onload = () => { if (ov && ov.style.display === 'flex') render(); }; i.src = A + n + V; } return i; } }); };
   const load = n => n;   // (nom seulement : lazy() fait le reste)
@@ -31,7 +31,7 @@
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let fsub = 't', hand = 0, gpaint = {}, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
   const clr = c => { if (!c) return cv(W, H); c.getContext('2d').clearRect(0, 0, W, H); return c; };   /* on vide les toiles au lieu d'en recréer (mémoire iPhone) */
-  const reset = () => { B = { tenue: 0, tenueCol: null, shoe: 0, shoeCol: null, hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; ZONES.forEach(z => { paint[z] = clr(paint[z]); gpaint[z] = clr(gpaint[z]); }); foamC = clr(foamC); wetC = clr(wetC); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
+  const reset = () => { B = { tenue: 0, tenueCol: null, shoe: 0, shoeCol: null, shoeGl: false, hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; ZONES.forEach(z => { paint[z] = clr(paint[z]); gpaint[z] = clr(gpaint[z]); }); foamC = clr(foamC); wetC = clr(wetC); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
   // ---------- teinture des objets ----------
   const tintCache = new Map();
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
@@ -82,13 +82,22 @@
     if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
   }
   // ---------- Myah en pied ----------
-  const headC = cv(W, H);
+  const headC = cv(W, H), shoeC = cv(FW, FH), LN = new Map();
+  function lines(img) { if (LN.has(img.src)) return LN.get(img.src); const t = cv(img.naturalWidth, img.naturalHeight), q = t.getContext('2d'); q.drawImage(img, 0, 0); const d = q.getImageData(0, 0, t.width, t.height), p = d.data;
+    for (let i = 0; i < p.length; i += 4) if (Math.max(p[i], p[i + 1], p[i + 2]) > 110) p[i + 3] = 0; q.putImageData(d, 0, 0); if (LN.size > 3) LN.delete(LN.keys().next().value); LN.set(img.src, t); return t; }
   function drawBody(g) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, FW, FH); const bg = g.createLinearGradient(0, 0, 0, FH); bg.addColorStop(0, '#fde7f3'); bg.addColorStop(1, '#e6dcfb'); g.fillStyle = bg; g.fillRect(0, 0, FW, FH);
     const ok = i => i.complete && i.naturalWidth, L = [fl('s' + B.shoe + '_b'), fl('t' + B.tenue)];
     L.forEach(i => ok(i) && g.drawImage(i, 0, 0));
     const tc = fl('t' + B.tenue + 'c'); if (ok(tc)) g.drawImage(tinted(tc, B.tenueCol, 'c' + TREF[B.tenue]), 0, 0);
-    const sh = fl('s' + B.shoe); if (B.shoe && ok(sh)) g.drawImage(tinted(sh, B.shoeCol, 'white'), 0, 0);
+    const sh = fl('s' + B.shoe); if (B.shoe && ok(sh)) {   // chaussure : relief (lumière en haut, ombre en bas) et paillettes au choix
+      const q = shoeC.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, FW, FH); q.drawImage(tinted(sh, B.shoeCol, 'white'), 0, 0);
+      q.globalCompositeOperation = 'source-atop'; const gr = q.createLinearGradient(0, 760, 0, 930); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(40,20,50,.28)'); q.fillStyle = gr; q.fillRect(0, 700, FW, 236);
+      for (const x of [262, 362]) { const rg = q.createRadialGradient(x, 880, 2, x, 880, 34); rg.addColorStop(0, 'rgba(255,255,255,.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = rg; q.fillRect(x - 40, 840, 80, 80); }
+      if (B.shoeGl) { const c = B.shoeCol || '#ffffff'; q.globalAlpha = .7; q.fillStyle = q.createPattern(glitterTile(light(c)), 'repeat'); q.fillRect(0, 700, FW, 236);
+        const tw = performance.now() / 260, pt = q.createPattern(glitterTile('#ffffff'), 'repeat'); pt.setTransform && pt.setTransform(new DOMMatrix([1, 0, 0, 1, (Math.floor(tw) % 7) * 37, (Math.floor(tw) % 5) * 53])); q.fillStyle = pt; q.globalAlpha = .3 + .4 * Math.abs(Math.sin(tw)); q.globalCompositeOperation = 'lighter'; q.fillRect(0, 700, FW, 236);
+        q.globalAlpha = 1; q.globalCompositeOperation = 'destination-in'; q.drawImage(sh, 0, 0); q.globalCompositeOperation = 'source-over'; q.drawImage(lines(sh), 0, 0); }   /* les traits du dessin restent visibles */
+      g.drawImage(shoeC, 0, 0); }
     // la tête maquillée de la salle de beauté, posée sur le corps
     const h = headC.getContext('2d'); h.globalCompositeOperation = 'source-over'; h.clearRect(0, 0, W, H);
     if (IM.face.naturalWidth) h.drawImage(IM.face, 0, 0, W, H); drawMakeup(h);
@@ -190,7 +199,7 @@
     if (tab === 'fb') { O.appendChild(opt('tx', '👗', fsub === 't', () => { fsub = 't'; ui(); })); O.appendChild(opt('tx', '👟', fsub === 's', () => { fsub = 's'; ui(); }));
       O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%';
       if (fsub === 't') { for (let i = 0; i < NT; i++) O.appendChild(opt('it big', '', B.tenue === i, () => { B.tenue = i; ui(); }, 'fb/th_t' + i + '.png')); target = c => B.tenueCol = c; }
-      else { O.appendChild(opt('tx', '🦶', B.shoe === 0, () => { B.shoe = 0; ui(); })); for (let i = 1; i < NS; i++) O.appendChild(opt('it big', '', B.shoe === i, () => { B.shoe = i; ui(); }, 'fb/th_s' + i + '.png')); target = c => B.shoeCol = c; } }
+      else { O.appendChild(opt('tx', '🦶', B.shoe === 0, () => { B.shoe = 0; ui(); })); O.appendChild(opt('tx', '✨', B.shoeGl, () => { B.shoeGl = !B.shoeGl; ui(); })); for (let i = 1; i < NS; i++) O.appendChild(opt('it big', '', B.shoe === i, () => { B.shoe = i; ui(); }, 'fb/th_s' + i + '.png')); target = c => B.shoeCol = c; } }
     if (tab === 'nail') { O.appendChild(opt('tx', '🔄', false, () => { hand = 1 - hand; ui(); })); O.appendChild(opt('tx', IC('polish'), nailTool === 'polish' && !erase, () => { nailTool = 'polish'; erase = false; ui(); })); O.appendChild(opt('tx', IC('glitpol'), glit, () => { glit = !glit; ui(); })); O.appendChild(opt('tx', '🧽', erase, () => { nailTool = 'polish'; erase = !erase; ui(); })); O.appendChild(opt('tx', IC('stickers'), nailTool === 'stk', () => { nailTool = 'stk'; ui(); }));
       if (nailTool === 'stk') { O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%'; for (let i = 0; i < N.stk; i++) O.appendChild(opt('it', '', stkSel === i, () => { stkSel = i; ui(); }, 'stk' + i + '.png')); } }
     (tab === 'fb' || tab === 'top' ? PAL2 : PAL).forEach(c => { const i = document.createElement('i'); i.style.background = c; if (c === col) i.className = 'on'; i.onclick = () => { col = c; if (target) target(c); ui(); }; P.appendChild(i); });
@@ -209,7 +218,7 @@
   }
   function download() { const t = tab === 'nail' || tab === 'fb' ? main : snapshot(W, H); t.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'myah-beaute.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
   function frame() { const t = snapshot(540, 405); if (window.beautyToFrame) window.beautyToFrame(t.toDataURL('image/jpeg', .88)); const b = ov.querySelector('#btFr'); b.textContent = '✔'; setTimeout(() => b.textContent = '🖼️', 2200); }
-  setInterval(() => { if (!ov || ov.style.display !== 'flex' || down) return; const g = Object.values(B.mk || {}).some(m => m && m.gcol) || (B.nails || []).some(n => n.gl && n.col); if (g) render(); }, 130);   // les paillettes scintillent
+  setInterval(() => { if (!ov || ov.style.display !== 'flex' || down) return; const g = Object.values(B.mk || {}).some(m => m && m.gcol) || (B.nails || []).some(n => n.gl && n.col) || (tab === 'fb' && B.shoeGl && B.shoe > 0); if (g) render(); }, 130);   // les paillettes scintillent
   function open() { if (!ov) { build(); reset(); } ov.style.display = 'flex'; tab = 'hair'; ui();  }
   function close() { ov.style.display = 'none'; reset(); if (window.beautyClosed) window.beautyClosed(); }
   window.openBeauty = open; window.beautyOpen = () => ov && ov.style.display === 'flex';
