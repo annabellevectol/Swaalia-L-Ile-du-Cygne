@@ -1,15 +1,17 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=25';
-  const load = n => { const i = new Image(); i.src = A + n + V; return i; };
-  const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=26';
+  // images chargées seulement quand on s'en sert (sinon trop de mémoire sur iPhone : le jeu se fermait)
+  const IM = {}, lazy = (k, n) => { let i = null; Object.defineProperty(IM, k, { configurable: true, enumerable: true, get() { if (!i) { i = new Image(); i.onload = () => { if (ov && ov.style.display === 'flex') render(); }; i.src = A + n + V; } return i; } }); };
+  const load = n => n;   // (nom seulement : lazy() fait le reste)
+  [['wet', 'wet.png'], ['foam', 'foam.png'], ['face', 'face.png'], ['glitter', 'glitter.png'], ['hands', 'hands.jpg'], ['nails', 'nails.png'], ['brush', 'brush.png']].forEach(([k, n]) => lazy(k, n));
   const N = { hair: 12, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
   // Myah en pied : tenues (t = reste, tc = partie recolorable), chaussures (s_b = jambes dessous, s = chaussure), cheveux longs (h)
   const FW = 624, FH = 936, FK = 76.8 / 155, FX = 311.7 - 390 * FK, FY = 211.35 - 470 * FK, NT = 11, NS = 8, TREF = [253.8, 70.7, 88.6, 205.9, 163.5, 46.2, 201.0, 101.1, 78.0, 200.4, 87.9];
   const FI = {}; const fl = n => FI[n] || (FI[n] = (() => { const i = new Image(); i.src = A + 'fb/' + n + '.png' + V; i.onload = () => render(); return i; })());
-  IM.head = load('z_head.png');
-  for (const k in N) for (let i = 0; i < N[k]; i++) IM[k + i] = load(k + i + '.png');
-  const WT = ['shampoo', 'shower', 'dryer', 'comb'];   /* ni pichet ni serviette */ WT.forEach(t => IM['ico_' + t] = load('ico_' + t + '.png'));
+  lazy('head', 'z_head.png');
+  for (const k in N) for (let i = 0; i < N[k]; i++) lazy(k + i, k + i + '.png');
+  const WT = ['shampoo', 'shower', 'dryer', 'comb'];   /* ni pichet ni serviette */ WT.forEach(t => lazy('ico_' + t, 'ico_' + t + '.png'));
   const WTL = { shampoo: 'Shampoing', shower: 'Douchette', pitcher: 'Pichet', towel: 'Serviette', dryer: 'Sèche-cheveux', comb: 'Coiffer' };
   let wtool = 'shampoo', foamC, wetC; const DROPS = []; let dropT = 0;
   function dropTick() {   // les gouttes tombent tant qu'il en reste
@@ -21,19 +23,20 @@
   const IC = k => '<img src="' + A + 'mi_' + k + '.png' + V + '" alt="">';
   const ZI = { fard: IC('brush'), joues: IC('blush'), gloss: IC('gloss'), liner: IC('liner'), cils: '<svg viewBox="0 0 40 26" width="34" height="22"><path d="M4 20 Q20 6 36 20" stroke="#5a2d55" stroke-width="3" fill="none"/><path d="M8 15 L4 8 M14 12 L12 4 M20 11 V3 M26 12 L28 4 M32 15 L36 8" stroke="#5a2d55" stroke-width="2.5" stroke-linecap="round"/></svg>', yeux: '👀' };
   const ZONES = ['fard', 'joues', 'gloss', 'liner', 'cils', 'yeux'];
-  ZONES.forEach(z => IM['z_' + z] = load('z_' + z + '.png'));
+  ZONES.forEach(z => lazy('z_' + z, 'z_' + z + '.png'));
   const PAL2 = ['#ffffff', '#fce4ec', '#f8bbd0', '#e1bee7', '#d1c4e9', '#c5cae9', '#bbdefb', '#b2ebf2', '#c8e6c9', '#f0f4c3', '#fff9c4', '#ffe0b2', '#e53935', '#d81b60', '#8e24aa', '#3949ab', '#1e88e5', '#3f6fb5', '#1a237e', '#00897b', '#43a047', '#fdd835', '#fb8c00', '#6d4c41', '#9e9e9e', '#212121'];
   const PAL = ['#ff8a00', '#1e63d6', '#19d3e6', '#e53935', '#f6a5c0', '#f48fb1', '#e57373', '#ffb38a', '#ffd27f', '#fff08a', '#c5e1a5', '#80cbc4', '#81d4fa', '#90a4f8', '#b39ddb', '#ce93d8', '#ffffff', '#bdbdbd', '#8d6e63', '#3e2723', '#212121'];
   const ZA = { fard: .9, joues: .38, gloss: .5, liner: .95, cils: .95, yeux: .85 };
   const ZL = { fard: 'Paupières', joues: 'Joues', gloss: 'Gloss', liner: 'Eye-liner', cils: 'Cils', yeux: 'Yeux' };
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let fsub = 't', hand = 0, gpaint = {}, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
-  const reset = () => { B = { tenue: 0, tenueCol: null, shoe: 0, shoeCol: null, hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; paint = {}; gpaint = {}; ZONES.forEach(z => { paint[z] = cv(W, H); gpaint[z] = cv(W, H); }); foamC = cv(W, H); wetC = cv(W, H); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
+  const clr = c => { if (!c) return cv(W, H); c.getContext('2d').clearRect(0, 0, W, H); return c; };   /* on vide les toiles au lieu d'en recréer (mémoire iPhone) */
+  const reset = () => { B = { tenue: 0, tenueCol: null, shoe: 0, shoeCol: null, hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; ZONES.forEach(z => { paint[z] = clr(paint[z]); gpaint[z] = clr(gpaint[z]); }); foamC = clr(foamC); wetC = clr(wetC); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
   // ---------- teinture des objets ----------
   const tintCache = new Map();
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   function tinted(img, c, mode) {
-    if (!c || !img.naturalWidth) return img; const key = img.src + c + mode; if (tintCache.has(key)) return tintCache.get(key); if (tintCache.size > 24) tintCache.delete(tintCache.keys().next().value);   /* limite la mémoire (le jeu se fermait sur iPhone) */
+    if (!c || !img.naturalWidth) return img; const key = img.src + c + mode; if (tintCache.has(key)) return tintCache.get(key); if (tintCache.size > 10) tintCache.delete(tintCache.keys().next().value);   /* limite la mémoire (le jeu se fermait sur iPhone) */
     const t = cv(img.naturalWidth, img.naturalHeight), g = t.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, t.width, t.height), p = d.data, [cr, cg, cb] = hex(c);
     for (let i = 0; i < p.length; i += 4) {
@@ -207,7 +210,7 @@
   function download() { const t = tab === 'nail' || tab === 'fb' ? main : snapshot(W, H); t.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'myah-beaute.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }, 'image/png'); }
   function frame() { const t = snapshot(540, 405); if (window.beautyToFrame) window.beautyToFrame(t.toDataURL('image/jpeg', .88)); const b = ov.querySelector('#btFr'); b.textContent = '✔'; setTimeout(() => b.textContent = '🖼️', 2200); }
   setInterval(() => { if (!ov || ov.style.display !== 'flex' || down) return; const g = Object.values(B.mk || {}).some(m => m && m.gcol) || (B.nails || []).some(n => n.gl && n.col); if (g) render(); }, 130);   // les paillettes scintillent
-  function open() { if (!ov) { build(); reset(); } ov.style.display = 'flex'; tab = 'hair'; ui(); Object.values(IM).forEach(i => { if (!i.complete) i.onload = () => render(); }); }
+  function open() { if (!ov) { build(); reset(); } ov.style.display = 'flex'; tab = 'hair'; ui();  }
   function close() { ov.style.display = 'none'; reset(); if (window.beautyClosed) window.beautyClosed(); }
   window.openBeauty = open; window.beautyOpen = () => ov && ov.style.display === 'flex';
 })();
