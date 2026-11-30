@@ -2788,7 +2788,7 @@ let dpr = 1;
 
 /* ----- les PNJ se promènent tranquillement près de chez eux ----- */
 const ALLNPC = () => QUESTS.concat(EXTRAS);
-ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) n.sprW[d] = fs; }   /* marche animée (images des GIF) */ n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
+ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = npcWalkSet(kk); n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
 const KID_PAT = { lila: ['beach', 'museum', 'beach', 'ukai', 'museum', 'beach'], romi: ['museum', 'beach', 'ukai', 'beach', 'beach', 'museum'] };   // où sont Lila et Romi aux 6 moments de la journée (le soir : à la maison avec les parents)
 const kidLoc = k => { if (isEve()) return 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
 /* ----- défis de Lila et de Romi : un objet rare à gagner, en 3 minutes (sans chrono en mode calme) ----- */
@@ -2874,6 +2874,7 @@ function syncKids() {   // Lila et Romi vont de la plage au musée ou à la mais
   }
 }
 function npcPathOk(x0, y0, x1, y1) { const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 4); for (let i = 1; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (!walkable(x, y)) return false; } return true; }
+function npcWalkSet(kk) { const W = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) W[d] = fs; } return W; }   /* marche animée (images des GIF) */
 function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand il marche
   if (!n.moving || !n.sprD) return n.sprite;
   const dx = n.tx - n.x, dy = n.ty - n.y;
@@ -4640,7 +4641,7 @@ function icTouch(q) {
   const NJN = QUESTS.find(q => q.id === 'bleu'), N_NJ = mk(520, 650, NJN, 0, [[520, 650], [560, 690], [480, 620], [540, 600]]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
   const KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => KS[[0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]] });   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
-  const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') } });   // la maman qui porte Kito dans ses bras
+  const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
   const KYK_K = carry(gx('kykah'), 'kykah_k'), MAN_K = carry(MAN, 'maman_k'), MH_GET = N_MH.get, KYK_GET = N_K.get;
   N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [346, 572];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
   SC_HOME.npcs = () => {
