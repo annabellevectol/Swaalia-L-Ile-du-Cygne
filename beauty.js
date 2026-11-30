@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=36';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=38';
   // images chargées seulement quand on s'en sert (sinon trop de mémoire sur iPhone : le jeu se fermait)
   const IM = {}, lazy = (k, n) => { let i = null; Object.defineProperty(IM, k, { configurable: true, enumerable: true, get() { if (!i) { i = new Image(); i.onload = () => { if (ov && ov.style.display === 'flex') render(); }; i.src = A + n + V; } return i; } }); };
   const load = n => n;   // (nom seulement : lazy() fait le reste)
@@ -159,8 +159,9 @@
 #btOW{display:flex;align-items:stretch}#btOW #btOpts{flex:1}#btSB{width:16px;margin:4px 6px 4px 0;border-radius:8px;background:#f1e4f7;position:relative;touch-action:none;display:none}#btSB i{position:absolute;left:2px;right:2px;border-radius:6px;background:#d98cc0;min-height:24px}
 #btPal{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:4px 8px}#btPal i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6b3cc}#btPal i.on{box-shadow:0 0 0 3px #d0407a}
 #btOpts .tx{font-size:24px;min-width:48px;min-height:46px;padding:4px 8px}#btOpts .tx img,#btTabs button img{height:34px;vertical-align:middle}#btTabs button{font-size:24px}#btBot button{font-size:26px;padding:6px 18px}#btTop button img{height:22px;width:22px;object-fit:contain;vertical-align:middle;display:block}#btTop button{min-width:38px;min-height:34px;display:flex;align-items:center;justify-content:center}#btBot{display:flex;gap:6px;justify-content:center;padding:6px 8px 10px;flex-wrap:wrap}
-@media (orientation:landscape) and (max-height:560px){#btBox{width:min(98vw,980px);height:96vh;max-height:96vh;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr auto;overflow:hidden}
-#btTop{grid-column:1/3;grid-row:1;padding:4px 10px}#btCv{grid-column:1;grid-row:2/5;height:calc(96vh - 54px);width:auto!important;max-width:55vw;margin:0 4px 6px 8px}
+@media (orientation:portrait),(min-height:561px){#btCv{height:auto;max-width:none;width:min(124%,calc((96vh - 280px) * 1.02));margin:0 0 0 calc(50% - min(62%,calc((96vh - 280px) * .51)))}#btOpts{max-height:19vh}#btOpts .it{width:44px;height:44px}#btOpts .it.big{width:56px;height:56px}#btOpts .tx{min-width:42px;min-height:40px;padding:2px 6px}#btOpts .tx img{height:28px}#btTabs{padding:4px}#btTabs button{padding:4px 2px}#btTabs button img{height:28px}#btPal i{width:22px;height:22px}#btPal{gap:4px;padding:3px 8px 6px}}
+@media (orientation:landscape) and (max-height:560px){#btCv{max-width:62vw}#btBox{width:min(98vw,980px);height:96vh;max-height:96vh;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto 1fr auto;overflow:hidden}
+#btTop{grid-column:1/3;grid-row:1;padding:4px 10px}#btCv{grid-column:1;grid-row:2/5;height:calc(96vh - 54px);width:auto!important;max-width:62vw;margin:0 4px 6px 8px}
 #btTabs{grid-column:2;grid-row:2;min-height:58px;flex-shrink:0}#btTabs button{min-height:48px}#btOW{grid-column:2;grid-row:3;min-height:0}#btOW #btOpts{max-height:none;height:100%;align-content:flex-start;align-items:flex-start}#btPal{grid-column:2;grid-row:4;padding-bottom:8px}}`;
   function build() {
     const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
