@@ -1045,9 +1045,19 @@ function drawBouquet(x, y, w, rot = 0, alpha = 1) {
 }
 const PLUME = new Image(); PLUME.src = 'assets/spr/plume.png'; const GKP = new Image(); GKP.src = 'assets/gaikin_perch.png'; const GKF = new Image(); GKF.src = 'assets/gaikin_fly.png';
 const GKL = [0, 1, 2, 3, 4, 5].map(i => Object.assign(new Image(), { src: 'assets/gaikin/lake' + i + '.png' })), GKS = [0, 1, 2, 3].map(i => Object.assign(new Image(), { src: 'assets/gaikin/stand' + i + '.png' }));
+const GKTO = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/gaikin/to' + i + '.png' })), GKTO_M = { bx: 10, by: 68, bw: 214, bh: 135 };   /* Gaïkin sort de l'eau et s'envole (GIF) */
+let gkTake = null;
 const GKST = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/gaikin/st' + i + '.png' }));   /* Gaïkin debout sur ses pattes (GIF) */
 const GK_W = 50, GK_H = 60, GK_LW = 70;   // GK_LW : largeur sur le lac (queue comprise), même corps que debout   // largeur de Gaïkin dans le monde : la même que quand Myah est sur son dos
 const GK_LSEQ = [0, 0, 4, 0, 2, 0, 0, 3, 0, 5, 5], GK_SSEQ = [0, 0, 1, 0, 2, 0, 0, 3];   // poses tranquilles, surtout la pose de base
+function drawGkTake() {   // Gaïkin sort de l'eau, bat des ailes et s'envole ; puis Myah part voler avec lui
+  const k = (time - gkTake.t0) * 10, f = Math.floor(k);
+  if (f >= 30) { gkTake = null; player.state = 'free'; summon(); return; }
+  const sp = swanSpot(), ox = sp[0] + .23 * 638.6 * SW_SMALL, oy = sp[1] + .05 * 409 * SW_SMALL, L0 = GKL[0];
+  const top = oy - .86 * GK_LW * (L0.naturalHeight / L0.naturalWidth), left = ox - GK_LW * .62, sc = GK_LW / GKTO_M.bw;
+  const im = GKTO[f]; if (!im.complete || !im.naturalWidth) return;
+  ctx.save(); ctx.globalAlpha = f > 24 ? 1 - (k - 24) / 6 : 1; ctx.drawImage(im, left - GKTO_M.bx * sc, top - GKTO_M.by * sc - Math.max(0, k - 8) * 1.6, im.naturalWidth * sc, im.naturalHeight * sc); ctx.restore();
+}
 function drawLegendSpr(g, o) {
   const s = o.s || .6, t = o.t || 0, dir = o.dir >= 0 ? 1 : -1, flying = o.mode === 'fly', alt = o.alt || 0, K = 1.25;
   const ph = o.phase === undefined ? t * 6 : o.phase;
@@ -7614,6 +7624,7 @@ function render() {
     ctx.save(); ctx.globalAlpha = .5 + .38 * clamp(1 - dk * 2.2, 0, 1); drawBfly(b); ctx.restore();
   } }));
   if (perchVisible() && !perchAway()) items.push({ y: swanSpot()[1], draw() {
+    if (gkTake) { drawGkTake(); return; }
     const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 ? 1 : undefined, land: !!(swanWait || !lk), first: false });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
   if (party && !IN.on) items.push({ y: PARTY.T[1], draw: drawPartyTable });
@@ -7840,7 +7851,7 @@ press($('#bedYes'), () => {
   actQueued = false; actBlock = time + 5;
   if (bedAsk === 'crab') { $('#bedPick').style.display = 'none'; bedBtns(); inv.crab = (inv.crab || 0) + 1; renderHud(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Crabe gardé dans ton sac 🦀', 3.2); crabChoiceNew = false; save(); return; }
   if (bedAsk === 'swanwait') { $('#bedPick').style.display = 'none'; swanWaitHere(); return; }
-  if (bedAsk === 'swan') { $('#bedPick').style.display = 'none'; summon(); return; }
+  if (bedAsk === 'swan') { $('#bedPick').style.display = 'none'; if (swanLake() && !swanWait && GKTO[0].naturalWidth) { gkTake = { t0: time }; player.state = 'talk'; player.mvx = player.mvy = 0; sfx.splash && sfx.splash(); return; } summon(); return; }
   if (bedAsk === 'boat') { $('#bedPick').style.display = 'none'; bedBtns(); if (kobhakOpen()) kobTest(); else enterHouse(HOUSES.find(h => h.id === 'boat')); return; }
   if (bedAsk === 'kobbed') { $('#bedPick').style.display = 'none'; goToBedKob(); return; }
   if (bedAsk === 'walkman') { $('#bedPick').style.display = 'none'; if (wmNear()) wmStart(); return; }
