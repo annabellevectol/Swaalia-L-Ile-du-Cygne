@@ -921,13 +921,13 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   if (!PARROT.complete || !PARROT.naturalWidth) return; k = k || 1; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); ctx.restore(); const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight, hop = Math.max(0, Math.sin(time * 3.1)) * 1.6;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x + 13 * k, y, 4 * k, 1.4 * k, 0, 0, TAU); ctx.fill(); ctx.drawImage(PARROT, x + 13 * k - w / 2, y - h - hop * k, w, h); ctx.restore();
 }
-const NPC_SX = {};   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = {}, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.12 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
   const fr = sp.key === 'frere';   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
   ctx.save(); ctx.translate(x, y - (sp.bob || 0)); ctx.scale(flip ? -1 : 1, 1); ctx.globalAlpha = 1;
-  const sx = NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
+  const sx = NPC_SXW[sp.key.replace(/\d+$/, '')] || NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
   ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .7; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .6; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
   if (/^kito/.test(sp.key)) drawKitoParrot(x, y, (m.feet - m.head) * s / 17);   // le perroquet de Kito, dehors comme dans les maisons renforcées (3 passes)
 }
