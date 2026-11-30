@@ -5537,6 +5537,13 @@ const scopeOpen = () => $('#scope').style.display === 'block';
 const imgScopeFrame = new Image(); imgScopeFrame.src = 'assets/cadre_longuevue.png';
 const imgScopeVid = new Image(); imgScopeVid.src = 'assets/longuevue_lever.jpg';   // 30 images (6×5) tirées de l'animation Gemini, lever / coucher
 const SCP = { t: 0, pan: .5, vel: 0, drag: null, birds: [], next: 1.2, kind: 0, raf: 0, last: 0, bc: document.createElement('canvas'), shoot: null };
+// oiseaux de la longue-vue en GIF (dessins de l'île) : tournés vers la droite, retournés en miroir quand ils volent vers la gauche
+const SCB = {}; ['bat', 'owl', 'par', 'blue', 'tou', 'hum', 'sun'].forEach(k => { SCB[k] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/scope/' + k + i + '.png?v=1' })); });
+const SCB_W = { bat: 105, owl: 150, par: 175, blue: 58, tou: 185, hum: 80, sun: 92 }, SCB_FPS = { bat: 14, owl: 9, par: 11, blue: 14, tou: 9, hum: 16, sun: 12 };
+function drawGifSc(g, b, t) {
+  const L = SCB[b.gk], im = L[(Math.floor(t * SCB_FPS[b.gk] + b.ph * 30)) % 30]; if (!im || !im.complete || !im.naturalWidth) return;
+  const w = SCB_W[b.gk] * b.s, h = w * im.naturalHeight / im.naturalWidth; g.save(); g.translate(b.x, b.y + Math.sin(t * 2.5 + b.ph * 6) * 4 * b.s); g.scale(b.dir, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+}
 function drawSwanSc(g, b, t) {
   const fi = ((Math.floor((t * 3.2 + b.ph) % 1 * 5)) + 5) % 5, nm = 'swfly' + fi, sp = SPR[nm], im = img['s_' + nm]; if (!sp || !im || !im.complete) return;
   const w = sp.w * b.s, h = sp.h * b.s; g.save(); g.translate(b.x, b.y + Math.sin(t * 3.2 + b.ph * 6) * 3 * b.s); g.scale(-b.dir, 1); g.drawImage(im, -w / 2, -h * .55, w, h); g.restore();
@@ -5586,13 +5593,16 @@ function drawNightSc(g, b, t) {   // le soir : chauve-souris et chouette (dessin
 function spawnScope() {
   if (phase === 'watch' && !SCP.sky && SC === SC_OBS) { if (SCP.birds.some(b => b.sw)) return; const W = SCP.D || 500; SCP.birds.push({ sw: true, glow: true, dir: 1, x: -120, y: W * .3, s: W / 460, v: .16 * W, ph: 0 }); SCP.watchT = SCP.t; return; }
   if (isEve() && !(phase === 'returned' && SCP.kind % 4 === 3)) {   // le soir : pas de colibris ni de perroquets, mais des chauves-souris et parfois une chouette
-    const W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1, owl = SCP.kind++ % 3 === 2, n = owl ? 1 : 2 + (Math.random() < .5 ? 1 : 0);
-    for (let i = 0; i < n; i++) SCP.birds.push({ night: true, owl, dir, x: dir > 0 ? -90 - i * 70 : W + 90 + i * 70, y: W * (.18 + Math.random() * .4) + i * W * .05, s: owl ? W / 520 : W / 600, v: (owl ? .2 : .34) * W * (.9 + Math.random() * .2), ph: Math.random() });
+    const W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1, owl = SCP.kind++ % 3 === 2, n = owl ? 1 : 1 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < n; i++) SCP.birds.push({ gk: owl ? 'owl' : 'bat', night: true, owl, dir, x: dir > 0 ? -90 - i * 70 : W + 90 + i * 70, y: W * (.18 + Math.random() * .4) + i * W * .05, s: owl ? W / 520 : W / 600, v: (owl ? .2 : .34) * W * (.9 + Math.random() * .2), ph: Math.random() });
     return;
   }
   if (phase === 'returned' && SCP.kind % 4 === 3) { SCP.kind++; const W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1; SCP.birds.push({ sw: true, dir, x: dir > 0 ? -120 : W + 120, y: W * (.2 + Math.random() * .25), s: W / 520, v: .17 * W, ph: Math.random() }); return; }   // le grand cygne : un seul, seulement une fois le jeu terminé
   const W = SCP.D || 500, dir = SCP.rot && SCP.t - SCP.rotT < 6 && Math.random() < .75 ? -SCP.rot : (Math.random() < .5 ? 1 : -1), hm = SCP.kind++ % 2 === 1, y = W * (.18 + Math.random() * .4), n = 1 + (Math.random() < .5 ? 1 : 0), sp = (hm ? .26 : .3) * W;
   const cols = [['#e8332b', '#1f5fd6', '#2fa84f'], ['#2f9fe0', '#e8332b', '#f4a31f'], ['#f2b01e', '#2fa84f', '#d9342b']][Math.floor(Math.random() * 3)], hc = [['#1f9e6a', '#0f5f6b', '#f2f2e6'], ['#8a3fd0', '#2b2f7a', '#f0e6f6'], ['#2fb36a', '#b8326a', '#fff3d6']][Math.floor(Math.random() * 3)];
+  { const pick = ['par', 'blue', 'tou', 'hum', 'sun', 'blue', 'par', 'sun'][SCP.kind % 8], cnt = { par: 1, blue: 2 + Math.floor(Math.random() * 3), tou: 1, hum: 1 + (Math.random() < .4 ? 1 : 0), sun: 1 + (Math.random() < .5 ? 1 : 0) }[pick], spd = { par: .3, blue: .34, tou: .24, hum: .3, sun: .32 }[pick];
+    for (let i = 0; i < cnt; i++) SCP.birds.push({ gk: pick, dir, x: dir > 0 ? -90 - i * 60 - Math.random() * 30 : W + 90 + i * 60 + Math.random() * 30, y: y + i * W * .05 + (Math.random() - .5) * 26, s: W / 500 * (.85 + Math.random() * .3), v: spd * W * (.9 + Math.random() * .2), ph: Math.random() });
+    return; }
   for (let i = 0; i < n; i++) SCP.birds.push({ hm, dir, x: dir > 0 ? -90 - i * 80 : W + 90 + i * 80, y: y + i * W * .06 + (Math.random() - .5) * 14, s: hm ? W / 520 : W / 560, v: sp * (.9 + Math.random() * .2), ph: Math.random(), c: hm ? hc[0] : cols[i % 3 === 0 ? 0 : i % 3], c2: hm ? hc[1] : cols[1], c3: hm ? hc[2] : cols[2] });
 }
 function scopeFrame(now) {
@@ -5629,7 +5639,7 @@ function scopeFrame(now) {
   for (let i = 0; i < 3; i++) { const x = ((SCP.t * (5 + i * 3) + i * D * .45) % (D + 240)) - 120, y = D * (.08 + i * .09); g.beginPath(); g.ellipse(x, y, 70 + i * 14, 13, 0, 0, TAU); g.ellipse(x + 38, y - 8, 46, 12, 0, 0, TAU); g.ellipse(x - 34, y + 3, 40, 10, 0, 0, TAU); g.fill(); }
   // oiseaux (teintés selon l'heure)
   const bc = SCP.bc; if (bc.width !== D) { bc.width = D; bc.height = D; } const b2 = bc.getContext('2d'); b2.clearRect(0, 0, D, D);
-  for (const b of SCP.birds) (b.sw ? drawSwanSc : b.night ? drawNightSc : b.hm ? drawHummSc : drawParrotSc)(b2, b, SCP.t);
+  for (const b of SCP.birds) (b.sw ? drawSwanSc : b.gk && SCB[b.gk][0].naturalWidth ? drawGifSc : b.night ? drawNightSc : b.hm ? drawHummSc : drawParrotSc)(b2, b, SCP.t);
   const tn = ds.tint; if (tn[3] > .01) { b2.globalCompositeOperation = 'source-atop'; b2.fillStyle = 'rgba(' + Math.round(tn[0]) + ',' + Math.round(tn[1]) + ',' + Math.round(tn[2]) + ',' + Math.min(.7, tn[3] * 1.6) + ')'; b2.fillRect(0, 0, D, D); b2.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = .91; g.drawImage(bc, sh, sv); g.globalAlpha = 1;
   }
