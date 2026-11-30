@@ -5590,13 +5590,24 @@ function drawNightSc(g, b, t) {   // le soir : chauve-souris et chouette (dessin
   }
   g.restore();
 }
+// oiseaux de la longue-vue : ils vivent dans tout le paysage (pas seulement dans la lentille) ; ils volent tout droit, dans les deux sens,
+// et continuent leur route quand on tourne la longue-vue : on voit ceux qui passent et ceux qui arrivent
+const SCW = () => SCP.which ? [120, 750] : [0, 1375];
+function scopeGroup(seed) {
+  const night = isEve(), [lo, hi] = SCW(), W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1;
+  const pick = night ? (Math.random() < .3 ? 'owl' : 'bat') : ['par', 'blue', 'tou', 'hum', 'sun', 'blue', 'par', 'sun'][Math.floor(Math.random() * 8)];
+  const cnt = { par: 1, blue: 2 + Math.floor(Math.random() * 3), tou: 1, hum: 1 + (Math.random() < .4 ? 1 : 0), sun: 1 + (Math.random() < .5 ? 1 : 0), bat: 1 + Math.floor(Math.random() * 3), owl: 1 }[pick];
+  const spd = { par: 70, blue: 82, tou: 58, hum: 72, sun: 76, bat: 84, owl: 50 }[pick], y = .14 + Math.random() * .42;
+  const x0 = seed ? lo + Math.random() * (hi - lo) : (dir > 0 ? lo - 60 : hi + 60);
+  for (let i = 0; i < cnt; i++) SCP.birds.push({ gk: pick, w: true, night, owl: pick === 'owl', dir, wx: x0 - dir * (i * 22 + Math.random() * 10), fy: y + i * .045 + (Math.random() - .5) * .05, k: .85 + Math.random() * .3, vw: spd * (.9 + Math.random() * .2), ph: Math.random(), x: -999, y: 0, s: 1, v: 0 });
+}
+function scopeFill(seed) {   // garde toujours quelques groupes en vol dans le paysage
+  const groups = new Set(SCP.birds.filter(b => b.w).map(b => b.gk + '|' + b.dir + '|' + Math.round(b.fy * 4))).size, want = isEve() ? 4 : 6;
+  for (let i = groups; i < want; i++) { scopeGroup(seed); if (!seed) break; }
+}
 function spawnScope() {
   if (phase === 'watch' && !SCP.sky && SC === SC_OBS) { if (SCP.birds.some(b => b.sw)) return; const W = SCP.D || 500; SCP.birds.push({ sw: true, glow: true, dir: 1, x: -120, y: W * .3, s: W / 460, v: .16 * W, ph: 0 }); SCP.watchT = SCP.t; return; }
-  if (isEve() && !(phase === 'returned' && SCP.kind % 4 === 3)) {   // le soir : pas de colibris ni de perroquets, mais des chauves-souris et parfois une chouette
-    const W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1, owl = SCP.kind++ % 3 === 2, n = owl ? 1 : 1 + Math.floor(Math.random() * 3);
-    for (let i = 0; i < n; i++) SCP.birds.push({ gk: owl ? 'owl' : 'bat', night: true, owl, dir, x: dir > 0 ? -90 - i * 70 : W + 90 + i * 70, y: W * (.18 + Math.random() * .4) + i * W * .05, s: owl ? W / 520 : W / 600, v: (owl ? .2 : .34) * W * (.9 + Math.random() * .2), ph: Math.random() });
-    return;
-  }
+  if (isEve() || true) { scopeFill(false); if (!(phase === 'returned' && SCP.kind % 4 === 3)) { SCP.kind++; return; } }
   if (phase === 'returned' && SCP.kind % 4 === 3) { SCP.kind++; const W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1; SCP.birds.push({ sw: true, dir, x: dir > 0 ? -120 : W + 120, y: W * (.2 + Math.random() * .25), s: W / 520, v: .17 * W, ph: Math.random() }); return; }   // le grand cygne : un seul, seulement une fois le jeu terminé
   const W = SCP.D || 500, dir = SCP.rot && SCP.t - SCP.rotT < 6 && Math.random() < .75 ? -SCP.rot : (Math.random() < .5 ? 1 : -1), hm = SCP.kind++ % 2 === 1, y = W * (.18 + Math.random() * .4), n = 1 + (Math.random() < .5 ? 1 : 0), sp = (hm ? .26 : .3) * W;
   const cols = [['#e8332b', '#1f5fd6', '#2fa84f'], ['#2f9fe0', '#e8332b', '#f4a31f'], ['#f2b01e', '#2fa84f', '#d9342b']][Math.floor(Math.random() * 3)], hc = [['#1f9e6a', '#0f5f6b', '#f2f2e6'], ['#8a3fd0', '#2b2f7a', '#f0e6f6'], ['#2fb36a', '#b8326a', '#fff3d6']][Math.floor(Math.random() * 3)];
@@ -5615,10 +5626,12 @@ function scopeFrame(now) {
   if (((keys.ArrowLeft || keys.KeyA) || SCP.btn === 'l') && !SCP.drag) SCP.vel = -.35; else if (((keys.ArrowRight || keys.KeyD) || SCP.btn === 'r') && !SCP.drag) SCP.vel = .35; else SCP.vel *= .85;
   if (((keys.ArrowUp || keys.KeyW) || SCP.btn === 'u') && !SCP.drag) SCP.vy = -.35; else if (((keys.ArrowDown || keys.KeyS) || SCP.btn === 'd') && !SCP.drag) SCP.vy = .35; else SCP.vy *= .85;
   SCP.pan = Math.max(0, Math.min(1, SCP.pan + SCP.vel * dt * (SCP.which || SCP.sky ? 1 : .32))); SCP.py = Math.max(0, Math.min(1, SCP.py + SCP.vy * dt));
-  SCP.next -= dt; if (SCP.next <= 0) { spawnScope(); SCP.next = 4 + Math.random() * 4; }
+  if (SCP.seed && SCP.D && !SCP.sky && phase !== 'watch') { SCP.seed = false; scopeFill(true); }
+  SCP.next -= dt; if (SCP.next <= 0) { spawnScope(); SCP.next = 2.5 + Math.random() * 3; }
   { const span = SCP.which ? 330 : 1075, mxN = SCP.pan * span, dm = SCP.lastMx === undefined ? 0 : mxN - SCP.lastMx; SCP.lastMx = mxN; if (Math.abs(dm) > .05) { SCP.rot = dm > 0 ? 1 : -1; SCP.rotT = SCP.t; } }   // sens de rotation de la longue-vue : les oiseaux passent de préférence dans ce sens (image en miroir)
   if (phase === 'watch' && SCP.watchT != null && SCP.t - SCP.watchT > 5.5 && !SCP.sky) { SCP.watchT = null; setTimeout(watchSeen, 50); }
-  for (const b of SCP.birds) b.x += b.dir * b.v * dt; SCP.birds = SCP.birds.filter(b => b.dir > 0 ? b.x < D + 160 : b.x > -160);
+  { const [lo, hi] = SCW(); for (const b of SCP.birds) { if (b.w) b.wx += b.dir * b.vw * dt; else b.x += b.dir * b.v * dt; }
+    SCP.birds = SCP.birds.filter(b => b.w ? (b.dir > 0 ? b.wx < hi + 80 : b.wx > lo - 80) : (b.dir > 0 ? b.x < D + 160 : b.x > -160)); }
   const ds = dayState(), night = ds.tint[3] > .25;
   // lentille
   g.save(); g.translate(cx - R, cy - R); g.beginPath(); g.arc(R, R, R, 0, TAU); g.clip();
@@ -5639,7 +5652,8 @@ function scopeFrame(now) {
   for (let i = 0; i < 3; i++) { const x = ((SCP.t * (5 + i * 3) + i * D * .45) % (D + 240)) - 120, y = D * (.08 + i * .09); g.beginPath(); g.ellipse(x, y, 70 + i * 14, 13, 0, 0, TAU); g.ellipse(x + 38, y - 8, 46, 12, 0, 0, TAU); g.ellipse(x - 34, y + 3, 40, 10, 0, 0, TAU); g.fill(); }
   // oiseaux (teintés selon l'heure)
   const bc = SCP.bc; if (bc.width !== D) { bc.width = D; bc.height = D; } const b2 = bc.getContext('2d'); b2.clearRect(0, 0, D, D);
-  for (const b of SCP.birds) (b.sw ? drawSwanSc : b.gk && SCB[b.gk][0].naturalWidth ? drawGifSc : b.night ? drawNightSc : b.hm ? drawHummSc : drawParrotSc)(b2, b, SCP.t);
+  for (const b of SCP.birds) if (b.w) { const k = D / crop; b.x = (b.wx - mx) * k; b.y = b.fy * D; b.s = D / 500 * b.k * zm; }
+  for (const b of SCP.birds) if (!b.w || (b.x > -150 && b.x < D + 150)) (b.sw ? drawSwanSc : b.gk && SCB[b.gk][0].naturalWidth ? drawGifSc : b.night ? drawNightSc : b.hm ? drawHummSc : drawParrotSc)(b2, b, SCP.t);
   const tn = ds.tint; if (tn[3] > .01) { b2.globalCompositeOperation = 'source-atop'; b2.fillStyle = 'rgba(' + Math.round(tn[0]) + ',' + Math.round(tn[1]) + ',' + Math.round(tn[2]) + ',' + Math.min(.7, tn[3] * 1.6) + ')'; b2.fillRect(0, 0, D, D); b2.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = .91; g.drawImage(bc, sh, sv); g.globalAlpha = 1;
   }
@@ -5677,7 +5691,7 @@ function startStars(withStar) {
 }
 function openScope(which = 0, sky = false) {
   tutDone('scope'); $('#scopeHint').style.display = tutSeen.scopeHint ? 'none' : ''; SCP.hintT = 0; SCP.sky = sky; $('#scopeHint').textContent = sky ? '✨ Contemple les étoiles… glisse avec le doigt ou la souris' : 'Glisse pour regarder autour · pince ou molette pour zoomer'; SCP.dir = 1; SCP.shootT = sky ? (STR.star ? .3 : 1.5) : 0; SCP.shoot = null;
-  if (scopeOpen()) return; SCP.which = which; SCP.py = .5; SCP.vy = 0; SCP.btn = null; player.mvx = player.mvy = 0; setAnim('idle'); SCP.birds = []; SCP.next = phase === 'watch' ? .3 : .6; SCP.watchT = null; SCP.t = 0; SCP.lastMx = undefined; SCP.rot = 0; SCP.zoom = 1; SCP.ptrs = {}; SCP.pan = (!which && !sky) ? 0 : .5; SCP.vel = 0;
+  if (scopeOpen()) return; SCP.which = which; SCP.py = .5; SCP.vy = 0; SCP.btn = null; player.mvx = player.mvy = 0; setAnim('idle'); SCP.birds = []; SCP.next = phase === 'watch' ? .3 : 2.5; SCP.seed = true; SCP.watchT = null; SCP.t = 0; SCP.lastMx = undefined; SCP.rot = 0; SCP.zoom = 1; SCP.ptrs = {}; SCP.pan = (!which && !sky) ? 0 : .5; SCP.vel = 0;
   $('#scope').style.display = 'block'; SCP.last = performance.now(); if (!SCP.raf) SCP.raf = requestAnimationFrame(scopeFrame); blip(520, .12, 'sine', .08); blip(780, .12, 'sine', .06, .1);
 }
 press($('#scopeBtn'), () => startStars(MI.wishT > 0));
