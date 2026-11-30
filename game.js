@@ -649,9 +649,11 @@ function drawCrab(a) {   // le crabe a plusieurs poses : marche, pinces levées 
   ctx.translate(a.x, a.y - bob - (a.flash && a.flash.p === 4 ? Math.sin(Math.min(1, (1.1 - a.flash.t) * 2) * Math.PI) * 6 : 0)); if ((k === 0 || k === 3) && a.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   if (a.catch) { const bw = 40, bx = a.x - bw / 2, by = a.y - h - 10; ctx.save(); ctx.fillStyle = 'rgba(40,30,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#7ddc6a'; ctx.fillRect(bx + bw * crZone()[0], by, bw * (crZone()[1] - crZone()[0]), 4); ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * u - 1.5, by - 2, 3.4, 8); ctx.restore(); }
 }
+function catFeed() { const c = MI.animals.find(a => a.id === 'chat'); if (c) { c.eatT = time + 5.4; c.tx = c.x; c.ty = c.y; } }   /* à brancher : quand Myah donne des croquettes à Sukah */
 function drawCat(a) {   // Sukah : marche, puis mange ses croquettes à l'arrêt
   const mv = dist(a.x, a.y, a.tx, a.ty) > 1.5, E = [0, 0, 0, 1, 2, 3, 4, 5, 4, 5, 6, 7, 7, 7];
-  const k = mv ? 'chat_w' + (Math.floor(time * 9) % 8) : 'chat_e' + E[Math.floor((time + (a.hx || 0) * .01) * 2.6) % E.length];
+  if (!mv && !(a.eatT > time)) return false;   /* à l'arrêt : l'image assise habituelle ; les croquettes seulement quand Myah lui en donne (catFeed) */
+  const k = mv ? 'chat_w' + (Math.floor(time * 9) % 8) : 'chat_e' + E[Math.min(E.length - 1, Math.floor((time - a.eatT + 5.4) * 2.6))];
   if (!mimOk(k)) return false;
   const im = MIM[k], h = k[5] === 'w' ? 13.7 : 15.9, w = h * im.naturalWidth / im.naturalHeight, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 3 : 0;
   ctx.save(); ctx.globalAlpha = NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .3, 2.4, 0, 0, TAU); ctx.fill();
