@@ -2788,7 +2788,7 @@ let dpr = 1;
 
 /* ----- les PNJ se promènent tranquillement près de chez eux ----- */
 const ALLNPC = () => QUESTS.concat(EXTRAS);
-ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprF = NP[kk + '_d0'] ? Object.keys(NP).filter(k => k.startsWith(kk + '_d') && /_d\d+$/.test(k)).sort((p, q) => +p.split('_d')[1] - +q.split('_d')[1]).map(npcSprite) : null; n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
+ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) n.sprW[d] = fs; }   /* marche animée (images des GIF) */ n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
 const KID_PAT = { lila: ['beach', 'museum', 'beach', 'ukai', 'museum', 'beach'], romi: ['museum', 'beach', 'ukai', 'beach', 'beach', 'museum'] };   // où sont Lila et Romi aux 6 moments de la journée (le soir : à la maison avec les parents)
 const kidLoc = k => { if (isEve()) return 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
 /* ----- défis de Lila et de Romi : un objet rare à gagner, en 3 minutes (sans chrono en mode calme) ----- */
@@ -2878,7 +2878,7 @@ function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand 
   if (!n.moving || !n.sprD) return n.sprite;
   const dx = n.tx - n.x, dy = n.ty - n.y;
   const sp = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? n.sprD.l : n.sprD.r) : (dy < 0 ? n.sprD.u : n.sprite);
-  if (sp === n.sprite && n.sprF) { const f = n.sprF[Math.floor(n.walkPh / TAU * n.sprF.length) % n.sprF.length]; f.bob = 0; return f; }   /* marche de face animée (images du GIF) */
+  const fs = n.sprW && n.sprW[sp === n.sprite ? 'd' : sp === n.sprD.u ? 'u' : sp === n.sprD.l ? 'l' : 'r']; if (fs) { const f = fs[Math.floor(n.walkPh / TAU * fs.length) % fs.length]; f.bob = 0; return f; }
   sp.bob = Math.abs(Math.sin(n.walkPh)) * 1.5; return sp;
 }
 const NPC_WANDER = true;   // petits trajets autour de chez eux
