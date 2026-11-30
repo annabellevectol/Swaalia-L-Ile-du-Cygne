@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=29';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=30';
   // images chargées seulement quand on s'en sert (sinon trop de mémoire sur iPhone : le jeu se fermait)
   const IM = {}, lazy = (k, n) => { let i = null; Object.defineProperty(IM, k, { configurable: true, enumerable: true, get() { if (!i) { i = new Image(); i.onload = () => { if (ov && ov.style.display === 'flex') render(); }; i.src = A + n + V; } return i; } }); };
   const load = n => n;   // (nom seulement : lazy() fait le reste)
@@ -82,15 +82,23 @@
     if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
   }
   // ---------- Myah en pied ----------
-  const headC = cv(W, H), shoeC = cv(FW, FH), LN = new Map();
+  let FAB = null; function fabric() { if (FAB) return FAB; const t = cv(48, 48), q = t.getContext('2d'), d = q.createImageData(48, 48), p = d.data;   // petite trame de tissu (fils croisés + grain)
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 48; x++) { const i = (y * 48 + x) * 4, w = ((x + y) % 4 < 2 ? 1 : -1) * 9 + ((x - y + 96) % 6 < 1 ? -10 : 0), n = (Math.random() - .5) * 22, v = w + n;
+      p[i] = p[i + 1] = p[i + 2] = v > 0 ? 255 : 0; p[i + 3] = Math.min(255, Math.abs(v) * 2.2); }
+    q.putImageData(d, 0, 0); return (FAB = t); }
+  const clothC = cv(FW, FH), headC = cv(W, H), shoeC = cv(FW, FH), LN = new Map();
   function lines(img) { if (LN.has(img.src)) return LN.get(img.src); const t = cv(img.naturalWidth, img.naturalHeight), q = t.getContext('2d'); q.drawImage(img, 0, 0); const d = q.getImageData(0, 0, t.width, t.height), p = d.data;
     for (let i = 0; i < p.length; i += 4) if (Math.max(p[i], p[i + 1], p[i + 2]) > 110) p[i + 3] = 0; q.putImageData(d, 0, 0); if (LN.size > 3) LN.delete(LN.keys().next().value); LN.set(img.src, t); return t; }
   function drawBody(g) {
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, FW, FH); const bg = g.createLinearGradient(0, 0, 0, FH); bg.addColorStop(0, '#fde7f3'); bg.addColorStop(1, '#e6dcfb'); g.fillStyle = bg; g.fillRect(0, 0, FW, FH);
     const ok = i => i.complete && i.naturalWidth, L = [fl('s' + B.shoe + '_b'), fl('t' + B.tenue)];
     L.forEach(i => ok(i) && g.drawImage(i, 0, 0));
-    const tc = fl('t' + B.tenue + 'c'); if (ok(tc)) g.drawImage(tinted(tc, B.tenueCol, 'c' + TREF[B.tenue]), 0, 0);
-    if (HAS2.includes(B.tenue)) { const td = fl('t' + B.tenue + 'd'); if (ok(td)) g.drawImage(tinted(td, B.tenueCol2, 'c' + TREF2[B.tenue]), 0, 0); }
+    { const q = clothC.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, FW, FH);   // tissu : couleur + texture
+      const tc = fl('t' + B.tenue + 'c'); if (ok(tc)) q.drawImage(tinted(tc, B.tenueCol, 'c' + TREF[B.tenue]), 0, 0);
+      if (HAS2.includes(B.tenue)) { const td = fl('t' + B.tenue + 'd'); if (ok(td)) q.drawImage(tinted(td, B.tenueCol2, 'c' + TREF2[B.tenue]), 0, 0); }
+      q.globalCompositeOperation = 'source-atop'; q.globalAlpha = .45; q.fillStyle = q.createPattern(fabric(), 'repeat'); q.fillRect(0, 0, FW, FH);
+      q.globalAlpha = 1; const gr = q.createLinearGradient(0, 230, 0, 900); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(30,10,40,.10)'); q.fillStyle = gr; q.fillRect(0, 0, FW, FH);
+      g.drawImage(clothC, 0, 0); }
     const sh = fl('s' + B.shoe); if (B.shoe && ok(sh)) {   // chaussure : relief (lumière en haut, ombre en bas) et paillettes au choix
       const q = shoeC.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, FW, FH); q.drawImage(tinted(sh, B.shoeCol, 'white'), 0, 0);
       q.globalCompositeOperation = 'source-atop'; const gr = q.createLinearGradient(0, 760, 0, 930); gr.addColorStop(0, 'rgba(255,255,255,.35)'); gr.addColorStop(.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(40,20,50,.28)'); q.fillStyle = gr; q.fillRect(0, 700, FW, 236);
