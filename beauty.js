@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=21';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=22';
   const load = n => { const i = new Image(); i.src = A + n + V; return i; };
   const IM = { wet: load('wet.png'), foam: load('foam.png'), face: load('face.png'), glitter: load('glitter.png'), hands: load('hands.jpg'), nails: load('nails.png'), brush: load('brush.png') };
   const N = { hair: 12, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
@@ -24,7 +24,7 @@
   ZONES.forEach(z => IM['z_' + z] = load('z_' + z + '.png'));
   const PAL2 = ['#ffffff', '#fce4ec', '#f8bbd0', '#e1bee7', '#d1c4e9', '#c5cae9', '#bbdefb', '#b2ebf2', '#c8e6c9', '#f0f4c3', '#fff9c4', '#ffe0b2', '#e53935', '#d81b60', '#8e24aa', '#3949ab', '#1e88e5', '#3f6fb5', '#1a237e', '#00897b', '#43a047', '#fdd835', '#fb8c00', '#6d4c41', '#9e9e9e', '#212121'];
   const PAL = ['#ff8a00', '#1e63d6', '#19d3e6', '#e53935', '#f6a5c0', '#f48fb1', '#e57373', '#ffb38a', '#ffd27f', '#fff08a', '#c5e1a5', '#80cbc4', '#81d4fa', '#90a4f8', '#b39ddb', '#ce93d8', '#ffffff', '#bdbdbd', '#8d6e63', '#3e2723', '#212121'];
-  const ZA = { fard: .72, joues: .38, gloss: .5, liner: .95, cils: .95, yeux: .85 };
+  const ZA = { fard: .9, joues: .38, gloss: .5, liner: .95, cils: .95, yeux: .85 };
   const ZL = { fard: 'Paupières', joues: 'Joues', gloss: 'Gloss', liner: 'Eye-liner', cils: 'Cils', yeux: 'Yeux' };
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   let fsub = 't', hand = 0, gpaint = {}, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
