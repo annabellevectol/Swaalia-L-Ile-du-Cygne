@@ -8339,7 +8339,7 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
     if (bk) {
       stop(e); const v = VEG[+bk.dataset.k]; if (!(inv[v.k] > 0)) return; inv[v.k]--; o.remove(); save(); renderHud(); sfx.star();
       burst(player.x, player.y - 30, 18, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '+ ❤', '#ff7eb6');
-      const L = [['Oh, des ' + v.n.toLowerCase() + ' ! Merci beaucoup Myah, c\'est un beau cadeau ! 💛', 'Je vais me régaler, quelle gentille petite jardinière !'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois ! 🌟']][Math.random() < .5 ? 0 : 1];
+      const vn = v.n.toLowerCase(), VG = [['Oh, des ' + vn + ' ! Merci beaucoup Myah, c\'est un beau cadeau ! 💛'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois ! 🌟'], ['Des ' + vn + ' tout frais ! Ça sent bon le potager. Merci Myah ! 🌱'], ['Quelle belle récolte ! Je vais en faire quelque chose de bon ce soir. 😊'], ['Merci Myah ! Tu as la main verte, ça se voit ! 🍀'], ['Pour moi ? Oh, c\'est trop gentil ! Je les garde précieusement. 💛'], ['Ils sont magnifiques ! Tu t\'occupes vraiment bien de ton potager. 🌻']], L = VG[Math.floor(Math.random() * VG.length)];
       giveAnim({ [v.k]: 1 }, () => openDialog(who, L, () => { after && after(); }, portrait));
     }
   });
@@ -8390,7 +8390,11 @@ function dishGive(q, r, next, soft) {
     stop(e); const k = b.dataset.k, i = +b.dataset.i, st = dishList(k)[i]; if (!st) return;
     inv[k]--; mini.dq[k].splice(i, 1); const wanted = k === r.d; delete mini.req[q.id]; o.remove(); save(); renderHud(); sfx.star();
     let sat = st + (wanted ? 1 : 0) - 1; sat = Math.max(0, Math.min(3, sat));   // 0 bof … 3 délicieux
-    const L = [['Hmm… c\'est un peu raté, mais c\'est gentil d\'avoir essayé, Myah ! 💛'], ['C\'est bon, merci Myah ! 😊'], ['Mmmh, très bon ! Tu cuisines bien ! 😋'], ['Délicieux !! Le meilleur plat de l\'île ! 🌟 Merci Myah !']][sat];
+    const DL = [
+      ['Hmm… c\'est un peu raté, mais c\'est gentil d\'avoir essayé, Myah ! 💛', 'C\'est un peu trop cuit… mais merci d\'avoir pensé à moi ! 😊', 'Pas tout à fait réussi, mais la prochaine fois sera la bonne ! 💪'],
+      ['C\'est bon, merci Myah ! 😊', 'Merci pour ce petit repas, ça fait du bien ! 🍽️', 'C\'est gentil de m\'avoir apporté à manger, merci ! 💛'],
+      ['Mmmh, très bon ! Tu cuisines bien ! 😋', 'Miam ! J\'en reprendrais bien un peu ! 😋', 'Quel régal ! Tu as un vrai talent de cuisinière ! 👩‍🍳'],
+      ['Délicieux !! Le meilleur plat de l\'île ! 🌟 Merci Myah !', 'Waouh, c\'est un festin ! Tu me donneras la recette ? 🌟', 'Incroyable ! Même Nuna serait fière de toi ! 🏆']][sat], L = [DL[Math.floor(Math.random() * DL.length)]];
     burst(player.x, player.y - 30, 6 + sat * 8, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '❤'.repeat(Math.max(1, sat)), '#ff7eb6');
     if (sat >= 2) { inv.flower += sat - 1; floatText(player.x, player.y - 64, '+' + (sat - 1) + ' 🌸', '#fff'); save(); renderHud(); }
     openDialog(q.who, L, () => { next(); }, q.portrait);
