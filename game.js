@@ -2992,7 +2992,7 @@ function commute(dt) {
     n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
 }
-const KAHN_WALK = false, KAHN_PIER = [226, 388];   /* allers-retours plage : en attente de l'avis d'Annabelle */   // au pied du ponton de la plage
+const KAHN_WALK = true, KAHN_PIER = [226, 388];   /* allers-retours plage : en attente de l'avis d'Annabelle */   // au pied du ponton de la plage
 function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une caisse de poissons, la pose à l'étal, attend, et recommence
   const p = player, kb = n.kb || (n.kb = { st: 'stall', t: time + rnd(6, 12) });
   if (dlg.open || cine || p.state === 'talk' || dist(n.x, n.y, p.x, p.y) < 34) { n.moving = false; return; }
