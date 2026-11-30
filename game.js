@@ -884,7 +884,7 @@ function npcPortrait(sp) {
   return (sp.portrait = c.toDataURL());
 }
 function matchSkin(c, key) {   // même teinte de peau que Myah (137,100,66) pour les habitants ; le petit frère garde sa couleur d'origine
-  if (key === 'frere') return;
+  if (/^frere/.test(key)) return;
   try {
     const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), a = d.data, T = [137, 100, 66], isSk = i => { const r = a[i], gg = a[i + 1], b = a[i + 2], mx = Math.max(r, gg, b), s = (mx - Math.min(r, gg, b)) / (mx + 1e-9); return a[i + 3] > 200 && r > gg && gg > b && s > .3 && s < .8 && mx > 80 && mx < 210 && gg - b > 10 && r - gg < 70; };
     for (let i = 3; i < a.length; i += 4) if (a[i] > 24 && a[i] < 255) a[i] = Math.min(255, a[i] * 1.55 + 14);   // moins de transparence (ailes, bords)
@@ -925,7 +925,7 @@ const NPC_SX = {}, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.12 };   /* marche de 
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
-  const fr = sp.key === 'frere';   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
+  const fr = /^frere/.test(sp.key);   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
   ctx.save(); ctx.translate(x, y - (sp.bob || 0)); ctx.scale(flip ? -1 : 1, 1); ctx.globalAlpha = 1;
   const sx = NPC_SXW[sp.key.replace(/\d+$/, '')] || NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
   ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .7; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .6; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
