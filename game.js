@@ -555,6 +555,7 @@ const MI = { flies: [], pebble: null, ripples: [], star: null, nextStar: 14, wis
 const isEve = () => { const t = dayAuto ? dayT : .1; return t >= .55 && t < .92; };   // le soir et la nuit : certains habitants rentrent, des bâtiments ferment
 const nightAmt = () => Math.max(0, Math.min(1, (dayState().tint[3] - .12) / .22));
 
+const CHAT_Z = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/chat_z' + i + '.png' }));
 const MIM = {}; ['chat_w0','chat_w1','chat_w2','chat_w3','chat_w4','chat_w5','chat_w6','chat_w7','chat_e0','chat_e1','chat_e2','chat_e3','chat_e4','chat_e5','chat_e6','chat_e7','singe_w0','singe_w1','singe_w2','singe_w3','singe_w4','singe_w5','singe_w6','singe_w7','singe_e0','singe_e1','singe_e2','singe_e3','singe_e4','singe_e5','singe_z0','huitre','shell0','shell1','shell2','shell3','shell4','shell5','shell6','shell7','shell8','nuit_luciole','nuit_fleur','nuit_poisson','nuit_meduse','an_chat','an_tortue','an_crabe','crab0','chauve','chouette','crab1','crab2','crab3','crab4','an_singe','colib0','colib1','perroquet'].forEach(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png'; MIM[n] = i; });
 const mimOk = n => MIM[n] && MIM[n].complete && MIM[n].naturalWidth;
 MI.items = []; MI.animals = []; MI.itemT = 0;
@@ -2694,7 +2695,7 @@ function updateCine(dt) {
     swanSparkle = 1;
     if (c.t >= 4.2) {
       cine = null; phase = 'returned'; mountUnlocked = true; swanFeathers = 0; $('#veil').classList.remove('on'); save(); renderHud(); sfx.star(); confetti();
-      openDialog('Gaïkin, le grand Cygne', ['Mes plumes brillent de nouveau ! Merci, Myah ! ✨', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de l\'île, ou flotter sur le lac et sur l\'océan.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles ! ✨', 'Viens me voir et appuie sur Action pour monter sur mon dos. Saute (⤴ ou X) pour voler ou te poser sur l\'eau !'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
+      openDialog('Gaïkin, le grand Cygne', ['Mes plumes brillent de nouveau ! Merci, Myah ! ✨', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de toute l\'île.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles ! ✨', 'Viens me voir et appuie sur Action pour monter sur mon dos. Action pour redescendre sur la terre ferme.'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
     }
   }
 }
@@ -2715,11 +2716,11 @@ function summon() {
   if (player.mount) return dismount();
   if (player.state !== 'free') return;
   swanWait = null;
-  player.mount = isWater(player.x, player.y) && !walkable(player.x, player.y) ? 'float' : 'fly';
+  player.mount = 'fly';   /* on vole toujours (plus de balade sur l'eau) */
   player.alt = player.mount === 'fly' ? 170 : 90; player.altT = player.mount === 'fly' ? 52 : 0;
   if (player.mount === 'fly' && walkable(player.x, player.y) && RIDE2.take[0].naturalWidth) { player.alt = 0; player.altT = 0; player.takeT = time; }   /* décollage depuis le sol */
   sfx.mount(); burst(player.x, player.y - 40, 24, ['#fff', '#d9c2ff', '#fff3b0'], true); setAnim('idle');
-  say('Cygne : ⤴ / X pour voler ou flotter, bouton Action pour descendre', 4);
+  say('Cygne : bouton Action pour descendre', 4);
 }
 function dismount() {
   const p = player;
@@ -2822,7 +2823,7 @@ function wingsDraw() {   // Myah en vol, avec son ombre au sol
 function toggleFlight() {
   const p = player;
   if (p.mount === 'fly') {
-    if (isWater(p.x, p.y)) { p.mount = 'float'; p.altT = 0; sfx.splash(); say('Le cygne flotte sur l\'eau', 2); }
+    if (isWater(p.x, p.y)) { sfx.no(); say('Gaïkin ne se pose pas sur l\'eau : pose-toi sur la terre ferme', 2.5); return; }   /* plus de balade sur l'eau */
     else dismount();   // au-dessus de la terre : on descend, et Gaïkin propose de t'attendre
   } else if (p.mount === 'float') { p.mount = 'fly'; p.altT = 52; sfx.mount(); }
 }
@@ -6617,7 +6618,7 @@ function renderInterior(vw, vh) {
     ctx.restore();
   };
   if (ichest && IN.y >= ichest.inside.y) drawIC();
-  if (SC === SC_UKAI && IN.floor === 0) { const ct = MI.animals.find(a => a.id === 'chat'); const im = MIM.an_chat; if (ct && isEve() && im && im.complete && im.naturalWidth) { const h = 36, w = h * im.naturalWidth / im.naturalHeight, cx = 466, cy = 542; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy, w * .45, 3, 0, 0, TAU); ctx.fill(); ctx.translate(cx, cy); ctx.rotate(1.3); ctx.scale(1, 1 + Math.sin(time * 1.6) * .03); ctx.drawImage(im, -w / 2, -h + 4, w, h); ctx.restore(); ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(60,40,20,.8)'; ctx.lineWidth = .8; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; const zz = (time * .7) % 1; ctx.globalAlpha = 1 - zz; ctx.strokeText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.fillText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.restore(); } }
+  if (SC === SC_UKAI && IN.floor === 0) { const ct = MI.animals.find(a => a.id === 'chat'); const zi = CHAT_Z[(n => n < 30 ? n : 58 - n)(Math.floor(time * 8) % 58)], im = zi && zi.naturalWidth ? zi : MIM.an_chat; if (ct && isEve() && im && im.complete && im.naturalWidth) { const zz0 = im !== MIM.an_chat, h = zz0 ? 24 : 36, w = h * im.naturalWidth / im.naturalHeight, cx = 466, cy = 542; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy, w * .45, 3, 0, 0, TAU); ctx.fill(); ctx.translate(cx, cy); if (zz0) ctx.drawImage(im, -w / 2, -h + 2, w, h); else { ctx.rotate(1.3); ctx.scale(1, 1 + Math.sin(time * 1.6) * .03); ctx.drawImage(im, -w / 2, -h + 4, w, h); } ctx.restore();   /* Sukah dort roulé en boule (GIF) */ ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(60,40,20,.8)'; ctx.lineWidth = .8; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; const zz = (time * .7) % 1; ctx.globalAlpha = 1 - zz; ctx.strokeText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.fillText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.restore(); } }
   kobBeachFishDraw(); kobShellDraw(); kobDrawPlants();
   if (SC === SC_KOBHAK && IN.floor === 0) { const b = KOB_BEDS.filter(b => dist(IN.x, IN.y, b.x, b.y) < 70).sort((u, v) => dist(IN.x, IN.y, u.x, u.y) - dist(IN.x, IN.y, v.x, v.y))[0]; if (b) { const E = { patate: '🍠', citronnelle: '🌿', arachide: '🥜' }; drawBubble((E[b.k] || '🌱') + ' ' + b.n + (kobGrown({ k: b.ck }) ? '' : ' (en train de pousser)'), b.x, b.y - 22 + Math.sin(time * 2.4) * 2); } }   // bulle : ce que donne la jardinière vetDraw(); deskDraw(); careDraw(); mgDraw(); kobDefiDraw(); kobAmbDraw(); wmDraw(); kobFxDraw();
   { const NL = (kobScene() ? kobList() : !npcShown ? [] : SC.npcs ? SC.npcs() : [SC.npc]).slice().sort((p, q) => p.y - q.y), DN = kobScene() ? drawKobN : drawYur;
@@ -8464,10 +8465,10 @@ function dishGive(q, r, next, soft) {
     inv[k]--; mini.dq[k].splice(i, 1); const wanted = k === r.d; delete mini.req[q.id]; o.remove(); save(); renderHud(); sfx.star();
     let sat = st + (wanted ? 1 : 0) - 1; sat = Math.max(0, Math.min(3, sat));   // 0 bof … 3 délicieux
     const DL = [
-      ['Hmm… c\'est un peu raté, mais c\'est gentil d\'avoir essayé, Myah ! 💛', 'C\'est un peu trop cuit… mais merci d\'avoir pensé à moi ! 😊', 'Pas tout à fait réussi, mais la prochaine fois sera la bonne ! 💪'],
-      ['C\'est bon, merci Myah ! 😊', 'Merci pour ce petit repas, ça fait du bien ! 🍽️', 'C\'est gentil de m\'avoir apporté à manger, merci ! 💛'],
-      ['Mmmh, très bon ! Tu cuisines bien ! 😋', 'Miam ! J\'en reprendrais bien un peu ! 😋', 'Quel régal ! Tu as un vrai talent de cuisinière ! 👩‍🍳'],
-      ['Délicieux !! Le meilleur plat de l\'île ! 🌟 Merci Myah !', 'Waouh, c\'est un festin ! Tu me donneras la recette ? 🌟', 'Incroyable ! Même Nuna serait fière de toi ! 🏆']][sat], L = [DL[Math.floor(Math.random() * DL.length)]];
+      ['Hmm… c\'est un peu raté, mais c\'est gentil d\'avoir essayé, Myah !', 'C\'est un peu trop cuit… mais merci d\'avoir pensé à moi !', 'Pas tout à fait réussi, mais la prochaine fois sera la bonne !'],
+      ['C\'est bon, merci Myah !', 'Merci pour ce petit repas, ça fait du bien !', 'C\'est gentil de m\'avoir apporté à manger, merci !'],
+      ['Mmmh, très bon ! Tu cuisines bien !', 'Miam ! J\'en reprendrais bien un peu !', 'Quel régal ! Tu as un vrai talent de cuisinière !'],
+      ['Délicieux !! Le meilleur plat de l\'île ! Merci Myah !', 'Waouh, c\'est un festin ! Tu me donneras la recette ?', 'Incroyable ! Même Nuna serait fière de toi !']][sat], L = [DL[Math.floor(Math.random() * DL.length)]];
     burst(player.x, player.y - 30, 6 + sat * 8, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '❤'.repeat(Math.max(1, sat)), '#ff7eb6');
     if (sat >= 2) { inv.flower += sat - 1; floatText(player.x, player.y - 64, '+' + (sat - 1) + ' 🌸', '#fff'); save(); renderHud(); }
     openDialog(q.who, L, () => { next(); }, q.portrait);
