@@ -617,6 +617,7 @@ local function moveMyah(dt, canWalk, speed)
   if player.act or player.climb or fishG then player.moving = false; return end
   local dx, dy = moveInput()
   local len = math.sqrt(dx * dx + dy * dy)
+  player.mvx, player.mvy = dx, dy
   player.moving = len > 0.1
   if not player.moving then return end
   dx, dy = dx / math.max(1, len), dy / math.max(1, len)
@@ -794,6 +795,20 @@ end
 
 -- ======================= dessin =======================
 local SHEET = { basket = "walkbask", net = "walknet", rod = "walkrod", hand = "walk" }
+local STAIRS = {   -- escaliers extérieurs (comme en ligne) : lignes bas -> haut et demi-largeur
+  { p = { { 688, 343 }, { 733, 320 }, { 756, 288 }, { 749, 248 }, { 719, 208 }, { 681, 164 }, { 708, 133 }, { 733, 112 } }, w = 19 },
+  { p = { { 215, 220 }, { 267, 280 } }, w = 15 }, { p = { { 133, 261 }, { 163, 239 } }, w = 13 },
+  { p = { { 175, 283 }, { 223, 312 } }, w = 13 }, { p = { { 561, 185 }, { 573, 117 } }, w = 9 } }
+local function stairSeg(x, y)
+  for _, s in ipairs(STAIRS) do for i = 1, #s.p - 1 do
+    local a, b = s.p[i], s.p[i + 1]; local dx, dy = b[1] - a[1], b[2] - a[2]
+    local t = math.max(0, math.min(1, ((x - a[1]) * dx + (y - a[2]) * dy) / (dx * dx + dy * dy)))
+    local ex, ey = x - a[1] - dx * t, y - a[2] - dy * t
+    if math.sqrt(ex * ex + ey * ey) <= s.w then return dx, dy end
+  end end
+  return nil
+end
+local MY_K = 0.69 * 1.106   -- nouvelle Myah : même taille qu'en ligne
 local quads = {}
 local function frameOf()
   if player.climb then return "lad", (player.climb.up and "up" or "down") .. (math.floor(player.t * 6) % 4 + 1) end
@@ -810,10 +825,28 @@ local function frameOf()
     if g.phase == "caught" then return "walkrod", "caught" .. math.min(3, math.floor(g.t / 0.25) + 1) end
     return "walkrod", "cast3"
   end
+  local d = player.dir
+  if player.moving and not place then   -- escalier : de profil en biais, de face / de dos sinon ; monter puis descendre
+    local sx, sy = stairSeg(player.x, player.y)
+    if sx then
+      local asc = (player.mvy or 0) <= 0.15
+      local v = (d == "dr") and "right" or (d == "dl") and "left" or d
+      if math.abs(sx) >= math.abs(sy) * 0.5 then
+        local mx = player.mvx or 0
+        if math.abs(mx) > 0.15 then v = mx < 0 and "left" or "right"
+        else local upL = (sy > 0) and (sx > 0) or (sy <= 0 and sx < 0); v = (upL == asc) and "left" or "right" end
+      end
+      if v == "right" or v == "left" then return "stair", v .. ((asc and 0 or 8) + math.floor(player.t * 7) % 8 + 1) end
+      return "stair", v .. ((asc and 0 or 4) + math.floor(player.t * 5) % 4 + 1)
+    end
+  end
   local sh = SHEET[TOOLS[tool].k] or "walk"
-  return sh, player.dir .. (player.moving and (math.floor(player.t * 10) % 8 + 1) or 1)
+  if not player.moving then return sh, d .. "0" end
+  local nf = (names[sh] and names[sh].nf and names[sh].nf[d]) or 8
+  return sh, d .. (math.floor(player.t * 12) % nf + 1)
 end
 local function drawMyahAt(x, y, s)
+  s = s * MY_K
   local sh, n = frameOf()
   local im = img("assets/myah/" .. sh .. ".png"); if not im then sh = "walk"; im = img("assets/myah/walk.png"); n = player.dir .. "1" end
   if not im then return end
@@ -823,7 +856,7 @@ local function drawMyahAt(x, y, s)
   local key = sh .. i
   if not quads[key] then quads[key] = love.graphics.newQuad((i % cols) * 128, math.floor(i / cols) * 128, 128, 128, im:getDimensions()) end
   local flip = (player.act or fishG) and player.dir == "left"
-  love.graphics.setColor(0, 0, 0, 0.2); love.graphics.ellipse("fill", x, y, 44 * s, 12 * s)
+  love.graphics.setColor(0, 0, 0, 0.2); love.graphics.ellipse("fill", x, y, 36 * s, 10 * s)
   love.graphics.setColor(1, 1, 1); love.graphics.draw(im, quads[key], x + (flip and 128 * s or -128 * s), y - 212 * s, 0, s * 2 * (flip and -1 or 1), s * 2)
 end
 local function bubble(x, y, r, txt, col)   -- rond jaune avec « ! » rouge bien centré
