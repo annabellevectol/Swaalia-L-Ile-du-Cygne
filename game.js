@@ -869,7 +869,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=38'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
+Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=39'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
@@ -913,7 +913,7 @@ function npcBake(sp, nk = NK, slot = 'baked') {
   const m = sp.m; let w = m.w, h = m.h, src = im;
   const tw = Math.min(m.w, Math.ceil(m.w * sp.sc * nk)), th = Math.min(m.h, Math.ceil(m.h * sp.sc * nk));
   while (w / 2 > tw) { w = Math.round(w / 2); h = Math.round(h / 2); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); src = c; }
-  const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = sp.key === 'kito' ? 'contrast(1.14) saturate(1.22)' : 'contrast(1.06)'; g.drawImage(src, 0, 0, tw, th); g.filter = 'none'; matchSkin(c, sp.key); solidWings(c); opaqueAll(c);
+  const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = /^kito/.test(sp.key) ? 'contrast(1.14) saturate(1.22)' : 'contrast(1.06)'; g.drawImage(src, 0, 0, tw, th); g.filter = 'none'; matchSkin(c, sp.key); solidWings(c); opaqueAll(c);
   return (sp[slot] = c);
 }
 const PARROT = new Image(); PARROT.src = 'assets/npc3/perroquet_kito.png?v=32';
