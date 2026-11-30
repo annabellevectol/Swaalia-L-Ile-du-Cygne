@@ -899,7 +899,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=40'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
+Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=41'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
@@ -3009,7 +3009,8 @@ function commute(dt) {
       continue;
     }
     const tgt = want ? houseOf(want).door : [n.hx, n.hy], tkey = want || 'home';
-    if (!want && !n._route && (dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30) || (n.kb && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
+    if (!want && !n._route && (dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30) || ((n.kb || n.nw) && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
+    if (want && n.nw) n.nw = null;
     if (want && n.kb) { if (n.kb.st === 'toPier' || n.kb.st === 'toStall') n.moving = false; n.kb = null; n.carry = false; }
     if (n._rt !== tkey) { if (!n._go) n._go = time + rnd(0, 50); if (time < n._go) continue; n._go = 0; n._rt = tkey; n._route = routeFor(n, tgt, !want); n._ri = 0; if (!n._route) { if (want) { n._in = want; n._away = true; n.x = n.y = -999; } n._rt = null; continue; } }
     if (!n._route) continue;
@@ -3021,6 +3022,28 @@ function commute(dt) {
       if (blk && (n._blk = (n._blk || 0) + dt) < 3) { n.moving = false; continue; } if (!blk) n._blk = 0; }
     n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
+}
+function nijanWalk(n, dt) {   // Nijan part se balader vers un arbre ou vers la plage, puis revient chez lui
+  const p = player, w = n.nw || (n.nw = { st: 'wait', t: time + rnd(4, 10) });
+  if (dlg.open || cine || p.state === 'talk' || dist(n.x, n.y, p.x, p.y) < 40) { n.moving = false; return; }
+  if (w.st === 'wait') {
+    n.moving = false; if (time < w.t) return;
+    const home = dist(n.x, n.y, n.hx, n.hy) < 12, SB = (D.stands && D.stands.bas) || [300, 420];
+    let tg;
+    if (!home && Math.random() < .5) tg = [n.hx, n.hy];
+    else {
+      const trees = bananas.filter(t => dist(t.x, t.y, n.hx, n.hy) < 230).map(t => [t.x + rnd(-14, 14), t.y + 12]);
+      const beach = [[SB[0] - 60, SB[1] + 20], [SB[0] - 20, SB[1] + 30], [SB[0] + 40, SB[1] + 26], [230, 400]];
+      const L = trees.concat(beach); tg = L[Math.floor(Math.random() * L.length)];
+    }
+    tg = nearestWalk(tg[0], tg[1]) || [n.hx, n.hy];
+    const r = routeFind(n.x, n.y, tg[0], tg[1]); if (!r) { w.t = time + rnd(5, 10); return; }
+    w.r = r.concat([tg]); w.i = 0; w.st = 'go'; return;
+  }
+  const q = w.r[Math.min(w.i, w.r.length - 1)], dx = q[0] - n.x, dy = q[1] - n.y, d = Math.hypot(dx, dy);
+  if (d < 1.2) { if (w.i < w.r.length - 1) { w.i++; return; } n.moving = false; w.st = 'wait'; w.t = time + rnd(8, 18); return; }
+  if (ALLNPC().some(o => o !== n && !o._in && !o._away && dist(n.x + dx / d * 7, n.y + dy / d * 7, o.x, o.y) < 9)) { n.moving = false; if ((w.blk = (w.blk || 0) + dt) > 2) { w.blk = 0; w.st = 'wait'; w.t = time + rnd(2, 5); } return; } w.blk = 0;
+  const st = Math.min(d, 8 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
 }
 const KAHN_WALK = true, KAHN_PIER = [226, 388];   /* allers-retours plage : en attente de l'avis d'Annabelle */   // au pied du ponton de la plage
 function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une caisse de poissons, la pose à l'étal, attend, et recommence
@@ -3059,6 +3082,7 @@ function updateNpcs(dt) {
       continue;
     }
     if (n.still) { if (KAHN_WALK && n.key === 'kahn' && !n._in) kahnBeach(n, dt); else n.moving = false; continue; }   // Kahn : allers-retours entre le ponton et son étal
+    if (awayKey(n) === 'bleu' && !n._in && !n.follow) { nijanWalk(n, dt); continue; }   /* Nijan se promène : plage et arbres (il cherche les papillons) */
     if (!NPC_WANDER) { n.moving = false; continue; }
     const dp = dist(n.x, n.y, p.x, p.y);
     if (dlg.open || cine || p.state === 'talk' || dp < 52) { n.moving = false; continue; }   // on s'arrête quand Myah approche ou parle
@@ -4695,7 +4719,9 @@ function icTouch(q) {
   const N_LM = mk(420, 640, gx('lila'), 0, [[420, 640], [445, 660], [400, 630], [430, 680]]), N_RM = mk(372, 660, gx('romi'), 0, [[372, 660], [385, 640], [365, 685], [400, 650]]);
   const NJN = QUESTS.find(q => q.id === 'bleu'), N_NJ = mk(520, 650, NJN, 0, [[520, 650], [560, 690], [480, 620], [540, 600]]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
-  const KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => KS[[0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]] });   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
+  const KSD_DX = 20, KSD_DY = 12, KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) { const sp = npcSprite('kito_sd' + i); KSD.push(Object.assign(Object.create(gx('kito')), { sprite: sp })); }   /* il somnole : un peu plus dans l'angle, près du coussin */
+  const pp = L => L[(n => n < L.length ? n : 2 * L.length - 2 - n)(Math.floor(time * 7) % (2 * L.length - 2))];   /* va-et-vient : boucle sans à-coup */
+  const N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => { const m = [0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]; N_KTH.x = KITO_SOFA[0] - (m === 2 ? KSD_DX : 0); N_KTH.y = KITO_SOFA[1] - (m === 2 ? KSD_DY : 0); return m === 0 && KSA.length ? pp(KSA) : m === 2 && KSD.length ? pp(KSD) : KS[m]; } });   /* Kito animé sur le canapé (GIF) */   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
   const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
   const KYK_K = carry(gx('kykah'), 'kykah_k'), MAN_K = carry(MAN, 'maman_k'), MH_GET = N_MH.get, KYK_GET = N_K.get;
   N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [346, 572];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
@@ -4721,6 +4747,22 @@ function icTouch(q) {
   Object.defineProperty(SC_MUS, 'npc', { configurable: true, get: () => nearestN(SC_MUS.npcs()) });
 }
 // la nuit, les habitants qui ont un lit dorment dedans : Miraaï et Kahn (grand lit) et Nijan (lit superposé) chez Myah, la famille Ukaï, Zyno dans sa cabine
+function kitoBlanket(kw, kh) {   // petite couverture sur Kito endormi, de la couleur des draps du lit (prise dans le décor)
+  const im = SC.img; if (!im || !im.naturalWidth) return;
+  kitoBlanket.c = [166, 150, 90];   /* le vert olive du drap du lit */
+  const [r, gg, b] = kitoBlanket.c, col = (f, a) => 'rgba(' + Math.round(r * f) + ',' + Math.round(gg * f) + ',' + Math.round(b * f) + ',' + a + ')';
+  const br = Math.sin(time * 1.8) * .35, x0 = -kw * .5, x1 = kw * .06, bot = kh * .47;
+  ctx.save(); ctx.filter = 'none'; ctx.beginPath(); ctx.moveTo(x0 - kw * .01, bot);
+  ctx.bezierCurveTo(x0 - kw * .04, kh * .12, x0 + kw * .04, -kh * .02, x0 + kw * .16, -kh * .02 + br);   // le bout, sur les pieds
+  ctx.bezierCurveTo(x0 + kw * .3, -kh * .03 + br, x1 - kw * .16, -kh * .16 + br, x1 - kw * .02, -kh * .1 + br);   // le dessus, jusqu'à la poitrine
+  ctx.bezierCurveTo(x1 + kw * .04, -kh * .02, x1 + kw * .04, kh * .3, x1 + kw * .02, bot); ctx.closePath();
+  const gr = ctx.createLinearGradient(0, -kh * .12, 0, bot); gr.addColorStop(0, col(1.18, 1)); gr.addColorStop(1, col(.9, 1)); ctx.fillStyle = gr; ctx.fill();
+  ctx.lineWidth = .45; ctx.strokeStyle = col(.45, .9); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1 - kw * .03, -kh * .08 + br); ctx.bezierCurveTo(x1 - kw * .06, kh * .1, x1 - kw * .05, kh * .3, x1 - kw * .04, bot - kh * .02); ctx.lineWidth = .8; ctx.strokeStyle = col(1.3, .85); ctx.stroke();   // le revers
+  ctx.beginPath(); ctx.moveTo(x0 + kw * .22, kh * .12); ctx.quadraticCurveTo(x0 + kw * .32, kh * .2, x0 + kw * .3, kh * .38); ctx.lineWidth = .35; ctx.strokeStyle = col(.6, .6); ctx.stroke();   // un pli
+  ctx.restore();
+}
+const KZZ = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/kito_zz' + i + '.png' }));
 const SLP_IMG = new Image(); SLP_IMG.src = 'assets/sleepers.png?v=62'; const SLP_M = {"maman": [0, 0, 260, 198], "kahn": [262, 0, 260, 184], "frere": [524, 0, 260, 188], "pecheur": [786, 0, 260, 189], "couple": [0, 200, 260, 152], "romi": [262, 200, 260, 206], "lila": [524, 200, 260, 184], "kito": [786, 200, 260, 248], "parents": [0, 450, 260, 153]};
 const sleepNow = () => isEve() && dayT > .72;
 {
@@ -4761,6 +4803,7 @@ const sleepNow = () => isEve() && dayT > .72;
   }
   window.drawSleepers = () => { if (!sleepNow() || !SLP_IMG.complete || !SLP_IMG.naturalWidth) return; let any = false;
     SL.forEach(([k, sc, x, y, w, a, fl, ok]) => { if (sc !== SC || !ok()) return; any = true; const m = SLP_M[k], h = w * m[3] / m[2], mk = MK[k];
+      if (k === 'kito') { const f = (n => n < 30 ? n : 58 - n)(Math.floor(time * 6) % 58), im = KZZ[f]; if (im.complete && im.naturalWidth) { const kh = w * .6, kw = kh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (!fl) ctx.scale(-1, 1); ctx.drawImage(im, -kw / 2, -kh / 2, kw, kh); kitoBlanket(kw, kh); ctx.restore(); return; } }   /* Kito dort (GIF), sous une petite couverture */
       if (QZ[k]) { const c = quilt(k + '_' + x + '_' + y, k, sc, x, y, w, h, a, m, fl); if (c) { const cl = CL[k] && CL[k][y < 150 ? 0 : 1]; ctx.save(); if (cl) { poly(cl); ctx.clip(); } ctx.drawImage(c, 0, 0); ctx.restore(); return; } }
       ctx.save(); if (mk) { poly(MAT[mk]); ctx.clip(); } ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (fl) ctx.scale(-1, 1); ctx.drawImage(SLP_IMG, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); ctx.restore(); });
     const fg = any && (SC === SC_HOME ? FG.home : SC === SC_UKAI ? FG.ukai : null); if (fg && SC.img.complete) fg.forEach(P => { ctx.save(); poly(P); ctx.clip(); ctx.drawImage(SC.img, 0, 0); ctx.restore(); }); };
@@ -7272,6 +7315,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
     else dir = Object.keys(SEC).find(k => inSec(k, 0)) || d4;
     bwDir = dir;
   } else bwDir = null;
+  if (dir === 'up') { const mx = player.mvx || 0; dir = mx < -.05 ? 'left' : mx > .05 ? 'right' : (player.face < 0 ? 'left' : 'right'); }   /* plus de vue de dos : vers le haut, Myah marche de profil (c'est plus joli) */
   const _tk = tool === 'fish' ? 'walkrod' : tool === 'basket' ? 'walkbask' : tool === 'net' ? 'walknet' : 'walk', N = (MY[_tk] && MY[_tk].nf && MY[_tk].nf[dir]) || (MY.walk.nf && MY.walk.nf[dir]) || 8;
   if (mv && dtw > 0 && dtw < .25) {
     // un cycle complet = 2 pas ≈ 38 px ; dedans, la pièce est agrandie d'un facteur IN_K
@@ -8335,7 +8379,7 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
     if (bk) {
       stop(e); const v = VEG[+bk.dataset.k]; if (!(inv[v.k] > 0)) return; inv[v.k]--; o.remove(); save(); renderHud(); sfx.star();
       burst(player.x, player.y - 30, 18, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '+ ❤', '#ff7eb6');
-      const L = [['Oh, des ' + v.n.toLowerCase() + ' ! Merci beaucoup Myah, c\'est un beau cadeau ! 💛', 'Je vais me régaler, quelle gentille petite jardinière !'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois ! 🌟']][Math.random() < .5 ? 0 : 1];
+      const vn = v.n.toLowerCase(), VG = [['Oh, des ' + vn + ' ! Merci beaucoup Myah, c\'est un beau cadeau ! 💛'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois ! 🌟'], ['Des ' + vn + ' tout frais ! Ça sent bon le potager. Merci Myah ! 🌱'], ['Quelle belle récolte ! Je vais en faire quelque chose de bon ce soir. 😊'], ['Merci Myah ! Tu as la main verte, ça se voit ! 🍀'], ['Pour moi ? Oh, c\'est trop gentil ! Je les garde précieusement. 💛'], ['Ils sont magnifiques ! Tu t\'occupes vraiment bien de ton potager. 🌻']], L = VG[Math.floor(Math.random() * VG.length)];
       giveAnim({ [v.k]: 1 }, () => openDialog(who, L, () => { after && after(); }, portrait));
     }
   });
@@ -8386,7 +8430,11 @@ function dishGive(q, r, next, soft) {
     stop(e); const k = b.dataset.k, i = +b.dataset.i, st = dishList(k)[i]; if (!st) return;
     inv[k]--; mini.dq[k].splice(i, 1); const wanted = k === r.d; delete mini.req[q.id]; o.remove(); save(); renderHud(); sfx.star();
     let sat = st + (wanted ? 1 : 0) - 1; sat = Math.max(0, Math.min(3, sat));   // 0 bof … 3 délicieux
-    const L = [['Hmm… c\'est un peu raté, mais c\'est gentil d\'avoir essayé, Myah ! 💛'], ['C\'est bon, merci Myah ! 😊'], ['Mmmh, très bon ! Tu cuisines bien ! 😋'], ['Délicieux !! Le meilleur plat de l\'île ! 🌟 Merci Myah !']][sat];
+    const DL = [
+      ['Hmm… c\'est un peu raté, mais c\'est gentil d\'avoir essayé, Myah ! 💛', 'C\'est un peu trop cuit… mais merci d\'avoir pensé à moi ! 😊', 'Pas tout à fait réussi, mais la prochaine fois sera la bonne ! 💪'],
+      ['C\'est bon, merci Myah ! 😊', 'Merci pour ce petit repas, ça fait du bien ! 🍽️', 'C\'est gentil de m\'avoir apporté à manger, merci ! 💛'],
+      ['Mmmh, très bon ! Tu cuisines bien ! 😋', 'Miam ! J\'en reprendrais bien un peu ! 😋', 'Quel régal ! Tu as un vrai talent de cuisinière ! 👩‍🍳'],
+      ['Délicieux !! Le meilleur plat de l\'île ! 🌟 Merci Myah !', 'Waouh, c\'est un festin ! Tu me donneras la recette ? 🌟', 'Incroyable ! Même Nuna serait fière de toi ! 🏆']][sat], L = [DL[Math.floor(Math.random() * DL.length)]];
     burst(player.x, player.y - 30, 6 + sat * 8, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '❤'.repeat(Math.max(1, sat)), '#ff7eb6');
     if (sat >= 2) { inv.flower += sat - 1; floatText(player.x, player.y - 64, '+' + (sat - 1) + ' 🌸', '#fff'); save(); renderHud(); }
     openDialog(q.who, L, () => { next(); }, q.portrait);
