@@ -667,7 +667,8 @@ function drawMonkey(a) {   // Jukii : marche à quatre pattes, mange sa banane �
   let k, flip = false;
   if (a.asleep) k = 'singe_z0';
   else if (mv) { k = 'singe_w' + (Math.floor(time * 9) % 8); flip = a.face > 0; }   // le GIF regarde à gauche
-  else { const E = [0, 0, 1, 2, 3, 2, 3, 4, 5, 5, 5, 5], t = Math.floor((time + (a.hx || 0) * .01) * 3.2) % E.length; k = 'singe_e' + E[t]; flip = a.face < 0; }
+  else if (a.eatT > time) { const E = [0, 1, 2, 3, 2, 3, 4, 5, 5, 5, 5, 5, 5, 5], t = Math.min(E.length - 1, Math.floor((time - a.eatT + 4.4) * 3.2)); k = 'singe_e' + E[t]; flip = a.face < 0; }   /* il mange la banane que Myah lui offre */
+  else return false;   /* sinon : son image assise habituelle */
   if (!mimOk(k)) return false;
   const im = MIM[k], h = SINGE_H[k[6]], w = h * im.naturalWidth / im.naturalHeight, bob = a.react > 0 ? Math.abs(Math.sin(time * 11)) * 4.5 : 0;
   ctx.save(); ctx.globalAlpha = NPC_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * (a.asleep ? .42 : .34), 2.6, 0, 0, TAU); ctx.fill();
@@ -853,7 +854,7 @@ function offerMonkey(an) {
   o.querySelector('#offYes').addEventListener('pointerdown', e => {
     stop(e); if (!(inv.banana > 0)) return; inv.banana--; o.remove(); save(); renderHud(); sfx.star();
     ((n, f) => f())({ banana: 1 }, () => {   // le petit singe : pas d'image de remise, il mange tout de suite
-      an.react = 3; an.heart = 2.4; an.wait = Math.max(an.wait, 3); an.face = player.x > an.x ? 1 : -1; mini.pet = (mini.pet || 0) + 1;
+      an.react = 0; an.eatT = time + 4.4; an.tx = an.x; an.ty = an.y; an.heart = 2.4; an.wait = Math.max(an.wait, 3); an.face = player.x > an.x ? 1 : -1; mini.pet = (mini.pet || 0) + 1;
       burst(an.x, an.y - an.h, 18, ['#ff8fc4', '#ffd0e6', '#fff', '#ffe27a'], true); floatText(an.x, an.y - an.h - 14, '+ ❤', '#ff7eb6');
       blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); blip(an.snd[0] * 1.5, .14, 'triangle', .06, .22);
       say('Jukii raffole des bananes ! Hou hou hou ! 🐒', 3.4); player.state = 'free';
@@ -1729,7 +1730,7 @@ const TREAT_NAME = ['Croquettes de Sukah', 'Petits poissons croquants', 'Kitty B
 const dayTreats = () => { const d = mini.dayNo || 0; return [d % 3, (d + 1) % 3]; }, dayVeg = () => { const d = mini.dayNo || 0, n = VEG.length; return [d % n, (d + 3) % n]; };   // 2 friandises et 2 légumes demandés, qui changent chaque jour de jeu
 function giveTreat(an) {
   const t = [0, 1, 2].find(i => inv['treat' + i] > 0); if (t === undefined) return false;
-  inv['treat' + t]--; mini.fed = (mini.fed || 0) + 1; an.heart = 3.4; an.wait = Math.max(an.wait, 4); faceTo(an.x); save(); renderHud();
+  inv['treat' + t]--; mini.fed = (mini.fed || 0) + 1; if (an.id === 'chat') catFeed(); an.heart = 3.4; an.wait = Math.max(an.wait, 4); faceTo(an.x); save(); renderHud();
   blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); try { sfx.star(); } catch (e) {}
   burst(an.x, an.y - an.h, 10, ['#ff8fc4', '#ffd0e6', '#fff'], false);
   for (let i = 0; i < 5; i++) setTimeout(() => floatText(an.x + (i - 2) * 7, an.y - an.h - 8 - (i % 2) * 7, '❤', '#ff5c9a'), i * 230);
