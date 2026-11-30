@@ -94,8 +94,8 @@
 #btTop button,#btBot button{border:0;border-radius:14px;background:#fff;padding:7px 10px;font-size:15px;box-shadow:0 2px 0 #d9a7c8;color:#6b2f63}
 #btCv{position:relative!important;left:auto!important;top:auto!important;transform:none!important;z-index:auto!important;height:44vh;width:100%;object-fit:contain;margin:0 auto;touch-action:none;background:#f3e8fb;display:block;border-radius:12px}
 #btTabs{display:flex;gap:4px;padding:6px;overflow-x:auto}#btTabs button{flex:1;border:0;border-radius:12px;padding:7px 4px;background:#fff;font-size:13px;color:#6b2f63;white-space:nowrap;box-shadow:0 2px 0 #e0c2d8}#btTabs button.on{background:#f8bbd9;font-weight:700}
-#btOpts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 8px;max-height:20vh;overflow-y:auto}#btOpts .it{width:52px;height:52px;border-radius:12px;background:#f1e4f7 center/contain no-repeat;border:2px solid #f0d3e6}#btOpts .it.on{border-color:#d0407a;box-shadow:0 0 0 2px #f8bbd9}
-#btOpts .tx{border:0;border-radius:12px;padding:7px 9px;background:#fff;color:#6b2f63;box-shadow:0 2px 0 #e0c2d8;font-size:13px}#btOpts .tx.on{background:#f8bbd9;font-weight:700}
+#btOpts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 8px;max-height:27vh;overflow-y:auto}#btOpts .it{width:52px;height:52px;border-radius:12px;background:#f1e4f7 center/contain no-repeat;border:2px solid #f0d3e6}#btOpts .it.on{border-color:#d0407a;box-shadow:0 0 0 2px #f8bbd9}
+#btOpts .it.big{width:68px;height:68px;background-size:88%}#btOpts .tx{border:0;border-radius:12px;padding:7px 9px;background:#fff;color:#6b2f63;box-shadow:0 2px 0 #e0c2d8;font-size:13px}#btOpts .tx.on{background:#f8bbd9;font-weight:700}
 #btPal{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:4px 8px}#btPal i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6b3cc}#btPal i.on{box-shadow:0 0 0 3px #d0407a}
 #btOpts .tx{font-size:24px;min-width:48px;min-height:46px;padding:4px 8px}#btOpts .tx img,#btTabs button img{height:34px;vertical-align:middle}#btTabs button{font-size:24px}#btBot button{font-size:26px;padding:6px 18px}#btBot{display:flex;gap:6px;justify-content:center;padding:6px 8px 10px;flex-wrap:wrap}`;
   function build() {
@@ -146,15 +146,15 @@
       if (!(B.wash && wtool === 'comb') && B.wash) { }
       else { O.appendChild(opt('tx', '🚫', !B.wash && B.hair < 0, () => { B.wash = false; B.hair = -1; ui(); })); for (let i = 0; i < N.hair; i++) O.appendChild(opt('it', '', !B.wash && B.hair === i, () => { B.wash = false; B.hair = i; ui(); }, 'hair' + i + '.png')); }
       target = c => B.hairCol = c; }
-    if (tab === 'top') { O.appendChild(opt('tx', '🚫', B.top < 0, () => { B.top = -1; ui(); })); for (let i = 0; i < N.top; i++) O.appendChild(opt('it', '', B.top === i, () => { B.top = i; ui(); }, 'top' + i + '.png')); target = c => B.topCol = c; }
+    if (tab === 'top') { O.appendChild(opt('tx', '🚫', B.top < 0, () => { B.top = -1; ui(); })); for (let i = 0; i < N.top; i++) O.appendChild(opt('it big', '', B.top === i, () => { B.top = i; ui(); }, 'th_top' + i + '.png')); target = c => B.topCol = c; }
     if (tab === 'mk') { ZONES.forEach(z => O.appendChild(opt('tx', ZI[z], zone === z && !erase, () => { zone = z; erase = false; ui(); })));
       O.appendChild(opt('tx', '✨', glit, () => { glit = !glit; erase = false; ui(); })); O.appendChild(opt('tx', '🧽', erase, () => { erase = !erase; ui(); }));
       target = c => { erase = false; const m = B.mk[zone]; if (m) { if (glit && zone !== 'yeux') { if (m.gcol) m.gcol = c; } else if (m.col) m.col = c; } }; }
     if (tab === 'bij') { const sub = ov.dataset.bij || 'ear';
       [['ear', '💎'], ['neck', '📿'], ['glass', '👓'], ['clip', '<img src="' + A + 'clip0.png' + V + '">']].forEach(([k, l]) => O.appendChild(opt('tx', l, sub === k, () => { ov.dataset.bij = k; ui(); })));
       O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%';
-      if (sub === 'clip') { for (let i = 0; i < N.clip; i++) O.appendChild(opt('it', '', clipSel === i, () => { clipSel = i; ui(); }, 'clip' + i + '.png')); target = c => { if (B.clips.length) B.clips[B.clips.length - 1].col = c; }; }
-      else { O.appendChild(opt('tx', '🚫', B[sub] < 0, () => { B[sub] = -1; ui(); })); for (let i = 0; i < N[sub]; i++) O.appendChild(opt('it', '', B[sub] === i, () => { B[sub] = i; ui(); }, sub + i + '.png')); target = c => B[sub + 'Col'] = c; } }
+      if (sub === 'clip') { for (let i = 0; i < N.clip; i++) O.appendChild(opt('it big', '', clipSel === i, () => { clipSel = i; ui(); }, 'clip' + i + '.png')); target = c => { if (B.clips.length) B.clips[B.clips.length - 1].col = c; }; }
+      else { O.appendChild(opt('tx', '🚫', B[sub] < 0, () => { B[sub] = -1; ui(); })); for (let i = 0; i < N[sub]; i++) O.appendChild(opt('it big', '', B[sub] === i, () => { B[sub] = i; ui(); }, 'th_' + sub + i + '.png')); target = c => B[sub + 'Col'] = c; } }
     if (tab === 'nail') { O.appendChild(opt('tx', '🔄', false, () => { hand = 1 - hand; ui(); })); O.appendChild(opt('tx', IC('polish'), nailTool === 'polish' && !erase, () => { nailTool = 'polish'; erase = false; ui(); })); O.appendChild(opt('tx', IC('glitpol'), glit, () => { glit = !glit; ui(); })); O.appendChild(opt('tx', '🧽', erase, () => { nailTool = 'polish'; erase = !erase; ui(); })); O.appendChild(opt('tx', IC('stickers'), nailTool === 'stk', () => { nailTool = 'stk'; ui(); }));
       if (nailTool === 'stk') { O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%'; for (let i = 0; i < N.stk; i++) O.appendChild(opt('it', '', stkSel === i, () => { stkSel = i; ui(); }, 'stk' + i + '.png')); } }
     PAL.forEach(c => { const i = document.createElement('i'); i.style.background = c; if (c === col) i.className = 'on'; i.onclick = () => { col = c; if (target) target(c); ui(); }; P.appendChild(i); });
