@@ -961,9 +961,13 @@ function npcBake(sp, nk = NK, slot = 'baked') {
   return (sp[slot] = c);
 }
 const PARROT = new Image(); PARROT.src = 'assets/npc3/perroquet_kito.png?v=32';
-function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé à côté de lui (il sautille un peu) ; k = taille du décor
-  if (!PARROT.complete || !PARROT.naturalWidth) return; k = k || 1; ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); ctx.restore(); const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight, hop = Math.max(0, Math.sin(time * 3.1)) * 1.6;
-  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(x + 13 * k, y, 4 * k, 1.4 * k, 0, 0, TAU); ctx.fill(); ctx.drawImage(PARROT, x + 13 * k - w / 2, y - h - hop * k, w, h); ctx.restore();
+const PARROT_A = { l: [], r: [] }; ['l', 'r'].forEach(d => { for (let i = 0; i < 30; i++) PARROT_A[d].push(Object.assign(new Image(), { src: 'assets/spr/parrot/' + d + i + '.png?v=1' })); });
+function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé à côté de lui (animé, il se tourne de temps en temps) ; k = taille du décor
+  k = k || 1; const d = Math.floor(time / 4.3) % 2 ? 'r' : 'l', im = PARROT_A[d][Math.floor(time * 10) % 30], px = x + 13 * k;
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(px, y, 4 * k, 1.4 * k, 0, 0, TAU); ctx.fill();
+  if (im && im.complete && im.naturalWidth) { const h = 12 * k, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, px - w / 2, y - h + .4 * k, w, h); }
+  else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
+  ctx.restore();
 }
 const NPC_SX = {}, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, kykah_r: 1.12, kykah_l: 1.12, kykah_u: 1.12, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
