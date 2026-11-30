@@ -869,7 +869,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=32'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
+Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=33'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
@@ -2788,7 +2788,7 @@ let dpr = 1;
 
 /* ----- les PNJ se promènent tranquillement près de chez eux ----- */
 const ALLNPC = () => QUESTS.concat(EXTRAS);
-ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = npcWalkSet(kk); n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
+ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = npcWalkSet(kk); if (NP[kk + '_c_d0']) n.sprWC = npcWalkSet(kk + '_c'); if (NP[kk + '_su_r0']) { n.sprSU = npcWalkSet(kk + '_su'); n.sprSD = npcWalkSet(kk + '_sd'); } n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
 const KID_PAT = { lila: ['beach', 'museum', 'beach', 'ukai', 'museum', 'beach'], romi: ['museum', 'beach', 'ukai', 'beach', 'beach', 'museum'] };   // où sont Lila et Romi aux 6 moments de la journée (le soir : à la maison avec les parents)
 const kidLoc = k => { if (isEve()) return 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
 /* ----- défis de Lila et de Romi : un objet rare à gagner, en 3 minutes (sans chrono en mode calme) ----- */
@@ -2876,10 +2876,13 @@ function syncKids() {   // Lila et Romi vont de la plage au musée ou à la mais
 function npcPathOk(x0, y0, x1, y1) { const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 4); for (let i = 1; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (!walkable(x, y)) return false; } return true; }
 function npcWalkSet(kk) { const W = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) W[d] = fs; } return W; }   /* marche animée (images des GIF) */
 function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand il marche
+  const WS = n.carry && n.sprWC ? n.sprWC : n.sprW;
+  if (n.moving && n.sprSU && !IN.on && onStairs(n.x, n.y)) { const dx = n.tx - n.x, dy = n.ty - n.y, fs = (dy < 0 ? n.sprSU : n.sprSD)[dx < 0 ? 'l' : 'r']; if (fs) { const f = fs[Math.floor(n.walkPh / TAU * fs.length) % fs.length]; f.bob = 0; return f; } }   /* escalier de pierre : il monte / descend de profil */
+  if (!n.moving && n.carry && n.sprWC && n.sprWC.d) { const f = n.sprWC.d[0]; f.bob = 0; return f; }   /* Kahn arrêté avec sa caisse */
   if (!n.moving || !n.sprD) return n.sprite;
   const dx = n.tx - n.x, dy = n.ty - n.y;
   const sp = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? n.sprD.l : n.sprD.r) : (dy < 0 ? n.sprD.u : n.sprite);
-  const fs = n.sprW && n.sprW[sp === n.sprite ? 'd' : sp === n.sprD.u ? 'u' : sp === n.sprD.l ? 'l' : 'r']; if (fs) { const f = fs[Math.floor(n.walkPh / TAU * fs.length) % fs.length]; f.bob = 0; return f; }
+  const fs = WS && WS[sp === n.sprite ? 'd' : sp === n.sprD.u ? 'u' : sp === n.sprD.l ? 'l' : 'r']; if (fs) { const f = fs[Math.floor(n.walkPh / TAU * fs.length) % fs.length]; f.bob = 0; return f; }
   sp.bob = Math.abs(Math.sin(n.walkPh)) * 1.5; return sp;
 }
 const NPC_WANDER = true;   // petits trajets autour de chez eux
@@ -2976,7 +2979,8 @@ function commute(dt) {
       continue;
     }
     const tgt = want ? houseOf(want).door : [n.hx, n.hy], tkey = want || 'home';
-    if (!want && !n._route && dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30)) { n._rt = null; continue; }   // il est chez lui
+    if (!want && !n._route && (dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30) || (n.kb && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
+    if (want && n.kb) { if (n.kb.st === 'toPier' || n.kb.st === 'toStall') n.moving = false; n.kb = null; n.carry = false; }
     if (n._rt !== tkey) { if (!n._go) n._go = time + rnd(0, 50); if (time < n._go) continue; n._go = 0; n._rt = tkey; n._route = routeFor(n, tgt, !want); n._ri = 0; if (!n._route) { if (want) { n._in = want; n._away = true; n.x = n.y = -999; } n._rt = null; continue; } }
     if (!n._route) continue;
     if (dlg.open || cine || p.state === 'talk') { n.moving = false; continue; }
@@ -2988,6 +2992,27 @@ function commute(dt) {
     n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
 }
+const KAHN_WALK = false, KAHN_PIER = [226, 388];   /* allers-retours plage : en attente de l'avis d'Annabelle */   // au pied du ponton de la plage
+function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une caisse de poissons, la pose à l'étal, attend, et recommence
+  const p = player, kb = n.kb || (n.kb = { st: 'stall', t: time + rnd(6, 12) });
+  if (dlg.open || cine || p.state === 'talk' || dist(n.x, n.y, p.x, p.y) < 34) { n.moving = false; return; }
+  if (kb.st === 'stall' || kb.st === 'pier') {
+    n.moving = false; if (time < kb.t) return;
+    const back = kb.st === 'pier', tg = back ? [n.hx, n.hy] : (nearestWalk(KAHN_PIER[0], KAHN_PIER[1]) || KAHN_PIER);
+    kb.r = routeFind(n.x, n.y, tg[0], tg[1]); kb.i = 0;
+    if (!kb.r) { kb.st = 'stall'; kb.t = time + 30; n.carry = false; return; }
+    kb.r = kb.r.concat([tg]); kb.st = back ? 'toStall' : 'toPier'; return;
+  }
+  const q = kb.r[Math.min(kb.i, kb.r.length - 1)], dx = q[0] - n.x, dy = q[1] - n.y, d = Math.hypot(dx, dy);
+  if (d < 1.2) {
+    if (kb.i < kb.r.length - 1) { kb.i++; return; }
+    n.moving = false;
+    if (kb.st === 'toPier') { kb.st = 'pier'; kb.t = time + rnd(2, 3.5); n.carry = true; }   // il prend la caisse sur le ponton
+    else { kb.st = 'stall'; kb.t = time + rnd(14, 26); n.carry = false; n.x = n.hx; n.y = n.hy; }   // il pose la caisse sur l'étal
+    return;
+  }
+  const st = Math.min(d, 6 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
+}
 function updateNpcs(dt) {
   if (party) { ALLNPC().forEach(n => { n.moving = false; n.sprite.bob = (Math.sin(time * 4 + (n.x || 0) * .37) * .5 + .5) * 1.6; }); return; }   // la fête : tout le monde reste autour de la table et danse un peu
   commute(dt);
@@ -2995,7 +3020,7 @@ function updateNpcs(dt) {
   for (const n of all) {
     if (n._away) { n.moving = false; continue; }
     if (n._route || (!n.follow && n._rt)) { n.sprite.bob = 0; continue; }   // en route : géré par commute()
-    n.sprite.bob = (Math.sin(time * 2.4 + (n.hx || 0) * .37) * .5 + .5) * 1.1;   // petit rebond tranquille à l'arrêt
+    n.sprite.bob = 0;   // à l'arrêt : posé au sol, plus de rebond (les persos ne flottent plus)
     if (n.sprD) for (const k in n.sprD) n.sprD[k].bob = 0;
     if (n.follow) {   // le bébé suit sa maman, toujours à côté d'elle
       const f = EXTRAS.find(e => e.key === n.follow); if (f._away) continue;
@@ -3003,7 +3028,7 @@ function updateNpcs(dt) {
       if (d > 2) { const st = Math.min(d, 7.5 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (walkable(nx, ny)) { n.walkPh += st / 9 * Math.PI; n.x = nx; n.y = ny; n.tx = tx; n.ty = ty; n.moving = true; } else n.moving = false; } else n.moving = false;
       continue;
     }
-    if (n.still) { n.moving = false; continue; }   // Kahn reste derrière son établi
+    if (n.still) { if (KAHN_WALK && n.key === 'kahn' && !n._in) kahnBeach(n, dt); else n.moving = false; continue; }   // Kahn : allers-retours entre le ponton et son étal
     if (!NPC_WANDER) { n.moving = false; continue; }
     const dp = dist(n.x, n.y, p.x, p.y);
     if (dlg.open || cine || p.state === 'talk' || dp < 52) { n.moving = false; continue; }   // on s'arrête quand Myah approche ou parle
