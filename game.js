@@ -1047,6 +1047,7 @@ const PLUME = new Image(); PLUME.src = 'assets/spr/plume.png'; const GKP = new I
 const GKL = [0, 1, 2, 3, 4, 5].map(i => Object.assign(new Image(), { src: 'assets/gaikin/lake' + i + '.png' })), GKS = [0, 1, 2, 3].map(i => Object.assign(new Image(), { src: 'assets/gaikin/stand' + i + '.png' }));
 const GKTO = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/gaikin/to' + i + '.png' })), GKTO_M = { bx: 10, by: 68, bw: 214, bh: 135 };   /* Gaïkin sort de l'eau et s'envole (GIF) */
 let gkTake = null;
+const GKFL = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/gaikin/fl' + i + '.png' }));   /* Gaïkin flotte sur l'eau à la première rencontre (GIF) */
 const GKST = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/gaikin/st' + i + '.png' }));   /* Gaïkin debout sur ses pattes (GIF) */
 const GK_W = 50, GK_H = 60, GK_LW = 70;   // GK_LW : largeur sur le lac (queue comprise), même corps que debout   // largeur de Gaïkin dans le monde : la même que quand Myah est sur son dos
 const GK_LSEQ = [0, 0, 4, 0, 2, 0, 0, 3, 0, 5, 5], GK_SSEQ = [0, 0, 1, 0, 2, 0, 0, 3];   // poses tranquilles, surtout la pose de base
@@ -1077,6 +1078,7 @@ function drawLegendSpr(g, o) {
       if (o.first && st.complete && st.naturalWidth) { const hh = GK_H * .75 / s * st.naturalHeight / 560, hw = hh * st.naturalWidth / st.naturalHeight, fx = 0; g.drawImage(st, fx - .529 * hw, -.88 * hh, hw, hh); }
       else { const hh = GK_H / s * gp.naturalHeight / GKS[0].naturalHeight, hw = hh * gp.naturalWidth / gp.naturalHeight; g.drawImage(gp, -hw * .5, -hh, hw, hh); } }   // debout sur la terre ferme : plus petit, pattes au sol
     else { const hw0 = GK_LW / s, hw = hw0 * gp.naturalWidth / GKL[0].naturalWidth, hh = hw * gp.naturalHeight / gp.naturalWidth, hh0 = hw0 * GKL[0].naturalHeight / GKL[0].naturalWidth; g.drawImage(gp, -hw0 * .62, -hh0 * .86 + (hh0 - hh), hw, hh); } }
+  else if (o.float1 && GKFL[0].naturalWidth) { const fl = GKFL[(n => n < 30 ? n : 58 - n)(Math.floor(t * 8) % 58)], hw = w * 1.95, hh = hw * fl.naturalHeight / fl.naturalWidth, hh0 = hw * 577 / 900; g.scale(-1, 1); if (fl.complete && fl.naturalWidth) g.drawImage(fl, -hw * .62, -hh0 * .86 + (hh0 - hh), hw, hh); }
   else if (hq && hq.complete && hq.naturalWidth) { const hw = flying ? w * 1.75 : w * 1.95, hh = hw * hq.naturalHeight / hq.naturalWidth; g.scale(-1, 1); g.drawImage(hq, flying ? -hw * .5 : -hw * .62, flying ? -hh * .55 : -hh * .86, hw, hh); }   // Gaïkin en haute qualité (regarde à droite)
   else g.drawImage(im, -w / 2, flying ? -h * .55 : -h * .86, w, h);
   g.restore();
@@ -7625,7 +7627,7 @@ function render() {
   } }));
   if (perchVisible() && !perchAway()) items.push({ y: swanSpot()[1], draw() {
     if (gkTake) { drawGkTake(); return; }
-    const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 ? 1 : undefined, land: !!(swanWait || !lk), first: false });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
+    const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && lk ? 1 : undefined, land: !!swanWait, float1: !lk });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
   if (party && !IN.on) items.push({ y: PARTY.T[1], draw: drawPartyTable });
   postDraw(items);
