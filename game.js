@@ -7023,14 +7023,14 @@ const neckSrc = o => { const im = o && o.neckId && BIJ_IMG[o.neckId]; return im 
 const NB = [[9, 3, 182, 189], [25, 3, 167, 189], [10, 3, 182, 189], [83, 3, 108, 188]];
 function neckView(sheet, name) {
   const v = bagViewOf(sheet, name); if (!v) return null;
-  const m = /^f?(dr|dl)\d*$/.exec(name); if (m && sheet !== 'pose') return m[1] === 'dl' ? 'left' : 'right';
+  const m = /^f?(dr|dl)\d*$/.exec(name); if (m && sheet !== 'pose') return m[1] === 'dl' ? '34m' : '34';
   return v;
 }
 function drawNeckOnFrame(c, sheet, name, box, o) {
   const v = neckView(sheet, name); if (!v || !box || !NECKIMG.naturalWidth) return;
-  const x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3], bw = x1 - x0, hh = y1 - y0, idx = v === 'front' ? 0 : (v === '34' || v === '34m') ? 1 : v === 'back' ? 2 : 3, b = NB[idx];
+  const x0 = box[0], y0 = box[1], x1 = box[2], y1 = box[3], bw = x1 - x0, hh = y1 - y0, idx = (v === 'front' || v === '34' || v === '34m') ? 0 : v === 'back' ? 2 : 3, b = NB[idx], q34 = v === '34' || v === '34m';   // de 3/4 : même dessin que de face
   const sy0 = idx === 3 ? b[1] : b[1] + (b[3] - b[1]) * NECK_CUT, sw = b[2] - b[0], sh = b[3] - sy0, dir = (v === 'left' || v === '34m') ? -1 : 1;
-  const w = idx === 3 ? bw * .15 : bw * (idx === 1 ? .95 : NECK_W), h = Math.min(w * sh / sw, hh * .32), cx = (x0 + x1) / 2 + (idx === 3 ? dir * bw * .1 : idx === 1 ? dir * bw * .02 : 0), top = y0 + hh * NECK_Y;
+  const w = idx === 3 ? bw * .15 : bw * (q34 ? .62 : NECK_W), h = Math.min(w * sh / sw, hh * .32), cx = (x0 + x1) / 2 + (idx === 3 ? dir * bw * .1 : q34 ? dir * bw * .06 : 0), top = y0 + hh * NECK_Y;
   c.save(); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.imageSmoothingQuality = 'high'; c.translate(cx, top); if (dir < 0) c.scale(-1, 1);
   c.drawImage(neckSrc(o), idx * 192 + b[0], sy0, sw, sh, -w / 2, 0, w, h); c.restore();
 }
