@@ -10,7 +10,7 @@
   let wtool = 'shampoo', foamC, wetC; const DROPS = []; let dropT = 0;
   function dropTick() {   // les gouttes tombent tant qu'il en reste
     const now = performance.now(), dt = Math.min(.05, (now - (dropTick.l || now)) / 1000); dropTick.l = now;
-    if (down && ptr && tab === 'hair' && B.wash && (wtool === 'shower' || wtool === 'pitcher')) for (let i = 0; i < (wtool === 'pitcher' ? 2 : 3); i++) DROPS.push({ x: ptr[0] + 60 + (Math.random() - .5) * 130, y: ptr[1] - 40 + Math.random() * 20, vx: (Math.random() - .5) * 40, vy: 120 + Math.random() * 100, r: 6 + Math.random() * 6, life: .35 + Math.random() * .3 });
+    if (down && ptr && tab === 'hair' && B.wash && (wtool === 'shower' || wtool === 'pitcher')) for (let i = 0; i < (wtool === 'pitcher' ? 2 : 3); i++) DROPS.push({ x: ptr[0] + (Math.random() - .5) * 110, y: ptr[1] + Math.random() * 30, vx: (Math.random() - .5) * 40, vy: 120 + Math.random() * 100, r: 6 + Math.random() * 6, life: .35 + Math.random() * .3 });
     for (let i = DROPS.length - 1; i >= 0; i--) { const d = DROPS[i]; d.vy += 900 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; if (d.life <= 0 || d.y > H + 20) DROPS.splice(i, 1); }
     render(); if (DROPS.length || down) requestAnimationFrame(dropTick); else dropTick.l = 0;
   }
@@ -28,7 +28,7 @@
   const tintCache = new Map();
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   function tinted(img, c, mode) {
-    if (!c || !img.naturalWidth) return img; const key = img.src + c + mode; if (tintCache.has(key)) return tintCache.get(key);
+    if (!c || !img.naturalWidth) return img; const key = img.src + c + mode; if (tintCache.has(key)) return tintCache.get(key); if (tintCache.size > 24) tintCache.delete(tintCache.keys().next().value);   /* limite la mémoire (le jeu se fermait sur iPhone) */
     const t = cv(img.naturalWidth, img.naturalHeight), g = t.getContext('2d'); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, t.width, t.height), p = d.data, [cr, cg, cb] = hex(c);
     for (let i = 0; i < p.length; i += 4) {
@@ -67,7 +67,7 @@
           g.fillStyle = '#bfe6ff'; g.strokeStyle = 'rgba(70,140,200,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(d.x, d.y - d.r * 2.2); g.quadraticCurveTo(d.x + d.r * 1.1, d.y - d.r * .2, d.x, d.y + d.r); g.quadraticCurveTo(d.x - d.r * 1.1, d.y - d.r * .2, d.x, d.y - d.r * 2.2); g.fill(); g.stroke();
           g.globalAlpha = .9 * a; g.fillStyle = '#fff'; g.beginPath(); g.arc(d.x - d.r * .3, d.y - d.r * .5, d.r * .28, 0, 7); g.fill(); }
         g.restore(); }
-      if (down && ptr && tab === 'hair' && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool], ih = wtool === 'shampoo' ? 290 : 310, iw = ih * ic.width / ic.height; g.drawImage(ic, ptr[0] - iw * (wtool === 'shower' ? .3 : .15), ptr[1] - ih * .95, iw, ih); }   // outils à la même hauteur
+      if (down && ptr && tab === 'hair' && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool], ih = wtool === 'shampoo' ? 290 : 310, iw = ih * ic.width / ic.height; const SP = { shower: [.73, .45], dryer: [.87, .24] }[wtool]; if (SP) g.drawImage(ic, ptr[0] - iw * SP[0], ptr[1] - ih * SP[1], iw, ih); else g.drawImage(ic, ptr[0] - iw * .15, ptr[1] - ih * .95, iw, ih); }   /* l'eau / l'air du dessin sortent là où on frotte */   // outils à la même hauteur
     } else if (B.hair >= 0) g.drawImage(tinted(IM['hair' + B.hair], B.hairCol, 'hair'), 0, 0, W, H);
     for (const c of B.clips) { const im = tinted(IM['clip' + c.i], c.col, 'jewel'), w = 70 * c.s, h = w * (im.height / im.width); g.drawImage(im, c.x - w / 2, c.y - h / 2, w, h); }
     if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
@@ -79,22 +79,23 @@
     for (let n = 1; n <= 10; n++) { const m = cv(HW, HH), mg = m.getContext('2d'), md = mg.createImageData(HW, HH); let x0 = HW, y0 = HH, x1 = 0, y1 = 0; for (let i = 0; i < NL.length; i++) if (NL[i] === n) { md.data[i * 4 + 3] = 255; const x = i % HW, y = (i / HW) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } mg.putImageData(md, 0, 0); nailMasks[n - 1] = { c: m, b: [x0, y0, x1, y1] }; } }
   function drawHands(g) {
     prepNails(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, main.width, main.height); if (!IM.hands.naturalWidth) return; g.translate(-hand * HW / 2, 0); g.drawImage(IM.hands, 0, 0, HW, HH);
-    B.nails.forEach((nl, i) => { const M = nailMasks[i]; if (!M) return; const t = cv(HW, HH), q = t.getContext('2d');
+    if (!drawHands.t || drawHands.t.width !== HW) { drawHands.t = cv(HW, HH); drawHands.t2 = cv(HW, HH); }   /* toiles réutilisées (sinon trop de mémoire sur iPhone) */
+    B.nails.forEach((nl, i) => { const M = nailMasks[i]; if (!M) return; const t = drawHands.t, q = t.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; q.clearRect(0, 0, HW, HH);
       if (nl.col) { q.fillStyle = nl.col; q.fillRect(0, 0, HW, HH); if (nl.gl) { q.fillStyle = q.createPattern(glitterTile(light(nl.col)), 'repeat'); q.fillRect(0, 0, HW, HH); const tw = performance.now() / 260, pt = q.createPattern(glitterTile('#ffffff'), 'repeat'); pt.setTransform && pt.setTransform(new DOMMatrix([1, 0, 0, 1, (Math.floor(tw) % 7) * 37, (Math.floor(tw) % 5) * 53])); q.fillStyle = pt; q.globalAlpha = .55 + .45 * Math.abs(Math.sin(tw)); q.globalCompositeOperation = 'lighter'; q.fillRect(0, 0, HW, HH); q.globalCompositeOperation = 'source-over'; q.globalAlpha = 1; } }
       for (const s of nl.stk) { const im = IM['stk' + s.i], bw = M.b[2] - M.b[0], w = Math.max(14, bw * .5), h = w * im.height / im.width; q.drawImage(im, s.x - w / 2, s.y - h / 2, w, h); }
       q.globalCompositeOperation = 'destination-in'; q.drawImage(M.c, 0, 0); g.save(); if (nl.col) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = .95; } g.drawImage(t, 0, 0); g.restore();
-      if (nl.col) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; const t2 = cv(HW, HH), q2 = t2.getContext('2d'); q2.drawImage(IM.hands, 0, 0, HW, HH); q2.globalCompositeOperation = 'destination-in'; q2.drawImage(M.c, 0, 0); g.drawImage(t2, 0, 0); g.restore(); } });
+      if (nl.col) { g.save(); g.globalCompositeOperation = 'soft-light'; g.globalAlpha = .5; const t2 = drawHands.t2, q2 = t2.getContext('2d'); q2.globalCompositeOperation = 'source-over'; q2.clearRect(0, 0, HW, HH); q2.drawImage(IM.hands, 0, 0, HW, HH); q2.globalCompositeOperation = 'destination-in'; q2.drawImage(M.c, 0, 0); g.drawImage(t2, 0, 0); g.restore(); } });
     if (ptr && nailTool === 'polish' && IM.brush.naturalWidth) { g.drawImage(IM.brush, ptr[0] - 8, ptr[1] - IM.brush.height + 18, IM.brush.width, IM.brush.height); }
     g.setTransform(1, 0, 0, 1, 0, 0);
   }
   // ---------- interface ----------
   const css = `#btOv{position:fixed;inset:0;z-index:9000;background:rgba(40,20,60,.55);display:none;align-items:center;justify-content:center;font-family:inherit}
-#btBox{overflow-y:auto;background:#fff7fb;border-radius:22px;border:3px solid #e8b4d4;width:min(96vw,520px);max-height:96vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+#btBox{overflow-y:auto;background:#fff7fb;border-radius:22px;border:3px solid #e8b4d4;width:min(96vw,520px);max-height:96vh;display:flex;flex-direction:column;overflow-x:hidden;-webkit-overflow-scrolling:touch;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 #btTop{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#fde3f1}#btTop b{flex:1;text-align:center;color:#8a3a78;font-size:19px}
 #btTop button,#btBot button{border:0;border-radius:14px;background:#fff;padding:7px 10px;font-size:15px;box-shadow:0 2px 0 #d9a7c8;color:#6b2f63}
 #btCv{position:relative!important;left:auto!important;top:auto!important;transform:none!important;z-index:auto!important;height:44vh;width:100%;object-fit:contain;margin:0 auto;touch-action:none;background:#f3e8fb;display:block;border-radius:12px}
 #btTabs{display:flex;gap:4px;padding:6px;overflow-x:auto}#btTabs button{flex:1;border:0;border-radius:12px;padding:7px 4px;background:#fff;font-size:13px;color:#6b2f63;white-space:nowrap;box-shadow:0 2px 0 #e0c2d8}#btTabs button.on{background:#f8bbd9;font-weight:700}
-#btOpts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 8px;max-height:27vh;overflow-y:auto}#btOpts .it{width:52px;height:52px;border-radius:12px;background:#f1e4f7 center/contain no-repeat;border:2px solid #f0d3e6}#btOpts .it.on{border-color:#d0407a;box-shadow:0 0 0 2px #f8bbd9}
+#btOpts{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 8px;max-height:27vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#btOpts .it{width:52px;height:52px;border-radius:12px;background:#f1e4f7 center/contain no-repeat;border:2px solid #f0d3e6}#btOpts .it.on{border-color:#d0407a;box-shadow:0 0 0 2px #f8bbd9}
 #btOpts .it.big{width:68px;height:68px;background-size:88%}#btOpts .tx{border:0;border-radius:12px;padding:7px 9px;background:#fff;color:#6b2f63;box-shadow:0 2px 0 #e0c2d8;font-size:13px}#btOpts .tx.on{background:#f8bbd9;font-weight:700}
 #btPal{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;padding:4px 8px}#btPal i{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d6b3cc}#btPal i.on{box-shadow:0 0 0 3px #d0407a}
 #btOpts .tx{font-size:24px;min-width:48px;min-height:46px;padding:4px 8px}#btOpts .tx img,#btTabs button img{height:34px;vertical-align:middle}#btTabs button{font-size:24px}#btBot button{font-size:26px;padding:6px 18px}#btBot{display:flex;gap:6px;justify-content:center;padding:6px 8px 10px;flex-wrap:wrap}`;
