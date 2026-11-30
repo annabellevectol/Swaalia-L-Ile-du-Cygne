@@ -1,6 +1,6 @@
 // Salle de beauté de Myah : coiffure, maquillage à frotter, bijoux, hauts et manucure (rien n'est gardé en jeu)
 (function () {
-  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=31';
+  const A = 'assets/beauty/', W = 780, H = 766, V = '?v=32';
   // images chargées seulement quand on s'en sert (sinon trop de mémoire sur iPhone : le jeu se fermait)
   const IM = {}, lazy = (k, n) => { let i = null; Object.defineProperty(IM, k, { configurable: true, enumerable: true, get() { if (!i) { i = new Image(); i.onload = () => { if (ov && ov.style.display === 'flex') render(); }; i.src = A + n + V; } return i; } }); };
   const load = n => n;   // (nom seulement : lazy() fait le reste)
@@ -98,9 +98,10 @@
       if (HAS2.includes(B.tenue)) { const td = fl('t' + B.tenue + 'd'); if (ok(td)) q.drawImage(tinted(td, B.tenueCol2, 'c' + TREF2[B.tenue]), 0, 0); }
       if (B.wax) {   // ciré : couleur plus profonde + reflets brillants
         q.globalCompositeOperation = 'multiply'; q.globalAlpha = .35; q.drawImage(clothC, 0, 0); q.globalAlpha = 1;
-        q.globalCompositeOperation = 'source-atop'; const sx = q.createLinearGradient(0, 200, FW, 700);
-        [[0, 0], [.33, 0], [.37, .5], [.40, 0], [.47, 0], [.5, .3], [.52, 0], [.6, 0], [.64, .45], [.67, 0], [1, 0]].forEach(([o, a]) => sx.addColorStop(o, 'rgba(255,255,255,' + a + ')'));
+        q.globalCompositeOperation = 'source-atop'; const sx = q.createLinearGradient(200, 0, 424, 0);   // reflets verticaux qui suivent les jambes et le buste
+        [[0, 0], [.18, 0], [.26, .38], [.34, 0], [.44, 0], [.5, .16], [.56, 0], [.68, 0], [.76, .38], [.84, 0], [1, 0]].forEach(([o, a]) => sx.addColorStop(o, 'rgba(255,255,255,' + a + ')'));
         q.fillStyle = sx; q.fillRect(0, 0, FW, FH);
+        q.globalCompositeOperation = 'screen'; q.globalAlpha = .25; q.drawImage(clothC, 0, 0); q.globalAlpha = 1; q.globalCompositeOperation = 'source-atop';
         const sv = q.createLinearGradient(0, 230, 0, 900); sv.addColorStop(0, 'rgba(255,255,255,.22)'); sv.addColorStop(.5, 'rgba(255,255,255,0)'); sv.addColorStop(1, 'rgba(20,0,30,.18)'); q.fillStyle = sv; q.fillRect(0, 0, FW, FH);
       } else { q.globalCompositeOperation = 'source-atop'; q.globalAlpha = .45; q.fillStyle = q.createPattern(fabric(), 'repeat'); q.fillRect(0, 0, FW, FH); }
       q.globalAlpha = 1; const gr = q.createLinearGradient(0, 230, 0, 900); gr.addColorStop(0, 'rgba(255,255,255,.10)'); gr.addColorStop(1, 'rgba(30,10,40,.10)'); q.fillStyle = gr; q.fillRect(0, 0, FW, FH);
