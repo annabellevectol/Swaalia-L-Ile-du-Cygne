@@ -7408,7 +7408,6 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
     else dir = Object.keys(SEC).find(k => inSec(k, 0)) || d4;
     bwDir = dir;
   } else bwDir = null;
-  if (dir === 'up' && !IN.on) { const mx = player.mvx || 0; dir = mx < -.05 ? 'left' : mx > .05 ? 'right' : (player.face < 0 ? 'left' : 'right'); }   /* plus de vue de dos : vers le haut, Myah marche de profil (c'est plus joli) */
   const _tk = tool === 'fish' ? 'walkrod' : tool === 'basket' ? 'walkbask' : tool === 'net' ? 'walknet' : 'walk', N = (MY[_tk] && MY[_tk].nf && MY[_tk].nf[dir]) || (MY.walk.nf && MY.walk.nf[dir]) || 8;
   if (mv && dtw > 0 && dtw < .25) {
     // un cycle complet = 2 pas ≈ 38 px ; dedans, la pièce est agrandie d'un facteur IN_K
