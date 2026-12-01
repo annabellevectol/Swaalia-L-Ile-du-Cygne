@@ -5052,7 +5052,16 @@ function paintLoadHung() {
 }
 paintLoadHung();
 function hangDraw(x, o) { const c = o.c, w = o.w, h = w * c.height / c.width; x.save(); x.translate(o.x, o.y); if (o.r) x.rotate(o.r * Math.PI / 180); x.shadowColor = 'rgba(40,25,10,.45)'; x.shadowBlur = 4; x.shadowOffsetY = 1.5; x.drawImage(c, -w / 2, -h / 2, w, h); x.restore(); }
-function drawHungFrames() { for (const id in PNT.hang) hangDraw(ctx, PNT.hang[id]); }
+function drawHungFrames() {
+  for (const s of HANG_SLOTS) {
+    if (PNT.hang[s.id]) continue;
+    const im = HANG_SHAPE[s.ds].f;
+    if (!im.complete || !im.naturalWidth) continue;
+    const w = HANG_W[s.ds], h = w * im.naturalHeight / im.naturalWidth;
+    ctx.drawImage(im, (s.z[0] + s.z[2] - w) / 2, (s.z[1] + s.z[3] - h) / 2, w, h);
+  }
+  for (const id in PNT.hang) hangDraw(ctx, PNT.hang[id]);
+}
 /* ----- trésors posés sur la table basse du salon ----- */
 const TBL_SPOTS = [[452, 612], [488, 624]], TBL_C = [480, 660], TBL_IMG = {};   // places sur le plateau (image de la maison) ; centre pour l'approche
 function tblImg(id) { const c = COLL.find(o => o.id === id); if (!c) return null; if (!TBL_IMG[id]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=2'; TBL_IMG[id] = i; } const i = TBL_IMG[id]; return i.complete && i.naturalWidth ? i : null; }
@@ -5115,8 +5124,7 @@ function tblEdOpen(which) {
   TE.iv = setInterval(() => { TE.t += .06; draw(); }, 60); draw();
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && TE) { e.preventDefault(); $('#teNo').click(); } });
-const wallDecorUnlocked = () => !storyOn() || qState.rose === 'done';
-const nearHang = () => wallDecorUnlocked() && SC === SC_HOME && IN.on ? HANG_SLOTS.find(s => s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70 && !(s.id === 'sdb' && IN.shower)) : null;
+const nearHang = () => SC === SC_HOME && IN.on ? HANG_SLOTS.find(s => s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70 && !(s.id === 'sdb' && IN.shower)) : null;
 const HE = { z: null, sel: -1, shape: 'portrait', x: 0, y: 0, sc: 1, rot: 0, cache: {} };
 function hangPhotoBlob(file) {
   return new Promise((resolve, reject) => {
@@ -5139,7 +5147,6 @@ function hangPhotoBlob(file) {
 }
 function newHangPhotoId() { return 'user-photo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); }
 async function hangEdOpen(z) {
-  if (!wallDecorUnlocked()) { say('Termine d’abord la quête de Miraaï pour décorer les murs.', 3); return; }
   tutDone('hang');
   await hangPhotoReady;
   let box = document.getElementById('hangEd'); if (!box) { box = document.createElement('div'); box.id = 'hangEd'; document.body.appendChild(box); }
@@ -6522,7 +6529,7 @@ function tapSpots() {
     L.push({ id: 'boat_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 105) leavePlace(); } });
   if (SC === SC_CABIN && IN.floor === 0 && !handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70)
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
-  if (wallDecorUnlocked() && SC === SC_HOME) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
+  if (SC === SC_HOME) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
   if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk() || dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 150 / z) L.push({ id: 'trunk', x: 632, y: 203, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
     L.push({ id: 'paint', x: 955, y: 222, go: () => { actQueued = false; askPaint(true); } });
     return L; }
