@@ -7970,6 +7970,7 @@ function frame(now) {
 let started = false;
 const whenLoaded = fn => { if (ready()) return fn(); const iv = setInterval(() => { if (ready()) { clearInterval(iv); fn(); } }, 80); };   // le texte d'intro attend la fin du chargement
 function startGame(fresh) {
+  if (window.__imgGo) window.__imgGo();
   audio();
   if (fresh) { wipe(); resetState(); }
   applyLevel();
