@@ -528,6 +528,20 @@ function idbPut(k, v) { idbOpen(db => { if (!db) return; try { db.transaction('s
 function idbDel(k) { idbOpen(db => { if (!db) return; try { db.transaction('s', 'readwrite').objectStore('s').delete(k); } catch (e) {} }); }
 function deleteSlot(n) { try { localStorage.removeItem(slotKey(n)); localStorage.removeItem(slotKey(n) + '-bak'); localStorage.removeItem(slotKey(n) + '-baktime'); } catch (e) {} idbDel(slotKey(n)); idbDel(slotKey(n) + '-bak'); }
 function idbAll(cb) { idbOpen(db => { if (!db) return cb({}); try { const o = {}, rq = db.transaction('s').objectStore('s').openCursor(); rq.onsuccess = () => { const c = rq.result; if (c) { o[c.key] = c.value; c.continue(); } else cb(o); }; rq.onerror = () => cb({}); } catch (e) { cb({}); } }); }
+function idbPhotoWrite(k, v, del = false) { return new Promise((resolve, reject) => idbOpen(db => {
+  if (!db) return reject(new Error('Le stockage de cet appareil est indisponible.'));
+  let tx; try { tx = db.transaction('s', 'readwrite'); const store = tx.objectStore('s'); if (del) store.delete(k); else store.put(v, k); }
+  catch (e) { reject(e); return; }
+  tx.oncomplete = () => resolve(); tx.onerror = tx.onabort = () => reject(tx.error || new Error('Écriture impossible dans le stockage local.'));
+})); }
+function idbPhotoAll(prefix) { return new Promise((resolve, reject) => idbOpen(db => {
+  if (!db) return reject(new Error('Le stockage de cet appareil est indisponible.'));
+  let tx, rq; const rows = [];
+  try { tx = db.transaction('s', 'readonly'); rq = tx.objectStore('s').openCursor(); }
+  catch (e) { reject(e); return; }
+  rq.onsuccess = () => { const c = rq.result; if (c) { const key = String(c.key); if (key.startsWith(prefix)) rows.push({ key, value: c.value }); c.continue(); } else resolve(rows); };
+  rq.onerror = tx.onabort = () => reject(rq.error || tx.error || new Error('Lecture impossible du stockage local.'));
+})); }
 function save(force) {   // force : sauvegarde demandée à la main ; sinon seulement si la sauvegarde automatique est active
   if (!force && !autoSv) return;
   try {
@@ -1555,10 +1569,10 @@ press($('#setAuto'), () => { autoSv = !autoSv; setAutoTxt(); savePrefs(); if (au
 press($('#setStory'), () => { storyShow(phase === 'returned' ? [...INTRO_SLIDES, ...ENDING_SLIDES] : INTRO_SLIDES, null, true); });
 press($('#setSave'), () => { save(true); const d = new Date(); $('#setMsg').textContent = '✔ Partie sauvegardée à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' !'; });
 function backupCode() { const o = { v: 1, slots: {}, looks: null }; try { for (let n = 1; n <= NSLOTS; n++) { const s = localStorage.getItem(slotKey(n)); if (s) o.slots[n] = s; } o.looks = localStorage.getItem(WD_SAVE_KEY); } catch (e) {} return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
-press($('#setCopy'), () => { const c = backupCode(), ok = () => { $('#setMsg').textContent = '📋 Code copié ! Garde-le dans une note : il te permet de retrouver tes parties.'; }; try { navigator.clipboard.writeText(c).then(ok, () => { prompt('Copie ce code de secours :', c); }); } catch (e) { prompt('Copie ce code de secours :', c); } });
+press($('#setCopy'), () => { const c = backupCode(), ok = () => { $('#setMsg').textContent = '📋 Code copié ! Il peut être très long ; pour une sauvegarde plus pratique, préfère le fichier.'; }; try { navigator.clipboard.writeText(c).then(ok, () => { prompt('Copie ce code de secours (il peut être très long) :', c); }); } catch (e) { prompt('Copie ce code de secours (il peut être très long) :', c); } });
 function restoreCode(c) { try { const o = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); let n = 0; for (const k in o.slots) { const f = +k; if (f >= 1 && f <= NSLOTS && !localStorage.getItem(slotKey(f))) { localStorage.setItem(slotKey(f), o.slots[k]); idbPut(slotKey(f), o.slots[k]); n++; } } if (o.looks && !localStorage.getItem(WD_SAVE_KEY)) localStorage.setItem(WD_SAVE_KEY, o.looks); refreshTitle(); $('#setMsg').textContent = n ? '✔ ' + n + ' partie(s) retrouvée(s) : elles sont sur l\'écran titre.' : 'Rien de nouveau à récupérer (les emplacements sont déjà pris).'; } catch (e) { $('#setMsg').textContent = '❌ Ce code n\'est pas valide.'; } }
 press($('#setPaste'), () => { const c = prompt('Colle ici ton code de secours :'); if (c) restoreCode(c); });
-press($('#setFile'), () => { try { const c = backupCode(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'swaalia-sauvegarde.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); $('#setMsg').textContent = 'Fichier de sauvegarde créé : garde-le précieusement (Fichiers, mail, etc.).'; } catch (e) { $('#setMsg').textContent = 'Impossible de créer le fichier : utilise plutôt le code de secours.'; } });
+press($('#setFile'), () => { try { const c = backupCode(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'swaalia-sauvegarde.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); $('#setMsg').textContent = 'Fichier de sauvegarde créé : garde-le dans tes fichiers ou sur une clé USB.'; } catch (e) { $('#setMsg').textContent = 'Impossible de créer le fichier : utilise plutôt le code de secours.'; } });
 press($('#setLoad'), () => { $('#setPick').click(); });
 $('#setPick').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => restoreCode(String(r.result || '')); r.readAsText(f); e.target.value = ''; });
 press($('#setClose'), () => { $('#settings').style.display = 'none'; });
@@ -4937,7 +4951,7 @@ const nearPaint = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk 
 const paintOpen = () => $('#paint').style.display === 'block';
 const PAINT_COLS = ['#f9a8c9', '#ffb5a7', '#ffd6a5', '#fdf0a6', '#c8f0b0', '#a8e6cf', '#a8dcf0', '#b8c8f8', '#d4b8f4', '#f4b8e4', '#e8d8c0', '#d9d9e3'];   // pastels
 const PAPERS = { blanc: '#ffffff', parchemin: '#f4e6c8' }, paperFree = () => PAPERS[(() => { try { return localStorage.getItem('swaaliaPaper'); } catch (e) { return null; } })()] || '#ffffff';
-const PNT = { kind: 'pinceau', paper: paperFree(), col: '#e8332b', mode: 'brush', model: null, jit: 0, size: 10, erase: false, down: false, lx: 0, ly: 0, gal: [], hangImg: null };
+const PNT = { kind: 'pinceau', paper: paperFree(), col: '#e8332b', mode: 'brush', model: null, jit: 0, size: 10, erase: false, down: false, lx: 0, ly: 0, gal: [], photos: [], hangImg: null };
 try { PNT.gal = JSON.parse(localStorage.getItem(PAINT_KEY) || '[]') || []; } catch (e) { PNT.gal = []; }
 function paintSaveGal() { try { localStorage.setItem(PAINT_KEY, JSON.stringify(PNT.gal)); } catch (e) {} treSave(); paintLoadHung(); }
 // ===== cadres aux murs de la maison : un cadre de chaque forme, on y accroche les dessins =====
@@ -4965,16 +4979,25 @@ const TRE_KEY = SAVE_KEY + '-tresors', TRE = { e: {}, tbl: [], tb2: [], tp: {}, 
 function treLoad() { if (TRE.ld) return; TRE.ld = true; try { const o = JSON.parse(localStorage.getItem(TRE_KEY) || '{}') || {}; TRE.sv = o.h || {}; TRE.tbl = Array.isArray(o.t) ? o.t.filter(x => typeof x === 'string').slice(0, 2) : []; TRE.tb2 = Array.isArray(o.t2) ? o.t2.filter(x => typeof x === 'string').slice(0, 2) : []; TRE.tp = o.p && typeof o.p === 'object' ? o.p : {}; } catch (e) { TRE.sv = {}; } }
 function treSave() { try { const h = {}; for (const id in TRE.e) { const p = TRE.e[id]; if (p.hung) h[id] = { hung: p.hung, hs: p.hs, hx: p.hx, hy: p.hy, hz: p.hz, hr: p.hr, cz: p.cz, cox: p.cox, coy: p.coy }; } localStorage.setItem(TRE_KEY, JSON.stringify({ h, t: TRE.tbl, t2: TRE.tb2, p: TRE.tp })); } catch (e) {} }
 function treList() { treLoad(); return COLL.filter(c => c.cat === 'tresors' && coll[c.id]).map(c => { let p = TRE.e[c.id]; if (!p) { p = TRE.e[c.id] = Object.assign({ tre: c.id, d: 'assets/spr/' + c.img + '.png', hung: false }, (TRE.sv || {})[c.id] || {}); } return p; }); }
-const PHO = ['photo1', 'photo2', 'photo3', 'photo4', 'photo5', 'photo6', 'photo7', 'photo8', 'photo9'].map(k => ({ id: 'pho_' + k, d: 'assets/photos/' + k + '.jpg' }));   // photos de famille offertes d'office : on peut les accrocher, jamais les supprimer
-function phoList() { treLoad(); return PHO.map(c => { let p = TRE.e[c.id]; if (!p) p = TRE.e[c.id] = Object.assign({ pho: c.id, d: c.d, hung: false }, (TRE.sv || {})[c.id] || {}); return p; }); }
-const hangList = () => PNT.gal.concat(phoList(), treList());
+const HANG_PHOTO_KEY = SAVE_KEY + '-hang-photo-';
+const hangList = () => PNT.photos.concat(PNT.gal, treList());
+let hangPhotoLoadError = null;
+const hangPhotoReady = idbPhotoAll(HANG_PHOTO_KEY).then(rows => {
+  treLoad();
+  PNT.photos = rows.flatMap(({ key, value }) => {
+    if (!value || !(value.blob instanceof Blob)) { hangPhotoLoadError = new Error('Une photo enregistrée sur cet appareil est illisible.'); return []; }
+    const id = key.slice(HANG_PHOTO_KEY.length), p = Object.assign({ id, userPhoto: true, d: URL.createObjectURL(value.blob), name: value.name || 'Photo importée', created: +value.created || 0, hung: false }, (TRE.sv || {})[id] || {});
+    TRE.e[id] = p; return [p];
+  }).sort((a, b) => b.created - a.created);
+  paintLoadHung();
+}).catch(error => { hangPhotoLoadError = new Error('Impossible de lire les photos enregistrées sur cet appareil' + (error && error.message ? ' : ' + error.message : '.')); });
 function paintLoadHung() {
   hangList().forEach(p => { if (p.hung === true) p.hung = 'lit'; if (p.hung && !hangZone(p.hung)) p.hung = false; if (p.hung) { const z = hangZone(p.hung); if (!HANG_SHAPE[p.hs]) p.hs = z.ds; if (!isFinite(p.hx)) { p.hx = (z.z[0] + z.z[2]) / 2; p.hy = (z.z[1] + z.z[3]) / 2; } } });
   PNT.hang = {};
   for (const s of HANG_SLOTS) {
     const p = hangList().find(q => q.hung === s.id); if (!p) continue;
     const im = new Image();
-    im.onload = () => { const c = frameCompose(im, p.hs, p.tre, { z: p.cz, ox: p.cox, oy: p.coy }); if (!c) { setTimeout(() => { if (hangList().includes(p) && p.hung === s.id) paintLoadHung(); }, 400); return; } PNT.hang[s.id] = { c, x: p.hx, y: p.hy, w: HANG_W[p.hs] * (p.hz || 1), r: p.hr || 0 }; };
+    im.onload = () => { if (!hangList().includes(p) || p.hung !== s.id) return; const c = frameCompose(im, p.hs, p.tre, { z: p.cz, ox: p.cox, oy: p.coy }); if (!c) { setTimeout(() => { if (hangList().includes(p) && p.hung === s.id) paintLoadHung(); }, 400); return; } PNT.hang[s.id] = { c, x: p.hx, y: p.hy, w: HANG_W[p.hs] * (p.hz || 1), r: p.hr || 0 }; };
     im.src = p.d;
   }
   PNT.hangImg = null;
@@ -5047,40 +5070,100 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && TE) { e.pr
 const wallDecorUnlocked = () => !storyOn() || qState.rose === 'done';
 const nearHang = () => wallDecorUnlocked() && SC === SC_HOME && IN.on ? HANG_SLOTS.find(s => s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70 && !(s.id === 'sdb' && IN.shower)) : null;
 const HE = { z: null, sel: -1, shape: 'portrait', x: 0, y: 0, sc: 1, rot: 0, cache: {} };
-function hangEdOpen(z) {
+function hangPhotoBlob(file) {
+  return new Promise((resolve, reject) => {
+    if (!file.type.startsWith('image/')) return reject(new Error('Ce fichier n’est pas une image.'));
+    const src = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      URL.revokeObjectURL(src);
+      if (!im.naturalWidth || !im.naturalHeight) return reject(new Error('Cette image ne peut pas être ouverte.'));
+      try {
+        const k = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+        c.toBlob(blob => blob ? resolve(blob) : reject(new Error('Impossible de préparer cette image.')), type, type === 'image/jpeg' ? .9 : undefined);
+      } catch (e) { reject(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(src); reject(new Error('Cette image ne peut pas être ouverte sur cet appareil.')); };
+    im.src = src;
+  });
+}
+function newHangPhotoId() { return 'user-photo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); }
+async function hangEdOpen(z) {
   if (!wallDecorUnlocked()) { say('Termine d’abord la quête de Miraaï pour décorer les murs.', 3); return; }
   tutDone('hang');
-  if (!hangList().length) { say('Fais d\'abord un dessin (mini-jeux) ou gagne un trésor rare pour l\'accrocher ici !', 4); return; }
+  await hangPhotoReady;
   let box = document.getElementById('hangEd'); if (!box) { box = document.createElement('div'); box.id = 'hangEd'; document.body.appendChild(box); }
-  const HL = hangList(), cur = HL.findIndex(p => p.hung === z.id); HE.z = z; HE.sel = cur >= 0 ? cur : 0; HE.cache = {};
-  const p0 = HL[HE.sel]; HE.shape = cur >= 0 ? p0.hs : z.ds; HE.sc = cur >= 0 ? (p0.hz || 1) : 1; HE.rot = cur >= 0 ? (p0.hr || 0) : 0; HE.x = cur >= 0 ? p0.hx : (z.z[0] + z.z[2]) / 2; HE.y = cur >= 0 ? p0.hy : (z.z[1] + z.z[3]) / 2;
+  const HL = hangList(), cur = HL.findIndex(p => p.hung === z.id); HE.z = z; HE.sel = cur >= 0 ? cur : (HL.length ? 0 : -1); HE.cache = {};
+  const p0 = cur >= 0 ? HL[cur] : null; HE.shape = p0 ? p0.hs : z.ds; HE.sc = p0 ? (p0.hz || 1) : 1; HE.rot = p0 ? (p0.hr || 0) : 0; HE.x = p0 ? p0.hx : (z.z[0] + z.z[2]) / 2; HE.y = p0 ? p0.hy : (z.z[1] + z.z[3]) / 2;
   HE.cz = cur >= 0 ? (p0.cz || 1) : 1; HE.cox = cur >= 0 ? (p0.cox || 0) : 0; HE.coy = cur >= 0 ? (p0.coy || 0) : 0; HE.mode = 'frame';
-  box.innerHTML = '<div class="hc"><div class="hr hb"><button class="ok" id="heOk">✔ Valider</button><button id="heOff">🗑 Décrocher</button><button id="heNo">✖ Annuler</button></div><p id="heMsg">Glisse le cadre sur le mur, puis valide.</p><canvas id="heCv" width="560" height="320"></canvas>'
-    + '<div class="hr" id="heTh">' + HL.map((p, i) => '<button data-i="' + i + '"><img src="' + p.d + '" alt=""></button>').join('') + '</div>'
+  box.innerHTML = '<div class="hc"><div class="hr hb"><button class="ok" id="heOk">✔ Valider</button><button id="heOff">🗑 Décrocher</button><button id="heNo">✖ Annuler</button></div><p id="heMsg"></p><canvas id="heCv" width="560" height="320"></canvas>'
+    + '<div class="hr" id="heTh"></div><div class="hr" id="hePhotoIn"><button type="button" id="heAddPhoto">📷 Importer depuis cet appareil</button><input id="hePhotoPick" type="file" accept="image/*" multiple style="display:none"></div>'
     + '<div class="hr" id="heSh">' + Object.keys(HANG_SHAPE).map(k => '<button data-k="' + k + '"><img src="assets/cadres/' + k + '.png" alt=""></button>').join('') + '<button data-z="-">−</button><button data-z="+">+</button><button data-r="-" title="tourner à gauche">⟲</button><button data-r="+" title="tourner à droite">⟳</button></div>'
     + '<div class="hr" id="heIn"><button data-m="frame" class="cur">Cadre</button><button data-m="photo">Photo</button><button data-c="-" title="dézoomer la photo">Zoom −</button><button data-c="+" title="zoomer la photo">Zoom +</button><button data-c="0" title="remettre la photo">↺</button></div>'
 
+  const renderThumbs = () => {
+    const list = hangList(), th = $('#heTh');
+    th.innerHTML = list.length ? list.map((p, i) => '<span style="display:inline-flex;position:relative"><button type="button" data-i="' + i + '"><img src="' + p.d + '" alt=""></button>' +
+      (p.userPhoto ? '<button type="button" data-del="' + i + '" aria-label="Supprimer cette photo" title="Supprimer cette photo" style="position:absolute;right:-7px;top:-7px;z-index:2;min-width:25px;width:25px;height:25px;padding:0;border-radius:50%;background:#c7447a;color:#fff;font-size:14px;line-height:20px">×</button>' : '') + '</span>').join('') :
+      '<span>Aucune image pour l’instant : réalise un dessin, joue au Make-up/Dress-up ou importe une photo.</span>';
+    HE.sel = list.length ? Math.max(0, Math.min(HE.sel, list.length - 1)) : -1;
+    HE.cache = {}; hangEdDraw(); hangEdSel();
+  };
+  const removePhoto = async i => {
+    const p = hangList()[i]; if (!p || !p.userPhoto || !confirm('Supprimer cette photo de cet appareil ?')) return;
+    try { await idbPhotoWrite(HANG_PHOTO_KEY + p.id, null, true); }
+    catch (e) { $('#heMsg').textContent = 'Impossible de supprimer cette photo du stockage de l’appareil.'; return; }
+    PNT.photos = PNT.photos.filter(q => q.id !== p.id); delete TRE.e[p.id]; if (p.d) URL.revokeObjectURL(p.d);
+    paintSaveGal(); HE.sel = Math.min(i, hangList().length - 1); renderThumbs(); $('#heMsg').textContent = 'Photo supprimée de cet appareil.';
+  };
+  const photoPick = $('#hePhotoPick');
+  $('#heAddPhoto').onclick = () => photoPick.click();
+  photoPick.onchange = async () => {
+    const files = Array.from(photoPick.files || []); photoPick.value = '';
+    let last = null; const errors = [];
+    for (const file of files) {
+      let src = null;
+      try {
+        const blob = await hangPhotoBlob(file), id = newHangPhotoId(), created = Date.now();
+        src = URL.createObjectURL(blob);
+        await idbPhotoWrite(HANG_PHOTO_KEY + id, { blob, name: file.name, created });
+        const p = Object.assign({ id, userPhoto: true, d: src, name: file.name, created, hung: false }, (TRE.sv || {})[id] || {});
+        TRE.e[id] = p; PNT.photos.unshift(p); last = p;
+      } catch (e) {
+        if (src) URL.revokeObjectURL(src);
+        errors.push(file.name + ' : ' + (e.message || 'import impossible'));
+      }
+    }
+    if (last) {
+      paintSaveGal(); HE.sel = hangList().indexOf(last); HE.mode = 'photo'; renderThumbs();
+      $('#heMsg').textContent = errors.length ? 'Certaines images n’ont pas pu être importées : ' + errors.join(' ; ') : 'Photo(s) importée(s) et conservée(s) sur cet appareil. Glisse la photo, puis ajuste le zoom.';
+    } else if (errors.length) $('#heMsg').textContent = errors.join(' ; ');
+  };
+  $('#heMsg').textContent = hangPhotoLoadError ? hangPhotoLoadError.message : 'Tes dessins et photos du jeu Make-up/Dress-up restent disponibles. Tu peux aussi importer tes photos ; zoom du cadre et de l’image conservé.';
+  renderThumbs();
   box.style.display = 'flex'; box.style.pointerEvents = 'none'; setTimeout(() => { box.style.pointerEvents = ''; }, 500); hangEdDraw(); hangEdSel();
   const cv = $('#heCv'), V = () => hangEdView(), at = e => { const r = cv.getBoundingClientRect(), v = V(); return [v.x0 + (e.clientX - r.left) / r.width * v.w, v.y0 + (e.clientY - r.top) / r.height * v.h]; };
   const mv = e => { const [x, y] = at(e), zz = HE.z.z; HE.x = clamp(x, zz[0], zz[2]); HE.y = clamp(y, zz[1], zz[3]); hangEdDraw(); };
   let dn = false, last = null; const pan = e => { const [x, y] = at(e); if (last) { const S = HANG_SHAPE[HE.shape], dw = HANG_W[HE.shape] * HE.sc, f = S.w / dw, a = -HE.rot * Math.PI / 180, dx = x - last[0], dy = y - last[1]; HE.cox = clamp(HE.cox + (dx * Math.cos(a) - dy * Math.sin(a)) * f, -90, 90); HE.coy = clamp(HE.coy + (dx * Math.sin(a) + dy * Math.cos(a)) * f, -90, 90); } last = [x, y]; hangEdDraw(); };
   cv.onpointerdown = e => { dn = true; last = null; try { cv.setPointerCapture(e.pointerId); } catch (er) {} if (HE.mode === 'photo') pan(e); else mv(e); }; cv.onpointermove = e => { if (dn) { if (HE.mode === 'photo') pan(e); else mv(e); } }; cv.onpointerup = cv.onpointercancel = () => { dn = false; };
-  $('#heTh').onclick = e => { const b = e.target.closest('button'); if (!b) return; HE.sel = +b.dataset.i; { const q = hangList()[HE.sel] || {}; HE.cz = q.cz || 1; HE.cox = q.cox || 0; HE.coy = q.coy || 0; } hangEdDraw(); hangEdSel(); };
+  $('#heTh').onclick = e => { const d = e.target.closest('button[data-del]'); if (d) { removePhoto(+d.dataset.del); return; } const b = e.target.closest('button[data-i]'); if (!b) return; HE.sel = +b.dataset.i; { const q = hangList()[HE.sel] || {}; HE.cz = q.cz || 1; HE.cox = q.cox || 0; HE.coy = q.coy || 0; } hangEdDraw(); hangEdSel(); };
   $('#heIn').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.m) { HE.mode = b.dataset.m; $('#heMsg').textContent = HE.mode === 'photo' ? 'Glisse la photo dans le cadre, zoome avec Zoom + et Zoom −.' : 'Glisse le cadre sur le mur, puis valide.'; } else if (b.dataset.c === '0') { HE.cz = 1; HE.cox = 0; HE.coy = 0; } else HE.cz = clamp(HE.cz * (b.dataset.c === '+' ? 1.12 : 1 / 1.12), .5, 3.5); hangEdDraw(); hangEdSel(); };
   $('#heSh').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.r) HE.rot = clamp(HE.rot + (b.dataset.r === '+' ? 8 : -8), -45, 45); else if (b.dataset.k) HE.shape = b.dataset.k; else HE.sc = clamp(HE.sc + (b.dataset.z === '+' ? .12 : -.12), .7, 1.4); hangEdDraw(); hangEdSel(); };
   $('#heNo').onclick = () => { box.style.display = 'none'; };
-  const off = $('#heOff'); if (off) off.onclick = () => { hangList().forEach(p => { if (p.hung === z.id) p.hung = false; }); paintSaveGal(); paintGalRender(); box.style.display = 'none'; say('Dessin décroché', 2.2); };
-  $('#heOk').onclick = () => { const HL2 = hangList(); HL2.forEach(p => { if (p.hung === z.id) p.hung = false; }); const p = HL2[HE.sel]; p.hung = z.id; p.hs = HE.shape; p.hx = HE.x; p.hy = HE.y; p.hz = HE.sc; p.hr = HE.rot; p.cz = HE.cz; p.cox = HE.cox; p.coy = HE.coy; paintSaveGal(); paintGalRender(); box.style.display = 'none'; };
+  const off = $('#heOff'); if (off) off.onclick = () => { hangList().forEach(p => { if (p.hung === z.id) p.hung = false; }); paintSaveGal(); paintGalRender(); box.style.display = 'none'; say('Image décrochée', 2.2); };
+  $('#heOk').onclick = () => { const HL2 = hangList(), p = HL2[HE.sel]; if (!p) { $('#heMsg').textContent = 'Choisis ou importe une image avant de valider.'; return; } HL2.forEach(q => { if (q.hung === z.id) q.hung = false; }); p.hung = z.id; p.hs = HE.shape; p.hx = HE.x; p.hy = HE.y; p.hz = HE.sc; p.hr = HE.rot; p.cz = HE.cz; p.cox = HE.cox; p.coy = HE.coy; paintSaveGal(); paintGalRender(); box.style.display = 'none'; };
 }
 function hangEdView() { const z = HE.z, cx = (z.z[0] + z.z[2]) / 2, cy = (z.z[1] + z.z[3]) / 2, w = 280, h = w * 320 / 560; return { x0: cx - w / 2, y0: cy - h / 2, w, h }; }
-function hangEdSel() { document.querySelectorAll('#heTh button').forEach(b => b.classList.toggle('cur', +b.dataset.i === HE.sel)); document.querySelectorAll('#heSh button[data-k]').forEach(b => b.classList.toggle('cur', b.dataset.k === HE.shape)); document.querySelectorAll('#heIn button[data-m]').forEach(b => b.classList.toggle('cur', b.dataset.m === HE.mode)); }
+function hangEdSel() { document.querySelectorAll('#heTh button[data-i]').forEach(b => b.classList.toggle('cur', +b.dataset.i === HE.sel)); document.querySelectorAll('#heSh button[data-k]').forEach(b => b.classList.toggle('cur', b.dataset.k === HE.shape)); document.querySelectorAll('#heIn button[data-m]').forEach(b => b.classList.toggle('cur', b.dataset.m === HE.mode)); const ok = $('#heOk'); if (ok) ok.disabled = !hangList()[HE.sel]; }
 function hangEdDraw() {
   const cv = $('#heCv'); if (!cv || !HE.z) return; const x = cv.getContext('2d'), v = hangEdView(), k = cv.width / v.w; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height);
   x.setTransform(k, 0, 0, k, -v.x0 * k, -v.y0 * k); if (imgIn.complete && imgIn.naturalWidth) x.drawImage(imgIn, 0, 0, SC_HOME.W, SC_HOME.H);
   for (const id in PNT.hang) if (id !== HE.z.id) hangDraw(x, PNT.hang[id]);
   const zz = HE.z.z; x.save(); x.setLineDash([4, 3]); x.lineWidth = 1.2; x.strokeStyle = 'rgba(255,240,170,.9)'; x.strokeRect(zz[0], zz[1], zz[2] - zz[0], zz[3] - zz[1]); x.restore();
   const p = hangList()[HE.sel]; if (!p) return; const key = HE.sel + '|' + HE.shape + '|' + HE.cz.toFixed(3) + '|' + Math.round(HE.cox) + '|' + Math.round(HE.coy); let c = HE.cache[key]; if (Object.keys(HE.cache).length > 60) { const im0 = HE.cache['i' + HE.sel]; HE.cache = {}; if (im0) HE.cache['i' + HE.sel] = im0; }
-  if (!c) { if (HE.cache['i' + HE.sel]) { c = HE.cache[key] = frameCompose(HE.cache['i' + HE.sel], HE.shape, p.tre, { z: HE.cz, ox: HE.cox, oy: HE.coy }); } else { const im = new Image(); im.onload = () => { HE.cache['i' + HE.sel] = im; hangEdDraw(); }; im.src = p.d; return; } }
+  if (!c) { if (HE.cache['i' + HE.sel]) { c = HE.cache[key] = frameCompose(HE.cache['i' + HE.sel], HE.shape, p.tre, { z: HE.cz, ox: HE.cox, oy: HE.coy }); } else { const sel = HE.sel, im = new Image(); im.onload = () => { if (HE.sel !== sel) return; HE.cache['i' + sel] = im; hangEdDraw(); }; im.src = p.d; return; } }
   if (c) hangDraw(x, { c, x: HE.x, y: HE.y, w: HANG_W[HE.shape] * HE.sc, r: HE.rot });
 }
 function paintToast(txt) {   // petit message au-dessus du dessin, dans l'écran de peinture
