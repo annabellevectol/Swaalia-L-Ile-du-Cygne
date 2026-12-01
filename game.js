@@ -817,7 +817,7 @@ function miniUpdate(dt) {
   if (STR.pre > 0) { STR.pre -= dt; if (STR.pre <= 0) { STR.pre = 0; openScope(0, true); } }
   // étoile filante : l'observation se lance volontairement avec le bouton Longue-vue
   MI.nextStar -= dt;
-  $('#scopeBtn').style.display = started && SC === SC_HOME && !IN.on && ns > .5 ? '' : 'none';
+  $('#scopeBtn').style.display = started && SC === SC_HOME && !IN.on && dayAuto && dayT >= .55 && dayT < .94 ? '' : 'none';
   if (ns > .6 && dayT < .9 && !MI.star && MI.nextStar <= 0 && player.state === 'free') { const vw = cv.width / dpr / cam.z; MI.star = { x: cam.x + vw * (.25 + Math.random() * .5), y: cam.y + 10, u: 0 }; MI.wishT = 3.2; MI.nextStar = 40 + Math.random() * 50; say('⭐ Une étoile filante ! Prends ta longue-vue pour la voir !', 3.2); }
   if (MI.star) { MI.star.u += dt / 1.1; if (MI.star.u >= 1) MI.star = null; }
   if (MI.wishT > 0) MI.wishT -= dt;
@@ -960,7 +960,7 @@ const SOLID_A = .4;   // Myah : renfort d'opacité des ailes translucides (2e pa
 function solidWings(c) {   // PNJ : les parties claires et translucides (ailes) deviennent plus opaques ; le corps et les contours ne changent pas
   try { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const a = p[i + 3]; if (a > 12 && a < 250 && p[i] + p[i + 1] + p[i + 2] > 480) p[i + 3] = Math.min(255, a * 1.55 + 22); } g.putImageData(d, 0, 0); } catch (e) { }
 }
-function npcBake(sp, nk = NK, slot = 'baked') {
+function npcBake(sp, nk = (sp.key.startsWith('lila') ? 6 : NK), slot = 'baked') {
   const im = npcImg[sp.key]; if (!im.complete || !im.naturalWidth) return null;
   const m = sp.m; let w = m.w, h = m.h, src = im;
   const tw = Math.min(m.w, Math.ceil(m.w * sp.sc * nk)), th = Math.min(m.h, Math.ceil(m.h * sp.sc * nk));
@@ -977,7 +977,7 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
   ctx.restore();
 }
-const NPC_SX = { kykah: .92, kahn: .92 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = { lila: 1.06, kykah: .92, kahn: .92 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
@@ -2857,7 +2857,7 @@ function toggleFlight() {
 /* ================= mise à jour ================= */
 let lastT = performance.now();
 const cam = { x: 0, y: 0, z: 1 };
-function camZ(vw, vh) { return 1.85 * Math.max(1.35, Math.min(vh / 335, vw / 225), vw / 580, vw / W); }   // vue un peu plus rapprochée de Myah (+30 %)
+function camZ(vw, vh) { return 2 * Math.max(1.35, Math.min(vh / 335, vw / 225), vw / 580, vw / W); }   // zoom légèrement renforcé pour mieux voir les personnages
 let dpr = 1;
 
 
