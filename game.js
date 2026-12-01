@@ -3252,7 +3252,7 @@ const SHOWER_BOX_PX = 246; const SHOWER_BOX = [902.4, 404.7, 85.3, 112.3];   // 
 const SHOWER = { x: 945, y: 517, head: [948, 376], r: 55 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
 const bedPickOpen = () => $('#bedPick').style.display === 'grid';
 const SC_HOME = {
-  img: imgIn, W: 1375, H: 768, K: 3.5, spd: .9,
+  img: imgIn, W: 1375, H: 768, K: 3.5, spd: .9, kitoCarryPose: false,
   floors: [   // rez-de-chaussée, puis plancher de l'étage
     [[135, 585], [450, 520], [772, 462], [777, 552], [940, 474], [960, 470], [1100, 505], [1240, 585], [1225, 610], [1000, 708], [700, 748], [560, 755], [400, 742], [135, 605]],
     [[385, 200], [450, 165], [690, 197], [790, 197], [1015, 215], [1020, 285], [850, 326], [775, 312], [700, 306], [692, 268], [612, 288], [596, 291], [391, 231]],   // le bord avant suit le pied des barreaux : Myah touche le plancher le long de la rambarde
@@ -4805,7 +4805,7 @@ function icTouch(q) {
     const L = [N_MH], eve = NJN._in === 'home' || KAH._in === 'home';
     if (eve && !N_MH._fix) { N_MH._fix = 1; N_MH.wp = null; N_MH.go = null; N_MH.walk = false; N_MH.x = EVE_MH[0]; N_MH.y = EVE_MH[1]; N_MH.fl = false; }
     else if (!eve && N_MH._fix) { N_MH._fix = 0; N_MH.wp = MH_WP; }
-    const hug = gx('kito')._in === 'home' && !eve && Math.floor(time / 25) % 3 === 2;   // de temps en temps, Miraaï prend Kito dans ses bras
+    const hug = gx('kito')._in === 'home' && !eve && SC_HOME.kitoCarryPose;
     N_MH.get = hug ? () => MAN_K : MH_GET;
     if (gx('kito')._in === 'home' && !hug) L.push(N_KTH);
     if (NJN._in === 'home') { N_NJ.x = EVE_MH[0] - 50; N_NJ.y = EVE_MH[1] + 8; N_NJ.walk = false; N_NJ.go = null; N_NJ.fl = false; L.push(N_NJ); }
@@ -5867,6 +5867,7 @@ function enterHouse(h) { floaters.length = 0; sparks.length = 0;   // pas de vie
   if (!h.scene) { say('C\'est fermé. Reviens demain matin !', 3); IN.cool = 4; return; }
   swapScene(() => {
     HOUSE = h; setScene(h.scene);
+    if (SC === SC_HOME) SC_HOME.kitoCarryPose = !SC_HOME.kitoCarryPose;
     IN.prevTool = tool; setTool('none'); player.state = 'free'; player.dir4 = 'up'; setAnim('idle');
     IN.on = true; IN.floor = 0; IN.camY = null; IN.dk = null; IN.exitArmed = false; IN.x = IN_EXIT[0]; IN.y = IN_EXIT[1] - (SC === SC_HOME ? 2 : 30); document.body.classList.add('inside'); sfx.hop && sfx.hop();
   });

@@ -9,7 +9,20 @@
   const HAIR_LIFT = { 4: -24 }, hairLift = i => HAIR_LIFT[i] || 0;
   // Myah en pied : tenues (t = reste, tc = partie recolorable), chaussures (s_b = jambes dessous, s = chaussure), cheveux longs (h)
   const FW = 624, FH = 936, FK = 76.8 / 155, FX = 311.7 - 390 * FK, FY = 211.35 - 470 * FK, NT = 11, NS = 8, HAS2 = [2, 5, 6, 7, 8, 9, 10], TREF2 = [255.0, 255.0, 253.0, 255.0, 255.0, 253.8, 254.7, 254.2, 249.8, 251.4, 254.8], T2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], TREF = [253.8, 70.7, 88.6, 205.9, 163.5, 46.2, 201.0, 101.1, 78.0, 200.4, 87.9];
-  const FI = {}; const fl = n => FI[n] || (FI[n] = (() => { const i = new Image(); i.src = A + 'fb/' + n + '.png' + V; i.onload = () => render(); return i; })());
+  const FI = {}; const fl = n => FI[n] || (FI[n] = (() => {
+    const i = new Image(); i.decoding = 'async';
+    i.onload = () => {
+      if (!ov || ov.style.display !== 'flex') return;
+      if (n[0] === 't' || n[0] === 's') {
+        if (tab !== 'fb' || !B) return;
+        const active = ['t' + B.tenue, 't' + B.tenue + 'c', ...(HAS2.includes(B.tenue) ? ['t' + B.tenue + 'd'] : []), 's' + B.shoe, 's' + B.shoe + '_b'];
+        if (!active.includes(n)) return;
+      }
+      render();
+    };
+    i.src = A + 'fb/' + n + '.png' + V; return i;
+  })());
+  const preloadTenue = i => ['t' + i, 't' + i + 'c', ...(HAS2.includes(i) ? ['t' + i + 'd'] : [])].forEach(fl);
   lazy('head', 'z_head.png');
   for (const k in N) for (let i = 0; i < N[k]; i++) lazy(k + i, k + i + '.png');
   const WT = ['shampoo', 'shower', 'dryer', 'comb'];   /* ni pichet ni serviette */ WT.forEach(t => lazy('ico_' + t, 'ico_' + t + '.png'));
@@ -30,7 +43,7 @@
   const ZA = { fard: .9, joues: .38, gloss: .5, liner: .95, cils: .95, yeux: .85 };
   const ZL = { fard: 'Paupières', joues: 'Joues', gloss: 'Gloss', liner: 'Eye-liner', cils: 'Cils', yeux: 'Yeux' };
   const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-  let fsub = 't', tpart = 1, hand = 0, gpaint = {}, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null;
+  let fsub = 't', tpart = 1, hand = 0, gpaint = {}, B, paint = {}, ov, main, ctx, tab = 'hair', zone = 'fard', col = PAL[0], glit = false, erase = false, nailTool = 'polish', stkSel = 0, clipSel = 0, down = null, ptr = null, outfitObserver = null;
   const clr = c => { if (!c) return cv(W, H); c.getContext('2d').clearRect(0, 0, W, H); return c; };   /* on vide les toiles au lieu d'en recréer (mémoire iPhone) */
   const reset = () => { B = { tenue: 0, tenueCol: null, tenueCol2: null, wax: false, shoe: 0, shoeCol: null, shoeGl: false, hair: -1, hairCol: null, ear: -1, earCol: null, neck: -1, neckCol: null, glass: -1, glassCol: null, top: -1, topCol: null, clips: [], mk: {}, nails: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })), toes: Array.from({ length: 10 }, () => ({ col: null, gl: false, stk: [] })) }; pedi = false; NL = null; nailMasks = []; ZONES.forEach(z => { paint[z] = clr(paint[z]); gpaint[z] = clr(gpaint[z]); }); foamC = clr(foamC); wetC = clr(wetC); B.wash = true; B.hair = 5; wtool = 'shampoo'; tintCache.clear(); };
   // ---------- teinture des objets ----------
@@ -204,6 +217,7 @@
   function opt(cls, html, on, fn, img) { const b = document.createElement(img ? 'div' : 'button'); b.className = cls + (on ? ' on' : ''); if (img) b.style.backgroundImage = 'url(' + A + img + V + ')'; else b.innerHTML = html; b.onclick = fn; return b; }
   function ui() {
     ov.querySelectorAll('#btTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+    if (outfitObserver) { outfitObserver.disconnect(); outfitObserver = null; }
     const O = ov.querySelector('#btOpts'), P = ov.querySelector('#btPal'); O.innerHTML = ''; P.innerHTML = '';
     let target = null;   // ce que la palette colore
     if (tab === 'hair') { WT.forEach(t => O.appendChild(opt('it', '', B.wash ? wtool === t : t === 'comb', () => { if (t !== 'comb') { if (!B.wash) { B.wash = true; B.hair = 5; foamC.getContext('2d').clearRect(0, 0, W, H); wetC.getContext('2d').clearRect(0, 0, W, H); } } wtool = t; ui(); }, 'ico_' + t + '.png')));
@@ -226,7 +240,28 @@
           const dot = (n, c) => IC('part' + n) + '<span style="display:inline-block;width:26px;height:26px;border-radius:50%;border:3px solid #6b2f63;vertical-align:middle;margin-left:2px;background:' + (c || '#fff') + '"></span>';
           O.appendChild(opt('tx', dot(1, B.tenueCol), tpart === 1, () => { tpart = 1; ui(); })); O.appendChild(opt('tx', dot(2, B.tenueCol2), tpart === 2, () => { tpart = 2; ui(); })); O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%'; } else tpart = 1;
         O.appendChild(opt('tx', IC('fabric'), !B.wax, () => { B.wax = false; ui(); })); O.appendChild(opt('tx', IC('shiny'), B.wax, () => { B.wax = true; ui(); })); O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%';   // tissu ou ciré
-        for (let i = 0; i < NT; i++) O.appendChild(opt('it big', '', B.tenue === i, () => { B.tenue = i; ui(); }, 'fb/th_t' + i + '.png')); target = c => { if (tpart === 2) B.tenueCol2 = c; else B.tenueCol = c; }; }
+        const outfits = [];
+        for (let i = 0; i < NT; i++) {
+          const item = opt('it big', '', B.tenue === i, () => {
+            const rebuild = HAS2.includes(B.tenue) !== HAS2.includes(i);
+            B.tenue = i;
+            if (rebuild) return ui();
+            O.querySelectorAll('[data-tenue]').forEach(b => b.classList.toggle('on', +b.dataset.tenue === i));
+            render();
+          }, 'fb/th_t' + i + '.png');
+          item.dataset.tenue = i; item.onpointerenter = item.onpointerdown = () => preloadTenue(i);
+          O.appendChild(item); outfits.push(item);
+        }
+        if ('IntersectionObserver' in window) {
+          let warmed = 0;
+          const observer = new IntersectionObserver(entries => {
+            for (const entry of entries) if (entry.isIntersecting && warmed < 3) {
+              observer.unobserve(entry.target); warmed++; preloadTenue(+entry.target.dataset.tenue);
+            }
+          }, { root: O, rootMargin: '32px' });
+          outfitObserver = observer; outfits.forEach(item => observer.observe(item));
+        }
+        target = c => { if (tpart === 2) B.tenueCol2 = c; else B.tenueCol = c; }; }
       else { O.appendChild(opt('tx', IC('barefoot'), B.shoe === 0, () => { B.shoe = 0; ui(); })); O.appendChild(opt('tx', IC('glitter'), B.shoeGl, () => { B.shoeGl = !B.shoeGl; ui(); })); for (let i = 1; i < NS; i++) O.appendChild(opt('it big', '', B.shoe === i, () => { B.shoe = i; ui(); }, 'fb/th_s' + i + '.png')); target = c => B.shoeCol = c; } }
     if (tab === 'nail') { O.appendChild(opt('tx', IC('barefoot'), pedi, () => { pedi = !pedi; [B.nails, B.toes] = [B.toes, B.nails]; NL = null; nailMasks = []; hand = 0; ui(); })); O.appendChild(opt('tx', IC('swap'), false, () => { hand = 1 - hand; ui(); })); O.appendChild(opt('tx', IC('polish'), nailTool === 'polish' && !erase, () => { nailTool = 'polish'; erase = false; ui(); })); O.appendChild(opt('tx', IC('glitpol'), glit, () => { glit = !glit; ui(); })); O.appendChild(opt('tx', IC('sponge'), erase, () => { nailTool = 'polish'; erase = !erase; ui(); })); O.appendChild(opt('tx', IC('stickers'), nailTool === 'stk', () => { nailTool = 'stk'; ui(); }));
       if (nailTool === 'stk') { O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%'; for (let i = 0; i < N.stk; i++) O.appendChild(opt('it', '', stkSel === i, () => { stkSel = i; ui(); }, 'stk' + i + '.png')); } }
