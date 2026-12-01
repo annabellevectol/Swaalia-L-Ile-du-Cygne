@@ -2878,8 +2878,12 @@ let dpr = 1;
 /* ----- les PNJ se promènent tranquillement près de chez eux ----- */
 const ALLNPC = () => QUESTS.concat(EXTRAS);
 ALLNPC().forEach(n => { const kk = n.npc || n.key; n.sprD = NP[kk + '_l'] ? { l: npcSprite(kk + '_l'), r: npcSprite(kk + '_r'), u: npcSprite(kk + '_u') } : null; n.sprW = npcWalkSet(kk); if (NP[kk + '_c_d0']) n.sprWC = npcWalkSet(kk + '_c'); if (NP[kk + '_su_r0']) { n.sprSU = npcWalkSet(kk + '_su'); n.sprSD = npcWalkSet(kk + '_sd'); } n.walkPh = 0; n.hx = n.x; n.hy = n.y; n.moving = false; n.vx = 1; n.wait = rnd(1, 6); n.tx = n.x; n.ty = n.y; n.rad = n.final ? 16 : 46; });
-const KID_PAT = { lila: ['beach', 'museum', 'beach', 'ukai', 'museum', 'beach'], romi: ['museum', 'beach', 'ukai', 'beach', 'beach', 'museum'] };   // où sont Lila et Romi aux 6 moments de la journée (le soir : à la maison avec les parents)
-const kidLoc = k => { if (isEve()) return 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
+const KID_PAT = {
+  lila: ['beach', 'museum', 'obs', 'ukai', 'hall', 'beach'],
+  romi: ['museum', 'beach', 'care', 'hall', 'ukai', 'museum'],
+  bleu: ['beach', 'obs', 'beach', 'museum', 'care', 'beach'],
+};   // itinéraires journaliers de Nijan, Lila et Romi ; le soir, Lila et Romi rejoignent leur famille
+const kidLoc = k => { if (isEve()) return k === 'bleu' ? 'home' : 'ukai'; const t = dayAuto ? dayT : .1; return KID_PAT[k][Math.min(5, Math.floor(t / .0917))]; };
 /* ----- défis de Lila et de Romi : un objet rare à gagner, en 3 minutes (sans chrono en mode calme) ----- */
 const CHAL_CATALOG = {
   lila: [{ k: 'butterfly', n: 5, nm: 'papillons', ask: 'Attrape 5 papillons avec ton filet' }, { k: 'flower', n: 6, nm: 'fleurs', ask: 'Cueille 6 fleurs avec ton panier' }, { k: 'shell', n: 4, nm: 'coquillages', ask: 'Ramasse 4 coquillages sur la plage' }],
@@ -2953,7 +2957,7 @@ function kitoGreet(dt) {   // quand Kito voit Myah, il gazouille tout seul
   const px = IN.on ? IN.x : player.x, py = IN.on ? IN.y : player.y;
   if (false && !k.hi && !dlg.open && (k.hiAt || 0) <= (IN.on ? IN.t : time) && dist(k.x, k.y, px, py) < 85) { k.hi = { t: 2.6, txt: Math.random() < .5 ? 'Mymy !' : 'Coucou !' }; k.hiAt = (IN.on ? IN.t : time) + 16; }
 }
-function syncKids() {   // Lila et Romi vont de la plage au musée ou à la maison Ukaï ; Kito reste collé à sa maman
+function syncKids() {   // synchronise les enfants visibles dehors avec leurs lieux de promenade
   const ky = EXTRAS.find(e => e.key === 'kykah');
   for (const n of EXTRAS) {
     if (!n.kid) continue;
@@ -2964,6 +2968,10 @@ function syncKids() {   // Lila et Romi vont de la plage au musée ou à la mais
 }
 function npcPathOk(x0, y0, x1, y1) { const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 4); for (let i = 1; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (!walkable(x, y)) return false; } return true; }
 const NPC_STEP = 7.5;
+const npcOnScreen = (x, y) => {
+  const z = cam.z || 1, vw = cv.width / dpr / z, vh = cv.height / dpr / z;
+  return x >= cam.x - 90 && x <= cam.x + vw + 90 && y >= cam.y - 140 && y <= cam.y + vh + 90;
+};
 function npcWalkSet(kk) { const W = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) W[d] = fs; } return W; }   /* marche animée (images des GIF) */
 function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand il marche
   const WS = n.carry && n.sprWC ? n.sprWC : n.sprW;
@@ -3019,7 +3027,8 @@ function routeFind(x0, y0, x1, y1) {   // plus court chemin sur la carte marchab
 }
 const houseOf = id => HOUSES.find(h => h.id === id);
 function commDest(n) {   // où doit-il être maintenant ? (null = dehors, chez lui sur l'île)
-  if (n.kid && !n.follow) { const l = kidLoc(n.key); return l === 'beach' ? null : l; }
+  const kid = n.key || n.id;
+  if ((n.kid && !n.follow) || kid === 'bleu') { const l = kidLoc(kid); return l === 'beach' ? null : l; }
   if (n.follow) return null;
   if (isEve()) return { toto: 'boat', poggi: 'ukai', kykah: 'ukai', gardien: 'obs', bleu: 'home', kahn: 'home' }[awayKey(n)] || null;
   return null;
@@ -3057,12 +3066,18 @@ function commute(dt) {
       continue;
     }
     const want = commDest(n);
-    if (!n._init) { n._init = 1; if (want) { n._in = want; n._away = true; n.x = n.y = -999; n.moving = false; } continue; }
+    if (!n._init) {
+      n._init = 1;
+      if (want && !npcOnScreen(n.x, n.y) && !npcOnScreen(houseOf(want).door[0], houseOf(want).door[1])) { n._in = want; n._away = true; n.x = n.y = -999; n.moving = false; }
+      else if (want) n._go = time + rnd(2, 5);
+      continue;
+    }
     if (n._in) {
       if (want !== n._in) {   // il ressort par la porte et rejoint sa place (ou un autre bâtiment) : chacun son tour, sans se chevaucher
         if (!n._exitAt) n._exitAt = time + rnd(1, 80);
         if (time < n._exitAt) continue;
         const h = houseOf(n._in);
+        if (npcOnScreen(h.exit[0], h.exit[1])) { n._exitAt = time + rnd(2, 5); continue; }
         if (ALLNPC().some(o => o !== n && !o._in && !o._away && !o.follow && dist(o.x, o.y, h.exit[0], h.exit[1]) < 16)) { n._exitAt = time + rnd(2, 5); continue; }
         n._exitAt = 0; n.x = h.exit[0]; n.y = h.exit[1]; n._in = null; n._away = false; n.moving = false; n.wait = 0; n._route = null; n._rt = null; n._go = time;   // il repart tout de suite : jamais planté devant la porte (passerelle du musée, haut de l'escalier)
       }
@@ -3072,11 +3087,24 @@ function commute(dt) {
     if (!want && !n._route && (dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30) || ((n.kb || n.nw) && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
     if (want && n.nw) n.nw = null;
     if (want && n.kb) { if (n.kb.st === 'toPier' || n.kb.st === 'toStall') n.moving = false; n.kb = null; n.carry = false; }
-    if (n._rt !== tkey) { if (!n._go) n._go = time + rnd(0, 50); if (time < n._go) continue; n._go = 0; n._rt = tkey; n._route = routeFor(n, tgt, !want); n._ri = 0; if (!n._route) { if (want) { n._in = want; n._away = true; n.x = n.y = -999; } n._rt = null; continue; } }
+    if (n._rt !== tkey) {
+      if (!n._go) n._go = time + rnd(0, 50);
+      if (time < n._go) continue;
+      if (want && npcOnScreen(tgt[0], tgt[1])) { n._go = time + rnd(2, 5); continue; }
+      n._go = 0; n._rt = tkey; n._route = routeFor(n, tgt, !want); n._ri = 0;
+      if (!n._route) {
+        if (want && !npcOnScreen(n.x, n.y) && !npcOnScreen(tgt[0], tgt[1])) { n._in = want; n._away = true; n.x = n.y = -999; }
+        else { n._rt = null; n._go = time + rnd(5, 12); }
+        continue;
+      }
+    }
     if (!n._route) continue;
     if (dlg.open || cine || p.state === 'talk') { n.moving = false; continue; }
     const q = n._route[Math.min(n._ri, n._route.length - 1)], dx = q[0] - n.x, dy = q[1] - n.y, d = Math.hypot(dx, dy), st = Math.min(d, (n.kid ? 9 : 7) * dt);
-    if (d < 1.2) { if (n._ri >= n._route.length - 1) { n._route = null; n.moving = false; if (want) { n._in = want; n._away = true; n.x = n.y = -999; } else n.wait = rnd(3, 8); } else n._ri++; continue; }
+    if (d < 1.2) { if (n._ri >= n._route.length - 1) {
+      if (want && npcOnScreen(n.x, n.y)) { n.moving = false; continue; }
+      n._route = null; n.moving = false; if (want) { n._in = want; n._away = true; n.x = n.y = -999; } else n.wait = rnd(3, 8);
+    } else n._ri++; continue; }
     { const all = ALLNPC(), ux = dx / d, uy = dy / d, me = all.indexOf(n);   // on ne se marche pas dessus : celui qui est derrière attend (au plus 3 s)
       const blk = !n.follow && all.some((o, oi) => o !== n && oi < me && !o._in && !o._away && !o.follow && o.x > -100 && dist(n.x + ux * 7, n.y + uy * 7, o.x, o.y) < 10);
       if (blk && (n._blk = (n._blk || 0) + dt) < 3) { n.moving = false; continue; } if (!blk) n._blk = 0; }
@@ -4781,19 +4809,39 @@ function icTouch(q) {
   const N_Z = mk(560, 625, ZYN), N_Y = mk(450, 800, gx('gardien')), N_K = mk(620, 588, gx('kykah'), 0, [[620, 588], [660, 592], [585, 585], [690, 596]]), N_P = mk(355, 562, gx('poggi'), 0, [[355, 562], [368, 574], [345, 552], [372, 560]]);
   Object.defineProperty(SC_CABIN, 'npc', { configurable: true, get: () => ZYN._in === 'boat' ? N_Z : null });
   const Y_NIGHT = Object.assign(Object.create(gx('gardien')), { sprite: npcSprite('gardien_u') }), Y_GET = N_Y.get, Y_POS = [N_Y.x, N_Y.y];
-  Object.defineProperty(SC_OBS, 'npc', { configurable: true, get: () => {   // la nuit, Yurii ne dort pas : il observe les étoiles dans la longue-vue de gauche
+  const obsBase = () => {   // la nuit, Yurii ne dort pas : il observe les étoiles dans la longue-vue de gauche
     if (!(gx('gardien')._in === 'obs' || phase === 'watch')) return null;
     const nt = sleepNow() && phase !== 'watch'; if (nt && !N_Y._nt) { N_Y._nt = 1; N_Y.x = 262; N_Y.y = 772; N_Y.get = () => Y_NIGHT; } else if (!nt && N_Y._nt) { N_Y._nt = 0; N_Y.x = Y_POS[0]; N_Y.y = Y_POS[1]; N_Y.get = Y_GET; }
-    return N_Y; } });
+    return N_Y;
+  };
   window.yuriiEnter = cb => {   // après le livre : Yurii entre par la porte de l'observatoire et vient parler à Myah
     if (SC !== SC_OBS) { cb(); return; }
     N_Y.x = 540; N_Y.y = 870; N_Y.follow = null; N_Y.walk = false; N_Y.fl = IN.x > 540; cb();   // il est déjà là quand le livre se referme
   };
-  // les enfants : Kito suit sa maman ; Lila et Romi se promènent entre la plage, le musée et la maison Ukaï
+  // Kito reste près de sa maman ; les autres enfants visitent plusieurs lieux et bâtiments de l'île.
   const KITO_BED = { x: 545, y: 463 }, N_KT = Object.assign(mk(KITO_BED.x, KITO_BED.y, gx('kito'), 0, null), { follow: { to: KITO_BED, dx: 0, dy: 0 } });   // le soir, Kito dort sur le lit du bas, fixe
   const N_LU = mk(420, 575, gx('lila'), 0, [[420, 575], [445, 568], [400, 566], [430, 590]]), N_RU = mk(900, 640, gx('romi'), 0, [[900, 640], [915, 625], [880, 655], [925, 648]]);
-  const N_LM = mk(420, 640, gx('lila'), 0, [[420, 640], [445, 660], [400, 630], [430, 680]]), N_RM = mk(372, 660, gx('romi'), 0, [[372, 660], [385, 640], [365, 685], [400, 650]]);
+  const N_LM = mk(420, 640, gx('lila'), 0, [[420, 640], [445, 660], [400, 630], [430, 680]]), N_RM = mk(372, 660, gx('romi'), 0, [[372, 660], [385, 640], [365, 685], [400, 650]]), N_BM = mk(440, 665, null, 0, [[440, 665], [458, 680], [422, 690], [440, 650]]);
   const NJN = QUESTS.find(q => q.id === 'bleu'), N_NJ = mk(520, 650, NJN, 0, [[520, 650], [560, 690], [480, 620], [540, 600]]);
+  const N_RC = mk(500, 930, gx('romi'), 0, [[500, 930], [520, 940], [490, 955], [515, 920]]), N_BC = mk(690, 930, null, 0, [[690, 930], [710, 945], [680, 960], [700, 915]]);
+  const N_LH = mk(460, 955, gx('lila'), 0, [[460, 955], [480, 940], [450, 975], [490, 960]]), N_RH = mk(510, 930, gx('romi'), 0, [[510, 930], [530, 945], [500, 960], [525, 920]]);
+  const N_LO = mk(450, 900, gx('lila'), 0, [[450, 900], [475, 920], [430, 930], [460, 875]]), N_BO = mk(600, 900, null, 0, [[600, 900], [620, 920], [580, 930], [610, 875]]);
+  [N_BM, N_BC, N_BO].forEach(n => { n.get = () => NJN; });
+  const ROOM_KIDS = {
+    museum: { bleu: N_BM },
+    care: { romi: N_RC, bleu: N_BC },
+    hall: { lila: N_LH, romi: N_RH },
+    obs: { lila: N_LO, bleu: N_BO },
+  };
+  const kidsAt = loc => Object.entries(ROOM_KIDS[loc] || {}).filter(([k]) => (k === 'bleu' ? NJN._in : gx(k)._in) === loc).map(([, n]) => n);
+  const installRoomNpcs = (sc, loc, base) => {
+    sc.npcs = () => base().filter(Boolean).concat(kidsAt(loc));
+    Object.defineProperty(sc, 'npc', { configurable: true, get: () => nearestN(sc.npcs()) });
+  };
+  const N_CARE = SC_CARE.npc, N_HALL = SC_HALL.npc, N_J = SC_MUS.npc;
+  installRoomNpcs(SC_CARE, 'care', () => [N_CARE]);
+  installRoomNpcs(SC_HALL, 'hall', () => [N_HALL]);
+  installRoomNpcs(SC_OBS, 'obs', () => [obsBase()]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
   const KSD_DX = 20, KSD_DY = 12, KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) { const sp = npcSprite('kito_sd' + i); KSD.push(Object.assign(Object.create(gx('kito')), { sprite: sp })); }   /* il somnole : un peu plus dans l'angle, près du coussin */
   const pp = L => L[(n => n < L.length ? n : 2 * L.length - 2 - n)(Math.floor(time * 7) % (2 * L.length - 2))];   /* va-et-vient : boucle sans à-coup */
@@ -4818,8 +4866,8 @@ function icTouch(q) {
   SC_UKAI.npcs = () => { const up = IN.floor === 1 || (IN.climb && IN.climb.u > .5); return SC_UKAI.all().filter(n => !!n.up === !!up); };   // Lila passe la soirée à l'étage, les autres en bas
   Object.defineProperty(SC_HOME, 'npc', { configurable: true, get: () => nearestN(SC_HOME.npcs()) });
   Object.defineProperty(SC_UKAI, 'npc', { configurable: true, get: () => nearestN(SC_UKAI.npcs()) });
-  const N_J = SC_MUS.npc;   // Yulia reste à sa place, les enfants viennent parfois se promener au musée
-  SC_MUS.npcs = () => { const L = [N_J]; if (gx('lila')._in === 'museum') L.push(N_LM); if (gx('romi')._in === 'museum') L.push(N_RM); return L; };
+  // Yulia reste à sa place ; les enfants se promènent dans les différents bâtiments de l'île.
+  SC_MUS.npcs = () => [N_J, ...(gx('lila')._in === 'museum' ? [N_LM] : []), ...(gx('romi')._in === 'museum' ? [N_RM] : []), ...kidsAt('museum')];
   Object.defineProperty(SC_MUS, 'npc', { configurable: true, get: () => nearestN(SC_MUS.npcs()) });
 }
 // la nuit, les habitants qui ont un lit dorment dedans : Miraaï et Kahn (grand lit) et Nijan (lit superposé) chez Myah, la famille Ukaï, Zyno dans sa cabine
@@ -6286,7 +6334,7 @@ function updateInterior(dt) {
   updateKobBeachFish(dt);
   careUpdate(dt);
   dawnReset();
-  (SC === SC_HOME || SC === SC_UKAI || SC === SC_MUS ? SC.npcs() : kobList().filter(n => !n.ko)).forEach(n => npcWander(n, dt));   // les habitants se promènent un peu chez eux
+  (SC.npcs ? SC.npcs() : kobList().filter(n => !n.ko)).forEach(n => npcWander(n, dt));   // les habitants se promènent un peu chez eux
   { const c = IN.climb, tgD = (SC === SC_HOME || SC === SC_UKAI || SC === SC_MUS || SC === SC_MK2) ? (c ? Math.min(1, Math.max(0, c.u)) : (IN.floor === 1 ? 1 : 0)) * DK_UP : 0;
     if (IN.dk == null || c) IN.dk = tgD; else IN.dk += (tgD - IN.dk) * Math.min(1, dt * 6);
     const tgU = (SC === SC_UKAI || SC === SC_MUS || SC === SC_MK2) ? (c ? 1 - Math.min(1, Math.max(0, c.u)) : (IN.floor === 1 ? 0 : 1)) : 0;
