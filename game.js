@@ -24,14 +24,27 @@ const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].con
 const LATE = n => n.startsWith('mapx_') || (n[0] === 'm' && n[1] === '_' && n !== 'm_walk');   // cartes d'autres moments de la journée, tenues d'outils : chargées après le démarrage
 const crit = names.filter(n => !LATE(n)); let loaded = 0, critLeft = crit.length, lateStarted = false;
 const srcOf = n => n === 'map' ? 'assets/map.jpg?v=2' : n.startsWith('mapx_') ? 'assets/map_' + n.slice(5) + '.jpg?v=2' : n === 't_trees' ? TR.file : n === 't_coconut' ? TALT.coconut.file : n === 't_mango' ? TALT.mango.file : n[0] === 'm' && n[1] === '_' ? MY[n.slice(2)].file : SPR[n.slice(2)].src;
+function loadImageWithRetry(image, src, done) {
+  let retries = 0;
+  image.onload = () => done(true);
+  image.onerror = () => {
+    if (retries < 2) {
+      retries++;
+      setTimeout(() => { image.src = src + (src.includes('?') ? '&' : '?') + 'retry=' + retries; }, retries * 250);
+      return;
+    }
+    done(false);
+  };
+  image.src = src;
+}
 const startLate = () => {
   if (lateStarted) return;
   lateStarted = true;
-  const load = () => names.filter(LATE).forEach(n => { img[n].src = srcOf(n); });
+  const load = () => names.filter(LATE).forEach(n => loadImageWithRetry(img[n], srcOf(n), ok => { if (!ok) console.warn('image manquante', n); }));
   if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1500 });
   else setTimeout(load, 250);
 };
-names.forEach(n => { const i = new Image(); const done = ok => { loaded++; if (!LATE(n) && --critLeft === 0) startLate(); if (!ok) console.warn('image manquante', n); }; i.onload = () => done(true); i.onerror = () => done(false); img[n] = i; if (!LATE(n)) i.src = srcOf(n); });
+names.forEach(n => { const i = new Image(); const done = ok => { loaded++; if (!LATE(n) && --critLeft === 0) startLate(); if (!ok) console.warn('image manquante', n); }; img[n] = i; if (!LATE(n)) loadImageWithRetry(i, srcOf(n), done); });
 const ready = () => critLeft <= 0;
 
 // durées des animations (en « images » virtuelles, voir myahPose pour le dessin réel)
@@ -111,20 +124,20 @@ function dayState() {
 }
 function applyBright() { cv.style.filter = Math.abs(bright - 1) < .01 ? '' : 'brightness(' + bright + ')'; }
 applyBright(); applyAccess();
-function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === 'suspended') actx.resume(); startMusic(); }
+function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === 'suspended') actx.resume().catch(e => console.warn('Reprise audio impossible', e)); startMusic(); }
 /* musique de fond : le fichier tourne en boucle (repeat), volume réglable dans les options, coupée avec le bouton son */
-let musStarted = false, musGain = null;
+let musStarted = false, musGain = null, musRetryAfter = 0;
 function musApply() { if (musMaster) musMaster.gain.value = muted ? 0 : musVol; }
 function startMusic() {
-  if (musStarted || !actx) return; musStarted = true;
-  fetch('assets/audio/musique.mp3').then(r => r.arrayBuffer()).then(b => new Promise((ok, ko) => actx.decodeAudioData(b, ok, ko))).then(buf => {
+  if (musStarted || !actx || Date.now() < musRetryAfter) return; musStarted = true;
+  fetch('assets/audio/musique.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, ko) => actx.decodeAudioData(b, ok, ko))).then(buf => {
     const out = musicOut(); if (!out) return;
     musGain = actx.createGain(); musGain.gain.setValueAtTime(0, actx.currentTime); musGain.gain.linearRampToValueAtTime(.45, actx.currentTime + 1.5);   // fondu d'entrée
     const src = actx.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(musGain); musGain.connect(out); src.start(); musApply();
-  }).catch(() => { musStarted = false; });
+  }).catch(e => { musStarted = false; musRetryAfter = Date.now() + 3000; console.warn('Chargement de la musique impossible', e); });
 }
 /* l'AudioContext et la musique démarrent au premier geste, quand le navigateur l'autorise */
-;(() => { const go = () => { try { audio(); } catch (e) {} if (actx && actx.state === 'running') ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => document.removeEventListener(ev, go, true)); }; ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, go, true)); })();
+;(() => { const go = () => { try { audio(); } catch (e) { console.warn('Initialisation audio impossible', e); } }; ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, go, true)); })();
 function blip(freq, dur = 0.12, type = 'sine', vol = 0.12, delay = 0, slide = 0) {
   if (muted || !actx) return;
   const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
@@ -913,7 +926,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); i.src = NP[k].src + '?v=41'; npcImg[k] = i; });   // ?v= : force le téléphone à recharger les nouvelles images
+Object.keys(NP).forEach(k => { const i = new Image(); npcImg[k] = i; loadImageWithRetry(i, NP[k].src + '?v=41', ok => { if (!ok) console.warn('image de personnage manquante', k); }); });
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
@@ -6500,7 +6513,13 @@ function renderInterior(vw, vh) {
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { const n = n0 || SC.npc; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
     ctx.save(); ctx.globalAlpha = 1; ctx.translate(n.x, n.y - (n.walk ? Math.abs(Math.sin(time * 8)) * 1.6 : 0)); ctx.scale(IN_K, IN_K); { const o = n.get(); let sp = o.sprite, fl = !!n.fl;
-      if (n.walk && o.sprD) { const tx = n.follow ? n.follow.to.x + n.follow.dx : n.go ? n.go[0] : n.x, ty = n.follow ? n.follow.to.y + n.follow.dy : n.go ? n.go[1] : n.y, dx = tx - n.x, dy = ty - n.y; sp = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? o.sprD.l : o.sprD.r) : (dy < 0 ? o.sprD.u : o.sprite); fl = false; }   // de profil / de dos quand il marche
+      if (n.walk && o.sprD) {
+        const tx = n.follow ? n.follow.to.x + n.follow.dx : n.go ? n.go[0] : n.x, ty = n.follow ? n.follow.to.y + n.follow.dy : n.go ? n.go[1] : n.y, dx = tx - n.x, dy = ty - n.y;
+        const dir = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd'), fs = o.sprW && o.sprW[dir];
+        sp = dir === 'd' ? o.sprite : o.sprD[dir];
+        if (fs && fs.length) sp = fs[Math.floor(IN.t * 7) % fs.length];
+        fl = false;
+      }   // de profil / de dos quand il marche
       drawNpcSprite(sp, 0, 0, time, fl, true); } ctx.restore(); if (n.hi) npcPill(n.hi.txt, n.x, n.y - n.get().sprite.h * IN_K - 10, 13 / ((IN.view && IN.view.s) || 1)); };
   if (SC === SC_HOME) {   // le feu du poêle : flammes qui dansent, lueur chaude sur le sol et petites braises
     const T = IN.t, fl = (a, b) => .5 + .5 * Math.sin(T * a + b);
@@ -7913,7 +7932,10 @@ function refreshTitle() {
   box.querySelectorAll('.sl-d').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); pendingDel = +b.dataset.n; $('#newTxt').textContent = 'La partie ' + pendingDel + ' sera effacée pour toujours.'; $('#newConf').style.display = 'grid'; }));
 }
 refreshTitle();
-let _autoTried = false; setTimeout(() => autoStart(), 0);
+let _autoTried = false;
+const cancelAutoStart = () => { _autoTried = true; };
+['pointerdown', 'keydown', 'click'].forEach(event => document.addEventListener(event, cancelAutoStart, true));
+setTimeout(() => autoStart(), 0);
 function autoStart() {   // option : on saute l'écran d'accueil et on reprend la dernière partie
   if (_autoTried || !skipTitle || started) return; let n = 0; try { n = +localStorage.getItem(SAVE_KEY + '-active') || 0; } catch (e) {}
   if (!n || !readSlot(n)) return; _autoTried = true; slot = n; load(n); startGame(false);
@@ -8037,6 +8059,7 @@ document.addEventListener('visibilitychange', () => {
   frameGeneration++;
   framePending = false;
   if (document.hidden) { if (started) save(); return; }
+  audio();
   lastT = performance.now();
   scheduleFrame();
 });
