@@ -712,7 +712,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   #heCv{width:100%;max-height:42vh;object-fit:contain;height:auto;border-radius:12px;border:2px solid #c9a35a;touch-action:none;cursor:grab;background:#000}
   #hangEd .hr{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:8px}
   #hangEd .hr button{font:inherit;font-weight:800;font-size:18px;color:#4b2a7a;background:#fffaf0;border:2px solid #c9a35a;border-radius:12px;padding:3px;min-width:44px;height:50px;cursor:pointer}
-  #hangEd .hr button img{height:34px;width:auto;max-width:64px;object-fit:contain}#hangEd .hr button.cur{background:#e4d6fa;border-color:#4b2a7a}
+  #hangEd .hr button img{height:34px;width:auto;max-width:64px;object-fit:contain}#hangEd .hr button.cur{background:#e4d6fa;border-color:#4b2a7a}#hangEd .hr button:disabled{opacity:.55;cursor:not-allowed}
   #hangEd canvas{position:static!important;inset:auto!important;height:auto!important}
   #hangEd .hc{position:relative;max-height:96vh;max-height:96dvh;overflow:auto}
   #hangEd #teCv{width:min(100%,calc(40vh * 1.75))!important;margin:0 auto}
@@ -959,9 +959,9 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
         <b>Parties</b> : tu as 5 emplacements. Choisis ton aventure (Balade, Aventure ou Défi) puis appuie sur « Nouvelle partie ».<br>
         <b>⚙️ Paramètres</b> (en jeu) : sons, musique, luminosité, jour et nuit (une journée dure 24 minutes), niveau.<br>
         <b>Sauvegarde</b> : automatique ou manuelle, au choix dans ⚙️ Paramètres. En manuel, appuie sur « Sauvegarder maintenant ».<br>
-        <b>Code de secours</b> : « Copier mon code de secours » garde tes parties dans un texte à ranger dans une note ; « Récupérer avec un code » les remet si elles disparaissent.<br>
+        <b>Sauvegarde de secours</b> : pour rester hors ligne, « Enregistrer un fichier de sauvegarde » est recommandé. Le code de secours contient toutes tes parties et peut donc être très long ; tu peux aussi le copier dans une note puis le récupérer avec « Récupérer avec un code ».<br>
         <b>Passer l'écran d'accueil</b> : dans ⚙️ Paramètres, active « Écran d'accueil : passé » pour reprendre directement ta dernière partie. Tu peux le désactiver au même endroit.<br>
-        <b>Dessin</b> : à l'étage de la maison, devant le coffre près du lit superposé, réponds « oui » à « Tu veux dessiner ? ». Garde tes dessins, puis accroche-les (ou tes trésors rares) dans les cadres des murs : touche le mur quand tu es devant.<br>
+        <b>Dessins et cadres</b> : garde tes dessins et les images du jeu Make-up/Dress-up, puis accroche-les dans les cadres. En touchant une zone de cadre chez Myah, tu peux aussi importer tes propres photos ; elles restent sur cet appareil et peuvent être supprimées. Les contrôles de zoom des cadres et des images restent disponibles.<br>
         <b>Défis de Lila, Romi et Kahn</b> : les enfants de l'île et ton papa Kahn (près de l'étal de poisson) proposent un défi chronométré (3 minutes), par exemple attraper 5 papillons ou pêcher 2 poissons. Quand c'est réussi, rapporte-leur : ils te donnent un trésor rare, à retrouver dans la collection du musée. En mode Balade, il n'y a pas de chrono. Le bébé Kito, lui, dit juste « Mymy » ou « Coucou » !<br>
         <b>Petites trouvailles</b> : près de l'eau, Action lance un galet (ricochets) ; la nuit, attrape les lucioles et fais un vœu quand une étoile filante passe.<br>
         <b>Facteur de l'île</b> : quand un ✉️ apparaît sur la boîte aux lettres près de la maison de Myah, appuie sur Action pour prendre le courrier, puis porte-le à la bonne personne. Les lanternes près des maisons s'allument la nuit, la cloche sonne près de la plage, les animaux se caressent, et les coquillages se ramassent sur le sable.<br>
@@ -1156,10 +1156,11 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
       <button id="setSkip" class="go alt wide">🏠 Écran d'accueil : affiché</button>
       <button id="setAuto" class="go alt wide">💾 Sauvegarde : automatique</button>
       <h2 class="setSubhead">Sauvegarder ou restaurer</h2>
-      <button id="setCopy" class="go alt wide">📋 Copier mon code de secours</button>
-      <button id="setPaste" class="go alt wide">📥 Récupérer avec un code</button>
-      <button id="setFile" class="go alt wide">📁 Enregistrer un fichier de sauvegarde</button>
+      <p>Pour une sauvegarde hors ligne, préfère le fichier : le code de secours contient toute ta partie et peut être très long.</p>
+      <button id="setFile" class="go alt wide">📁 Enregistrer un fichier de sauvegarde (recommandé)</button>
       <button id="setLoad" class="go alt wide">📂 Récupérer depuis un fichier</button><input type="file" id="setPick" accept=".txt,text/plain" style="display:none">
+      <button id="setCopy" class="go alt wide">📋 Copier mon code de secours (très long)</button>
+      <button id="setPaste" class="go alt wide">📥 Récupérer avec un code</button>
       <details class="setTest">
         <summary>Outils de test</summary>
         <button id="setKob" class="go alt wide">Tester l'île Kobhak (accès direct)</button>
@@ -1202,7 +1203,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script src="sprites.js?v=200"></script>
 <script src="art.js"></script>
 <script src="beauty.js?v=42"></script>
-<script src="game.js?v=511"></script>
+<script src="game.js?v=513"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
