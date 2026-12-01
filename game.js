@@ -991,7 +991,7 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
   ctx.restore();
 }
-const NPC_SX = { lila: 1.06, kykah: .92, kahn: .92 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = { lila: 1.06, kykah: .92, kahn: .92, pecheur: .92 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
@@ -6454,6 +6454,7 @@ function tapSpots() {
     L.push({ id: 'boat_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 105) leavePlace(); } });
   if (SC === SC_CABIN && IN.floor === 0 && !handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70)
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
+  if (wallDecorUnlocked() && SC === SC_HOME) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
   if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk() || dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 150 / z) L.push({ id: 'trunk', x: 632, y: 203, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
     L.push({ id: 'paint', x: 955, y: 222, go: () => { actQueued = false; askPaint(true); } });
     return L; }
@@ -6477,7 +6478,6 @@ function tapSpots() {
   if (SC === SC_OBS) SCOPE_SPOTS.forEach((s, i) => { if (dist(IN.x, IN.y, s[0], s[1]) < 120) L.push({ id: 'scope' + i, x: SCOPE_HL[i][0], y: SCOPE_HL[i][1], go: () => { actQueued = false; openScope(i); } }); });
   if (nearTbl()) L.push({ id: 'tbl', x: TBL_C[0], y: TBL_C[1] - 70, go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(1); } });
   if (nearTbl2()) L.push({ id: 'tbl2', x: DT_H[0], y: DT_H[1], go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(2); } });
-  if (wallDecorUnlocked() && SC === SC_HOME) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
   if (SC === SC_DISP && IN.floor === 0 && kobQ >= 2 && dist(IN.x, IN.y, DESK[0], DESK[1]) < 170) L.push({ id: 'desk', x: 578, y: 528, go: () => { actQueued = false; deskMenu(); } });   // le plan de travail aux flacons : on touche le halo pour préparer les remèdes
   if (SC === SC_MK2 && IN.floor === 0 && dist(IN.x, IN.y, 1040, 585) < 110) L.push({ id: 'cookN', x: 1040, y: 500, go: () => { actQueued = false; openCook(1); } });   // le fourneau de Nuna
   if (SC === SC_HOME && dist(IN.x, IN.y, COOK_SPOT[0], COOK_SPOT[1]) < 120) L.push({ id: 'cook', x: COOK_HL[0], y: COOK_HL[1], go: () => { actQueued = false; openCook(); } });
