@@ -42,7 +42,7 @@
 (function(){var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!d||!d.set)return;var Q=[],go=false,re=/assets\/(npc3|spr\/|myah\/(ride|fly3|bp|gl_)|gaikin|beauty|tetris|rythme|wdico|cadres|neck\/|walk)/;
 Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)},set:function(v){if(go||!re.test(String(v)))d.set.call(this,v);else Q.push([this,v]);}});
 function rel(){if(go)return;go=true;Object.defineProperty(HTMLImageElement.prototype,'src',d);for(var i=0;i<Q.length;i++)d.set.call(Q[i][0],Q[i][1]);Q=null;}
-window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){setTimeout(rel,500)})});setTimeout(rel,4000);})();</script><link rel="apple-touch-icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){if(window.requestIdleCallback)window.requestIdleCallback(rel,{timeout:2500});else setTimeout(rel,1800)})});setTimeout(rel,4000);})();</script><link rel="apple-touch-icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes">
 </head><body>
 <!DOCTYPE html>
 <html lang="fr">
@@ -50,7 +50,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<!-- v764 -->
+<!-- v765 -->
 <title>Swaalia – L'Île du Cygne</title>
 <link rel="icon" href="data:,">
 <style>
@@ -1193,17 +1193,17 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   </div>
 </div>
 
-<script src="packs.js"></script>
-<script src="data.js"></script>
-<script src="grass.js"></script>
-<script src="npcs.js?v=110"></script>
+<script defer src="packs.js"></script>
+<script defer src="data.js"></script>
+<script defer src="grass.js"></script>
+<script defer src="npcs.js?v=110"></script>
 <div id="flyAsk">🪽 Veux-tu atterrir ici ?<br><button id="flyY">Oui, je me pose</button><button id="flyN">Non, je vole</button></div>
-<script src="myah.js?v=12"></script>
-<script src="mymask.js?v=8"></script>
-<script src="sprites.js?v=200"></script>
-<script src="art.js"></script>
-<script src="beauty.js?v=44"></script>
-<script src="game.js?v=517"></script>
+<script defer src="myah.js?v=12"></script>
+<script defer src="mymask.js?v=8"></script>
+<script defer src="sprites.js?v=200"></script>
+<script defer src="art.js"></script>
+<script defer src="beauty.js?v=44"></script>
+<script defer src="game.js?v=518"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
