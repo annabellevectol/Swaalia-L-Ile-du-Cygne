@@ -929,8 +929,8 @@ const NP = window.NPCS, npcImg = {};
 Object.keys(NP).forEach(k => { const i = new Image(); npcImg[k] = i; loadImageWithRetry(i, NP[k].src + '?v=41', ok => { if (!ok) console.warn('image de personnage manquante', k); }); });
 const NPC_K = .76;
 function npcSprite(key) {
-  const m = NP[key], sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) ;        // taille selon l'âge, pas selon l'image d'origine
-  return { key, m, sc, h: m.H * NPC_K, portrait: null };
+  const m = NP[key], size = key.startsWith('lila') ? 1.18 : 1, sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) * size;        // taille selon l'âge, pas selon l'image d'origine
+  return { key, m, sc, h: m.H * NPC_K * size, portrait: null };
 }
 function npcPortrait(sp) {
   if (sp.portrait) return sp.portrait;
@@ -944,8 +944,6 @@ function matchSkin(c, key) {   // même teinte de peau que Myah (137,100,66) pou
   if (/^frere/.test(key)) return;
   try {
     const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), a = d.data, T = [137, 100, 66], isSk = i => { const r = a[i], gg = a[i + 1], b = a[i + 2], mx = Math.max(r, gg, b), s = (mx - Math.min(r, gg, b)) / (mx + 1e-9); return a[i + 3] > 200 && r > gg && gg > b && s > .3 && s < .8 && mx > 80 && mx < 210 && gg - b > 10 && r - gg < 70; };
-    for (let i = 3; i < a.length; i += 4) if (a[i] > 24 && a[i] < 255) a[i] = Math.min(255, a[i] * 1.55 + 14);   // moins de transparence (ailes, bords)
-    g.putImageData(d, 0, 0);
     if (key === 'frere') {   // Nijan : peau trop orangée -> même teinte que Myah (on garde la luminosité de l'image, on remplace la couleur)
       const Lt = .3 * T[0] + .59 * T[1] + .11 * T[2];
       for (let i = 0; i < a.length; i += 4) { const r = a[i], gg = a[i + 1], b = a[i + 2], mx = Math.max(r, gg, b); if (a[i + 3] < 200 || !(r > gg && gg > b) || mx < 95 || mx > 215) continue; const q = gg / r, w = b / r; if (q < .42 || q > .68 || w > .5) continue; const L = .3 * r + .59 * gg + .11 * b, k = Math.min(1.35, L / Lt), m = .9; a[i] = Math.min(255, r + (T[0] * k - r) * m); a[i + 1] = Math.min(255, gg + (T[1] * k - gg) * m); a[i + 2] = Math.min(255, b + (T[2] * k - b) * m); }
@@ -962,15 +960,12 @@ const SOLID_A = .4;   // Myah : renfort d'opacité des ailes translucides (2e pa
 function solidWings(c) {   // PNJ : les parties claires et translucides (ailes) deviennent plus opaques ; le corps et les contours ne changent pas
   try { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 0; i < p.length; i += 4) { const a = p[i + 3]; if (a > 12 && a < 250 && p[i] + p[i + 1] + p[i + 2] > 480) p[i + 3] = Math.min(255, a * 1.55 + 22); } g.putImageData(d, 0, 0); } catch (e) { }
 }
-function opaqueAll(c) {   // plus aucune transparence dans le corps : seuls les bords restent adoucis
-  try { const g = c.getContext('2d'), d = g.getImageData(0, 0, c.width, c.height), p = d.data; for (let i = 3; i < p.length; i += 4) { const a = p[i]; if (a > 0) p[i] = a >= 40 ? 255 : Math.min(255, a * 4.5); } g.putImageData(d, 0, 0); } catch (e) { }
-}
 function npcBake(sp, nk = NK, slot = 'baked') {
   const im = npcImg[sp.key]; if (!im.complete || !im.naturalWidth) return null;
   const m = sp.m; let w = m.w, h = m.h, src = im;
   const tw = Math.min(m.w, Math.ceil(m.w * sp.sc * nk)), th = Math.min(m.h, Math.ceil(m.h * sp.sc * nk));
   while (w / 2 > tw) { w = Math.round(w / 2); h = Math.round(h / 2); const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); src = c; }
-  const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = /^kito/.test(sp.key) ? 'contrast(1.14) saturate(1.22)' : 'contrast(1.06)'; g.drawImage(src, 0, 0, tw, th); g.filter = 'none'; matchSkin(c, sp.key); solidWings(c); opaqueAll(c);
+  const c = document.createElement('canvas'); c.width = tw; c.height = th; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.filter = /^kito/.test(sp.key) ? 'contrast(1.14) saturate(1.22)' : 'contrast(1.06)'; g.drawImage(src, 0, 0, tw, th); g.filter = 'none'; matchSkin(c, sp.key); solidWings(c);
   return (sp[slot] = c);
 }
 const PARROT = new Image(); PARROT.src = 'assets/npc3/perroquet_kito.png?v=32';
@@ -982,14 +977,14 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
   ctx.restore();
 }
-const NPC_SX = {}, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, kykah_r: 1.12, kykah_l: 1.12, kykah_u: 1.12, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = { kykah: .92, kahn: .92 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
   const fr = /^frere/.test(sp.key);   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
   ctx.save(); ctx.translate(x, y - (sp.bob || 0)); ctx.scale(flip ? -1 : 1, 1); ctx.globalAlpha = 1;
   const sx = NPC_SXW[sp.key.replace(/\d+$/, '')] || NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
-  ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .7; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = .6; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
+  ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = SOLID_A; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
   if (/^kito/.test(sp.key)) drawKitoParrot(x, y, (m.feet - m.head) * s / 17);   // le perroquet de Kito, dehors comme dans les maisons renforcées (3 passes)
 }
 QUESTS.forEach(q => {
@@ -2954,6 +2949,7 @@ function syncKids() {   // Lila et Romi vont de la plage au musée ou à la mais
   }
 }
 function npcPathOk(x0, y0, x1, y1) { const d = dist(x0, y0, x1, y1), n = Math.ceil(d / 4); for (let i = 1; i <= n; i++) { const u = i / n, x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; if (!walkable(x, y)) return false; } return true; }
+const NPC_STEP = 7.5;
 function npcWalkSet(kk) { const W = {}; for (const d of 'dlru') { const fs = []; for (let i = 0; NP[kk + '_' + d + i]; i++) fs.push(npcSprite(kk + '_' + d + i)); if (fs.length) W[d] = fs; } return W; }   /* marche animée (images des GIF) */
 function npcPick(n) {   // sprite de face à l'arrêt, de profil / de dos quand il marche
   const WS = n.carry && n.sprWC ? n.sprWC : n.sprW;
@@ -3070,7 +3066,7 @@ function commute(dt) {
     { const all = ALLNPC(), ux = dx / d, uy = dy / d, me = all.indexOf(n);   // on ne se marche pas dessus : celui qui est derrière attend (au plus 3 s)
       const blk = !n.follow && all.some((o, oi) => o !== n && oi < me && !o._in && !o._away && !o.follow && o.x > -100 && dist(n.x + ux * 7, n.y + uy * 7, o.x, o.y) < 10);
       if (blk && (n._blk = (n._blk || 0) + dt) < 3) { n.moving = false; continue; } if (!blk) n._blk = 0; }
-    n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
+    n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
 }
 function nijanWalk(n, dt) {   // Nijan part se balader vers un arbre ou vers la plage, puis revient chez lui
@@ -3093,7 +3089,7 @@ function nijanWalk(n, dt) {   // Nijan part se balader vers un arbre ou vers la 
   const q = w.r[Math.min(w.i, w.r.length - 1)], dx = q[0] - n.x, dy = q[1] - n.y, d = Math.hypot(dx, dy);
   if (d < 1.2) { if (w.i < w.r.length - 1) { w.i++; return; } n.moving = false; w.st = 'wait'; w.t = time + rnd(8, 18); return; }
   if (ALLNPC().some(o => o !== n && !o._in && !o._away && dist(n.x + dx / d * 7, n.y + dy / d * 7, o.x, o.y) < 9)) { n.moving = false; if ((w.blk = (w.blk || 0) + dt) > 2) { w.blk = 0; w.st = 'wait'; w.t = time + rnd(2, 5); } return; } w.blk = 0;
-  const st = Math.min(d, 8 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
+  const st = Math.min(d, 8 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
 }
 const KAHN_WALK = true, KAHN_PIER = [226, 388];   /* allers-retours plage : en attente de l'avis d'Annabelle */   // au pied du ponton de la plage
 function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une caisse de poissons, la pose à l'étal, attend, et recommence
@@ -3114,7 +3110,7 @@ function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une 
     else { kb.st = 'stall'; kb.t = time + rnd(14, 26); n.carry = false; n.x = n.hx; n.y = n.hy; }   // il pose la caisse sur l'étal
     return;
   }
-  const st = Math.min(d, 6 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / 9 * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
+  const st = Math.min(d, 6 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
 }
 function updateNpcs(dt) {
   if (party) { ALLNPC().forEach(n => { n.moving = false; n.sprite.bob = (Math.sin(time * 4 + (n.x || 0) * .37) * .5 + .5) * 1.6; }); return; }   // la fête : tout le monde reste autour de la table et danse un peu
@@ -3128,26 +3124,26 @@ function updateNpcs(dt) {
     if (n.follow) {   // le bébé suit sa maman, toujours à côté d'elle
       const f = EXTRAS.find(e => e.key === n.follow); if (f._away) continue;
       const tx = f.x + n.dx, ty = f.y + n.dy, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-      if (d > 2) { const st = Math.min(d, 7.5 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (walkable(nx, ny)) { n.walkPh += st / 9 * Math.PI; n.x = nx; n.y = ny; n.tx = tx; n.ty = ty; n.moving = true; } else n.moving = false; } else n.moving = false;
+      if (d > 2) { const st = Math.min(d, 7.5 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (walkable(nx, ny)) { n.walkPh += st / NPC_STEP * Math.PI; n.x = nx; n.y = ny; n.tx = tx; n.ty = ty; n.moving = true; } else n.moving = false; } else n.moving = false;
       continue;
     }
     if (n.still) { if (KAHN_WALK && n.key === 'kahn' && !n._in) kahnBeach(n, dt); else n.moving = false; continue; }   // Kahn : allers-retours entre le ponton et son étal
     if (awayKey(n) === 'bleu' && !n._in && !n.follow) { nijanWalk(n, dt); continue; }   /* Nijan se promène : plage et arbres (il cherche les papillons) */
     if (!NPC_WANDER) { n.moving = false; continue; }
-    const dp = dist(n.x, n.y, p.x, p.y);
-    if (dlg.open || cine || p.state === 'talk' || dp < 52) { n.moving = false; continue; }   // on s'arrête quand Myah approche ou parle
+    const isLila = n.key === 'lila', dp = dist(n.x, n.y, p.x, p.y);
+    if (dlg.open || cine || p.state === 'talk' || dp < (isLila ? 30 : 52)) { n.moving = false; continue; }   // on s'arrête quand Myah approche ou parle
     if (n.moving) {
       const dx = n.tx - n.x, dy = n.ty - n.y, d = Math.hypot(dx, dy);
-      if (d < 1.5) { n.moving = false; n.wait = rnd(7, 16); continue; }
+      if (d < 1.5) { n.moving = false; n.wait = isLila ? rnd(2, 5) : rnd(7, 16); continue; }
       const st = Math.min(d, 6.3 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st;
       if (!walkable(nx, ny) || all.some(o => o !== n && dist(nx, ny, o.x, o.y) < 16) || dist(nx, ny, p.x, p.y) < 22) { n.moving = false; n.wait = rnd(1, 3); continue; }
-      n.walkPh += st / 9 * Math.PI; n.x = nx; n.y = ny; if (Math.abs(dx) > .5) n.vx = dx;
+      n.walkPh += st / NPC_STEP * Math.PI; n.x = nx; n.y = ny; if (Math.abs(dx) > .5) n.vx = dx;
     } else {
       n.wait -= dt; if (n.wait > 0) continue;
-      n.wait = rnd(7, 15);
-      if (Math.random() < .5) continue;   // parfois il reste simplement sur place
+      n.wait = isLila ? rnd(2, 5) : rnd(7, 15);
+      if (Math.random() < (isLila ? .1 : .5)) continue;   // parfois il reste simplement sur place
       for (let k = 0; k < 10; k++) {
-        const a = Math.random() * TAU, r = rnd(10, Math.min(n.rad, 26)), tx = n.hx + Math.cos(a) * r, ty = n.hy + Math.sin(a) * r * .7;
+        const a = Math.random() * TAU, r = rnd(10, Math.min(n.rad, isLila ? 36 : 26)), tx = n.hx + Math.cos(a) * r, ty = n.hy + Math.sin(a) * r * .7;
         if (!walkable(tx, ty) || (WIDE && !cell(WIDE, tx, ty)) || !npcPathOk(n.x, n.y, tx, ty)) continue;   // jamais dans un passage étroit
         if (QUESTS.some(q => dist(tx, ty, q.cx, q.cy) < 26) || all.some(o => o !== n && dist(tx, ty, o.x, o.y) < 24)) continue;
         n.tx = tx; n.ty = ty; n.moving = true; break;
@@ -6193,12 +6189,12 @@ function climb(toFloor) {   // Myah s'engage sur l'échelle : ensuite c'est ↑ 
 function npcWander(n, dt) {   // petite promenade entre quelques points libres ; l'habitant s'arrête quand on lui parle ou qu'on est tout près
   if (n.follow) {   // le bébé reste à côté de sa maman
     const f = n.follow.to, tx = f.x + n.follow.dx, ty = f.y + n.follow.dy, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-    if (d > 1.5) { const st = Math.min(d, 24 * dt); n.x += dx / d * st; n.y += dy / d * st; n.walk = true; if (Math.abs(dx) > .5) n.fl = dx > 0; } else n.walk = false;
+    if (d > 1.5) { const st = Math.min(d, 24 * dt); n.x += dx / d * st; n.y += dy / d * st; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > .5) n.fl = dx > 0; } else n.walk = false;
     return;
   }
   if (!n.wp || n.wp.length < 2) { n.walk = false; return; }   // un seul point : elle reste là
   if (dlg.open || dist(IN.x, IN.y, n.x, n.y) < (n.r || 58) + 12) { n.walk = false; return; }
-  if (n.go) { const dx = n.go[0] - n.x, dy = n.go[1] - n.y, d = Math.hypot(dx, dy), st = 20 * dt; if (d <= st) { n.x = n.go[0]; n.y = n.go[1]; n.go = null; n.walk = false; n.wait = 7 + Math.random() * 9; } else { n.x += dx / d * st; n.y += dy / d * st; n.walk = true; if (Math.abs(dx) > 2) n.fl = dx > 0; } }
+  if (n.go) { const dx = n.go[0] - n.x, dy = n.go[1] - n.y, d = Math.hypot(dx, dy), st = 20 * dt; if (d <= st) { n.x = n.go[0]; n.y = n.go[1]; n.go = null; n.walk = false; n.wait = 7 + Math.random() * 9; } else { n.x += dx / d * st; n.y += dy / d * st; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > 2) n.fl = dx > 0; } }
   else { n.walk = false; n.wait -= dt; if (n.wait <= 0) { let k; do { k = Math.floor(Math.random() * n.wp.length); } while (k === n.wi); n.wi = k; n.go = n.wp[k]; } }
 }
 function updateInterior(dt) {
@@ -6517,7 +6513,7 @@ function renderInterior(vw, vh) {
         const tx = n.follow ? n.follow.to.x + n.follow.dx : n.go ? n.go[0] : n.x, ty = n.follow ? n.follow.to.y + n.follow.dy : n.go ? n.go[1] : n.y, dx = tx - n.x, dy = ty - n.y;
         const dir = Math.abs(dx) >= Math.abs(dy) * .7 ? (dx < 0 ? 'l' : 'r') : (dy < 0 ? 'u' : 'd'), fs = o.sprW && o.sprW[dir];
         sp = dir === 'd' ? o.sprite : o.sprD[dir];
-        if (fs && fs.length) sp = fs[Math.floor(IN.t * 7) % fs.length];
+        if (fs && fs.length) sp = fs[Math.floor((n.walkPh || 0) / TAU * fs.length) % fs.length];
         fl = false;
       }   // de profil / de dos quand il marche
       drawNpcSprite(sp, 0, 0, time, fl, true); } ctx.restore(); if (n.hi) npcPill(n.hi.txt, n.x, n.y - n.get().sprite.h * IN_K - 10, 13 / ((IN.view && IN.view.s) || 1)); };
