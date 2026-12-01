@@ -6318,16 +6318,35 @@ function climb(toFloor) {   // Myah s'engage sur l'échelle : ensuite c'est ↑ 
   const B = IN_LADDER[0], T = IN_LADDER[1];
   IN.climb = { u: toFloor ? 0 : 1 }; IN.x = B[0]; IN.y = toFloor ? B[1] + 6 : T[1] + 8; player.dir4 = 'up';
 }
-function npcWander(n, dt) {   // petite promenade entre quelques points libres ; l'habitant s'arrête quand on lui parle ou qu'on est tout près
+function npcIndoorWalkable(n, x, y) {
+  const floor = n.up ? 1 : 0, poly = SC.floors && SC.floors[floor];
+  if (!poly || !inPoly(poly, x, y)) return false;
+  const walls = floor === 0 && (SC === SC_HOME || SC === SC_UKAI) && (IN.sdb || 0) < .5 ? SC.walls || [] : [];
+  const blocks = floor === 0 ? (SC.blocks || []).concat(walls) : SC.blocks1 || [];
+  return !blocks.some(b => inPoly(b, x, y));
+}
+function npcIndoorPathOk(n, x0, y0, x1, y1) {
+  const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4));
+  for (let i = 0; i <= steps; i++) { const u = i / steps; if (!npcIndoorWalkable(n, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u)) return false; }
+  return true;
+}
+function npcWander(n, dt) {   // suit les mêmes sols et obstacles que Myah dans chaque intérieur
   if (n.follow) {   // le bébé reste à côté de sa maman
     const f = n.follow.to, tx = f.x + n.follow.dx, ty = f.y + n.follow.dy, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-    if (d > 1.5) { const st = Math.min(d, 24 * dt); n.x += dx / d * st; n.y += dy / d * st; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > .5) n.fl = dx > 0; } else n.walk = false;
+    if (d > 1.5) { const st = Math.min(d, 24 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (npcIndoorPathOk(n, n.x, n.y, nx, ny)) { n.x = nx; n.y = ny; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > .5) n.fl = dx > 0; } else n.walk = false; } else n.walk = false;
     return;
   }
   if (!n.wp || n.wp.length < 2) { n.walk = false; return; }   // un seul point : elle reste là
   if (dlg.open || dist(IN.x, IN.y, n.x, n.y) < (n.r || 58) + 12) { n.walk = false; return; }
-  if (n.go) { const dx = n.go[0] - n.x, dy = n.go[1] - n.y, d = Math.hypot(dx, dy), st = 20 * dt; if (d <= st) { n.x = n.go[0]; n.y = n.go[1]; n.go = null; n.walk = false; n.wait = 7 + Math.random() * 9; } else { n.x += dx / d * st; n.y += dy / d * st; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > 2) n.fl = dx > 0; } }
-  else { n.walk = false; n.wait -= dt; if (n.wait <= 0) { let k; do { k = Math.floor(Math.random() * n.wp.length); } while (k === n.wi); n.wi = k; n.go = n.wp[k]; } }
+  if (n.go) { const dx = n.go[0] - n.x, dy = n.go[1] - n.y, d = Math.hypot(dx, dy), st = 20 * dt;
+    if (!npcIndoorPathOk(n, n.x, n.y, n.go[0], n.go[1])) { n.go = null; n.walk = false; n.wait = 2; }
+    else if (d <= st) { n.x = n.go[0]; n.y = n.go[1]; n.go = null; n.walk = false; n.wait = 7 + Math.random() * 9; }
+    else { n.x += dx / d * st; n.y += dy / d * st; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > 2) n.fl = dx > 0; } }
+  else { n.walk = false; n.wait -= dt; if (n.wait <= 0) {
+    const reachable = n.wp.map((p, i) => [p, i]).filter(([p, i]) => i !== n.wi && npcIndoorPathOk(n, n.x, n.y, p[0], p[1]));
+    if (reachable.length) { const [p, i] = reachable[Math.floor(Math.random() * reachable.length)]; n.wi = i; n.go = p; }
+    else n.wait = 2;
+  } }
 }
 function updateInterior(dt) {
   IN.t += dt; time += dt;
