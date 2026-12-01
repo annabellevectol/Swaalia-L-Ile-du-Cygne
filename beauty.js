@@ -6,6 +6,7 @@
   const load = n => n;   // (nom seulement : lazy() fait le reste)
   [['wet', 'wet.png'], ['foam', 'foam.png'], ['face', 'face.png'], ['glitter', 'glitter.png'], ['tank', 'skin_tank.png'], ['hands', 'hands.jpg'], ['feet', 'feet.jpg'], ['toes', 'toes.png'], ['nails', 'nails.png'], ['brush', 'brush.png']].forEach(([k, n]) => lazy(k, n));
   const N = { hair: 12, ear: 6, neck: 6, glass: 8, top: 6, clip: 8, stk: 24 };
+  const HAIR_LIFT = { 4: -24 }, hairLift = i => HAIR_LIFT[i] || 0;
   // Myah en pied : tenues (t = reste, tc = partie recolorable), chaussures (s_b = jambes dessous, s = chaussure), cheveux longs (h)
   const FW = 624, FH = 936, FK = 76.8 / 155, FX = 311.7 - 390 * FK, FY = 211.35 - 470 * FK, NT = 11, NS = 8, HAS2 = [2, 5, 6, 7, 8, 9, 10], TREF2 = [255.0, 255.0, 253.0, 255.0, 255.0, 253.8, 254.7, 254.2, 249.8, 251.4, 254.8], T2 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], TREF = [253.8, 70.7, 88.6, 205.9, 163.5, 46.2, 201.0, 101.1, 78.0, 200.4, 87.9];
   const FI = {}; const fl = n => FI[n] || (FI[n] = (() => { const i = new Image(); i.src = A + 'fb/' + n + '.png' + V; i.onload = () => render(); return i; })());
@@ -79,7 +80,7 @@
           g.globalAlpha = .9 * a; g.fillStyle = '#fff'; g.beginPath(); g.arc(d.x - d.r * .3, d.y - d.r * .5, d.r * .28, 0, 7); g.fill(); }
         g.restore(); }
       if (down && ptr && tab === 'hair' && wtool !== 'comb' && IM['ico_' + wtool].naturalWidth) { const ic = IM['ico_' + wtool], ih = wtool === 'shampoo' ? 290 : 310, iw = ih * ic.width / ic.height; const SP = { shower: [.73, .45], dryer: [.87, .24] }[wtool]; if (SP) g.drawImage(ic, ptr[0] - iw * SP[0], ptr[1] - ih * SP[1], iw, ih); else g.drawImage(ic, ptr[0] - iw * .15, ptr[1] - ih * .95, iw, ih); }   /* l'eau / l'air du dessin sortent là où on frotte */   // outils à la même hauteur
-    } else if (B.hair >= 0) g.drawImage(tinted(IM['hair' + B.hair], B.hairCol, 'hair'), 0, 0, W, H);
+    } else if (B.hair >= 0) g.drawImage(tinted(IM['hair' + B.hair], B.hairCol, 'hair'), 0, hairLift(B.hair), W, H);
     for (const c of B.clips) { const im = tinted(IM['clip' + c.i], c.col, 'jewel'), w = 70 * c.s, h = w * (im.height / im.width); g.drawImage(im, c.x - w / 2, c.y - h / 2, w, h); }
     if (B.glass >= 0) g.drawImage(tinted(IM['glass' + B.glass], B.glassCol, 'white'), 0, 0, W, H);
   }
@@ -128,7 +129,7 @@
     g.save(); g.setTransform(FK, 0, 0, FK, FX, FY);
     if (B.neck >= 0) g.drawImage(tinted(IM['neck' + B.neck], B.neckCol, 'jewel'), 0, 0, W, H);
     g.drawImage(headC, 0, 0); g.restore();
-    const hi = B.wash ? 5 : B.hair; if (hi >= 0) { const hh = fl('h' + hi); if (ok(hh)) g.drawImage(tinted(hh, B.hairCol, 'hair'), 0, 0); }
+    const hi = B.wash ? 5 : B.hair; if (hi >= 0) { const hh = fl('h' + hi); if (ok(hh)) g.drawImage(tinted(hh, B.hairCol, 'hair'), 0, hairLift(hi)); }
     g.save(); g.setTransform(FK, 0, 0, FK, FX, FY); for (const c of B.clips) { const im = tinted(IM['clip' + c.i], c.col, 'jewel'), w = 70 * c.s, hh = w * (im.height / im.width); g.drawImage(im, c.x - w / 2, c.y - hh / 2, w, hh); } g.restore();
   }
   // ---------- manucure ----------
