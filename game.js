@@ -8778,7 +8778,7 @@ function cookNeed(r) { return Object.entries(r.need).every(([k, n]) => (inv[k] |
 function cookBuild() {
   const st = document.createElement('style');
   st.textContent = '#cook{position:fixed;inset:0;z-index:71;display:none;align-items:center;justify-content:center;background:rgba(30,20,10,.7);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none}#cook.on{display:flex}' +
-    '#cook .cb{width:min(96vw,720px);max-height:96vh;background:#fff4dc;border-radius:20px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;color:#5a3b1c;position:relative}' +
+    '#cook .cb{width:min(96vw,720px);max-height:96vh;max-height:96dvh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-gutter:stable;background:#fff4dc;border-radius:20px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:8px;color:#5a3b1c;position:relative}' +
     '#cook .ct{font-weight:bold;font-size:clamp(14px,3.6vw,19px);text-align:center;min-height:2.4em;display:flex;align-items:center;justify-content:center}' +
     '#cook .cs{position:relative;width:100%;aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:#777 center/cover no-repeat;touch-action:none}' +
     '#cook .cs.sm{filter:sepia(.6) brightness(.55) contrast(1.1)}' +
