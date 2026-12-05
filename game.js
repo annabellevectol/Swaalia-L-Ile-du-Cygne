@@ -1943,7 +1943,7 @@ $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e
 .taX{position:absolute;right:8px;top:8px;width:36px;height:36px;border-radius:50%;border:2.5px solid #c9a6e0;background:#fff;color:#6b3fa0;font-size:18px;font-weight:800;cursor:pointer}
 .taName{font-weight:800;font-size:20px;margin:2px 40px 6px}.taName small{font-size:14px;color:#8a6aa8}
 .taDev{position:relative;width:min(74vw,290px);margin:6px auto 4px;aspect-ratio:424/457}
-.taScr{position:absolute;left:20.6%;top:19%;width:58.7%;height:60.7%;border-radius:50%/48%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.taScr{position:absolute;left:18.8%;top:17.4%;width:62.4%;height:65%;border-radius:50%/48%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .taBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .taFr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .taPet{position:relative;margin-bottom:9%;object-fit:contain;animation:taHop 1.6s ease-in-out infinite}
