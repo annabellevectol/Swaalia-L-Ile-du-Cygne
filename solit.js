@@ -19,7 +19,7 @@
       + '#solOv .bd{position:relative;margin:0 auto;width:100%;aspect-ratio:900/686;background:url(assets/sol/board.png) center/100% 100% no-repeat}'
       + '#solOv .h{position:absolute;width:11.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:box-shadow .15s}'
       + '#solOv .h img{width:96%;height:96%;object-fit:contain;transition:transform .15s;pointer-events:none}'
-      + '#solOv .h.s img{transform:scale(1.18) translateY(-4px);filter:drop-shadow(0 0 6px #fff6a8)}'
+      + '#solOv .h.s img{transform:translateY(-3px);filter:drop-shadow(0 0 7px #fff3a0) drop-shadow(0 0 3px #fff)}'
       + '#solOv .h.t{box-shadow:0 0 0 4px #fff6a8,0 0 16px #ffe36a}#solOv .fx{position:absolute;width:12%;pointer-events:none;animation:solFx 1.6s ease-out forwards}@keyframes solFx{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-180%) scale(1.1);opacity:0}}'
       + '#solOv .bt{display:flex;gap:12px;justify-content:center;margin-top:12px}#solOv .bt button{width:64px;height:64px;padding:0;border:0;background:none}#solOv .bt img,#solOv .x img{width:100%;height:100%;object-fit:contain;pointer-events:none}'
       + '#solOv .end{margin-top:10px;font-size:17px;font-weight:bold;color:#7a4fa0;min-height:22px}';
