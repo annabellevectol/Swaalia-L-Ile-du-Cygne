@@ -8507,18 +8507,7 @@ function giveAnim(need, done) { return done();   // plus d'image de Myah tenant 
 /* ----- Kykah, la marchande : 6 coquillages contre un collier ----- */
 function kykahTalk(e) {
   faceTo(e.x); player.state = 'talk'; setAnim('idle'); const free = () => { player.state = 'free'; }, first = !e.met; e.met = true;
-  if (mini.neck || !storyOn()) {   // en Balade (mode libre), la vitrine est ouverte sans le collier
-    openDialog(e.who, first ? [mini.neck ? 'Ton collier de coquillages te va à ravir, Myah !' : 'Bonjour Myah ! Bienvenue à ma vitrine.', 'Regarde ce que je peux te préparer : des bocaux et des aquariums, contre quelques coquillages.'] : ['Bonjour Myah ! Regarde ce que j\'ai en vitrine aujourd\'hui.'], () => kykahShop(e, free), e.portrait); return;
-    openDialog(e.who, ['Ton collier de coquillages te va à ravir, Myah ! 🐚', 'Tu peux le mettre ou le retirer dans ta valise.'], free, e.portrait); return;
-  }
-  const q = { who: e.who, need: { shell: 6 } };
-  const go = () => handIn(q, () => giveAnim(q.need, () => {
-    inv.shell -= 6; mini.neck = 1; outfit.neck = true; outfitDirty = true; bakeOutfit(); save(); renderHud(); sfx.chest(); burst(e.x, e.y - 30, 24, ['#ffe9a0', '#fff', '#ffd1e6'], true);
-    openDialog(e.who, ['Et voilà ! Six beaux coquillages, quelques perles, et hop : un collier rien que pour toi ! 📿', 'Je te l\'ai déjà passé autour du cou. Dans ta valise, tu pourras le retirer, le remettre, et même le colorier !'], free, e.portrait);
-  }), () => kykahShop(e, free, true));   // « Plus tard » : on garde ses coquillages et on va à l'épicerie
-  const ask = 'Si tu me rapportes 6 coquillages 🐚 trouvés sur les plages, je t\'en fais un joli collier !';
-  if ((inv.shell || 0) < 6) { openDialog(e.who, (first ? e.lines.concat([ask]) : [ask]).concat(['En attendant, mon épicerie est ouverte : farine de maïs, sucre de canne, œufs et épices ! 🌽']), () => kykahShop(e, free, true), e.portrait); return; }   // l'épicerie est ouverte dès le début (le gâteau de Miraaï)
-  openDialog(e.who, (first ? e.lines.concat([ask]) : [ask]).concat(['Tu préfères garder tes coquillages pour l\'épicerie (farine, sucre, œufs, épices) ? Touche « Plus tard » et je t\'ouvre ma vitrine ! 🌽']), go, e.portrait);
+  openDialog(e.who, first ? e.lines.concat(['Regarde ma boutique : colliers, épicerie (farine, sucre, œufs, épices), bocaux et aquariums, contre des coquillages 🐚 !']) : ['Bonjour Myah ! Regarde ce que j\'ai en vitrine aujourd\'hui.'], () => kykahShop(e, free), e.portrait);   // la boutique s'ouvre toujours (les colliers y sont aussi)
 }
 
 
