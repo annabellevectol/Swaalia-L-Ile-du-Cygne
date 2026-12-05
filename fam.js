@@ -13,7 +13,16 @@
   const fam = c => c >> 2;
   const card = (c, cls) => '<div class="fc' + (cls ? ' ' + cls : '') + '" data-c="' + c + '" style="--fc:' + FAM[fam(c)].c + '"><img src="' + img(c) + '" alt=""></div>';
   const back = () => '<div class="fb"></div>';
-  const port = k => { try { return kobPortrait(k) || ''; } catch (e) { return ''; } };
+  const ATL = new Image(), RECT = { kev: [260, 484, 146, 240], tobi: [707, 0, 169, 240] }, PCACHE = {};
+  ATL.onload = () => { if (window.famOpen && famOpen()) draw(); };
+  const port = k => {   // le haut du corps de Mako ou Kobi, découpé dans la planche des habitants
+    if (PCACHE[k]) return PCACHE[k];
+    if (!ATL.src) ATL.src = 'assets/kob_npcs.png?v=46';
+    if (!ATL.complete || !ATL.naturalWidth) return '';
+    const m = RECT[k], sh = Math.round(m[3] * .62), c = document.createElement('canvas'); c.width = m[2]; c.height = sh;
+    c.getContext('2d').drawImage(ATL, m[0], m[1], m[2], sh, 0, 0, m[2], sh); return (PCACHE[k] = c.toDataURL());
+  };
+  const fan = n => { let h = ''; for (let i = 0; i < n; i++) { const a = n > 1 ? -24 + 48 * i / (n - 1) : 0; h += '<div class="fb" style="transform:translateX(-50%) rotate(' + a.toFixed(1) + 'deg)"></div>'; } return h; };
 
   let cssDone = false;
   function css() {
@@ -25,7 +34,7 @@
       + '#famOv .opp{display:flex;gap:10px;justify-content:center;margin-top:2px}'
       + '#famOv .op{flex:1;max-width:170px;background:rgba(255,248,234,.85);border:3px solid #e8d29c;border-radius:18px;padding:6px;text-align:center;transition:transform .15s,box-shadow .15s}'
       + '#famOv .op.turn{box-shadow:0 0 0 3px #fff6a8,0 0 14px #ffe36a}#famOv .op.can{cursor:pointer;animation:famP 1s ease-in-out infinite alternate}@keyframes famP{to{transform:scale(1.04)}}'
-      + '#famOv .op .pp{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2px solid #c9a35a;background:#fff3d6}#famOv .op b{display:block;font-size:16px}'
+      + '#famOv .pz{position:relative;height:118px;margin-top:2px}#famOv .pz .pp{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);height:108px;width:auto}#famOv .pz .hd{position:absolute;left:50%;bottom:2px;width:0;height:0}#famOv .pz .hd .fb{position:absolute;left:0;bottom:0;width:24px;height:36px;transform-origin:50% 120%}#famOv .op b{display:block;font-size:16px}'
       + '#famOv .bk{display:flex;justify-content:center;height:34px;margin-top:2px}#famOv .bk .fb{width:22px;height:33px;margin-left:-10px}#famOv .bk .fb:first-child{margin-left:0}'
       + '#famOv .fb{border-radius:5px;background:repeating-radial-gradient(circle at 50% 50%,#d9c8ee 0 3px,#cbb6e4 3px 6px);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}'
       + '#famOv .dn{display:flex;gap:3px;justify-content:center;min-height:16px;margin-top:3px}#famOv .dn i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}'
@@ -135,7 +144,7 @@
   function draw(asked) {
     if (!ov) return;
     const op = i => { const can = G.turn === 0 && !busy && !G.over && pick && pick.c != null && G.h[i].length;
-      return '<div class="op' + (G.turn === i ? ' turn' : '') + (can ? ' can' : '') + '" data-p="' + i + '">' + (port(PL[i].k) ? '<img class="pp" src="' + port(PL[i].k) + '" alt="">' : '') + '<b>' + PL[i].n + '</b><div class="bk">' + G.h[i].map(back).join('') + '</div><div class="dn">' + G.done[i].map(f => '<i style="background:' + FAM[f].c + '"></i>').join('') + '</div></div>'; };
+      return '<div class="op' + (G.turn === i ? ' turn' : '') + (can ? ' can' : '') + '" data-p="' + i + '">' + '<b>' + PL[i].n + '</b><div class="pz">' + (port(PL[i].k) ? '<img class="pp" src="' + port(PL[i].k) + '" alt="">' : '') + '<div class="hd">' + fan(G.h[i].length) + '</div></div><div class="dn">' + G.done[i].map(f => '<i style="background:' + FAM[f].c + '"></i>').join('') + '</div></div>'; };
     let mid = '<div class="pio">' + (G.deck.length ? back() : '') + '<span>' + G.deck.length + '</span></div><div class="msg">' + G.msg + '</div>';
     if (asked != null) mid += '<div class="ask">' + card(asked) + '</div>';
     else if (pick && !G.over) {
@@ -169,7 +178,7 @@
 
   window.famOpen = () => !!ov && ov.style.display === 'flex';
   window.famPropose = function () {   // Mako propose une partie
-    css(); const d = document.createElement('div'); d.id = 'famAsk';
+    css(); port('kev'); const d = document.createElement('div'); d.id = 'famAsk';
     d.innerHTML = '<div class="c"><b>Une partie du jeu des familles avec Kobi et moi ?</b><div class="r">' + [0, 4, 8, 12].map(c => '<div class="fc" style="--fc:' + FAM[fam(c)].c + '"><img src="' + img(c) + '" alt=""></div>').join('') + '</div><button data-i="1">Jouer</button><button class="no" data-i="0">Plus tard</button></div>';
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.i === '1') open(); });
     document.body.appendChild(d);
