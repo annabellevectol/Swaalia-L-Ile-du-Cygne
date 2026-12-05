@@ -8515,10 +8515,10 @@ function kykahTalk(e) {
   const go = () => handIn(q, () => giveAnim(q.need, () => {
     inv.shell -= 6; mini.neck = 1; outfit.neck = true; outfitDirty = true; bakeOutfit(); save(); renderHud(); sfx.chest(); burst(e.x, e.y - 30, 24, ['#ffe9a0', '#fff', '#ffd1e6'], true);
     openDialog(e.who, ['Et voilà ! Six beaux coquillages, quelques perles, et hop : un collier rien que pour toi ! 📿', 'Je te l\'ai déjà passé autour du cou. Dans ta valise, tu pourras le retirer, le remettre, et même le colorier !'], free, e.portrait);
-  }), free);
+  }), () => kykahShop(e, free, true));   // « Plus tard » : on garde ses coquillages et on va à l'épicerie
   const ask = 'Si tu me rapportes 6 coquillages 🐚 trouvés sur les plages, je t\'en fais un joli collier !';
   if ((inv.shell || 0) < 6) { openDialog(e.who, (first ? e.lines.concat([ask]) : [ask]).concat(['En attendant, mon épicerie est ouverte : farine de maïs, sucre de canne, œufs et épices ! 🌽']), () => kykahShop(e, free, true), e.portrait); return; }   // l'épicerie est ouverte dès le début (le gâteau de Miraaï)
-  openDialog(e.who, first ? e.lines.concat([ask]) : [ask], go, e.portrait);
+  openDialog(e.who, (first ? e.lines.concat([ask]) : [ask]).concat(['Tu préfères garder tes coquillages pour l\'épicerie (farine, sucre, œufs, épices) ? Touche « Plus tard » et je t\'ouvre ma vitrine ! 🌽']), go, e.portrait);
 }
 
 
