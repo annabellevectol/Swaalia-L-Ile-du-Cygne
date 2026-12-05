@@ -3830,7 +3830,7 @@ function vetRandomSick() {   // de temps en temps, un animal guéri retombe mala
   const ok = VET.filter(v => vetS[v.k] === 3); if (!ok.length) return; const v = ok[Math.floor(Math.random() * ok.length)];
   const ds = VET.filter(d => d.k !== v.lastMal); const d = ds[Math.floor(Math.random() * ds.length)];
   vetRnd[v.k] = d.k; v.lastMal = d.k; vetS[v.k] = 1; vetAdv[v.k] = 1; vetApplyRnd(); save();
-  if (SC === SC_KOBHAK) say(v.n + ' ne se sent pas bien… Va voir sa fiche dans ta mallette ! 🩺', 5);
+  if (SC === SC_KOBHAK) say(v.n + ' ne se sent pas bien… Va voir sa fiche dans ta mallette !', 5);
 }
 function vetNext(msg) { if (kobQ !== 6 || VET.some(v => vetS[v.k] === 1)) return; const c = VET.filter(v => !vetS[v.k]); if (!c.length) return; vetS[c[Math.floor(Math.random() * c.length)].k] = 1; if (msg) setTimeout(() => say('Un animal a besoin de toi quelque part sur l\'île ! Cherche le point d\'exclamation rouge.', 6), msg); }
 let vetShowAll = 0;   // test (menu parents) : 1 = tous les animaux malades, 2 = tous guéris
@@ -4025,7 +4025,7 @@ function vetFeedAct() { const v = vetFeedNear(); if (!v) return false;
   clearInput(); let o = document.getElementById('offer'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'offer';
   o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:pan-y';
-  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">' + v.n + ' : à manger ou un câlin ?</div><button id="offYes" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">' + spr(SOI, SOW, SOH, KT_M.gamelle, 40) + ' Gamelle</button> <button id="offHug" style="all:unset;cursor:pointer;background:#ffd6e8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">🤗 Câlin</button><br><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
+  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">' + v.n + ' : à manger ou un câlin ?</div><button id="offYes" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">' + spr(SOI, SOW, SOH, KT_M.gamelle, 40) + ' Gamelle</button> <button id="offHug" style="all:unset;cursor:pointer;background:#ffd6e8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">Câlin</button><br><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
   document.body.appendChild(o); player.state = 'talk';
   const stop = e => { e.preventDefault(); e.stopPropagation(); audio(); };
   o.addEventListener('pointerdown', e => e.stopPropagation());
