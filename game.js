@@ -3616,7 +3616,7 @@ for (const k in KOB_GV) { KOB_GF[k] = {}; for (const v of KOB_GV[k]) KOB_GF[k][v
 const KOB_GFACE = { okai: 'r', koki: 'r', kev: 'r', tobi: 'l', tomba: 'r', nuna: 'r', bimba: 'r', maia: 'r' };   // sens du profil dans les GIF
 const KOB_ANI = {}, KOB_ANIS = {}, KOB_KOAG = {}, gif30 = (k, v) => Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/kobg/' + k + '_' + v + i + '.png?v=2' }));
 ['wallaby', 'kookaburra', 'quokka', 'echidne', 'phalanger', 'ornitho'].forEach(k => { KOB_ANI[k] = gif30(k, 'a'); });   // de face
-['bandicoot', 'souris'].forEach(k => { KOB_ANIS[k] = gif30(k, 's'); });   // de profil (même sens que la planche)
+['bandicoot', 'souris', 'ornitho', 'echidne', 'quokka', 'wallaby'].forEach(k => { KOB_ANIS[k] = gif30(k, 's'); });   // de profil (même sens que la planche)
 ['zuki', 'lumi', 'mini'].forEach(k => { KOB_KOAG[k] = gif30(k, 'k'); KOB_KOAG[k + '_s'] = gif30(k, 'n'); });   // guérie / enrhumée
 const KOB_SICK = {}; ['bandicoot', 'souris', 'phalanger', 'ornitho', 'wallaby', 'kookaburra', 'quokka', 'echidne', 'roussette'].forEach(k => { KOB_SICK[k] = gif30(k, 'm'); });   // animaux malades (avant le soin)   // la famille koala guérie
 const KOB_FACE = { okai: 'l', bimba: 'l', tobi: 'r', maia: 'l', tomba: 'l', koki: 'l', nuna: 'r', kev: 'r' };   // sens du profil sur la planche
