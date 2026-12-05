@@ -4836,6 +4836,7 @@ function kobTalk() {
       else lines = ['Tu as pu cuisiner ' + r.name + ' ? Je garde ton trésor bien au chaud !'];
     }
   }
+  if (n.k === 'kev' && !after && !first) after = () => window.famPropose && famPropose();   // Mako propose une partie du jeu des familles
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP, 'La boutique de l\'île');   // Koki vend le lait de coco
   openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
 }
@@ -6451,7 +6452,7 @@ function updateInterior(dt) {
     const tgU = (SC === SC_UKAI || SC === SC_MUS || SC === SC_MK2) ? (c ? 1 - Math.min(1, Math.max(0, c.u)) : (IN.floor === 1 ? 0 : 1)) : 0;
     if (IN.dkU == null || c) IN.dkU = tgU; else IN.dkU += (tgU - IN.dkU) * Math.min(1, dt * 6); }   // le bas de la maison est dans le noir quand on est à l'étage
   { const tg = (SC === SC_HOME || SC === SC_UKAI) && sdbNear() ? 1 : 0; IN.sdb = (IN.sdb || 0) + (tg - (IN.sdb || 0)) * Math.min(1, dt * 5); }   // la salle de bain s'ouvre / se referme
-  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
+  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || (window.famOpen && famOpen()) || (window.solOpen && solOpen()) || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
   { const ko = SC === SC_KOBHAK; if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
   if (tool !== 'none' && SC !== SC_KOBHAK) setTool('none');   // sur Kobhak, Myah garde son panier, son filet ou sa canne
   jumpQueued = false; swanQueued = false;
