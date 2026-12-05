@@ -113,6 +113,15 @@ const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) 
   { n: 'mapx_lever', a: .94, b: .95, c: [255, 150, 170, .14] },
   { n: 'map', a: 1, b: 1, c: [0, 0, 0, 0] },
 ];
+function realDayT() {   // la vraie heure en France donne le moment de la journée au lancement (lever, jour, coucher, nuit) ; ensuite le cycle accéléré reprend
+  let h; try { const p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()); h = +p.find(x => x.type === 'hour').value + +p.find(x => x.type === 'minute').value / 60; } catch (e) { const d = new Date(); h = d.getHours() + d.getMinutes() / 60; }
+  const n = new Date(), doy = (Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(n.getFullYear(), 0, 0)) / 864e5, c = Math.cos(2 * Math.PI * (doy - 172) / 365);
+  const sr = 7.25 - 1.45 * c, ss = 19.4 + 2.5 * c;   // lever et coucher du soleil à Paris selon la saison
+  const K = [[sr - 1, .86], [sr, .94], [sr + 1.5, 1], [ss - 3, 1.24], [ss - 1.5, 1.36], [ss, 1.52], [ss + 1.5, 1.64], [sr - 1 + 24, 1.86]];
+  let x = h; if (x < K[0][0]) x += 24;
+  for (let i = 0; i < K.length - 1; i++) if (x >= K[i][0] && x <= K[i + 1][0]) { const u = (x - K[i][0]) / (K[i + 1][0] - K[i][0]); return (K[i][1] + (K[i + 1][1] - K[i][1]) * u) % 1; }
+  return .1;
+}
 function dayState() {
   const t = dayAuto ? dayT : .1;
   for (let i = 0; i < DAY_KEYS.length; i++) {
@@ -8044,6 +8053,7 @@ function startGame(fresh) {
   swanAlt = 0; swanSparkle = phase === 'returned' ? .3 : (phase === 'appeared' ? .55 : 0); swanFeathers = 0;
   cine = null; player.mount = null; player.alt = 0; player.altT = 0; player.dismounting = false;
   $('#title').style.display = 'none'; $('#win').style.display = 'none'; $('#veil').classList.remove('on');
+  if (dayAuto) dayT = realDayT();   // on démarre au moment de la vraie journée
   started = true; mgIdle(); setTool('none'); renderHud();
   const rp = !fresh && introSeen && lastPos ? lastPos : null;
   const sp = rp ? (rp.inside ? [rp.x, rp.y] : nearestWalk(rp.x, rp.y)) : nearestWalk(D.start[0], D.start[1]);
