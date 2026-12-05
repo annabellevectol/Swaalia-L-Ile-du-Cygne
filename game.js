@@ -477,6 +477,14 @@ const COLL = [
   { id: 'sh4', cat: 'coquillages', img: 'shell4', name: 'Oursin violet', desc: 'Il est tout piquant : on le regarde sans le toucher.' },
   { id: 'sh5', cat: 'coquillages', img: 'shell5', rare: true, name: 'Perle rare', desc: 'Une perle toute ronde, cachée dans le sable.' },
   { id: 'sh7', cat: 'coquillages', img: 'shell7', rare: true, name: 'Oursin doré', desc: 'Un oursin couleur de soleil, très très rare.' },
+  { id: 'kbt_okai', cat: 'cadeaux', img: 'kbt_okai', rare: true, name: 'Boussole d\'Okaï', desc: 'Sa vieille boussole de cuivre, qui l\'a guidé partout sur l\'île.' },
+  { id: 'kbt_koki', cat: 'cadeaux', img: 'kbt_koki', rare: true, name: 'Feuille d\'eucalyptus dorée', desc: 'Koki l\'a trouvée au pied du grand eucalyptus, brillante comme de l\'or.' },
+  { id: 'kbt_maia', cat: 'cadeaux', img: 'kbt_maia', rare: true, name: 'Petit stéthoscope en bois', desc: 'Le tout premier stéthoscope du docteur Tarah, quand elle était petite.' },
+  { id: 'kbt_bimba', cat: 'cadeaux', img: 'kbt_bimba', rare: true, name: 'Doudou koala', desc: 'Le doudou de Bimba, tout doux, recousu avec amour.' },
+  { id: 'kbt_tobi', cat: 'cadeaux', img: 'kbt_tobi', rare: true, name: 'Bocal à papillon', desc: 'Le bocal de Kobi, avec des trous pour laisser respirer les papillons.' },
+  { id: 'kbt_tomba', cat: 'cadeaux', img: 'kbt_tomba', rare: true, name: 'Graine géante', desc: 'Une graine énorme du potager de Tomba. Que va-t-il en pousser ?' },
+  { id: 'kbt_nuna', cat: 'cadeaux', img: 'kbt_nuna', rare: true, name: 'Mini-lanterne', desc: 'Une petite lanterne étoilée, comme celle de Nuna.' },
+  { id: 'kbt_kev', cat: 'cadeaux', img: 'kbt_kev', rare: true, name: 'Cahier de dessins', desc: 'Le cahier de Mako, plein de plantes dessinées au crayon.' },
   { id: 'g0', cat: 'cadeaux', img: 'gift0', rare: true, name: 'Corbeille de fruits exotiques', desc: 'Pitaya, mangoustan et carambole : un cadeau d\'un habitant de l\'île.' },
   { id: 'g1', cat: 'cadeaux', img: 'gift1', rare: true, name: 'Nautile enveloppé', desc: 'Un coquillage nacré, noué dans une feuille avec de la raphia.' },
   { id: 'g2', cat: 'cadeaux', img: 'gift2', rare: true, name: 'Cœur doré', desc: 'Un cœur d\'or dans son écrin de noix de coco : le signe d\'une vraie amitié.' },
@@ -3621,6 +3629,7 @@ const KOB_ANIU = { echidne: gif30('echidne', 'u'), wallaby: gif30('wallaby', 'u'
 ['zuki', 'lumi', 'mini'].forEach(k => { KOB_KOAG[k] = gif30(k, 'k'); KOB_KOAG[k + '_s'] = gif30(k, 'n'); });   // guérie / enrhumée
 const KOB_SICK = {}; ['bandicoot', 'souris', 'phalanger', 'ornitho', 'wallaby', 'kookaburra', 'quokka', 'echidne', 'roussette'].forEach(k => { KOB_SICK[k] = gif30(k, 'm'); });   // animaux malades (avant le soin)   // la famille koala guérie
 const KOB_FACE = { okai: 'l', bimba: 'l', tobi: 'r', maia: 'l', tomba: 'l', koki: 'l', nuna: 'r', kev: 'r' };   // sens du profil sur la planche
+const KOB_REQ = { okai: 'soupe', koki: 'gmangue', maia: 'gmiel', bimba: 'gbanane', tobi: 'barra', tomba: 'papi', nuna: 'tipaiki', kev: 'gbanane' };   // plat demandé par chaque habitant
 const KOB_TALK = {
   maia: { who: 'Docteur Tarah', first: ['Bonjour ! Tu es Myah, la petite fille de l\'île du Cygne ? Zyno nous avait prévenus !', 'Je suis le docteur Tarah. Les koalas de l\'île ont attrapé un gros rhume : ils éternuent, ils ont sommeil et n\'ont plus très faim.', 'Pas d\'inquiétude, on sait les soigner. Mais il nous manque des plantes pour préparer les remèdes.', 'Tu veux bien nous aider à les chercher ? Va voir Okaï, il connaît toutes les plantes de l\'île !'], again: ['Merci d\'être là, Myah. Avec ton aide, les koalas vont vite guérir !', 'Va voir Okaï, il t\'attend près du jardin.'] },
   okai: { who: 'Okaï', first: ['Ho ho ! Une visiteuse ! Je suis Okaï, le gardien de l\'île.', 'Pour guérir les koalas, il faut de l\'eucalyptus argenté, de la fleur de miel, de la mousse douce, des baies roses, une racine tendre et un coquillage rose sur la plage.', 'Tu en trouveras un peu partout sur l\'île. Ouvre l\'œil !'], again: ['L\'eucalyptus argenté, la fleur de miel, la mousse douce, les baies roses et la racine tendre.', 'Voilà ce qu\'il nous faut pour la tisane des koalas.'] },
@@ -4785,6 +4794,14 @@ function kobTalk() {
     lines = ['Tu veux récolter le miel de la ruche ? Il te faut une tenue d\'apicultrice, sinon gare aux piqûres !', 'J\'en ai cousu une à ta taille. Elle est à toi pour 2 coquillages.'];
     after = () => { if ((inv.shell | 0) >= 2) { inv.shell -= 2; mini.apiOwn = 1; mini.api = 1; save(); renderHud(); sfx.chest && sfx.chest(); say('Tenue d\'apicultrice achetée ! Tu la retrouves au vestiaire 🐝', 4.5); } else say('Il te faut 2 coquillages pour la tenue.', 4); }; }
   if (!n.ko && n.k !== 'maia' && !after) { const df = kobDefiTalk(n); if (df) { lines = df.lines; after = df.after || null; } }
+  if (!n.ko && !after && kobQ >= 5 && KOB_REQ[n.k]) {   // les habitants demandent un plat, en échange d'un trésor pour la table de Myah
+    const dsh = KOB_REQ[n.k], r = recOf(dsh), tid = 'kbt_' + n.k, tc = COLL.find(o => o.id === tid);
+    if (r && tc && !coll[tid]) {
+      if ((inv[dsh] | 0) > 0) { lines = ['Oh ! Tu m\'apportes ' + r.name + ' ? Merci, Myah, ça sent si bon !', 'Tiens, en échange : ' + tc.name + '. Tu pourras le poser sur la table, chez toi.']; after = () => { inv[dsh]--; coll[tid] = true; save(); renderHud(); sfx.chest && sfx.chest(); showTrophy(Object.assign(new Image(), { src: 'assets/spr/' + tc.img + '.png?v=2' }), tc.name, 'Pose-le sur la table de ta maison, sur l\'île du Cygne.', 6); }; }
+      else if (!(kobD.req || {})[n.k]) { lines = lines.concat(['Dis, Myah… J\'ai très envie de ' + r.name + '. Si tu m\'en cuisines, je te donnerai un trésor !']); kobD.req = Object.assign(kobD.req || {}, { [n.k]: 1 }); save(); }
+      else lines = ['Tu as pu cuisiner ' + r.name + ' ? Je garde ton trésor bien au chaud !'];
+    }
+  }
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP, 'La boutique de l\'île');   // Koki vend le lait de coco
   openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
 }
