@@ -553,7 +553,7 @@ function save(force) {   // force : sauvegarde demandée à la main ; sinon seul
   if (!force && !autoSv) return;
   try {
     const pos = savePos() || lastPos; lastPos = pos; saveTs = Date.now();
-    const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD }, name: playerName, ts: saveTs, post });
+    const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
     try { const prev = localStorage.getItem(slotKey(slot)), bt = +localStorage.getItem(slotKey(slot) + '-baktime') || 0; if (prev && Date.now() - bt > 180000 && JSON.parse(prev)) { localStorage.setItem(slotKey(slot) + '-bak', prev); localStorage.setItem(slotKey(slot) + '-baktime', String(Date.now())); idbPut(slotKey(slot) + '-bak', prev); } } catch (e) {}   // version précédente gardée (au moins 3 min d'écart)
     localStorage.setItem(slotKey(slot), js); idbPut(slotKey(slot), js);   // copie de secours dans IndexedDB
     localStorage.setItem(SAVE_KEY + '-active', String(slot));
@@ -566,7 +566,7 @@ function resetState() {
   QUESTS.forEach(q => { qState[q.id] = 'new'; opened[q.id] = false; delete bonusStar[q.id]; q.chestOpen = 0; q.opening = false; });
   try { chal = null; renderChal(); } catch (e) { }
   TRE.e = {}; TRE.ld = false;
-  kobPick = {}; kobNew = {}; kobQ = 0; vetS = {}; vetAdv = {}; kobKoa = {}; kobRx = {}; kobD = { acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }; kobSick = true; try { kobHud(); } catch (e) {}
+  kobPick = {}; kobNew = {}; kobQ = 0; vetS = {}; vetAdv = {}; vetRnd = {}; try { vetApplyRnd(); } catch (e) {} kobKoa = {}; kobRx = {}; kobD = { acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }; kobSick = true; try { kobHud(); } catch (e) {}
   phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [] });
 }
 function load(n) {
@@ -576,7 +576,7 @@ function load(n) {
   if (s.post) post = Object.assign({ day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }, s.post); else post = { day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }; lastPos = s.pos || null; saveTs = s.ts || 0; playerName = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; setOutfit(s.outfit); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0 }, s.mini || {});
   post.egg = 9;   // les bébés cygnes vivent maintenant dans le Tama (plus d'œuf ni de nid sur la plage)
   if (Array.isArray(s.garden)) gd = gdEmpty().map((e, i) => { const o = s.garden[i] || {}; return { c: Number.isInteger(o.c) && o.c >= 0 && o.c < 6 ? o.c : -1, w: +o.w ? 1 : 0, e: isFinite(o.e) ? Math.max(0, +o.e) : (o.w > 1 ? Math.min(240, (Date.now() - o.w) / 1000) : 0), v: (o.v | 0) & 3 }; });
-  if (s.kob) { kobPick = s.kob.p || {}; kobNew = s.kob.n || {}; kobQ = s.kob.q | 0; vetS = s.kob.v || {}; vetAdv = s.kob.a || {}; kobRx = s.kob.x || {}; kobD = Object.assign({ acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }, s.kob.d || {}); kobKoa = s.kob.k || {}; kobSick = !(kobQ >= 5); if (KOB_PLT.every(p => kobPick[p.k]) && kobQ === 1) kobQ = 2; if (kobQ === 6) try { vetNext(); } catch (e) {} }
+  if (s.kob) { kobPick = s.kob.p || {}; kobNew = s.kob.n || {}; kobQ = s.kob.q | 0; vetS = s.kob.v || {}; vetAdv = s.kob.a || {}; vetRnd = s.kob.r || {}; try { vetApplyRnd(); } catch (e) {} kobRx = s.kob.x || {}; kobD = Object.assign({ acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }, s.kob.d || {}); kobKoa = s.kob.k || {}; kobSick = !(kobQ >= 5); if (KOB_PLT.every(p => kobPick[p.k]) && kobQ === 1) kobQ = 2; if (kobQ === 6) try { vetNext(); } catch (e) {} }
   try { paintLoadHung(); } catch (e) {}
   return true;
 }
@@ -837,6 +837,7 @@ function miniUpdate(dt) {
     MI.bfl = MI.bfl.filter(b => dist(b.x, b.y, p.x, p.y) < 320 && dw > .25); }
   if (STR.pre > 0) { STR.pre -= dt; if (STR.pre <= 0) { STR.pre = 0; openScope(0, true); } }
   // étoile filante : l'observation se lance volontairement avec le bouton Longue-vue
+  try { vetRandomSick(); } catch (e) {}
   MI.nextStar -= dt;
   $('#scopeBtn').style.display = started && SC === SC_HOME && !IN.on && (ns > .45 || (dayAuto && dayT >= .55 && dayT < .94)) ? '' : 'none';   // dès qu'il fait nuit à l'écran (même heure réglée à la main)
   if (ns > .6 && dayT < .9 && !MI.star && MI.nextStar <= 0 && player.state === 'free') { const vw = cv.width / dpr / cam.z; MI.star = { x: cam.x + vw * (.25 + Math.random() * .5), y: cam.y + 10, u: 0 }; MI.wishT = 3.2; MI.nextStar = 40 + Math.random() * 50; say('⭐ Une étoile filante ! Prends ta longue-vue pour la voir !', 3.2); }
@@ -3819,13 +3820,25 @@ const vetPos = v => { const t = vetT(); return v.sp.find(s => s.w.some(([a, b]) 
 const vetNear = () => { if (SC !== SC_KOBHAK || IN.floor !== 0) return null; return VET.find(v => { const p = vetShowAll === 1 ? v.sp[0] : vetS[v.k] && vetPos(v); return p && (vetShowAll === 1 || vetS[v.k] === 1) && dist(IN.x, IN.y, p.x, p.y) < 50; }) || null; };
 const redBang = (x, y) => { ctx.save(); ctx.fillStyle = '#e22d3b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y, 9, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = '900 14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', x, y + 1); ctx.restore(); };
 const vetDone = () => VET.every(v => vetS[v.k] === 3);
+const vetAll = () => kobQ >= 7 || vetDone();   // après la 1re tournée de soins : les animaux guéris restent visibles même si l'un retombe malade
+let vetRnd = {}, vetSickT = 0;   // maladies aléatoires après la 1re tournée : vetRnd[animal] = animal dont on reprend le mal et le soin
+function vetApplyRnd() { VET.forEach(v => { if (!v._o) v._o = { mal: v.mal, tool: v.tool, conseil: v.conseil }; }); VET.forEach(v => { const d = vetRnd[v.k] && VET.find(x => x.k === vetRnd[v.k]); const fe = v.k === 'roussette' || v.k === 'souris', g = t => t.replace(/^(Il|Elle)\b/, fe ? 'Elle' : 'Il').replace(/\b(gelé|écorché|tombé|piqué)e?\b/g, (m, w) => fe ? w + 'e' : w);   // il / elle selon l'animal
+    Object.assign(v, d ? { mal: g(d._o.mal), tool: d._o.tool, conseil: d._o.conseil } : v._o); }); }
+function vetRandomSick() {   // de temps en temps, un animal guéri retombe malade (jamais plus de 2 à la fois, pas le même mal deux fois de suite)
+  if (kobQ < 7 || vetShowAll || time < vetSickT) return; vetSickT = time + 180 + Math.random() * 240;
+  if (VET.filter(v => vetS[v.k] === 1).length >= 2) return;
+  const ok = VET.filter(v => vetS[v.k] === 3); if (!ok.length) return; const v = ok[Math.floor(Math.random() * ok.length)];
+  const ds = VET.filter(d => d.k !== v.lastMal); const d = ds[Math.floor(Math.random() * ds.length)];
+  vetRnd[v.k] = d.k; v.lastMal = d.k; vetS[v.k] = 1; vetAdv[v.k] = 1; vetApplyRnd(); save();
+  if (SC === SC_KOBHAK) say(v.n + ' ne se sent pas bien… Va voir sa fiche dans ta mallette ! 🩺', 5);
+}
 function vetNext(msg) { if (kobQ !== 6 || VET.some(v => vetS[v.k] === 1)) return; const c = VET.filter(v => !vetS[v.k]); if (!c.length) return; vetS[c[Math.floor(Math.random() * c.length)].k] = 1; if (msg) setTimeout(() => say('Un animal a besoin de toi quelque part sur l\'île ! Cherche le point d\'exclamation rouge.', 6), msg); }
 let vetShowAll = 0;   // test (menu parents) : 1 = tous les animaux malades, 2 = tous guéris
 const KA_HH = { wallaby: 29, kookaburra: 21, quokka: 25, echidne: 19, roussette: 21, phalanger: 17, ornitho: 22, casoar: 22, diable: 17, bandicoot: 19, souris: 14 };   // hauteur sur la carte, proportionnelle à Myah (≈ 40) selon la vraie taille de l'animal
 function vetDraw() {
   if (SC !== SC_KOBHAK || !KANI.complete || !KANI.naturalWidth) return;
   VET.forEach(v => {
-    const p = vetShowAll ? v.sp[0] : (vetS[v.k] === 1 || (vetS[v.k] === 3 && vetDone())) && vetPos(v); if (!p) return; const cr = CARE && CARE.v.k === v.k, sk = vetShowAll === 2 || (!vetShowAll && vetS[v.k] === 3), m0 = KA_M[v.k + (cr && CARE.step === 'heal' ? '_h' : sk ? '_i' : '_s')], h = KA_HH[v.k] || 20;
+    const p = vetShowAll ? v.sp[0] : (vetS[v.k] === 1 || (vetS[v.k] === 3 && vetAll())) && vetPos(v); if (!p) return; const cr = CARE && CARE.v.k === v.k, sk = vetShowAll === 2 || (!vetShowAll && vetS[v.k] === 3), m0 = KA_M[v.k + (cr && CARE.step === 'heal' ? '_h' : sk ? '_i' : '_s')], h = KA_HH[v.k] || 20;
     const wd = sk && !cr && !vetShowAll && KWALK[v.k + '_f'] && KWI.complete && KWI.naturalWidth ? kobWander(v, p) : null, m = wd ? wd.m : m0, w = h * m[2] / m[3], IMG = wd ? KWI : KANI, fl = wd && wd.fl;   // l'animal guéri se promène
     const shx = cr && time < CARE.shake ? Math.sin(time * 40) * 1.6 : 0, hop = cr && CARE.step === 'heal' ? Math.abs(Math.sin(time * 7)) * 3 : cr && CARE.step === 'gest' && CARE.g.kind === 'time' && careMouth() ? 1.5 : 0;
     ctx.save(); ctx.globalAlpha = KD_A; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, w * .4, 3.5, 0, 0, TAU); ctx.fill(); const dx = wd ? wd.dx : 0; if (fl) { ctx.translate(p.x + dx, 0); ctx.scale(-1, 1); ctx.translate(-(p.x + dx), 0); } { const fa = wd ? (wd.m === KWALK[v.k + '_f'] ? KOB_ANI[v.k] : wd.m === KWALK[v.k + '_s'] ? KOB_ANIS[v.k] : null) : (!sk && !(cr && CARE.step === 'heal') && KOB_SICK[v.k]), ai = fa && fa[Math.floor(time * 10 + v.k.length * 3) % 30];   // de face : animé (GIF)
@@ -4005,18 +4018,19 @@ function careDraw() {   // tout ce qui s'affiche sur la carte pendant le soin (a
 
 // --- nourrir les animaux guéris (comme Jukii et Sukah sur l'île du Cygne) : une gamelle, pas de stock à gérer
 const kobFeedT = {};   // animal -> fin du petit effet de joie
-const vetFeedNear = () => { if (SC !== SC_KOBHAK || IN.floor !== 0) return null; return VET.find(v => { const p = vetShowAll === 2 ? v.sp[0] : (vetS[v.k] === 3 && vetDone()) && vetPos(v); return p && dist(IN.x, IN.y, p.x, p.y) < 46; }) || null; };
+const vetFeedNear = () => { if (SC !== SC_KOBHAK || IN.floor !== 0) return null; return VET.find(v => { const p = vetShowAll === 2 ? v.sp[0] : (vetS[v.k] === 3 && vetAll()) && vetPos(v); return p && dist(IN.x, IN.y, p.x, p.y) < 46; }) || null; };
 const FEED_TXT = { wallaby: 'Le bébé wallaby grignote des herbes tendres, tout content !', kookaburra: 'Le kookaburra se régale, et il rit de bon cœur !', quokka: 'Le quokka sourit en mâchouillant, comme toujours !', echidne: 'L\'échidné farfouille dans la gamelle avec son long nez.', roussette: 'La roussette croque un fruit sucré, miam !', phalanger: 'Le phalanger volant lèche la gamelle jusqu\'au bout.', ornitho: 'Le bébé ornithorynque trouve des vers dans la gamelle, quel festin !', casoar: 'Le bébé casoar picore, picore, picore…', diable: 'Le diable de Tasmanie grogne de plaisir. Il est gentil !', bandicoot: 'Le grand bandicoot fouille, fouille, et trouve un bon morceau.', souris: 'La souris marsupiale grignote une graine, toute petite et toute contente.' };
 function vetFeedAct() { const v = vetFeedNear(); if (!v) return false;
   if (kobFeedT[v.k] > time) return true;
   clearInput(); let o = document.getElementById('offer'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'offer';
   o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:pan-y';
-  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">Donner à manger : ' + v.n + ' ?</div><button id="offYes" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">' + spr(SOI, SOW, SOH, KT_M.gamelle, 40) + ' Gamelle</button><br><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
+  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">' + v.n + ' : à manger ou un câlin ?</div><button id="offYes" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">' + spr(SOI, SOW, SOH, KT_M.gamelle, 40) + ' Gamelle</button> <button id="offHug" style="all:unset;cursor:pointer;background:#ffd6e8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c;display:inline-flex;align-items:center;gap:8px">🤗 Câlin</button><br><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
   document.body.appendChild(o); player.state = 'talk';
   const stop = e => { e.preventDefault(); e.stopPropagation(); audio(); };
   o.addEventListener('pointerdown', e => e.stopPropagation());
   o.querySelector('#offNo').addEventListener('pointerdown', e => { stop(e); o.remove(); player.state = 'free'; clearInput(); actBlock = time + .6; });
+  o.querySelector('#offHug').addEventListener('pointerdown', e => { stop(e); o.remove(); player.state = 'free'; clearInput(); actBlock = time + .6; sfx.star(); kobJoy(v.k); burst(player.x, player.y - 40, 14, ['#ff9ec7', '#fff', '#ffd1e6'], true); });
   o.querySelector('#offYes').addEventListener('pointerdown', e => { stop(e); o.remove(); player.state = 'free'; clearInput(); actBlock = time + .6; sfx.star(); kobFeedT[v.k] = time + 2.6; say(FEED_TXT[v.k] || (v.n + ' mange de bon appétit !'), 4); });
   return true; }
 // --- mini-défis de l'île Kobhak : pêche (Okaï), fruits locaux (Koki), course (Tobi)
@@ -4574,7 +4588,7 @@ function kobKitOpen() {   // la mallette : on y voit ce que Myah emporte pour so
 function vetCured(v) {
   if (vetShowAll === 1) { say(v.n + ' est guéri' + (v.k === 'roussette' || v.k === 'souris' ? 'e' : '') + ' ! (test : rien n\'est enregistré)', 4); return; }
   if (v.koala) { kobKoa[v.k] = true; if (['zuki', 'lumi', 'mini'].every(k => kobKoa[k])) { kobSick = false; kobQ = 5; say('Les koalas sont guéris ! Va voir le docteur Tarah !', 6); } else say(v.n + ' va mieux !', 3); }
-  else { vetS[v.k] = 3; const f = v.k === 'roussette' || v.k === 'souris', fin = vetDone() && kobQ === 6; if (fin) { kobQ = 7; stkGive('kb_blouse'); }
+  else { vetS[v.k] = 3; if (vetRnd[v.k]) { delete vetRnd[v.k]; vetApplyRnd(); } const f = v.k === 'roussette' || v.k === 'souris', fin = vetDone() && kobQ === 6; if (fin) { kobQ = 7; stkGive('kb_blouse'); }
     openDialog('Docteur Tarah', ['Bravo, Myah ! ' + v.n + ' est guéri' + (f ? 'e' : '') + ', grâce à toi !', (f ? 'Elle va pouvoir rentrer chez elle' : 'Il va pouvoir rentrer chez lui') + ', et ses amis vont être contents.'], () => { say(v.n + (f ? ' est rentrée chez elle.' : ' est rentré chez lui.'), 4); if (!fin) { vetNext(4300); save(); } if (fin) setTimeout(() => say('Tous les animaux sont guéris ! Va voir le docteur Tarah !', 6), 4200); }, kobPortrait('maia')); }
   kobHud(); save();
 }
