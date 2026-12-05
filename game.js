@@ -4797,7 +4797,7 @@ function kobTalk() {
   if (!n.ko && !after && kobQ >= 5 && KOB_REQ[n.k]) {   // les habitants demandent un plat, en échange d'un trésor pour la table de Myah
     const dsh = KOB_REQ[n.k], r = recOf(dsh), tid = 'kbt_' + n.k, tc = COLL.find(o => o.id === tid);
     if (r && tc && !coll[tid]) {
-      if ((inv[dsh] | 0) > 0) { lines = ['Oh ! Tu m\'apportes ' + r.name + ' ? Merci, Myah, ça sent si bon !', 'Tiens, en échange : ' + tc.name + '. Tu pourras le poser sur la table, chez toi.']; after = () => { inv[dsh]--; coll[tid] = true; save(); renderHud(); sfx.chest && sfx.chest(); showTrophy(Object.assign(new Image(), { src: 'assets/spr/' + tc.img + '.png?v=2' }), tc.name, 'Pose-le sur la table de ta maison, sur l\'île du Cygne.', 6); }; }
+      if ((inv[dsh] | 0) > 0) { lines = ['Oh ! Tu m\'apportes ' + r.name + ' ? Merci, Myah, ça sent si bon !', 'Tiens, en échange : ' + tc.name + '. Tu pourras le poser sur la table, chez toi.']; after = () => { inv[dsh]--; coll[tid] = true; save(); renderHud(); sfx.chest && sfx.chest(); showTrophy(Object.assign(new Image(), { src: 'assets/spr/' + tc.img + '.png?v=3' }), tc.name, 'Pose-le sur la table de ta maison, sur l\'île du Cygne.', 6); }; }
       else if (!(kobD.req || {})[n.k]) { lines = lines.concat(['Dis, Myah… J\'ai très envie de ' + r.name + '. Si tu m\'en cuisines, je te donnerai un trésor !']); kobD.req = Object.assign(kobD.req || {}, { [n.k]: 1 }); save(); }
       else lines = ['Tu as pu cuisiner ' + r.name + ' ? Je garde ton trésor bien au chaud !'];
     }
