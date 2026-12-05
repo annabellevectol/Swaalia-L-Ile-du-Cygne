@@ -401,7 +401,7 @@ const nOpened = () => QUESTS.filter(q => opened[q.id]).length;
 const unlocked = q => !q.final || level === 'balade' || QUESTS.filter(o => !o.final).every(o => qState[o.id] === 'done');
 const hasAll = q => Object.entries(q.need).every(([k, n]) => inv[k] >= n);
 const recOf = k => { try { return RECIPES[k] || null; } catch (e) { return null; } };
-const needStr = q => Object.entries(q.need).filter(([, n]) => n !== 0).map(([k, n]) => [k, typeof n === 'number' ? n : 1]).map(([k, n]) => `${recOf(k) ? '<img src="assets/cook/' + recOf(k).ok + '.jpg" alt="" style="height:1.4em;vertical-align:-5px;border-radius:6px">' : ICON[k]}${Math.min(inv[k] | 0, n)}/${n}`).join(' ');   // le plat demandé est montré en image
+const needStr = (q, txt) => Object.entries(q.need).filter(([, n]) => n !== 0).map(([k, n]) => [k, typeof n === 'number' ? n : 1]).map(([k, n]) => `${recOf(k) ? (txt ? (recOf(k).emoji || '🍰') : '<img src="assets/cook/' + recOf(k).ok + '.jpg" alt="" style="height:1.4em;vertical-align:-5px;border-radius:6px">') : ICON[k]}${Math.min(inv[k] | 0, n)}/${n}`).join(' ');   // le plat demandé est montré en image
 const FREE_QUEST_TEXT = {
   rose: {
     title: 'Noix de coco et gâteau pour Maman',
@@ -2059,8 +2059,8 @@ function applyLevel() {   // recalcule les missions (quantités + textes) et les
   const D = DIFF[level]; TREE_WAIT = D.treeWait;
   QUESTS.forEach(q => {
     if (!q._base) { q._base = Object.assign({}, q.need); q._txt = { title: q.title, start: q.start.slice(), remind: q.remind.slice(), done: q.done.slice() }; }
-    const ks = Object.keys(q._base), fix = ks.length === 1 ? (str => str.replace(new RegExp('(?<!\\d)' + q._base[ks[0]] + '(?!\\d)', 'g'), D.need[ks[0]])) : (str => ks.reduce((t, k) => t.replace(new RegExp('(?<!\\d)' + q._base[k] + '(\\s*(?:' + WORDS[k] + '))', 'g'), (m, w) => D.need[k] + w), str));
-    const need = {}; Object.keys(q._base).forEach(k => need[k] = D.need[k]);
+    const ks = Object.keys(q._base), fix = ks.length === 1 ? (str => str.replace(new RegExp('(?<!\\d)' + q._base[ks[0]] + '(?!\\d)', 'g'), D.need[ks[0]])) : (str => ks.filter(k => WORDS[k] && D.need[k] != null).reduce((t, k) => t.replace(new RegExp('(?<!\\d)' + q._base[k] + '(\\s*(?:' + WORDS[k] + '))', 'g'), (m, w) => D.need[k] + w), str));
+    const need = {}; Object.keys(q._base).forEach(k => need[k] = D.need[k] != null ? D.need[k] : q._base[k]);   // un plat (gâteau…) garde sa quantité
     if (qState[q.id] !== 'done') q.need = need;
     q.title = fix(q._txt.title); q.start = q._txt.start.map(fix); q.remind = q._txt.remind.map(fix); q.done = q._txt.done.map(fix);
   });
@@ -2237,7 +2237,8 @@ function talkTo0(q) {
         if (q.id === 'rose') mamaOptions(q);
       }, q.portrait);
     }), free0);
-  } else openDialog(q.who, questText(q, 'remind').concat([needStr(q)]), free, q.portrait);
+  } else { const dk = Object.keys(q.need).find(k => recOf(k) && (inv[k] | 0) < q.need[k]);   // le plat manque : rappeler où trouver les ingrédients
+    openDialog(q.who, questText(q, 'remind').concat(dk ? ['Pour le ' + recOf(dk).name + ', il faut cuisiner à la maison. S\'il te manque des ingrédients (farine, sucre, œufs, épices…), Kykah les échange contre des coquillages 🐚 à sa boutique !'] : [], [needStr(q, true)]), free, q.portrait); }
 }
 
 
