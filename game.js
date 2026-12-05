@@ -2819,14 +2819,14 @@ function swanWaitHere() {   // Myah descend ici, Gaïkin l'attend un peu à l'é
 /* Voler avec les ailes offertes par Gaïkin (après la fin de l'histoire, ou dès le début en Balade) */
 const wingsOk = () => endingSeen || phase === 'returned' || level === 'balade';   // les ailes de Gaïkin : après son retour, ou en Balade
 const FLYC = Object.assign(new Image(), { src: 'assets/myah/fly/cloud.png' }), FLYI = {}, FLYM = {};
-['down', 'up', 'side'].forEach(k => { FLYI[k] = Array.from({ length: 15 }, (_, i) => { const im = Object.assign(new Image(), { src: 'assets/myah/fly3/' + k + i + '.png' }); FLYM[im.src] = { ov: Object.assign(new Image(), { src: 'assets/myah/fly3/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/fly3/' + k + i + '_shoe.png?v=2' }) }; return im; }); }); FLYI.take = FLYI.down;   /* nouvelle Myah en vol (GIF) */
+['down', 'up', 'side'].forEach(k => { FLYI[k] = Array.from({ length: 15 }, (_, i) => { const u = 'assets/myah/fly3/' + k + i + '.png', im = Object.assign(new Image(), { src: u }); im._u = u; FLYM[u] = { ov: Object.assign(new Image(), { src: 'assets/myah/fly3/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/fly3/' + k + i + '_shoe.png?v=2' }) }; return im; }); }); FLYI.take = FLYI.down;   /* nouvelle Myah en vol (GIF) */
 const FLY_H = { up: 38.7, down: 37.4, side: 39.5 }, flyFr = set => set[(n => n < set.length ? n : 2 * set.length - 2 - n)(Math.floor(time * 11) % (2 * set.length - 2))];   // battements d'ailes en va-et-vient
 const _flyT = {};
 function flyTint(im) {   // Myah en vol avec la tenue du vestiaire : la salopette et les chaussures (dessinées en blanc) prennent la couleur et le motif choisis
-  const M = FLYM[im.src]; if (!M || !M.ov.naturalWidth || !M.shoe.naturalWidth) return im;
+  const M = FLYM[im._u || im.src]; if (!M || !M.ov.naturalWidth || !M.shoe.naturalWidth) return im;
   const o = outfit || {}, ovc = o.overall ? 'hsl(' + Math.round(o.overall.h) + ',' + Math.round(o.overall.s * 100) + '%,' + Math.round(Math.max(.35, o.overall.l) * 100) + '%)' : '#c9b4e8',
     shc = o.shoes ? 'hsl(' + Math.round(o.shoes.h) + ',' + Math.round(o.shoes.s * 100) + '%,' + Math.round(Math.max(.25, o.shoes.l) * 100) + '%)' : '#7a5236', pn = o.pat && o.pat.overall != null && PATIMG.naturalWidth ? o.pat.overall : null;
-  const key = im.src + '|' + ovc + '|' + shc + '|' + pn; if (_flyT[key]) return _flyT[key];
+  const key = (im._u || im.src) + '|' + ovc + '|' + shc + '|' + pn; if (_flyT[key]) return _flyT[key];
   const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   const part = (mk, fill) => { const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = fill(x); x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(mk, 0, 0); g.drawImage(t, 0, 0); };
   part(M.ov, x => pn != null ? patFill(x, pn, Math.round(H * .2)) : ovc); part(M.shoe, () => shc);
@@ -7115,7 +7115,7 @@ function update(dt) {
   updateHint(); updateGuide();
   // caméra
   const vw = cv.width / dpr, vh = cv.height / dpr;
-  { const ft = p.mount === 'fly' || p.mount === 'wings' ? .62 : p.mount === 'float' ? .85 : 1; cam.fz = (cam.fz || 1) + (ft - (cam.fz || 1)) * Math.min(1, dt * 1.6); }   // en vol on prend de la hauteur : la caméra recule doucement, puis revient à l'atterrissage
+  { const ft = p.mount === 'fly' || p.mount === 'wings' ? .82 : p.mount === 'float' ? .95 : 1; cam.fz = (cam.fz || 1) + (ft - (cam.fz || 1)) * Math.min(1, dt * 1.6); }   // en vol on prend de la hauteur : la caméra recule doucement, puis revient à l'atterrissage
   let z = camZ(vw, vh) * cam.fz; if (vh / z > H) z = vh / H; cam.z = z;
   const fx = cine && cine.focus ? cine.focus[0] : p.x, fy = cine && cine.focus ? cine.focus[1] : p.y - 22 - p.alt * .4;
   const tx = fx - vw / 2 / z, ty = fy - vh / 2 / z, sm = cine ? 2.2 : 6;
@@ -7797,7 +7797,7 @@ function marker(x, y, sym, col) {
 }
 const RIDE_IMG = new Image(); RIDE_IMG.src = 'assets/myah/swanride.png?v=2';
 const RIDE = {"fd": [0, 0, 394, 243], "fu": [398, 0, 332, 242], "fs": [734, 0, 299, 252], "wd": [1037, 0, 202, 228], "wr": [1243, 0, 317, 233], "wl": [1564, 0, 324, 238]}, RIDE_S = .27 / 1.25;   // planche « Myah sur Gaïkin » (fd/fu/fs : en vol, de face/de dos/de côté ; wd/wr/wl : sur l'eau)
-const RIDE2 = {}; ['fu', 'fd', 'fs', 'land', 'take'].forEach(k => { RIDE2[k] = Array.from({ length: 30 }, (_, i) => { const im = Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '.png' }); FLYM[im.src] = { ov: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_shoe.png?v=2' }) }; return im; }); });   /* Myah sur Gaïkin (GIF) : vol de dos / de profil, décollage, atterrissage ; la tenue choisie est recolorée */
+const RIDE2 = {}; ['fu', 'fd', 'fs', 'land', 'take'].forEach(k => { RIDE2[k] = Array.from({ length: 30 }, (_, i) => { const u = 'assets/myah/ride/' + k + i + '.png', im = Object.assign(new Image(), { src: u }); im._u = u; FLYM[u] = { ov: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_ov.png' }), shoe: Object.assign(new Image(), { src: 'assets/myah/ride/' + k + i + '_shoe.png?v=2' }) }; return im; }); });   /* Myah sur Gaïkin (GIF) : vol de dos / de profil, décollage, atterrissage ; la tenue choisie est recolorée */
 const RIDE2_S = .22;
 function drawRide2(x, y, im, ground, flip, alt) {
   if (!im || !im.complete || !im.naturalWidth) return false;
