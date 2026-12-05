@@ -1745,7 +1745,7 @@ const AQ_CAP = 2, aquaOwned = () => (inv.aqua || 0) + jarsL().filter(j => j.k ==
 const FISH_COLS = [0, 2, 4, 5, 6], FISH_NAME = { 0: 'poisson-perroquet', 1: 'poisson-lune', 2: 'poisson-damier', 4: 'poisson-clown', 5: 'ange des brumes', 6: 'globe-soleil' };
 const dayFish = () => { const d = mini.dayNo || 0; return [FISH_COLS[d % 5], FISH_COLS[(d + 2) % 5]]; };   // deux variétés qui changent chaque jour de jeu
 const fishImg = c => img['s_' + (c < 4 ? 'fishA' + c : 'fish' + c)];
-const objImg = id => { const c = COLL.find(o => o.id === id); if (!c) return null; const k = 'o_' + c.img; if (!JIMG[k]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=2'; JIMG[k] = i; } return JIMG[k]; };
+const objImg = id => { const c = COLL.find(o => o.id === id); if (!c) return null; const k = 'o_' + c.img; if (!JIMG[k]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=3'; JIMG[k] = i; } return JIMG[k]; };
 const JIMG = {}; ['jar_empty', 'jar_glow', 'aqua'].forEach(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png'; JIMG[n] = i; });
 const jarName = j => j.k === 'aqua' ? (j.fish && j.fish.length ? 'Aquarium : ' + j.fish.map(c => FISH_NAME[c]).join(' et ') : 'Aquarium vide') : j.k === 'obj' ? 'Bocal : ' + ((COLL.find(o => o.id === j.o) || {}).name || 'objet rare') : j.k === 'fly' ? (j.n > 1 ? 'Bocal de ' + j.n + ' lucioles' : 'Bocal d\'une luciole') : (j.n > 1 ? 'Bocal de ' + j.n + ' papillons' : 'Bocal d\'un papillon');
 function jarDraw(g, j, w, h, t) {   // le bocal en verre, avec ses lucioles qui clignotent ou ses papillons qui battent des ailes
@@ -5115,7 +5115,7 @@ function drawHungFrames() {
 }
 /* ----- trésors posés sur la table basse du salon ----- */
 const TBL_SPOTS = [[452, 612], [488, 624]], TBL_C = [480, 660], TBL_IMG = {};   // places sur le plateau (image de la maison) ; centre pour l'approche
-function tblImg(id) { const c = COLL.find(o => o.id === id); if (!c) return null; if (!TBL_IMG[id]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=2'; TBL_IMG[id] = i; } const i = TBL_IMG[id]; return i.complete && i.naturalWidth ? i : null; }
+function tblImg(id) { const c = COLL.find(o => o.id === id); if (!c) return null; if (!TBL_IMG[id]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=3'; TBL_IMG[id] = i; } const i = TBL_IMG[id]; return i.complete && i.naturalWidth ? i : null; }
 const DT_C = [886, 598], DT_H = [886, 626], DT_SPOTS = [[846, 646], [926, 646]];   // table ronde de la salle à manger : centre d'approche et places de départ
 const SURF = { 1: { name: 'la table basse', list: () => TRE.tbl, max: 2, spots: TBL_SPOTS, poly: [[422, 609], [465, 591], [526, 622], [492, 646]], view: [476, 620, 200] }, 2: { name: 'la table', list: () => TRE.tb2, max: 2, spots: DT_SPOTS, poly: Array.from({ length: 28 }, (_, i) => [886 + 74 * Math.cos(i / 28 * 6.2832), 633 + 31 * Math.sin(i / 28 * 6.2832)]), view: [886, 632, 260] } };
 const inPoly2 = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; };
@@ -7253,7 +7253,7 @@ function placeTrophy() {
 }
 function trophyImgFish(f) { const c = f.col | 0, nm = c < 4 ? 'fishA' + c : 'fish' + c; return img['s_' + nm]; }
 const TIMG = {};
-function trophyImgColl(id) { const c = COLL.find(o => o.id === id); if (!c) return null; if (MIM[c.img] && mimOk(c.img)) return MIM[c.img]; if (!TIMG[c.img]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=2'; TIMG[c.img] = i; } return TIMG[c.img]; }
+function trophyImgColl(id) { const c = COLL.find(o => o.id === id); if (!c) return null; if (MIM[c.img] && mimOk(c.img)) return MIM[c.img]; if (!TIMG[c.img]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=3'; TIMG[c.img] = i; } return TIMG[c.img]; }
 function updateHint() {
   placeTrophy();
   updateFightBar();
