@@ -3942,7 +3942,7 @@ function careUp(e) {
 }
 cv.addEventListener('pointerdown', careDown, true); cv.addEventListener('pointermove', careMove, true); addEventListener('pointerup', careUp, true); addEventListener('pointercancel', careUp, true);
 const careMouth = () => CARE && ((time - (CARE.g.t0 || 0)) % 1.7) > 1.15;   // gélule : la bouche s'ouvre un court instant toutes les 1,7 s
-const KOB_JOY = { wallaby: 1, ornitho: 1, phalanger: 1, roussette: 1, zuki: 1, lumi: 1, mini: 1, echidne: 1, quokka: 1, kookaburra: 1 };
+const KOB_JOY = { wallaby: 1, ornitho: 1, phalanger: 1, roussette: 1, zuki: 1, lumi: 1, mini: 1, echidne: 1, quokka: 1, kookaburra: 1, bandicoot: 1, souris: 1 };
 function kobJoy(k) {   // Myah fête la guérison avec l'animal (GIF), quelques secondes ; on touche pour fermer
   if (!KOB_JOY[k]) return; let o = document.getElementById('kobJoy'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'kobJoy';
