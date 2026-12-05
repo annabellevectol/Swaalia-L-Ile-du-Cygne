@@ -130,6 +130,13 @@ let musStarted = false, musGain = null, musRetryAfter = 0;
 function musApply() { if (musMaster) musMaster.gain.value = muted ? 0 : musVol; }
 function startMusic() {
   if (musStarted || !actx || Date.now() < musRetryAfter) return; musStarted = true;
+  try {   // lecture en continu (streaming) : la musique démarre tout de suite, dès l'écran titre, sans attendre tout le fichier
+    const el = new Audio('assets/audio/musique.mp3'); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+    const out = musicOut(); musGain = actx.createGain(); musGain.gain.setValueAtTime(0, actx.currentTime); musGain.gain.linearRampToValueAtTime(.45, actx.currentTime + 1.5);
+    actx.createMediaElementSource(el).connect(musGain); musGain.connect(out); musApply();
+    el.play().catch(() => { musStarted = false; musRetryAfter = Date.now() + 800; });
+    return;
+  } catch (e) { console.warn('Lecture en continu impossible', e); }
   fetch('assets/audio/musique.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).then(b => new Promise((ok, ko) => actx.decodeAudioData(b, ok, ko))).then(buf => {
     const out = musicOut(); if (!out) return;
     musGain = actx.createGain(); musGain.gain.setValueAtTime(0, actx.currentTime); musGain.gain.linearRampToValueAtTime(.45, actx.currentTime + 1.5);   // fondu d'entrée
@@ -831,7 +838,7 @@ function miniUpdate(dt) {
   if (STR.pre > 0) { STR.pre -= dt; if (STR.pre <= 0) { STR.pre = 0; openScope(0, true); } }
   // étoile filante : l'observation se lance volontairement avec le bouton Longue-vue
   MI.nextStar -= dt;
-  $('#scopeBtn').style.display = started && SC === SC_HOME && !IN.on && dayAuto && dayT >= .55 && dayT < .94 ? '' : 'none';
+  $('#scopeBtn').style.display = started && SC === SC_HOME && !IN.on && (ns > .45 || (dayAuto && dayT >= .55 && dayT < .94)) ? '' : 'none';   // dès qu'il fait nuit à l'écran (même heure réglée à la main)
   if (ns > .6 && dayT < .9 && !MI.star && MI.nextStar <= 0 && player.state === 'free') { const vw = cv.width / dpr / cam.z; MI.star = { x: cam.x + vw * (.25 + Math.random() * .5), y: cam.y + 10, u: 0 }; MI.wishT = 3.2; MI.nextStar = 40 + Math.random() * 50; say('⭐ Une étoile filante ! Prends ta longue-vue pour la voir !', 3.2); }
   if (MI.star) { MI.star.u += dt / 1.1; if (MI.star.u >= 1) MI.star = null; }
   if (MI.wishT > 0) MI.wishT -= dt;
