@@ -1889,7 +1889,7 @@ function taMood(s, act) {
 }
 function taSpr(kind, s, mood) {   // l'image du petit, selon son âge et son humeur
   const f = s.st === 'egg' ? (mood === 'hatch' ? 'hatch' : 'egg') : s.st + '_' + mood;
-  return '<img class="taPet" src="assets/' + (kind === 'koala' ? 'tamak' : 'tamas') + '/' + f + '.png?v=' + (s.st === 'bebe' ? 2 : 1) + '" alt="" style="height:' + ({ egg: 40, bebe: 42, enfant: 50, ado: 56, adulte: 60 }[s.st]) + '%">';
+  return '<img class="taPet" src="assets/' + (kind === 'koala' ? 'tamak' : 'tamas') + '/' + f + '.png?v=' + (s.st === 'bebe' ? 3 : 1) + '" alt="" style="height:' + ({ egg: 40, bebe: 42, enfant: 50, ado: 56, adulte: 60 }[s.st]) + '%">';
 }
 function taAsk(html, btns, cb) {   // petite bulle de question (Oui / Non…)
   const d = document.createElement('div'); d.className = 'taAsk';
