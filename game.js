@@ -113,6 +113,23 @@ const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) 
   { n: 'mapx_lever', a: .94, b: .95, c: [255, 150, 170, .14] },
   { n: 'map', a: 1, b: 1, c: [0, 0, 0, 0] },
 ];
+// pluie tropicale : certains jours de jeu seulement, une averse d'une à deux minutes, dehors uniquement ; elle arrose le potager
+const RAIN = { day: -1, at: 0, until: 0, k: 0, cv: null, D: [], S: [] };
+function rainTick(dt) {
+  const dn = mini.dayNo || 0;
+  if (RAIN.day !== dn) { RAIN.day = dn; RAIN.at = RAIN.until = 0; if (dn > 1 && Math.random() < .3) { RAIN.at = time + 20 + Math.random() * 120; RAIN.until = RAIN.at + 60 + Math.random() * 60; } }
+  const out = started && !cine && (!IN.on || (SC === SC_KOBHAK && IN.floor === 0)), on = RAIN.at && time >= RAIN.at && time < RAIN.until;
+  if (RAIN.at && time >= RAIN.until) { RAIN.at = 0; try { GD().forEach(p => { if (gStage(p) === 0) { p.w = 1; p.e = 0; } }); save(); } catch (e) {} }
+  RAIN.k += ((on && out ? 1 : 0) - RAIN.k) * Math.min(1, dt * 1.2);
+  if (RAIN.k < .01) { if (RAIN.cv) RAIN.cv.style.display = 'none'; return; }
+  if (!RAIN.cv) { const c = RAIN.cv = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40'; document.body.appendChild(c); for (let i = 0; i < 170; i++) RAIN.D.push({ x: Math.random(), y: Math.random(), v: .9 + Math.random() * .6, l: .6 + Math.random() * .6, a: .25 + Math.random() * .35 }); }
+  const c = RAIN.cv, r = devicePixelRatio || 1, W = innerWidth * r, H = innerHeight * r; if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } c.style.display = '';
+  const g = c.getContext('2d'); g.clearRect(0, 0, W, H); g.globalAlpha = RAIN.k; g.fillStyle = 'rgba(60,80,110,.16)'; g.fillRect(0, 0, W, H); g.lineCap = 'round';
+  for (const d of RAIN.D) { d.y += d.v * dt * 1.1; d.x += d.v * dt * .18; if (d.y > 1) { if (Math.random() < .5) RAIN.S.push({ x: d.x * W, y: (.35 + Math.random() * .6) * H, r: 0 }); d.y = -.05; d.x = Math.random() * 1.1 - .1; }
+    g.strokeStyle = 'rgba(225,240,255,' + d.a + ')'; g.lineWidth = 1.3 * r; g.beginPath(); g.moveTo(d.x * W, d.y * H); g.lineTo(d.x * W - 5 * r * d.l, d.y * H - 24 * r * d.l); g.stroke(); }
+  for (const s of RAIN.S) { s.r += dt * 28 * r; g.strokeStyle = 'rgba(225,240,255,' + Math.max(0, .5 - s.r / (14 * r) * .5) + ')'; g.lineWidth = r; g.beginPath(); g.ellipse(s.x, s.y, s.r, s.r * .35, 0, 0, 6.3); g.stroke(); }
+  RAIN.S = RAIN.S.filter(s => s.r < 14 * r); g.globalAlpha = 1;
+}
 function realDayT() {   // la vraie heure en France donne le moment de la journée au lancement (lever, jour, coucher, nuit) ; ensuite le cycle accéléré reprend
   let h; try { const p = new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', hour: 'numeric', minute: 'numeric', hour12: false }).formatToParts(new Date()); h = +p.find(x => x.type === 'hour').value + +p.find(x => x.type === 'minute').value / 60; } catch (e) { const d = new Date(); h = d.getHours() + d.getMinutes() / 60; }
   const n = new Date(), doy = (Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) - Date.UTC(n.getFullYear(), 0, 0)) / 864e5, c = Math.cos(2 * Math.PI * (doy - 172) / 365);
@@ -8035,6 +8052,7 @@ function frame(now) {
   if (sleepSkip && started && IN.on && IN.lie && !IN.lie.kob && !IN.lie.fast && !IN.lie.hinted && (dayT >= .62 || dayT < .1) && !sleepFast) { IN.lie.hinted = true; say('Il y a encore du monde dehors : la nuit ne passera vite que quand tous les habitants seront rentrés.', 4.5); }   // Myah dort la nuit : le temps file jusqu'au matin
   if (sleepFast) IN.lie.fast = true;
   else if (IN.lie && IN.lie.fast && !IN.lie.waking && dayT >= .1 && dayT < .62) { IN.lie.waking = true; say('Bonjour Myah ! Il fait jour.', 3.2); getUp(); }
+  try { rainTick(dt); } catch (e) {}
   if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 45 : 1) / DAY_LEN) % 1; if (dayT < d0) { mini.dayNo = (mini.dayNo || 0) + 1; MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
   if (started) update(dt);
   else { time += dt; const vw = cv.width / dpr; cam.z = Math.max(vw / W, 1.5); cam.x = (W - vw / cam.z) / 2; cam.y = Math.max(0, (H - cv.height / dpr / cam.z) / 2); for (const f of fishes) updateFish(f, dt); for (const s of swans) updateSwan(s, dt); butterflies.forEach((b, i) => updateButterfly(b, dt, i)); }
