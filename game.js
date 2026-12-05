@@ -485,6 +485,14 @@ const COLL = [
   { id: 'kbt_tomba', cat: 'cadeaux', img: 'kbt_tomba', rare: true, name: 'Graine géante', desc: 'Une graine énorme du potager de Tomba. Que va-t-il en pousser ?' },
   { id: 'kbt_nuna', cat: 'cadeaux', img: 'kbt_nuna', rare: true, name: 'Mini-lanterne', desc: 'Une petite lanterne étoilée, comme celle de Nuna.' },
   { id: 'kbt_kev', cat: 'cadeaux', img: 'kbt_kev', rare: true, name: 'Cahier de dessins', desc: 'Le cahier de Mako, plein de plantes dessinées au crayon.' },
+  { id: 'cyt_miraai', cat: 'cadeaux', img: 'cyt_miraai', rare: true, name: 'Peigne en nacre', desc: 'Le peigne de Maman, qui brille de toutes les couleurs.' },
+  { id: 'cyt_nijan', cat: 'cadeaux', img: 'cyt_nijan', rare: true, name: 'Toupie peinte', desc: 'La toupie préférée de Nijan, qui tourne, tourne, tourne.' },
+  { id: 'cyt_kahn', cat: 'cadeaux', img: 'cyt_kahn', rare: true, name: 'Bateau en bouteille', desc: 'Un tout petit voilier, construit par Kahn au fond d\'une bouteille.' },
+  { id: 'cyt_kykah', cat: 'cadeaux', img: 'cyt_kykah', rare: true, name: 'Boîte à bijoux en coquillages', desc: 'Une boîte couverte de coquillages, faite par Kykah.' },
+  { id: 'cyt_poggi', cat: 'cadeaux', img: 'cyt_poggi', rare: true, name: 'Plume arc-en-ciel', desc: 'Une plume de perroquet que Poggi a trouvée dans la forêt.' },
+  { id: 'cyt_yulia', cat: 'cadeaux', img: 'cyt_yulia', rare: true, name: 'Confiture de goyave', desc: 'Un pot de confiture de goyave fait maison par Yulia.' },
+  { id: 'cyt_lila', cat: 'cadeaux', img: 'cyt_lila', rare: true, name: 'Carillon en bambou', desc: 'Un petit carillon qui chante au moindre souffle de vent.' },
+  { id: 'cyt_romi', cat: 'cadeaux', img: 'cyt_romi', rare: true, name: 'Étoile de mer dorée', desc: 'Une étoile de mer dorée, ramassée par Romi à marée basse.' },
   { id: 'g0', cat: 'cadeaux', img: 'gift0', rare: true, name: 'Corbeille de fruits exotiques', desc: 'Pitaya, mangoustan et carambole : un cadeau d\'un habitant de l\'île.' },
   { id: 'g1', cat: 'cadeaux', img: 'gift1', rare: true, name: 'Nautile enveloppé', desc: 'Un coquillage nacré, noué dans une feuille avec de la raphia.' },
   { id: 'g2', cat: 'cadeaux', img: 'gift2', rare: true, name: 'Cœur doré', desc: 'Un cœur d\'or dans son écrin de noix de coco : le signe d\'une vraie amitié.' },
@@ -8653,6 +8661,14 @@ function placeJar(j, who, portrait, after) {   // le bocal offert est posé chez
   const out = n && n.hx > 0, L = j.k === 'aqua' ? [j.fish && j.fish.length ? 'Un aquarium avec de vrais poissons ! Quelle belle idée, Myah !' : 'Un aquarium tout neuf, comme il est joli, Myah !', out ? 'Je le pose juste à côté de moi, pour trois jours. Merci beaucoup !' : 'Je le pose chez moi, pour trois jours. Merci beaucoup !'] : j.k === 'obj' ? ['Quel bel objet, dans un bocal en verre ! Merci Myah !', out ? 'Je le pose juste à côté de moi, pour trois jours.' : 'Je le pose chez moi, pour trois jours.'] : j.k === 'fly' ? ['Oh, des lucioles dans un bocal ! Quelle merveille, Myah !', out ? 'Je le pose juste à côté de moi : il éclairera mon coin pendant trois jours.' : 'Je le pose chez moi : il éclairera la pièce pendant trois jours.'] : ['Des papillons dans un bocal, comme c\'est joli !', out ? 'Je le pose juste à côté de moi, pour trois jours. Merci beaucoup !' : 'Je le pose chez moi, pour trois jours. Merci beaucoup !'];
   openDialog(who, L, () => { after && after(); }, portrait);
 }
+const CY_RARE = [['Miraa','miraai'],['Nijan','nijan'],['Kahn','kahn'],['Kykah','kykah'],['Poggi','poggi'],['Yulia','yulia'],['Lila','lila'],['Romi','romi']];   // objet rare offert par chaque habitant de l'île du Cygne, après 3 cadeaux (un seul par jour de jeu)
+function cyRare(who) {
+  const h = CY_RARE.find(([n]) => String(who).indexOf(n) >= 0); if (!h) return false; const id = 'cyt_' + h[1], c = COLL.find(o => o.id === id); if (!c || coll[id]) return false;
+  mini.cyG = mini.cyG || {}; mini.cyG[h[1]] = (mini.cyG[h[1]] | 0) + 1; save();
+  if (mini.cyG[h[1]] < 3 || mini.cyD === (mini.dayNo | 0)) return false;
+  coll[id] = true; mini.cyD = mini.dayNo | 0; save(); renderHud(); sfx.chest && sfx.chest();
+  setTimeout(() => showTrophy(Object.assign(new Image(), { src: 'assets/spr/' + c.img + '.png?v=3' }), c.name, 'Un cadeau pour te remercier de ta gentillesse. Pose-le sur la table de ta maison.', 6), 300); return true;
+}
 function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [quête / discuter] et [offrir] ; sans « go », ouvre directement l'onglet « offrir »
   clearInput();
   const nm = String(who || '').split(',')[0].trim() || 'lui';
@@ -8689,7 +8705,7 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
       stop(e); const v = VEG[+bk.dataset.k]; if (!(inv[v.k] > 0)) return; inv[v.k]--; o.remove(); save(); renderHud(); sfx.star();
       burst(player.x, player.y - 30, 18, ['#ff9ec7', '#ffd1e6', '#fff'], true); floatText(player.x, player.y - 46, '+ ❤', '#ff7eb6');
       const vn = v.n.toLowerCase(), VG = [['Oh, des ' + vn + ' ! Merci beaucoup Myah, c\'est un beau cadeau !'], ['Tu as fait pousser ça toi-même ? Bravo Myah ! Merci mille fois !'], ['Des ' + vn + ' tout frais ! Ça sent bon le potager. Merci Myah !'], ['Quelle belle récolte ! Je vais en faire quelque chose de bon ce soir.'], ['Merci Myah ! Tu as la main verte, ça se voit !'], ['Pour moi ? Oh, c\'est trop gentil ! Je les garde précieusement.'], ['Ils sont magnifiques ! Tu t\'occupes vraiment bien de ton potager.']], L = VG[Math.floor(Math.random() * VG.length)];
-      giveAnim({ [v.k]: 1 }, () => openDialog(who, L, () => { after && after(); }, portrait));
+      giveAnim({ [v.k]: 1 }, () => openDialog(who, L, () => { if (!cyRare(who)) after && after(); else setTimeout(() => after && after(), 50); }, portrait));
     }
   });
 }
