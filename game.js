@@ -3617,7 +3617,7 @@ const KOB_ANI = {}, KOB_ANIS = {}, KOB_KOAG = {}, gif30 = (k, v) => Array.from({
 ['wallaby', 'kookaburra', 'quokka', 'echidne', 'phalanger', 'ornitho'].forEach(k => { KOB_ANI[k] = gif30(k, 'a'); });   // de face
 ['bandicoot', 'souris'].forEach(k => { KOB_ANIS[k] = gif30(k, 's'); });   // de profil (même sens que la planche)
 ['zuki', 'lumi', 'mini'].forEach(k => { KOB_KOAG[k] = gif30(k, 'k'); KOB_KOAG[k + '_s'] = gif30(k, 'n'); });   // guérie / enrhumée
-const KOB_SICK = {}; ['bandicoot', 'souris', 'phalanger', 'ornitho', 'wallaby', 'kookaburra', 'quokka', 'echidne'].forEach(k => { KOB_SICK[k] = gif30(k, 'm'); });   // animaux malades (avant le soin)   // la famille koala guérie
+const KOB_SICK = {}; ['bandicoot', 'souris', 'phalanger', 'ornitho', 'wallaby', 'kookaburra', 'quokka', 'echidne', 'roussette'].forEach(k => { KOB_SICK[k] = gif30(k, 'm'); });   // animaux malades (avant le soin)   // la famille koala guérie
 const KOB_FACE = { okai: 'l', bimba: 'l', tobi: 'r', maia: 'l', tomba: 'l', koki: 'l', nuna: 'r', kev: 'r' };   // sens du profil sur la planche
 const KOB_TALK = {
   maia: { who: 'Docteur Tarah', first: ['Bonjour ! Tu es Myah, la petite fille de l\'île du Cygne ? Zyno nous avait prévenus !', 'Je suis le docteur Tarah. Les koalas de l\'île ont attrapé un gros rhume : ils éternuent, ils ont sommeil et n\'ont plus très faim.', 'Pas d\'inquiétude, on sait les soigner. Mais il nous manque des plantes pour préparer les remèdes.', 'Tu veux bien nous aider à les chercher ? Va voir Okaï, il connaît toutes les plantes de l\'île !'], again: ['Merci d\'être là, Myah. Avec ton aide, les koalas vont vite guérir !', 'Va voir Okaï, il t\'attend près du jardin.'] },
@@ -3929,10 +3929,21 @@ function careUp(e) {
 }
 cv.addEventListener('pointerdown', careDown, true); cv.addEventListener('pointermove', careMove, true); addEventListener('pointerup', careUp, true); addEventListener('pointercancel', careUp, true);
 const careMouth = () => CARE && ((time - (CARE.g.t0 || 0)) % 1.7) > 1.15;   // gélule : la bouche s'ouvre un court instant toutes les 1,7 s
+const KOB_JOY = { wallaby: 1, ornitho: 1, phalanger: 1, roussette: 1, zuki: 1, lumi: 1, mini: 1, echidne: 1, quokka: 1, kookaburra: 1 };
+function kobJoy(k) {   // Myah fête la guérison avec l'animal (GIF), quelques secondes ; on touche pour fermer
+  if (!KOB_JOY[k]) return; let o = document.getElementById('kobJoy'); if (o) o.remove();
+  o = document.createElement('div'); o.id = 'kobJoy';
+  o.style.cssText = 'position:fixed;inset:0;z-index:74;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,rgba(255,244,214,.92) 0 38%,rgba(40,30,60,.55) 70%);opacity:0;transition:opacity .35s';
+  o.innerHTML = '<img src="assets/kobg/joy/' + k + '.webp?v=1" alt="" style="width:min(92vw,560px);max-height:70vh;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))">';
+  const close = () => { o.style.opacity = 0; setTimeout(() => o.remove(), 380); };
+  o.addEventListener('pointerdown', e => { e.stopPropagation(); close(); }); document.body.appendChild(o);
+  requestAnimationFrame(() => o.style.opacity = 1); setTimeout(close, 4200);
+}
 function careHeal() {
   const c = CARE; if (!c || c.step === 'heal') return;
   c.step = 'heal'; c.t = 0; c.down = null; sfx.star && sfx.star();
   const rk = REMK[c.tool]; if (rk && !c.v.koala && vetShowAll !== 1) kobRx[rk] = Math.max(0, (kobRx[rk] || 0) - 1);
+  kobJoy(c.v.k);
   say('Bravo ! ' + c.v.n + (c.v.koala ? ' va mieux' : (' est guéri' + (c.v.k === 'roussette' || c.v.k === 'souris' ? 'e' : ''))) + ' ! ⭐', 3);
   setTimeout(() => { const v = c.v; if (CARE !== c) return; careStop(); vetCured(v); save(); try { kobHud(); } catch (e) {} }, 2300);
 }
