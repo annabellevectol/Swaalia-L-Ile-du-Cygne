@@ -1910,7 +1910,7 @@ function taOpen(kind) {
   const draw = () => {
     const mood = act && performance.now() < actT ? act : taMood(s), egg = s.st === 'egg';
     o.innerHTML = '<div class="taBox"><button class="taX" data-a="close" aria-label="Fermer">✕</button><div class="taName">' + (s.name || TAP[kind].nm) + (egg ? '' : ' <small>· ' + TA_STN[s.st] + '</small>') + '</div>'
-      + '<div class="taDev"><div class="taScr"><img class="taBg" src="assets/tamak/bg_' + TA_BG[s.bg | 0] + '.jpg?v=' + (TA_BG[s.bg | 0] === 'foret' ? 1 : 2) + '" alt="">'
+      + '<div class="taDev"><div class="taScr"><img class="taBg" src="assets/tamak/bg_' + TA_BG[s.bg | 0] + '.jpg?v=2" alt="">'
       + (egg ? '' : '<div class="taBars">' + bar(s.faim, '#7cc46a', TAP[kind].food) + bar(s.prop, '#6ab8e8', '🫧') + bar(s.joie, '#e889b6', '💜') + '</div>')
       + taSpr(kind, s, mood) + '</div><img class="taFr" src="' + taFr(kind) + '" alt=""></div>'
       + '<div class="taBtns">' + (egg ? '<button data-a="warm"><img src="' + taBt(kind, 'ba') + '" alt=""><span>Réchauffer</span></button>' : '<button data-a="play"><img src="' + taBt(kind, 'bx') + '" alt=""><span>Jouer</span></button><button data-a="wash"><img src="' + taBt(kind, 'bb') + '" alt=""><span>Laver</span></button><button data-a="feed"><img src="' + taBt(kind, 'ba') + '" alt=""><span>Nourrir</span></button>') + '</div>'
