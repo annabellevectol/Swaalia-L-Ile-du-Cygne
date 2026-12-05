@@ -7253,7 +7253,7 @@ const MS = 0.26;   // pixels de carte par pixel de case (Myah ≈ 48 px de haut)
 const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(MY[k].names.map(n => [n, .69]))]));   // nouvelle Myah : toutes les images à la même échelle
 { const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
-const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=27'; MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
+const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=28'; MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
 const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
 const STK = [   // stickers : objets de l'île (trim = part du bas retirée : terre, eau)
   { id: 'flower1', k: 'flower1', trim: .2, n: 'Frangipanier' }, { id: 'flower4', k: 'flower4', trim: .2, n: 'Hibiscus' }, { id: 'flower8', k: 'flower8', trim: .2, n: 'Passiflore' },
@@ -7532,14 +7532,14 @@ let bwPh = 0, bwT = 0, bwX = null, bwY = null, bwDir = null;
 const WALK_N = { right: 8, left: 8, down: 8, up: 8, dr: 8, dl: 8 };   // images par cycle de marche (le profil en a 6)
 const STAIRS = [   // escaliers extérieurs (coordonnées du jeu) : lignes bas → haut et demi-largeur
   { p: [[688, 343], [733, 320], [756, 288], [749, 248], [719, 208], [681, 164], [708, 133], [733, 112]], w: 19 },
-  { p: [[215, 220], [267, 280]], w: 15 },
+  { p: [[215, 220], [267, 280]], w: 15, face: 1 },   // escalier de bois sous la maison : de face / de dos
   { p: [[133, 261], [163, 239]], w: 13 },
-  { p: [[175, 283], [223, 312]], w: 13 },
+  { p: [[175, 283], [223, 312]], w: 13, face: 1 },   // escalier de pierre vers la plage : de face / de dos
   { p: [[561, 185], [573, 117]], w: 9 }];
 function stairSeg(x, y) {   // le tronçon d'escalier sous Myah (dans le sens bas -> haut)
   for (const s of STAIRS) for (let i = 0; i + 1 < s.p.length; i++) {
     const a = s.p[i], b = s.p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1);
-    if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= s.w) return [dx, dy];
+    if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= s.w) return s.face ? [dx, dy, 1] : [dx, dy];
   }
   return null;
 }
@@ -7579,7 +7579,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   if (!mv) bwPh = 0;
   const ph = Math.floor(bwPh) % N;
   if (!stair && mv && !inn && onStairs(x, y)) stair = true;
-  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && Math.abs(sg[0]) >= Math.abs(sg[1]) * .5) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 1.5) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
+  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && sg[2]) v = (player.mvy || 0) > .05 ? 'down' : 'up'; else if (sg && Math.abs(sg[0]) >= Math.abs(sg[1]) * .5) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 1.5) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
   const tk = tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
   if (false && sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
   const idl = IDLE_FR[sheet] ? IDLE_FR[sheet][dir === 'left' ? 'right' : dir === 'dl' ? 'dr' : dir] : 0;   // à l'arrêt avec un objet : une image de la nouvelle planche (les anciennes étaient plus ternes)
