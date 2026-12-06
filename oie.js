@@ -32,15 +32,14 @@
       + '#oieOv .go{border:0;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;margin-top:10px}';
     document.head.appendChild(st);
   }
-  let MYB = '';
-  const bust = k => { if (multi) return ''; if (k === 0) { if (!MYB) try { MYB = myahBust() || ''; } catch (e) {} return MYB ? '<img class="bu" src="' + MYB + '" alt="">' : ''; } return '<img class="bu" src="assets/oie/bu_' + (k === 1 ? 'mako' : 'kobi') + '.png?v=1" alt="">'; };
+  const bust = k => { const s = multi ? P[k].bu : charBust(['myah', 'kev', 'tobi'][k]); return s ? '<img class="bu" src="' + s + '" alt="">' : ''; };
   const human = k => multi || k === 0;
   const pawn = c => 'assets/oie/k_' + COL[c] + '.png?v=1';
   function frame(inner) { ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button><h3>Les échelles de l\'île</h3>' + inner; }
-  function pickScreen() { P = null; gameSetup(frame, { max: 4, img: pawn, bot: 'Mako et Kobi', what: 'ton pion koala' }, (pl, h) => start(pl, h)); }
+  function pickScreen() { P = null; gameSetup(frame, { max: 4, chars: true, img: pawn, bot: 'Mako et Kobi', what: 'ton pion koala' }, (pl, h) => start(pl, h)); }
   function start(pl, h) {
     multi = h > 1;
-    if (multi) { P = pl.map(p => ({ c: p.c, pos: 0, skip: 0 })); NAMES = pl.map(p => p.name); }
+    if (multi) { P = pl.map(p => ({ c: p.c, pos: 0, skip: 0, bu: p.bu })); NAMES = pl.map(p => p.name); }
     else { const c = pl[0].c, others = [0, 1, 2, 3, 4, 5].filter(k => k !== c).sort(() => Math.random() - .5); P = [{ c, pos: 0, skip: 0 }, { c: others[0], pos: 0, skip: 0 }, { c: others[1], pos: 0, skip: 0 }]; NAMES = ['Myah', 'Mako', 'Kobi']; }
     turn = 0; busy = false; over = false; msg = (multi ? 'À ' + NAMES[0] + ' ! ' : 'À toi ! ') + 'Touche le dé pour le lancer.'; draw();
   }
