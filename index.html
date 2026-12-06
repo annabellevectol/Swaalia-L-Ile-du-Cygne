@@ -921,6 +921,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <p><b>Le jeu des 7 familles</b> : parle à <b>Mako</b> dans la maison de pierre, il te propose une partie avec Kobi.</p>
 <p><b>Le Tama Koala</b> : achète-le chez <b>Koki</b>, à la boutique.</p>
 <p><b>Les plats</b> : les habitants te demandent un plat. Cuisine-le et apporte-le : ils te donnent un trésor pour ta table.</p>
+<p><b>Les jeux</b> : Okaï joue aux dames, et Kobi au Puissance 4 et au Morpion. Parle-leur pour jouer.</p>
 <p><b>La fête du Koala</b> : une fois par semaine de jeu, l'île se décore.</p>
 </div></div></div>
 <div id="hint" class="panel"></div>
@@ -1042,8 +1043,6 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
     <button id="mmPuz" class="go mmI" aria-label="Puzzle"><img src="assets/ui/mm/puz.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
     <button id="mmRyt" class="go mmI" aria-label="Rythme avec Kykah"><img src="assets/ui/mm/ryt.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
     <button id="mmSol" class="go mmI" aria-label="Solitaire" onclick="openSolitaire()"><img src="assets/ui/mm/sol.png?v=4" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmP4" class="go mmI" aria-label="Puissance 4" onclick="openP4()"><img src="assets/ui/mm/p4.png?v=1" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmMorp" class="go mmI" aria-label="Morpion" onclick="openMorpion()"><img src="assets/ui/mm/morp.png?v=1" alt="" style="height:52px;vertical-align:middle"></button>
     <button id="mmTet" class="go mmI" aria-label="Blocs cosy"><img src="assets/ui/mm/tet.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
     <button id="mmX" class="go alt mmI" aria-label="Plus tard"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:40px;vertical-align:middle"></button>
   </div>
@@ -1222,8 +1221,8 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="solit.js?v=5"></script>
 <script defer src="fam.js?v=8"></script>
 <script defer src="dames.js?v=2"></script>
-<script defer src="jeux.js?v=1"></script>
-<script defer src="game.js?v=563"></script>
+<script defer src="jeux.js?v=2"></script>
+<script defer src="game.js?v=564"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
