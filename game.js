@@ -3182,8 +3182,8 @@ function commute(dt) {
       n._route = null; n.moving = false; if (want) { n._in = want; n._away = true; n.x = n.y = -999; } else n.wait = rnd(3, 8);
     } else n._ri++; continue; }
     { const all = ALLNPC(), ux = dx / d, uy = dy / d, me = all.indexOf(n);   // on ne se marche pas dessus : celui qui est derrière attend (au plus 3 s)
-      const blk = !n.follow && all.some((o, oi) => o !== n && oi < me && !o._in && !o._away && !o.follow && o.x > -100 && dist(n.x + ux * 7, n.y + uy * 7, o.x, o.y) < 10);
-      if (blk && (n._blk = (n._blk || 0) + dt) < 3) { n.moving = false; continue; } if (!blk) n._blk = 0; }
+      const blk = !n.follow && all.some((o, oi) => o !== n && oi < me && !o._in && !o._away && !o.follow && o.x > -100 && dist(n.x + ux * 7, n.y + uy * 7, o.x, o.y) < 18);   // assez de place : ils ne se chevauchent plus
+      if (blk && (n._blk = (n._blk || 0) + dt) < 3) { if (n._blk > .5) n.moving = false; continue; } if (!blk) n._blk = 0; }   // il attend sans clignoter entre deux poses
     n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
 }
@@ -3242,7 +3242,7 @@ function updateNpcs(dt) {
     if (n.follow) {   // le bébé suit sa maman, toujours à côté d'elle
       const f = EXTRAS.find(e => e.key === n.follow); if (f._away) continue;
       const tx = f.x + n.dx, ty = f.y + n.dy, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
-      if (d > 2) { const st = Math.min(d, 7.5 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (walkable(nx, ny)) { n.walkPh += st / NPC_STEP * Math.PI; n.x = nx; n.y = ny; n.tx = tx; n.ty = ty; n.moving = true; } else n.moving = false; } else n.moving = false;
+      if (d > 2) { const st = Math.min(d, 7.5 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (walkable(nx, ny)) { n.walkPh += st / NPC_STEP * Math.PI; n.x = nx; n.y = ny; n.tx = tx; n.ty = ty; n.moving = true; n.blk = 0; } else { n.blk = (n.blk || 0) + dt; if (n.blk > .6) n.moving = false; } } else n.moving = false;
       continue;
     }
     if (n.still) { if (KAHN_WALK && n.key === 'kahn' && !n._in) kahnBeach(n, dt); else n.moving = false; continue; }   // Kahn : allers-retours entre le ponton et son étal
