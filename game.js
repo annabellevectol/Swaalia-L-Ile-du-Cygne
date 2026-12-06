@@ -4859,6 +4859,7 @@ function kobTalk() {
     }
   }
   if (n.k === 'kev' && !after && !first) after = () => window.famPropose && famPropose();
+  if (n.k === 'tobi' && !after && !first) after = () => window.jxPropose && jxPropose();   // Kobi propose Puissance 4 ou Morpion
   if (n.k === 'okai' && !after && !first && kobQ >= 2) after = () => window.damPropose && damPropose();   // Okaï propose une partie de dames   // Mako propose une partie du jeu des familles
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP, 'La boutique de l\'île');   // Koki vend le lait de coco
   openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
