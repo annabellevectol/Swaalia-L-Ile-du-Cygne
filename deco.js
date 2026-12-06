@@ -14,8 +14,8 @@
     { id: 'canapD', opt: 1, cat: 'canape', x: 598, y: 812, w: 204, ms: ['canap2b'] },
     { id: 'douche', def: 1, fix: 1, cat: 'douche', x: 940, y: 594, w: 212, ms: ['dch2', 'dch1', 'dch3'] },
     { id: 'canapG', def: 1, cat: 'canape', x: 393, y: 691, w: 212, k: -6, ms: ['canap2f'] },
-    { id: 'lavabo', opt: 1, cat: 'douche', x: 1109, y: 604, w: 150, k: -7, h: .9, f: 1, ms: ['lav3', 'lav0', 'lav1', 'lav2'] },
-    { id: 'wc', opt: 1, cat: 'douche', x: 1220, y: 604, w: 86, k: 1.5, ms: ['wc0', 'wc1', 'wc2', 'wc3'] },
+    { id: 'lavabo', def: 1, cat: 'douche', x: 1109, y: 604, w: 150, k: -7, h: .9, f: 1, ms: ['lav3', 'lav0', 'lav1', 'lav2'] },
+    { id: 'wc', def: 1, cat: 'douche', x: 1220, y: 604, w: 86, k: 1.5, ms: ['wc0', 'wc1', 'wc2', 'wc3'] },
     { id: 'table', opt: 1, cat: 'table', x: 886, y: 740, w: 218, h: .91, ms: ['table0', 'table1', 'table2'] },
     { id: 'litP', def: 1, cat: 'lit', x: 518, y: 269, w: 220, ms: ['lit1'] },
     { id: 'coffre', def: 1, fix: 1, cat: 'lit', x: 930, y: 300, w: 86, r: -1.4, k: -4, f: 1, ms: ['tb3'] },
@@ -39,12 +39,12 @@
   const hex = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
   const free = () => typeof level !== 'undefined' && level === 'balade';
   function fresh() {
-    const s = { v: 1, slots: {}, rooms: { 1: {}, 2: {}, 3: {} }, own: {} };
+    const s = { v: 2, slots: {}, rooms: { 1: {}, 2: {}, 3: {} }, own: {} };
     S.forEach(o => { s.slots[o.id] = { m: o.def ? o.ms[0] : null, z: {} }; o.ms.forEach((m, i) => { if (!i) s.own['m:' + m] = 1; }); });
     return s;
   }
   window.decoState = () => st;
-  window.decoLoad = o => { st = o && o.v === 1 ? o : fresh(); S.forEach(q => { if (!st.slots[q.id]) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; }); render(); };
+  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2) ? o : fresh(); if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { if (!st.slots[q.id]) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; }); render(); };
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
   const owned = k => free() || (st.own && st.own[k]);
 
