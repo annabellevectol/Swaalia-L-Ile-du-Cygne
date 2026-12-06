@@ -735,7 +735,10 @@ function miniWorldUpdate(dt, ns) {
       a.was = near;
     }
     if (dist(a.x, a.y, a.tx, a.ty) > 1.5) { const d = dist(a.x, a.y, a.tx, a.ty), sp = (a.id === 'tortue' ? 6 : a.id === 'crabe' ? 14 : 12) * dt, nx = a.x + (a.tx - a.x) / d * sp, ny = a.y + (a.ty - a.y) / d * sp; if (walkable(nx, ny)) { a.x = nx; a.y = ny; if (Math.abs(a.tx - a.x) > .5) a.face = a.tx > a.x ? 1 : -1; } else { a.tx = a.x; a.ty = a.y; } }
-    else if (a.wait <= 0) { a.wait = 3 + Math.random() * 6; if (Math.random() < .6) { const x = a.hx + (Math.random() - .5) * 60, y = a.hy + (Math.random() - .5) * 36; if (walkable(x, y)) { a.tx = x; a.ty = y; } } }
+    else if (a.wait <= 0) { const pet = a.id === 'chat' || a.id === 'singe'; a.wait = pet ? 2.5 + Math.random() * 4 : 3 + Math.random() * 6;
+      if (Math.random() < (pet ? .85 : .6)) for (let k = 0; k < (pet ? 10 : 1); k++) { const x = a.hx + (Math.random() - .5) * 60, y = a.hy + (Math.random() - .5) * 36, d = dist(a.x, a.y, x, y);   // le chat et le singe cherchent un petit trajet libre pour se promener
+        let ok = walkable(x, y) && (!pet || d > 10); for (let s = 1; ok && pet && s < 6; s++) ok = walkable(a.x + (x - a.x) * s / 6, a.y + (y - a.y) * s / 6);
+        if (ok) { a.tx = x; a.ty = y; break; } } }
   }
 }
 function drawCrab(a) {   // le crabe a plusieurs poses : marche, pinces levées (capture), pince qui se referme (raté), content dans le panier (réussi)
