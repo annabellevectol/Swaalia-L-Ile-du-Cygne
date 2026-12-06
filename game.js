@@ -5975,7 +5975,7 @@ function openScope(which = 0, sky = false) {
   $('#scope').style.display = 'block'; SCP.last = performance.now(); if (!SCP.raf) SCP.raf = requestAnimationFrame(scopeFrame); blip(520, .12, 'sine', .08); blip(780, .12, 'sine', .06, .1);
 }
 press($('#scopeBtn'), () => startStars(MI.wishT > 0));
-if ($('#decoBtn')) press($('#decoBtn'), () => { if (window.openDeco) openDeco(); });
+if ($('#decoBtn')) press($('#decoBtn'), () => { if (window.openDeco) { try { openDeco(); } catch (e) { say('Déco : ' + e.message, 6); } } else say('Déco pas chargée : ' + (window.__decoLoadErr || 'fichier introuvable'), 6); });
 $('#scopeBtn').addEventListener('keydown', e => { if (e.repeat || (e.code !== 'Enter' && e.code !== 'Space')) return; e.preventDefault(); e.stopPropagation(); audio(); startStars(MI.wishT > 0); });
 function closeScope() { $('#scope').style.display = 'none'; if (SCP.sky) { SCP.sky = false; if (player.state === 'talk') player.state = 'free'; } actQueued = false; IN.cool = Math.max(IN.cool || 0, .3); }
 document.querySelectorAll('.scArr').forEach(b => { const st = e => { e.preventDefault(); e.stopPropagation(); SCP.btn = b.dataset.d; }, en = e => { SCP.btn = null; }; b.addEventListener('pointerdown', st); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, en)); });
