@@ -615,7 +615,7 @@ function save(force) {   // force : sauvegarde demandée à la main ; sinon seul
   // on sauvegarde toujours tout (lieu, tenue, objets, quêtes), même si la sauvegarde automatique est coupée
   try {
     const pos = savePos() || lastPos; lastPos = pos; saveTs = Date.now();
-    const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
+    const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, deco: window.decoState ? decoState() : null, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
     try { const prev = localStorage.getItem(slotKey(slot)), bt = +localStorage.getItem(slotKey(slot) + '-baktime') || 0; if (prev && Date.now() - bt > 180000 && JSON.parse(prev)) { localStorage.setItem(slotKey(slot) + '-bak', prev); localStorage.setItem(slotKey(slot) + '-baktime', String(Date.now())); idbPut(slotKey(slot) + '-bak', prev); } } catch (e) {}   // version précédente gardée (au moins 3 min d'écart)
     localStorage.setItem(slotKey(slot), js); idbPut(slotKey(slot), js);   // copie de secours dans IndexedDB
     localStorage.setItem(SAVE_KEY + '-active', String(slot));
@@ -623,7 +623,7 @@ function save(force) {   // force : sauvegarde demandée à la main ; sinon seul
 }
 function readSlot(n) { let raw = null; try { raw = localStorage.getItem(slotKey(n)); if (raw) return JSON.parse(raw); } catch (e) { try { const b = localStorage.getItem(slotKey(n) + '-bak'); if (b) { const o = JSON.parse(b); localStorage.setItem(slotKey(n), b); return o; } } catch (e2) {} } return null; }
 function resetState() {
-  dayT = .05; playerName = '';
+  dayT = .05; playerName = ''; try { window.decoLoad && decoLoad(null); } catch (e) {}
   Object.keys(inv).forEach(k => inv[k] = 0); gd = gdEmpty(); Object.keys(coll).forEach(k => delete coll[k]);
   QUESTS.forEach(q => { qState[q.id] = 'new'; opened[q.id] = false; delete bonusStar[q.id]; q.chestOpen = 0; q.opening = false; });
   try { chal = null; renderChal(); } catch (e) { }
@@ -633,6 +633,7 @@ function resetState() {
 }
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
+  try { window.decoLoad && decoLoad(s.deco); } catch (e) {}
   if (isFinite(s.dayT)) dayT = s.dayT; Object.assign(inv, s.inv); Object.assign(qState, s.qState); Object.assign(opened, s.opened || {}); Object.assign(bonusStar, s.bonusStar || {}); setLevel(s.level || 'aventure'); Object.assign(coll, s.coll || {});
   phase = s.phase === 'reveal' ? 'appeared' : (s.phase || 'quests'); mountUnlocked = !!s.mountUnlocked; introSeen = !!s.introSeen; endingSeen = !!s.endingSeen; rideT = 0;
   if (s.post) post = Object.assign({ day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }, s.post); else post = { day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }; lastPos = s.pos || null; saveTs = s.ts || 0; playerName = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; setOutfit(s.outfit); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0 }, s.mini || {});
@@ -904,6 +905,7 @@ function miniUpdate(dt) {
   // étoile filante : l'observation se lance volontairement avec le bouton Longue-vue
   try { vetRandomSick(); } catch (e) {}
   MI.nextStar -= dt;
+  { const db = $('#decoBtn'); if (db && db.style.display !== 'none') db.style.display = 'none'; }
   $('#scopeBtn').style.display = started && SC === SC_HOME && !IN.on && (ns > .45 || (dayAuto && dayT >= .55 && dayT < .94)) ? '' : 'none';   // dès qu'il fait nuit à l'écran (même heure réglée à la main)
   if (ns > .6 && dayT < .9 && !MI.star && MI.nextStar <= 0 && player.state === 'free') { const vw = cv.width / dpr / cam.z; MI.star = { x: cam.x + vw * (.25 + Math.random() * .5), y: cam.y + 10, u: 0 }; MI.wishT = 3.2; MI.nextStar = 40 + Math.random() * 50; say('⭐ Une étoile filante ! Prends ta longue-vue pour la voir !', 3.2); }
   if (MI.star) { MI.star.u += dt / 1.1; if (MI.star.u >= 1) MI.star = null; }
@@ -3272,7 +3274,7 @@ function updateNpcs(dt) {
 
 /* ================= intérieur de la maison de Myah ================= */
 // porte = haut de l'escalier de la maison (près de Miraaï) ; il suffit de s'en approcher
-const imgIn = new Image(); imgIn.src = 'assets/interieur2.jpg';
+const imgIn = new Image(); imgIn.src = 'assets/interieur2.jpg'; window.__imgIn = imgIn;   // la déco (deco.js) remplace ensuite cette image par la maison meublée
 const imgSdb = new Image(); imgSdb.src = 'assets/sdb_ferme.png';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
 const SDB_BOX = [764, 282];
 const sdbLine = x => x <= 1094 ? 557 + (x - 772) * .375 : 678 - (x - 1094) * .497;   // le bas des murs de la salle de bain
@@ -3365,8 +3367,9 @@ const SC_HOME = {
   blocks: [   // poêle, plan de travail, tables basses, canapés, table et chaises, meuble de la salle de bain, toilettes
     [[108, 585], [110, 500], [240, 470], [290, 520], [262, 585], [190, 618]],
     [[240, 548], [262, 490], [345, 500], [350, 545], [300, 575]],
-    [[411, 632], [460, 614], [538, 650], [541, 656], [525, 658], [500, 662], [488, 668], [472, 661], [414, 643]],
-    [[478, 540], [663, 595], [605, 655], [462, 592]],   // canapé du milieu : seulement son pied au sol (Myah peut passer derrière, y compris au bout côté cuisine ; le dossier est redessiné devant elle, silhouette ajustée au dessin)
+    [[440, 690], [500, 668], [562, 690], [562, 712], [500, 725], [440, 712]],
+    [[468, 520], [560, 505], [672, 540], [672, 585], [565, 600], [470, 555]],   // frigo et meuble de rangement
+    [[500, 742], [600, 702], [690, 722], [690, 768], [500, 768]],   // canapé du premier plan   // canapé du milieu : seulement son pied au sol (Myah peut passer derrière, y compris au bout côté cuisine ; le dossier est redessiné devant elle, silhouette ajustée au dessin)
     [[295, 618], [340, 620], [465, 672], [513, 690], [508, 730], [400, 724], [300, 664]],
     [[766, 604], [860, 598], [1005, 600], [1005, 650], [965, 742], [850, 732], [780, 742], [766, 690]],
     [[1055, 520], [1100, 500], [1160, 515], [1160, 565], [1110, 575], [1060, 565]],
@@ -3385,6 +3388,8 @@ const SC_HOME = {
   npc: { x: 360, y: 568, r: 58, get: () => MAN, wp: [[360, 568], [415, 572], [400, 548], [375, 598]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
+SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
+window.__decoBlocks = ids => { SC_HOME.blocks = SC_HOME.blk0.filter((b, i) => ids.includes(SC_HOME.blkId[i])); };   // seuls les meubles posés bloquent le passage
 const SC_MUS = {
   img: imgMus, W: 768, H: 1024, K: 3.2,
   floors: [
@@ -5970,6 +5975,7 @@ function openScope(which = 0, sky = false) {
   $('#scope').style.display = 'block'; SCP.last = performance.now(); if (!SCP.raf) SCP.raf = requestAnimationFrame(scopeFrame); blip(520, .12, 'sine', .08); blip(780, .12, 'sine', .06, .1);
 }
 press($('#scopeBtn'), () => startStars(MI.wishT > 0));
+if ($('#decoBtn')) press($('#decoBtn'), () => { if (window.openDeco) openDeco(); });
 $('#scopeBtn').addEventListener('keydown', e => { if (e.repeat || (e.code !== 'Enter' && e.code !== 'Space')) return; e.preventDefault(); e.stopPropagation(); audio(); startStars(MI.wishT > 0); });
 function closeScope() { $('#scope').style.display = 'none'; if (SCP.sky) { SCP.sky = false; if (player.state === 'talk') player.state = 'free'; } actQueued = false; IN.cool = Math.max(IN.cool || 0, .3); }
 document.querySelectorAll('.scArr').forEach(b => { const st = e => { e.preventDefault(); e.stopPropagation(); SCP.btn = b.dataset.d; }, en = e => { SCP.btn = null; }; b.addEventListener('pointerdown', st); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, en)); });
@@ -6094,7 +6100,7 @@ const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk 
 const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30 / (IN.zs || 1);   // la question qui s'ouvre toute seule : tout près du coffre
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
 const SEATS = [
-  { id: 'sofa', line: [[462, 592], [545, 606], [605, 645], [668, 594]], ap: [612, 668], pos: [590, 596], dir: 'down', cut: 2, drop: 53, fg: null, legs: true, spr: { n: 'sit34', f: true, at: [574, 578] } },
+  { id: 'sofa', off: true, line: [[462, 592], [545, 606], [605, 645], [668, 594]], ap: [612, 668], pos: [590, 596], dir: 'down', cut: 2, drop: 53, fg: null, legs: true, spr: { n: 'sit34', f: true, at: [574, 578] } },
   { id: 'chairL', off: true, ap: [765, 615], pos: [790, 600], dir: 'right', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: false, at: [812, 602] } },
   { id: 'chairR', off: true, ap: [1012, 615], pos: [982, 600], dir: 'left', cut: 2, drop: 0, fg: 'table', spr: { n: 'sitp', f: true, at: [967, 606] } },
   { id: 'careL', sc: SC_CARE, ap: [237, 827], pos: [243, 872], dir: 'right', cut: 2, drop: 0, fg: null, spr: { n: 'sitp', f: false, at: [243, 876] } },
@@ -6477,8 +6483,9 @@ function updateInterior(dt) {
     if (IN.dk == null || c) IN.dk = tgD; else IN.dk += (tgD - IN.dk) * Math.min(1, dt * 6);
     const tgU = (SC === SC_UKAI || SC === SC_MUS || SC === SC_MK2) ? (c ? 1 - Math.min(1, Math.max(0, c.u)) : (IN.floor === 1 ? 0 : 1)) : 0;
     if (IN.dkU == null || c) IN.dkU = tgU; else IN.dkU += (tgU - IN.dkU) * Math.min(1, dt * 6); }   // le bas de la maison est dans le noir quand on est à l'étage
+  { const db = $('#decoBtn'), on = SC === SC_HOME && !IN.lie && !IN.bunk && !IN.shower && !IN.sit && !IN.climb; if (db && (db.style.display !== 'none') !== on) db.style.display = on ? '' : 'none'; }
   { const tg = (SC === SC_HOME || SC === SC_UKAI) && sdbNear() ? 1 : 0; IN.sdb = (IN.sdb || 0) + (tg - (IN.sdb || 0)) * Math.min(1, dt * 5); }   // la salle de bain s'ouvre / se referme
-  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || (window.famOpen && famOpen()) || (window.damOpen && damOpen()) || (window.jxOpen && jxOpen()) || (window.oieOpen && oieOpen()) || (window.solOpen && solOpen()) || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
+  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || (window.famOpen && famOpen()) || (window.damOpen && damOpen()) || (window.jxOpen && jxOpen()) || (window.oieOpen && oieOpen()) || (window.decoOpen && decoOpen()) || (window.frigoOpen && frigoOpen()) || (window.solOpen && solOpen()) || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
   { const ko = SC === SC_KOBHAK; if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
   if (tool !== 'none' && SC !== SC_KOBHAK) setTool('none');   // sur Kobhak, Myah garde son panier, son filet ou sa canne
   jumpQueued = false; swanQueued = false;
@@ -6660,16 +6667,17 @@ function tapSpots() {
   if (SC === SC_HOME || SC === SC_UKAI) {
     if (SC === SC_HOME && (nearShower() || dist(IN.x, IN.y, SHOWER.x, SHOWER.y) < 130)) L.push({ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, go: () => { tutDone('shower'); showerOn(); } });
     if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; if (window.openBeauty) window.openBeauty(); } });   // le miroir : la salle de beauté
-    WASH.forEach(w => { if ((w.sc || SC_HOME) === SC && dist(IN.x, IN.y, w.x, w.y) < 100) L.push({ id: 'wash', x: w.hl[0], y: w.hl[1], go: () => { tutDone('wash'); washOn(w); } }); });
+    WASH.forEach(w => { if ((w.sc || SC_HOME) === SC && !(SC === SC_HOME && window.decoHas && !decoHas('lavabo')) && dist(IN.x, IN.y, w.x, w.y) < 100) L.push({ id: 'wash', x: w.hl[0], y: w.hl[1], go: () => { tutDone('wash'); washOn(w); } }); });
   }
   if (SC === SC_OBS) SCOPE_SPOTS.forEach((s, i) => { if (dist(IN.x, IN.y, s[0], s[1]) < 120) L.push({ id: 'scope' + i, x: SCOPE_HL[i][0], y: SCOPE_HL[i][1], go: () => { actQueued = false; openScope(i); } }); });
   if (nearTbl()) L.push({ id: 'tbl', x: TBL_C[0], y: TBL_C[1] - 70, go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(1); } });
   if (nearTbl2()) L.push({ id: 'tbl2', x: DT_H[0], y: DT_H[1], go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(2); } });
   if (SC === SC_DISP && IN.floor === 0 && kobQ >= 2 && dist(IN.x, IN.y, DESK[0], DESK[1]) < 170) L.push({ id: 'desk', x: 578, y: 528, go: () => { actQueued = false; deskMenu(); } });   // le plan de travail aux flacons : on touche le halo pour préparer les remèdes
   if (SC === SC_MK2 && IN.floor === 0 && dist(IN.x, IN.y, 1040, 585) < 110) L.push({ id: 'cookN', x: 1040, y: 500, go: () => { actQueued = false; openCook(1); } });   // le fourneau de Nuna
-  if (SC === SC_HOME && dist(IN.x, IN.y, COOK_SPOT[0], COOK_SPOT[1]) < 120) L.push({ id: 'cook', x: COOK_HL[0], y: COOK_HL[1], go: () => { actQueued = false; openCook(); } });
+  if (SC === SC_HOME && IN.floor === 0 && window.openFrigo && (!window.decoHas || decoHas('frigo')) && dist(IN.x, IN.y, 515, 578) < 85) L.push({ id: 'frigo', x: 515, y: 448, go: () => { actQueued = false; openFrigo(); } });   // le frigo : ranger les aliments
+  if (SC === SC_HOME && (!window.decoHas || decoHas('cuisson')) && dist(IN.x, IN.y, COOK_SPOT[0], COOK_SPOT[1]) < 120) L.push({ id: 'cook', x: COOK_HL[0], y: COOK_HL[1], go: () => { actQueued = false; openCook(); } });
   const ns = nearSeat();
-  SEATS.forEach(t => { if (t.off || (t.sc || SC_HOME) !== SC) return; if (ns === t || dist(IN.x, IN.y, t.ap[0], t.ap[1]) < 120) L.push({ id: t.id, x: t.hl ? t.hl[0] : t.pos[0], y: t.hl ? t.hl[1] : t.pos[1] - 85, go: () => { tutDone(t.id === 'wc' ? 'wc' : 'seat'); sitDown(t); } }); });
+  SEATS.forEach(t => { if (t.off || (t.sc || SC_HOME) !== SC || (t.id === 'wc' && window.decoHas && !decoHas('wc'))) return; if (ns === t || dist(IN.x, IN.y, t.ap[0], t.ap[1]) < 120) L.push({ id: t.id, x: t.hl ? t.hl[0] : t.pos[0], y: t.hl ? t.hl[1] : t.pos[1] - 85, go: () => { tutDone(t.id === 'wc' ? 'wc' : 'seat'); sitDown(t); } }); });
   return L;
 }
 function tapHalos() {   // petite aurole qui pulse là où l'on peut toucher
@@ -6930,6 +6938,8 @@ function renderInterior(vw, vh) {
   const COFFEE_TABLE = [[411,607],[460,585],[538,626],[541,648],[525,658],[500,668],[488,676],[472,668],[414,640]];
   const TUB_FRONT = [[854,513],[936,537],[990,534],[1043,512],[1043,526],[1000,550],[985,556],[940,557],[925,554],[854,526]];
   const chairsFront = () => {   // les chaises du fond et le rebord de la douche passent devant Myah quand elle est derrière eux
+    const dk = SC === SC_HOME && window.DECO_CV && window.decoFront;   // maison décorée : chaque meuble devant Myah est redessiné par-dessus elle
+    if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit && !IN.shower) decoFront(ctx, IN.x, IN.y, IN.floor);
     if (SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb) {   // à l'étage : barres et barreaux des rambardes devant Myah, on la voit entre les barreaux
       ctx.save(); ctx.beginPath(); RAILS.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip(); ctx.drawImage(imgIn, 0, 0); ctx.restore(); return;
     }
@@ -6939,6 +6949,7 @@ function renderInterior(vw, vh) {
       return;
     }
     if (SC !== SC_HOME || IN.floor !== 0 || IN.lie || IN.sit) return;
+    if (dk) { const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
     const polys = [];
     if (IN.y <= 612 && IN.y >= 440 && IN.x >= 700 && IN.x <= 1060) polys.push(...CH_BACK);
     if (IN.y <= 640 && IN.y >= 540 && IN.x >= 395 && IN.x <= 560) polys.push(COFFEE_TABLE);
