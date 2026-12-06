@@ -1875,7 +1875,8 @@ function jrnEntries() {   // le journal intime de Myah : les missions passées, 
 }
 let jrnPg = 0;
 // ===== Le Tama : un petit appareil dans le sac pour élever un bébé cygne ou un bébé koala =====
-const TAP = { swan: { nm: 'Tama Cygne', egg: 'ton œuf de cygne', food: '🌾' }, koala: { nm: 'Tama Koala', egg: 'ton œuf koala', food: '🌿' } };
+const TAP = { swan: { nm: 'Tama Cygne', egg: 'ton œuf de cygne', food: 'leaf' }, koala: { nm: 'Tama Koala', egg: 'ton œuf koala', food: 'leaf' } };
+const taIc = (k, h) => '<img src="assets/tamaic/' + k + '.png?v=1" alt="" style="height:' + (h || 18) + 'px;vertical-align:middle">';   // petites icônes du Tama (à la place des emojis)
 const TA_BG = ['plage', 'foret', 'mare', 'prairie'], TA_ST = ['egg', 'bebe', 'enfant', 'ado', 'adulte'], TA_XP = { bebe: 12, enfant: 30, ado: 60 }, TA_STN = { egg: 'œuf', bebe: 'bébé', enfant: 'enfant', ado: 'ado', adulte: 'jeune adulte' };
 const taAll = () => (mini.tamas = mini.tamas || {});
 const taNew = () => ({ st: 'egg', name: '', xp: 0, warm: 0, faim: 80, prop: 80, joie: 80, t: Date.now(), bg: 0 });
@@ -1905,19 +1906,19 @@ function taStart(k) {   // on touche un tama dans le sac
 function taOpen(kind) {
   const s = taAll()[kind]; if (!s) return; taTick(s); let act = null, actT = 0;
   let o = document.getElementById('taOv'); if (o) o.remove(); o = document.createElement('div'); o.id = 'taOv'; document.body.appendChild(o);
-  const fx = (t, n = 5) => { const sc = o.querySelector('.taScr'); for (let i = 0; i < n; i++) { const e = document.createElement('span'); e.className = 'taFx'; e.textContent = t; e.style.left = (30 + Math.random() * 40) + '%'; e.style.animationDelay = (i * .12) + 's'; sc.appendChild(e); setTimeout(() => e.remove(), 1600 + i * 120); } };
-  const bar = (v, c, ic) => '<div class="taBar"><span>' + ic + '</span><i><b style="width:' + Math.round(v) + '%;background:' + c + '"></b></i></div>';
+  const fx = (t, n = 5) => { const sc = o.querySelector('.taScr'); for (let i = 0; i < n; i++) { const e = document.createElement('span'); e.className = 'taFx'; e.innerHTML = taIc(t, 26); e.style.left = (30 + Math.random() * 40) + '%'; e.style.animationDelay = (i * .12) + 's'; sc.appendChild(e); setTimeout(() => e.remove(), 1600 + i * 120); } };
+  const bar = (v, c, ic) => '<div class="taBar"><span>' + taIc(ic, 16) + '</span><i><b style="width:' + Math.round(v) + '%;background:' + c + '"></b></i></div>';
   const draw = () => {
     const mood = act && performance.now() < actT ? act : taMood(s), egg = s.st === 'egg';
     o.innerHTML = '<div class="taBox"><button class="taX" data-a="close" aria-label="Fermer">✕</button><div class="taName">' + (s.name || TAP[kind].nm) + (egg ? '' : ' <small>· ' + TA_STN[s.st] + '</small>') + '</div>'
       + '<div class="taDev"><div class="taScr"><img class="taBg" src="assets/tamak/bg_' + TA_BG[s.bg | 0] + '.jpg?v=2" alt="">'
-      + (egg ? '' : '<div class="taBars">' + bar(s.faim, '#7cc46a', TAP[kind].food) + bar(s.prop, '#6ab8e8', '🫧') + bar(s.joie, '#e889b6', '💜') + '</div>')
+      + (egg ? '' : '<div class="taBars">' + bar(s.faim, '#7cc46a', TAP[kind].food) + bar(s.prop, '#6ab8e8', 'bub') + bar(s.joie, '#e889b6', 'heart') + '</div>')
       + taSpr(kind, s, mood) + '</div><img class="taFr" src="' + taFr(kind) + '" alt=""></div>'
       + '<div class="taBtns">' + (egg ? '<button data-a="warm"><img src="' + taBt(kind, 'ba') + '" alt=""><span>Réchauffer</span></button>' : '<button data-a="play"><img src="' + taBt(kind, 'bx') + '" alt=""><span>Jouer</span></button><button data-a="wash"><img src="' + taBt(kind, 'bb') + '" alt=""><span>Laver</span></button><button data-a="feed"><img src="' + taBt(kind, 'ba') + '" alt=""><span>Nourrir</span></button>') + '</div>'
-      + '<div class="taLow"><button data-a="bg">🖼️ Changer de fond</button><button data-a="reset">🥚 Nouvel œuf</button></div>'
+      + '<div class="taLow"><button data-a="bg">' + taIc('bg', 20) + ' Changer de fond</button><button data-a="reset">' + taIc('egg', 20) + ' Nouvel œuf</button></div>'
       + '<div class="taMsg">' + (egg ? 'Touche A pour réchauffer l\'œuf (' + (s.warm | 0) + '/3)' : s.st === 'adulte' ? s.name + ' est tout grand ! Continue de bien t\'en occuper.' : 'Prends soin de ' + s.name + ' pour le faire grandir') + '</div></div>';
   };
-  const grow = () => { if (TA_XP[s.st] && s.xp >= TA_XP[s.st]) { s.st = TA_ST[TA_ST.indexOf(s.st) + 1]; act = 'propre'; actT = performance.now() + 2500; setTimeout(() => { draw(); fx('⭐', 7); }, 30); say('✨ ' + s.name + ' a grandi : il est ' + TA_STN[s.st] + ' !', 3.5); try { sfx.star(); } catch (e) {} } };
+  const grow = () => { if (TA_XP[s.st] && s.xp >= TA_XP[s.st]) { s.st = TA_ST[TA_ST.indexOf(s.st) + 1]; act = 'propre'; actT = performance.now() + 2500; setTimeout(() => { draw(); fx('star', 7); }, 30); say(s.name + ' a grandi : il est ' + TA_STN[s.st] + ' !', 3.5); try { sfx.star(); } catch (e) {} } };
   const care = (k, add, mood, emo) => { const need = s[k] < 90; s[k] = Math.min(100, s[k] + add); if (need) s.xp++; act = mood; actT = performance.now() + 2200; draw(); fx(emo); grow(); save(); setTimeout(() => { if (o.isConnected) draw(); }, 2300); };
   const askName = () => { const d = taAsk('Un bébé ' + (kind === 'koala' ? 'koala' : 'cygne') + ' ! Comment veux-tu l\'appeler ?<br><input id="taNm" maxlength="14" placeholder="Son nom">', [['C\'est parti !']], () => {}); const inp = d.querySelector('#taNm'); inp.addEventListener('pointerdown', e => e.stopPropagation()); setTimeout(() => inp.focus(), 50);
     d.querySelector('button').addEventListener('pointerdown', () => { s.name = (inp.value || '').trim().slice(0, 14) || (kind === 'koala' ? 'Kiko' : 'Plume'); save(); draw(); }, true); };
@@ -1925,10 +1926,10 @@ function taOpen(kind) {
     if (a === 'close') { o.remove(); return; }
     if (a === 'bg') { s.bg = ((s.bg | 0) + 1) % TA_BG.length; save(); draw(); return; }
     if (a === 'reset') { taAsk('Es-tu sûr de vouloir un nouvel œuf ?' + (s.name ? '<br><small>' + s.name + ' redeviendra un œuf.</small>' : ''), [['Oui'], ['Non', 1]], i => { if (i) return; taAll()[kind] = Object.assign(taNew(), { bg: s.bg }); save(); taOpen(kind); }); return; }
-    if (a === 'warm') { s.warm = (s.warm | 0) + 1; fx('💗', 3); try { blip(600 + s.warm * 120, .1, 'sine', .07); } catch (er) {} if (s.warm >= 3) { act = 'hatch'; actT = performance.now() + 1800; draw(); fx('✨', 6); setTimeout(() => { s.st = 'bebe'; s.t = Date.now(); act = 'content'; actT = performance.now() + 2000; save(); draw(); fx('💜', 6); askName(); }, 1800); } else { save(); draw(); } return; }
+    if (a === 'warm') { s.warm = (s.warm | 0) + 1; fx('heart', 3); try { blip(600 + s.warm * 120, .1, 'sine', .07); } catch (er) {} if (s.warm >= 3) { act = 'hatch'; actT = performance.now() + 1800; draw(); fx('star', 6); setTimeout(() => { s.st = 'bebe'; s.t = Date.now(); act = 'content'; actT = performance.now() + 2000; save(); draw(); fx('heart', 6); askName(); }, 1800); } else { save(); draw(); } return; }
     if (a === 'feed') care('faim', 30, 'content', TAP[kind].food);
-    if (a === 'wash') care('prop', 100, 'propre', '🫧');
-    if (a === 'play') care('joie', 30, 'content', '💜');
+    if (a === 'wash') care('prop', 100, 'propre', 'bub');
+    if (a === 'play') care('joie', 30, 'content', 'heart');
   });
   draw(); if (s.st !== 'egg' && !s.name) askName();
 }
