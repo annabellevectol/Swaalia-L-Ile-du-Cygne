@@ -612,7 +612,10 @@ function idbPhotoAll(prefix) { return new Promise((resolve, reject) => idbOpen(d
   rq.onerror = tx.onabort = () => reject(rq.error || tx.error || new Error('Lecture impossible du stockage local.'));
 })); }
 function save(force) {   // force : sauvegarde demandée à la main ; sinon seulement si la sauvegarde automatique est active
-  if (!force && !autoSv) return;
+  if (!force && !autoSv) {   // sauvegarde automatique coupée : on garde quand même le dernier lieu et la tenue
+    try { const pos = savePos() || lastPos, raw = localStorage.getItem(slotKey(slot)); if (!raw || !pos) return; const o = JSON.parse(raw); o.pos = pos; o.outfit = outfit; lastPos = pos; const js = JSON.stringify(o); localStorage.setItem(slotKey(slot), js); idbPut(slotKey(slot), js); } catch (e) {}
+    return;
+  }
   try {
     const pos = savePos() || lastPos; lastPos = pos; saveTs = Date.now();
     const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
