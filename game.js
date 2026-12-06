@@ -3275,7 +3275,7 @@ function updateNpcs(dt) {
 /* ================= intérieur de la maison de Myah ================= */
 // porte = haut de l'escalier de la maison (près de Miraaï) ; il suffit de s'en approcher
 const imgIn = new Image(); imgIn.src = 'assets/interieur2.jpg'; window.__imgIn = imgIn;   // la déco (deco.js) remplace ensuite cette image par la maison meublée
-const imgSdb = new Image(); imgSdb.src = 'assets/deco/sdb_fermee.webp';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
+const imgSdb = new Image(); imgSdb.src = 'assets/deco/sdb_fermee.webp?v=2';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
 const SDB_BOX = [0, 0];
 const sdbLine = x => x <= 1094 ? 557 + (x - 772) * .375 : 678 - (x - 1094) * .497;   // le bas des murs de la salle de bain
 const UK_LOFT = [[368, -60], [1022, -60], [1022, 265], [849, 336], [756, 305], [750, 287], [692, 283], [600, 317], [368, 243]];   // l'étage de la maison Ukaï (dessus du plancher)
