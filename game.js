@@ -3274,8 +3274,8 @@ function updateNpcs(dt) {
 
 /* ================= intérieur de la maison de Myah ================= */
 // porte = haut de l'escalier de la maison (près de Miraaï) ; il suffit de s'en approcher
-const imgIn = new Image(); imgIn.src = 'assets/interieur2.jpg'; window.__imgIn = imgIn;   // la déco (deco.js) remplace ensuite cette image par la maison meublée
-const imgSdb = new Image(); imgSdb.src = 'assets/deco/sdb_fermee.webp?v=2';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
+const imgIn = new Image(); imgIn.src = 'assets/deco/maison_vide.webp'; window.__imgIn = imgIn;   // la déco (deco.js) remplace ensuite cette image par la maison meublée
+const imgSdb = new Image(); imgSdb.src = 'assets/deco/sdb_fermee.webp?v=3';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
 const SDB_BOX = [0, 0];
 const sdbLine = x => x <= 1094 ? 557 + (x - 772) * .375 : 678 - (x - 1094) * .497;   // le bas des murs de la salle de bain
 const UK_LOFT = [[368, -60], [1022, -60], [1022, 265], [849, 336], [756, 305], [750, 287], [692, 283], [600, 317], [368, 243]];   // l'étage de la maison Ukaï (dessus du plancher)
@@ -6795,7 +6795,7 @@ function renderInterior(vw, vh) {
         fl = false;
       }   // de profil / de dos quand il marche
       drawNpcSprite(sp, 0, 0, time, fl, true); } ctx.restore(); if (n.hi) npcPill(n.hi.txt, n.x, n.y - n.get().sprite.h * IN_K - 10, 13 / ((IN.view && IN.view.s) || 1)); };
-  if (SC === SC_HOME) {   // le feu du poêle : flammes qui dansent, lueur chaude sur le sol et petites braises
+  if (SC === SC_HOME && window.decoState && decoState() && ['cuis0', 'cuis2'].includes((decoState().slots.cuisson || {}).m)) {   // le feu du poêle : flammes qui dansent, lueur chaude sur le sol et petites braises
     const T = IN.t, fl = (a, b) => .5 + .5 * Math.sin(T * a + b);
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     const gl = ctx.createRadialGradient(213, 574, 4, 213, 580, 58); const ga = .16 + .07 * fl(7, 0) + .04 * fl(13, 2);

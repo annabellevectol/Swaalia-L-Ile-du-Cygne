@@ -16,7 +16,7 @@
     { id: 'canapG', def: 1, cat: 'canape', x: 393, y: 691, w: 212, k: -6, ms: ['canap2f'] },
     { id: 'lavabo', def: 1, cat: 'douche', x: 1109, y: 604, w: 150, k: -7, h: .9, f: 1, ms: ['lav3', 'lav0', 'lav1', 'lav2'] },
     { id: 'wc', def: 1, cat: 'douche', x: 1220, y: 604, w: 86, k: 1.5, ms: ['wc0', 'wc1', 'wc2', 'wc3'] },
-    { id: 'table', opt: 1, cat: 'table', x: 886, y: 740, w: 218, h: .91, ms: ['table0', 'table1', 'table2'] },
+    { id: 'table', opt: 1, cat: 'table', x: 862, y: 762, w: 218, h: .91, ms: ['table0', 'table1', 'table2'] },
     { id: 'litP', def: 1, cat: 'lit', x: 518, y: 269, w: 220, ms: ['lit1'] },
     { id: 'coffre', def: 1, fix: 1, cat: 'lit', x: 930, y: 300, w: 86, r: -1.4, k: -4, f: 1, ms: ['tb3'] },
     { id: 'lampeSdb', opt: 1, cat: 'lampe', x: 1097, y: 299, w: 36, ms: ['lampe1'] },
@@ -46,6 +46,7 @@
   window.decoState = () => st;
   window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2) ? o : fresh(); if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { if (!st.slots[q.id]) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; }); render(); };
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
+  window.decoState = () => st || (st = fresh());
   const owned = k => free() || (st.own && st.own[k]);
 
   // ---------- rendu ----------
@@ -127,6 +128,7 @@
     } finally { busy = false; if (again) { again = false; render(); } }
   }
   window.decoRender = render;
+  setTimeout(() => { if (!st) { st = fresh(); render(); } }, 0);   // la maison est meublée dès le tout début de la partie
 
   // ---------- menu « Décorer » ----------
   let ui, cat = 'lit', slot = null, room = 1, zone = null, mode = 'c';
