@@ -4,7 +4,7 @@
 (function () {
   const COL = [['lilas', '#c9b3e0'], ['rose', '#f2a7b8'], ['bleu', '#a9d2f0'], ['menthe', '#a5dcc0'], ['peche', '#f7bf9f'], ['jaune', '#f5dc8e']];
   const N = 8, GRID = { l: 6.63, t: 6.46, w: 86.5, h: 85.5 };
-  let B, turn, sel, chain, ov, myC = 0, okC = 3, over, busy, msg, last;
+  let humans = false, NM = ['Myah', 'Okaï'], B, turn, sel, chain, ov, myC = 0, okC = 3, over, busy, msg, last;
   const img = (q, c) => 'assets/dames/' + (q ? 'q_' : 'p_') + COL[c][0] + '.png?v=1';
   const dark = (r, c) => (r + c) % 2 === 1;
   const inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
@@ -46,13 +46,11 @@
     ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
       + '<div class="hd">' + (PORT ? '<img src="' + PORT + '" alt="">' : '') + '<b>Les dames avec Okaï</b></div>' + inner;
   }
-  function pickScreen() {
-    frame('<div class="msg">Choisis la couleur de tes pions</div><div class="pick">' + COL.map((c, i) => '<button data-c="' + i + '"><img src="' + img(0, i) + '" alt=""></button>').join('') + '</div>');
-  }
-  function start(c) {
-    myC = c; okC = [3, 2, 4, 1, 2, 0][c];   // Okaï prend une couleur bien différente
+  function pickScreen() { B = null; gameSetup(frame, { max: 2, img: c => img(0, c), bot: 'Okaï', what: 'la couleur de tes pions' }, (pl, h) => start(pl, h)); }
+  function start(pl, h) {
+    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : [3, 2, 4, 1, 2, 0][myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Okaï'];
     B = []; for (let r = 0; r < N; r++) { B.push([]); for (let k = 0; k < N; k++) B[r].push(dark(r, k) && r < 3 ? { p: 1 } : dark(r, k) && r > 4 ? { p: 0 } : null); }
-    turn = 0; sel = null; chain = null; over = false; busy = false; last = null; msg = 'À toi ! Touche un de tes pions.'; draw();
+    turn = 0; sel = null; chain = null; over = false; busy = false; last = null; msg = (humans ? 'À ' + NM[0] + ' ! ' : 'À toi ! ') + 'Touche un de tes pions.'; draw();
   }
   function draw() {
     const tg = sel ? moves(sel[0], sel[1]).map(m => m[0] + ',' + m[1]) : [];
@@ -64,7 +62,7 @@
     }
     const n0 = pieces(0).length, n1 = pieces(1).length;
     frame('<div class="msg">' + msg + '</div><div class="bd">' + h + '</div>'
-      + '<div class="sc"><span><img src="' + img(0, myC) + '" alt="">Myah : ' + n0 + '</span><span>Okaï : ' + n1 + '<img src="' + img(0, okC) + '" alt=""></span></div>'
+      + '<div class="sc"><span><img src="' + img(0, myC) + '" alt="">' + NM[0] + ' : ' + n0 + '</span><span>' + NM[1] + ' : ' + n1 + '<img src="' + img(0, okC) + '" alt=""></span></div>'
       + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
   }
   function doMove(r, c, m) {   // déplace le pion (r,c) selon m = [tr, tc, (mr, mc)] ; renvoie true si le même joueur doit continuer à sauter
@@ -78,11 +76,13 @@
     if (!pieces(1).length || !canMove(1)) return finish(0);
     if (!pieces(0).length || !canMove(0)) return finish(1);
     turn = 1 - turn; sel = null;
+    if (humans) { msg = 'À ' + NM[turn] + ' !'; draw(); return; }
     if (turn === 1) { msg = 'Okaï réfléchit…'; draw(); busy = true; setTimeout(bot, 900); }
     else { msg = 'À toi !'; draw(); }
   }
   function finish(w) {
     over = true; busy = false; sel = null;
+    if (humans) { msg = 'Bravo ' + NM[w] + ', tu as gagné !'; draw(); return; }
     msg = w === 0 ? 'Bravo Myah, tu as gagné ! Okaï te félicite.' : 'Okaï a gagné cette fois. On rejoue ?';
     try { const g = w === 0 ? 5 : 2; inv.shell = (inv.shell | 0) + g; save(); renderHud(); say('Tu gagnes ' + g + ' coquillages !', 3); } catch (e) {}
     draw();
@@ -103,9 +103,9 @@
     busy = false; setTimeout(endTurn, 300);
   }
   function tap(r, c) {
-    if (over || busy || turn !== 0) return;
+    if (over || busy || (!humans && turn !== 0)) return;
     const pc = B[r][c];
-    if (pc && pc.p === 0 && !chain) { sel = sel && sel[0] === r && sel[1] === c ? null : [r, c]; msg = sel ? (moves(r, c).length ? 'Touche une case qui brille.' : 'Ce pion ne peut pas bouger.') : 'À toi !'; try { sfx.pick && sfx.pick(); } catch (e) {} draw(); return; }
+    if (pc && pc.p === turn && !chain) { sel = sel && sel[0] === r && sel[1] === c ? null : [r, c]; msg = sel ? (moves(r, c).length ? 'Touche une case qui brille.' : 'Ce pion ne peut pas bouger.') : 'À toi !'; try { sfx.pick && sfx.pick(); } catch (e) {} draw(); return; }
     if (!sel) return;
     const m = moves(sel[0], sel[1]).find(q => q[0] === r && q[1] === c); if (!m) return;
     const res = doMove(sel[0], sel[1], m);
@@ -127,7 +127,7 @@
         const s = t.closest('.sq'); if (s) { e.preventDefault(); tap(+s.dataset.r, +s.dataset.c); }
       });
     }
-    ov.style.display = 'flex'; pickScreen(); okaiPortrait(() => { if (ov.style.display === 'flex' && !B) pickScreen(); });
+    ov.style.display = 'flex'; pickScreen(); okaiPortrait(() => {});
   }
   window.damOpen = () => !!ov && ov.style.display === 'flex';
   window.openDames = open;
