@@ -51,7 +51,7 @@
     let h = '';
     Object.keys(LAD).forEach(a => h += rope(+a, LAD[a], 'echelle', 6.2)); Object.keys(VIN).forEach(a => h += rope(VIN[a], +a, 'liane', 3.6));
     for (let i = 0; i < CASES.length; i++) { const [x, y] = CASES[i], s = SP[i];
-      if (i === 0 || i === LAST) { h += '<img class="ic de" src="assets/oie/' + (i ? 'arrivee' : 'depart') + '.png?v=1" style="left:' + x + '%;top:' + y + '%" alt="">'; }
+      if (i === 0 || i === LAST) { h += '<img class="ic de" src="assets/oie/' + (i ? 'arrivee' : 'depart') + '.png?v=2" style="left:' + x + '%;top:' + y + '%" alt="">'; }
       h += '<b class="nb" style="left:' + (x - 4.9) + '%;top:' + (y - 6.2) + '%">' + (i + 1) + '</b>';
       if (s) h += '<img class="ic" src="assets/oie/s_' + s + '.png?v=2" style="left:' + x + '%;top:' + y + '%" alt="">'; }
     return h;
