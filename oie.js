@@ -21,12 +21,12 @@
       + '#oieOv h3{margin:4px 50px 6px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);font-size:19px}'
       + '#oieOv .msg{background:rgba(255,248,234,.93);border-radius:14px;padding:7px 12px;font-size:15px;margin:0 auto 6px;max-width:94%;min-height:38px;display:flex;align-items:center;justify-content:center}'
       + '#oieOv .bd{position:relative;width:100%;aspect-ratio:800/652;background:url(assets/oie/board.png?v=2) center/100% 100% no-repeat}'
-      + '#oieOv .nb{position:absolute;font-size:clamp(9px,2.4vw,12px);color:#5b4636;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:2}#oieOv .ic{position:absolute;width:5.8%;max-height:8%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(255,255,255,.8));transform:translate(-50%,-50%);pointer-events:none;z-index:1}#oieOv .ic.de{width:6.8%;max-height:9.5%;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}#oieOv .rp{position:absolute;pointer-events:none;z-index:3;object-fit:fill;filter:drop-shadow(0 2px 1px rgba(60,30,10,.3))}'
+      + '#oieOv .nb{position:absolute;font-size:clamp(9px,2.4vw,12px);color:#5b4636;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:2}#oieOv .ic{position:absolute;width:5.8%;max-height:8%;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(255,255,255,.8));transform:translate(-50%,-50%);pointer-events:none;z-index:1}#oieOv .ic.de{width:8.6%;max-height:11.5%;filter:drop-shadow(0 0 4px rgba(255,255,255,.9))}#oieOv .rp{position:absolute;pointer-events:none;z-index:3;object-fit:fill;filter:drop-shadow(0 2px 1px rgba(60,30,10,.3))}'
       + '#oieOv .pw{position:absolute;width:6.5%;transform:translate(-50%,-88%);transition:left .22s ease,top .22s ease;z-index:5;filter:drop-shadow(1.3px 0 0 #4a2f3a) drop-shadow(-1.3px 0 0 #4a2f3a) drop-shadow(0 1.3px 0 #4a2f3a) drop-shadow(0 -1.3px 0 #4a2f3a) drop-shadow(0 2px 2px rgba(40,20,10,.35))}'
       + '#oieOv .pw.me{z-index:6}#oieOv .pw.hop{animation:oieHop .22s ease-out}@keyframes oieHop{50%{margin-top:-10px}}'
       + '#oieOv .end{position:absolute;width:9%;z-index:2;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 5px #fff3a0);animation:oieG 1.6s ease-in-out infinite alternate}@keyframes oieG{to{filter:drop-shadow(0 0 10px #ffe36a)}}'
       + '#oieOv .bar{display:flex;align-items:center;justify-content:space-between;margin:8px 4px 0;gap:6px}'
-      + '#oieOv .who{display:flex;gap:4px;flex-wrap:wrap}#oieOv .who span{display:flex;align-items:center;gap:3px;background:rgba(255,248,234,.8);border-radius:12px;padding:3px 7px;font-size:13px;font-weight:bold;border:2px solid transparent}#oieOv .who span.t{border-color:#e8b93a;background:#fff8ea}#oieOv .who img{height:24px}'
+      + '#oieOv .who{display:flex;gap:4px;flex-wrap:wrap}#oieOv .who span{display:flex;align-items:center;gap:3px;background:rgba(255,248,234,.8);border-radius:12px;padding:3px 7px;font-size:13px;font-weight:bold;border:2px solid transparent}#oieOv .who span.t{border-color:#e8b93a;background:#fff8ea}#oieOv .who img{height:24px}#oieOv .who img.bu{height:40px;margin:-10px 0 -4px -2px}'
       + '#oieOv .die{width:74px;height:74px;border:0;padding:0;background:none;flex:none}#oieOv .die img{width:100%;height:100%;object-fit:contain;transition:transform .1s}#oieOv .die.can{animation:oieD 1s ease-in-out infinite alternate}@keyframes oieD{to{transform:scale(1.08) rotate(-4deg)}}#oieOv .die.roll img{transform:rotate(18deg)}'
       + '#oieOv .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 20px}#oieOv .pick button{border:0;background:rgba(255,248,234,.85);border-radius:18px;padding:8px;box-shadow:0 0 0 3px #e8d29c}#oieOv .pick img{height:80px}'
       + '#oieOv .go{border:0;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;margin-top:10px}';
@@ -51,7 +51,7 @@
     let h = '';
     Object.keys(LAD).forEach(a => h += rope(+a, LAD[a], 'echelle', 6.2)); Object.keys(VIN).forEach(a => h += rope(VIN[a], +a, 'liane', 3.6));
     for (let i = 0; i < CASES.length; i++) { const [x, y] = CASES[i], s = SP[i];
-      if (i === 0 || i === LAST) { h += '<img class="ic de" src="assets/oie/' + (i ? 'arrivee' : 'depart') + '.png?v=2" style="left:' + x + '%;top:' + y + '%" alt="">'; }
+      if (i === 0 || i === LAST) { h += '<img class="ic de" src="assets/oie/' + (i ? 'arrivee' : 'depart') + '.png?v=3" style="left:' + x + '%;top:' + y + '%" alt="">'; }
       h += '<b class="nb" style="left:' + (x - 4.9) + '%;top:' + (y - 6.2) + '%">' + (i + 1) + '</b>';
       if (s) h += '<img class="ic" src="assets/oie/s_' + s + '.png?v=2" style="left:' + x + '%;top:' + y + '%" alt="">'; }
     return h;
@@ -66,7 +66,7 @@
     let pw = ''; P.forEach((q, k) => { const [x, y] = pawnPos(k); pw += '<img class="pw' + (k === 0 ? ' me' : '') + '" id="oiePw' + k + '" src="' + pawn(q.c) + '" style="left:' + x + '%;top:' + y + '%" alt="">'; });
     const can = human(turn) && !busy && !over;
     frame('<div class="msg">' + msg + '</div><div class="bd">' + CH + pw + '</div>'
-      + '<div class="bar"><div class="who">' + P.map((q, k) => '<span class="' + (k === turn && !over ? 't' : '') + '"><img src="' + pawn(q.c) + '" alt="">' + NAMES[k] + '</span>').join('') + '</div>'
+      + '<div class="bar"><div class="who">' + P.map((q, k) => '<span class="' + (k === turn && !over ? 't' : '') + '">' + (!multi && k ? '<img class="bu" src="assets/fam/' + (k === 1 ? 'mako' : 'kobi') + '.webp?v=1" alt="">' : '') + '<img src="' + pawn(q.c) + '" alt="">' + NAMES[k] + '</span>').join('') + '</div>'
       + '<button class="die' + (can ? ' can' : '') + '" data-a="roll" aria-label="Lancer le dé"><img src="assets/oie/d' + dieV + '.png?v=1" alt=""></button></div>'
       + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
   }
