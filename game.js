@@ -276,39 +276,39 @@ const FNAME = ['rose', 'bleue', 'dorée', 'turquoise', 'violette'];
 
 const QUESTS = [
   { id: 'rose', npc: 'maman', spot: 'rose', who: 'Miraaï, ta maman', need: { coconut: 4, gmangue: 1 }, title: '4 noix de coco et un gâteau pour Maman', tool: 'basket', fe: 0,
-    start: ['Myah, ma chérie ! Bientôt, c\'est la fête du Cygne. 🦢 Chaque année, on prépare un grand repas pour dire : « Reviens, Gaïkin ! »', 'Peux-tu me rapporter 4 noix de coco 🥥 pour la boisson de la fête ? Prends ton panier [panier] et cherche les cocotiers, près de la maison rose et du bassin !', 'Et pour la table de la fête, prépare un Maïmaïa 🍰, le gâteau de maïs à la mangue ! Cueille 2 mangues 🥭 près du musée. Pour la farine de maïs, le sucre de canne, les œufs et les épices, va voir Kykah à son épicerie : elle échange contre du maïs et de la canne à sucre du potager, ou des coquillages. Ensuite, cuisine-le à la maison !', 'Avant de partir, Gaïkin m\'a confié un coffre avec une de ses plumes. Je ne dois la donner qu\'à quelqu\'un de confiance… et pour moi, c\'est toi ! 💛'],
-    remind: ['Pour la fête, il me faut 4 noix de coco 🥥 et un Maïmaïa 🍰. Les mangues 🥭 sont près du musée, et on cuisine à la maison !'],
-    done: ['Oh merci ma puce ! Ces noix de coco sont parfaites, et ce gâteau sent si bon ! 🥥🍰 Je le garde pour la table de la fête.', 'Ta grand-mère m\'a confié cette plume il y a longtemps. Je l\'ai gardée cachée pour que les pirates ne la trouvent pas. Maintenant, c\'est toi qui en prendras soin. Mon coffre est caché dans le buisson qui scintille ✨ devant la maison, à gauche de la porte. La plume est pour toi !'] },
+    start: ['Myah, ma chérie ! Bientôt, c\'est la fête du Cygne. Chaque année, on prépare un grand repas pour dire : « Reviens, Gaïkin ! »', 'Peux-tu me rapporter 4 noix de coco pour la boisson de la fête ? Prends ton panier [panier] et cherche les cocotiers, près de la maison rose et du bassin !', 'Et pour la table de la fête, prépare un Maïmaïa, le gâteau de maïs à la mangue ! Cueille 2 mangues près du musée. Pour la farine de maïs, le sucre de canne, les œufs et les épices, va voir Kykah à son épicerie : elle échange contre du maïs et de la canne à sucre du potager, ou des coquillages. Ensuite, cuisine-le à la maison !', 'Avant de partir, Gaïkin m\'a confié un coffre avec une de ses plumes. Je ne dois la donner qu\'à quelqu\'un de confiance… et pour moi, c\'est toi !'],
+    remind: ['Pour la fête, il me faut 4 noix de coco et un Maïmaïa. Les mangues sont près du musée, et on cuisine à la maison !'],
+    done: ['Oh merci ma puce ! Ces noix de coco sont parfaites, et ce gâteau sent si bon ! Je le garde pour la table de la fête.', 'Ta grand-mère m\'a confié cette plume il y a longtemps. Je l\'ai gardée cachée pour que les pirates ne la trouvent pas. Maintenant, c\'est toi qui en prendras soin. Mon coffre est caché dans le buisson qui scintille devant la maison, à gauche de la porte. La plume est pour toi !'] },
   { id: 'bleu', where: 'du petit jardin sur la falaise', npc: 'frere', spot: 'gauche', who: 'Nijan, ton petit frère', need: { butterfly: 3 }, title: '3 papillons pour Nijan', tool: 'net', fe: 1,
-    start: ['Myah ! Myah ! Tu sais quoi ? Il y a de moins en moins de papillons… 🦋', 'Avant, il y en avait plein autour des fleurs du lac. Je veux les observer de près pour mon carnet ! Tu peux m\'en attraper 3 avec ton filet [filet] ? Je veux les regarder de près ! Avance doucement : ils se posent sur les fleurs.', 'J\'ai un coffre secret avec une plume de Gaïkin. Je te la donne si tu m\'aides ! Promis ! 🤞'],
-    remind: ['Il m\'en faut encore, des papillons 🦋 ! Approche-toi doucement avec ton filet !'],
-    done: ['Waaaah ! Ils sont trop beaux ! Merci Myah, tu es la meilleure grande sœur !', 'Les papillons aiment les fleurs du lac. Quand l\'eau était propre, il y en avait partout ! Ma plume, je l\'ai cachée dans ma boîte à trésors.', 'Mon coffre est caché à l\'étage du musée, en haut de l\'échelle ✨ Va le chercher !'] },
+    start: ['Myah ! Myah ! Tu sais quoi ? Il y a de moins en moins de papillons…', 'Avant, il y en avait plein autour des fleurs du lac. Je veux les observer de près pour mon carnet ! Tu peux m\'en attraper 3 avec ton filet [filet] ? Je veux les regarder de près ! Avance doucement : ils se posent sur les fleurs.', 'J\'ai un coffre secret avec une plume de Gaïkin. Je te la donne si tu m\'aides ! Promis !'],
+    remind: ['Il m\'en faut encore, des papillons ! Approche-toi doucement avec ton filet !'],
+    done: ['Waaaah ! Ils sont trop beaux ! Merci Myah, tu es la meilleure grande sœur !', 'Les papillons aiment les fleurs du lac. Quand l\'eau était propre, il y en avait partout ! Ma plume, je l\'ai cachée dans ma boîte à trésors.', 'Mon coffre est caché à l\'étage du musée, en haut de l\'échelle Va le chercher !'] },
   { id: 'soleil', where: 'devant le poste de soin', npc: 'soigneuse', spot: 'haut2', who: 'Professeur Lulia', need: { flower: 5 }, title: '5 fleurs pour Lulia', tool: 'basket', fe: 2,
-    start: ['Bonjour Myah ! Je fais une expérience : je note chaque semaine comment poussent les fleurs de l\'île, et certaines fanent bien trop vite. 🔬🌼', 'Peux-tu cueillir 5 jolies fleurs 🌸 avec ton panier [panier] ? Je vais les soigner.', 'Gaïkin m\'a laissé une plume dans mon coffre. Il m\'a dit : « Donne-la à quelqu\'un en qui tu as confiance. » Je crois que c\'est toi !'],
-    remind: ['Encore quelques fleurs 🌸, s\'il te plaît ! Elles poussent dans les petits jardins.'],
-    done: ['Quel beau bouquet ! 🌸', 'J\'ai comparé les fleurs arrosées avec l\'eau du lac et celles arrosées avec l\'eau de pluie : ce sont les premières qui fanent. Avec ta plume, l\'eau du lac redeviendra bonne pour elles.', 'Mon coffre est caché dans le buisson qui scintille ✨ devant le poste de soin. Fouille-le : la plume est à toi !'] },
+    start: ['Bonjour Myah ! Je fais une expérience : je note chaque semaine comment poussent les fleurs de l\'île, et certaines fanent bien trop vite.', 'Peux-tu cueillir 5 jolies fleurs avec ton panier [panier] ? Je vais les soigner.', 'Gaïkin m\'a laissé une plume dans mon coffre. Il m\'a dit : « Donne-la à quelqu\'un en qui tu as confiance. » Je crois que c\'est toi !'],
+    remind: ['Encore quelques fleurs, s\'il te plaît ! Elles poussent dans les petits jardins.'],
+    done: ['Quel beau bouquet !', 'J\'ai comparé les fleurs arrosées avec l\'eau du lac et celles arrosées avec l\'eau de pluie : ce sont les premières qui fanent. Avec ta plume, l\'eau du lac redeviendra bonne pour elles.', 'Mon coffre est caché dans le buisson qui scintille devant le poste de soin. Fouille-le : la plume est à toi !'] },
   { id: 'toto', npc: 'pecheur', spot: 'sud', who: 'Zyno, le vieux pêcheur', need: { fish: 3, crab: 2 }, title: '3 poissons et 2 crabes pour Zyno', tool: 'fish', fe: 3,
-    start: ['Ho ho, Myah ! Pour le grand repas de la fête, il me faut du poisson et des crabes ! 🐟🦀 Mais ces temps-ci, mes filets remontent presque vides… J\'ai besoin de tes yeux de jeune pêcheuse !', 'Pêche 3 poissons avec ta canne [canne], depuis la plage : l\'eau du lac est trop trouble en ce moment. Et attrape 2 crabes rouges avec ton panier [panier], sur le sable !', 'Je garde une plume de Gaïkin dans mon coffre. Des pirates la voulaient, mais je n\'ai rien dit ! Toi, tu es de confiance. ⚓'],
-    remind: ['Il me faut encore du poisson 🐟 et des crabes 🦀 pour le festin. Les poissons sont près de l\'eau, les crabes sur le sable !'],
-    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans ma cale.', 'Mon coffre est caché dans la cale de mon bateau, devant le lit ✨ La plume t\'attend !'] },
+    start: ['Ho ho, Myah ! Pour le grand repas de la fête, il me faut du poisson et des crabes ! Mais ces temps-ci, mes filets remontent presque vides… J\'ai besoin de tes yeux de jeune pêcheuse !', 'Pêche 3 poissons avec ta canne [canne], depuis la plage : l\'eau du lac est trop trouble en ce moment. Et attrape 2 crabes rouges avec ton panier [panier], sur le sable !', 'Je garde une plume de Gaïkin dans mon coffre. Des pirates la voulaient, mais je n\'ai rien dit ! Toi, tu es de confiance.'],
+    remind: ['Il me faut encore du poisson et des crabes pour le festin. Les poissons sont près de l\'eau, les crabes sur le sable !'],
+    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans ma cale.', 'Mon coffre est caché dans la cale de mon bateau, devant le lit La plume t\'attend !'] },
   { id: 'plume', npc: 'juliana', spot: 'obs', who: 'Yulia, la directrice du musée', need: { mango: 5, banana: 6 }, title: 'La fête : 5🥭 6🍌', tool: null, final: true, fe: 4,
-    start: ['Myah ! Au musée, on prépare le grand festin de la fête du Cygne ! 🎉', 'Pour le festin, il me faut : 5 mangues 🥭 et 6 bananes 🍌. Les manguiers près du musée et de l\'escalier de l\'observatoire, et les bananiers du jardin, en sont pleins !', 'Le dernier coffre est dans l\'observatoire : Yurii le garde. Il contient un très vieux livre sur la légende de Gaïkin. Quand tu auras fini, va voir Yurii à l\'observatoire !'],
-    remind: ['Pour le festin, il me faut : 5 mangues 🥭 et 6 bananes 🍌 !'],
+    start: ['Myah ! Au musée, on prépare le grand festin de la fête du Cygne !', 'Pour le festin, il me faut : 5 mangues et 6 bananes. Les manguiers près du musée et de l\'escalier de l\'observatoire, et les bananiers du jardin, en sont pleins !', 'Le dernier coffre est dans l\'observatoire : Yurii le garde. Il contient un très vieux livre sur la légende de Gaïkin. Quand tu auras fini, va voir Yurii à l\'observatoire !'],
+    remind: ['Pour le festin, il me faut : 5 mangues et 6 bananes !'],
     locked: ['Reviens me voir quand tu auras aidé Miraaï, Nijan, Lulia et Zyno ! Le dernier coffre vient à la fin.'],
-    done: ['Hourra ! Le festin sera délicieux !', 'Ce repas, c\'est pour montrer à Gaïkin que toute l\'île l\'attend.', 'Le coffre est caché à l\'intérieur de l\'observatoire, derrière les plantes ✨ C\'est le dernier coffre !'] },
+    done: ['Hourra ! Le festin sera délicieux !', 'Ce repas, c\'est pour montrer à Gaïkin que toute l\'île l\'attend.', 'Le coffre est caché à l\'intérieur de l\'observatoire, derrière les plantes C\'est le dernier coffre !'] },
 ];
 
 /* ----- bavardages : les habitants parlent de leur vie sur l'île tant que ce n'est pas le tour de leur quête ----- */
 const CHAT = {
   maman: [
-    ['La boisson de la fête du Cygne, c\'est la recette de ta grand-mère : lait de coco, un peu de miel et une pointe de citron. 🥥'],
-    ['J\'ai arrosé mon petit jardin ce matin. Les herbes sentent si bon quand le soleil se lève ! 🌿'],
-    ['Ton petit frère ne tient pas en place aujourd\'hui. Il court partout après les papillons ! 🦋'],
-    ['Quand le vent vient de la mer, le linge sèche en une heure. J\'adore cette île ! 🌬️'],
-    ['Tu as bien mangé ce matin, Myah ? Un bon petit-déjeuner, ça donne des ailes !', 'Enfin... à toi, il t\'en faut peut-être un peu moins ! 😄'],
-    ['J\'entends la mer depuis la cuisine. C\'est ma musique préférée pendant que je cuisine. 🎶'],
-    ['Ta grand-mère disait : « Prends soin du lac, et le lac prendra soin de toi. » 💛'],
-    ['Le lac était si clair qu\'on y voyait les nuages. J\'aimerais que Nijan voie ça un jour. 💧'],
+    ['La boisson de la fête du Cygne, c\'est la recette de ta grand-mère : lait de coco, un peu de miel et une pointe de citron.'],
+    ['J\'ai arrosé mon petit jardin ce matin. Les herbes sentent si bon quand le soleil se lève !'],
+    ['Ton petit frère ne tient pas en place aujourd\'hui. Il court partout après les papillons !'],
+    ['Quand le vent vient de la mer, le linge sèche en une heure. J\'adore cette île !'],
+    ['Tu as bien mangé ce matin, Myah ? Un bon petit-déjeuner, ça donne des ailes !', 'Enfin... à toi, il t\'en faut peut-être un peu moins !'],
+    ['J\'entends la mer depuis la cuisine. C\'est ma musique préférée pendant que je cuisine.'],
+    ['Ta grand-mère disait : « Prends soin du lac, et le lac prendra soin de toi. »'],
+    ['Le lac était si clair qu\'on y voyait les nuages. J\'aimerais que Nijan voie ça un jour.'],
   ],
   kahn: [
     ['Ma puce ! Le poisson du matin est tout frais : rien ne vaut un bon repas de famille. Maman sera contente !'],
@@ -319,63 +319,63 @@ const CHAT = {
     ['Ah, te voilà à la maison ! Raconte-moi ta journée, ma puce.'],
   ],
   frere: [
-    ['Myah ! J\'ai fait la course avec un crabe sur la plage. Il a gagné... 🦀'],
-    ['Tu sais, j\'ai compté 12 marches dans l\'escalier de la falaise. Ou 13 ? Je recommence ! 🪜'],
-    ['Chut ! Je joue à cache-cache avec les poissons du petit étang. Ils sont super forts ! 🐟'],
-    ['Un jour, je volerai plus haut que toi ! Enfin... quand mes ailes auront poussé. 🪽'],
-    ['Maman dit que je dois me laver les mains avant de manger. Mais les papillons, eux, ne se lavent jamais ! 😆'],
-    ['J\'ai trouvé un coquillage qui chante quand on l\'écoute ! Tiens, écoute... non, il s\'est arrêté. 🐚'],
-    ['Maman dit que si on réunit les quatre plumes spéciales, Gaïkin reviendra. Et l\'eau sera claire comme avant ! 💧'],
-    ['Les pirates, ils sont partis pour de bon ? Moi, j\'ai un peu peur… mais pas trop ! 🏴‍☠️'],
+    ['Myah ! J\'ai fait la course avec un crabe sur la plage. Il a gagné...'],
+    ['Tu sais, j\'ai compté 12 marches dans l\'escalier de la falaise. Ou 13 ? Je recommence !'],
+    ['Chut ! Je joue à cache-cache avec les poissons du petit étang. Ils sont super forts !'],
+    ['Un jour, je volerai plus haut que toi ! Enfin... quand mes ailes auront poussé.'],
+    ['Maman dit que je dois me laver les mains avant de manger. Mais les papillons, eux, ne se lavent jamais !'],
+    ['J\'ai trouvé un coquillage qui chante quand on l\'écoute ! Tiens, écoute... non, il s\'est arrêté.'],
+    ['Maman dit que si on réunit les quatre plumes spéciales, Gaïkin reviendra. Et l\'eau sera claire comme avant !'],
+    ['Les pirates, ils sont partis pour de bon ? Moi, j\'ai un peu peur… mais pas trop !'],
   ],
   soigneuse: [
-    ['Les animaux de l\'île savent toujours quand on est triste. Ils viennent se blottir contre moi. 🐾'],
-    ['Je prépare une tisane avec les herbes du jardin. Un peu de menthe, un peu de miel... 🍯'],
-    ['Si un jour tu te fais une petite bosse, viens me voir au poste de soin. J\'ai un baume aux plantes qui soigne très bien ! 🩹'],
-    ['Hier, un oisillon est tombé du nid. Il va très bien maintenant, il pépie du matin au soir ! 🐦'],
-    ['Tu savais que les fleurs de l\'île changent de couleur selon la saison ? Je les note dans mon carnet. 📖'],
-    ['Je range mes flacons par couleur. C\'est joli et ça m\'évite de me tromper ! 🧴'],
-    ['Les plumes de Gaïkin nettoient l\'eau, un peu comme un filtre. Sans elles, le lac tombe malade. 🪶'],
+    ['Les animaux de l\'île savent toujours quand on est triste. Ils viennent se blottir contre moi.'],
+    ['Je prépare une tisane avec les herbes du jardin. Un peu de menthe, un peu de miel...'],
+    ['Si un jour tu te fais une petite bosse, viens me voir au poste de soin. J\'ai un baume aux plantes qui soigne très bien !'],
+    ['Hier, un oisillon est tombé du nid. Il va très bien maintenant, il pépie du matin au soir !'],
+    ['Tu savais que les fleurs de l\'île changent de couleur selon la saison ? Je les note dans mon carnet.'],
+    ['Je range mes flacons par couleur. C\'est joli et ça m\'évite de me tromper !'],
+    ['Les plumes de Gaïkin nettoient l\'eau, un peu comme un filtre. Sans elles, le lac tombe malade.'],
   ],
   pecheur: [
-    ['Quarante ans que je pêche ici, et la mer m\'étonne encore chaque matin. 🌊'],
-    ['Les poissons mordent mieux quand l\'eau est calme. Un bon pêcheur sait attendre, Myah. 🎣'],
-    ['Ma barque a pris un coup de rabot hier. Elle sera plus belle que neuve ! ⛵'],
-    ['Je raconte toujours la même histoire du gros poisson... et il grandit à chaque fois ! 😄'],
-    ['Quand les mouettes crient, c\'est que le poisson n\'est pas loin. Écoute-les bien ! 🕊️'],
-    ['Pas besoin de montre : je lis l\'heure dans la marée. 🌅'],
-    ['Avant, je voyais mes pieds au fond de l\'eau. Maintenant, c\'est tout brouillé… 😟'],
-    ['Les pirates venaient avec de grands bateaux. Ils voulaient les plumes de Gaïkin. Ils ont mal fini ! ⚓'],
+    ['Quarante ans que je pêche ici, et la mer m\'étonne encore chaque matin.'],
+    ['Les poissons mordent mieux quand l\'eau est calme. Un bon pêcheur sait attendre, Myah.'],
+    ['Ma barque a pris un coup de rabot hier. Elle sera plus belle que neuve !'],
+    ['Je raconte toujours la même histoire du gros poisson... et il grandit à chaque fois !'],
+    ['Quand les mouettes crient, c\'est que le poisson n\'est pas loin. Écoute-les bien !'],
+    ['Pas besoin de montre : je lis l\'heure dans la marée.'],
+    ['Avant, je voyais mes pieds au fond de l\'eau. Maintenant, c\'est tout brouillé…'],
+    ['Les pirates venaient avec de grands bateaux. Ils voulaient les plumes de Gaïkin. Ils ont mal fini !'],
   ],
   juliana: [
-    ['Chaque objet du musée a sa place, et chacun raconte un petit bout de l\'histoire de l\'île. 🏛️'],
-    ['Savais-tu que certaines fleurs ne s\'ouvrent qu\'à la tombée de la nuit ? C\'est très rare. 🌙'],
-    ['Un jour, j\'aimerais exposer un poisson aux sept couleurs. On dit qu\'il existe... 🌈'],
-    ['Mon mari Yurii passe ses journées à l\'observatoire, à compter les oiseaux. Moi, je préfère les vitrines ! 😄'],
-    ['Si tu trouves un objet rare, apporte-le-moi : je lui trouverai une belle vitrine. ✨'],
-    ['Je dessine aussi une carte de l\'île. Il me manque encore quelques recoins à explorer. 🗺️'],
-    ['Dans les vieux livres du musée, on lit que les plumes de Gaïkin nettoient l\'eau. Un vrai filtre naturel ! 📚'],
+    ['Chaque objet du musée a sa place, et chacun raconte un petit bout de l\'histoire de l\'île.'],
+    ['Savais-tu que certaines fleurs ne s\'ouvrent qu\'à la tombée de la nuit ? C\'est très rare.'],
+    ['Un jour, j\'aimerais exposer un poisson aux sept couleurs. On dit qu\'il existe...'],
+    ['Mon mari Yurii passe ses journées à l\'observatoire, à compter les oiseaux. Moi, je préfère les vitrines !'],
+    ['Si tu trouves un objet rare, apporte-le-moi : je lui trouverai une belle vitrine.'],
+    ['Je dessine aussi une carte de l\'île. Il me manque encore quelques recoins à explorer.'],
+    ['Dans les vieux livres du musée, on lit que les plumes de Gaïkin nettoient l\'eau. Un vrai filtre naturel !'],
   ],
   maima: [
-    ['Être la cheffe, c\'est surtout écouter tout le monde. Et boire beaucoup de thé ! 🍵'],
-    ['Chaque soir, je fais le tour de l\'île pour m\'assurer que chacun va bien. 🌺'],
-    ['Cette île est petite, mais elle a le plus grand des cœurs. Et vous, les enfants, en êtes le trésor ! 💛'],
-    ['Si tu as un souci, Myah, ma porte est toujours ouverte. Même si je n\'ai pas de porte... juste un grand sourire ! 😊'],
-    ['Autrefois, on dansait sur la plage quand Gaïkin revenait de ses voyages. J\'aimerais revoir ça. 💃'],
-    ['L\'eau du lac était si claire qu\'on voyait les poissons danser. Il faut qu\'elle le redevienne. 💧'],
-    ['Si on reste tous unis, aucun pirate ne reviendra nous embêter. Ensemble, on est forts ! 💪'],
+    ['Être la cheffe, c\'est surtout écouter tout le monde. Et boire beaucoup de thé !'],
+    ['Chaque soir, je fais le tour de l\'île pour m\'assurer que chacun va bien.'],
+    ['Cette île est petite, mais elle a le plus grand des cœurs. Et vous, les enfants, en êtes le trésor !'],
+    ['Si tu as un souci, Myah, ma porte est toujours ouverte. Même si je n\'ai pas de porte... juste un grand sourire !'],
+    ['Autrefois, on dansait sur la plage quand Gaïkin revenait de ses voyages. J\'aimerais revoir ça.'],
+    ['L\'eau du lac était si claire qu\'on voyait les poissons danser. Il faut qu\'elle le redevienne.'],
+    ['Si on reste tous unis, aucun pirate ne reviendra nous embêter. Ensemble, on est forts !'],
   ],
   poggi: [
-    ['Les bananes de l\'île sont les plus sucrées que je connaisse. Il paraît que c\'est grâce au vent salé ! 🍌'],
-    ['Je répare le pont du lac cette semaine. Il grince un peu, mais il tient bon ! 🔨'],
-    ['Les noix de coco, c\'est lourd ! Mais le lait de coco du festin vaut tous les efforts. 🥥'],
-    ['La coque de la barque de Zyno était fissurée. Un peu de goudron, quelques planches... et elle flotte comme neuve ! ⛵'],
-    ['Ici, on cueille les fleurs du matin pour les marchés du soir. Leur parfum tient toute la journée ! 🌺'],
-    ['J\'ai refait le toit de chaume de la cabane du port. Trois jours de travail, mais plus une goutte ne passe ! 🏠'],
-    ['Une bonne échelle, ça se choisit avec soin. Celle de l\'observatoire, c\'est moi qui l\'ai faite ! 🪜'],
-    ['Tout ce qui pousse ici se partage : fruits, fleurs, herbes... L\'île est généreuse avec ceux qui la respectent. 🌿'],
-    ['Pas de panique : un clou par-ci, un coup de marteau par-là, et tout repart ! Bateau, escalier ou cabane. 🛠️'],
-    ['Mon secret pour ne jamais être fatigué ? Une sieste sous un palmier à midi. 😴'],
+    ['Les bananes de l\'île sont les plus sucrées que je connaisse. Il paraît que c\'est grâce au vent salé !'],
+    ['Je répare le pont du lac cette semaine. Il grince un peu, mais il tient bon !'],
+    ['Les noix de coco, c\'est lourd ! Mais le lait de coco du festin vaut tous les efforts.'],
+    ['La coque de la barque de Zyno était fissurée. Un peu de goudron, quelques planches... et elle flotte comme neuve !'],
+    ['Ici, on cueille les fleurs du matin pour les marchés du soir. Leur parfum tient toute la journée !'],
+    ['J\'ai refait le toit de chaume de la cabane du port. Trois jours de travail, mais plus une goutte ne passe !'],
+    ['Une bonne échelle, ça se choisit avec soin. Celle de l\'observatoire, c\'est moi qui l\'ai faite !'],
+    ['Tout ce qui pousse ici se partage : fruits, fleurs, herbes... L\'île est généreuse avec ceux qui la respectent.'],
+    ['Pas de panique : un clou par-ci, un coup de marteau par-là, et tout repart ! Bateau, escalier ou cabane.'],
+    ['Mon secret pour ne jamais être fatigué ? Une sieste sous un palmier à midi.'],
   ],
   kito: [
     ['Gouuu ! Ba-ba-ba !'],
@@ -403,43 +403,43 @@ const CHAT = {
     ['Si tu aimes les défis, reviens me voir un peu plus tard.'],
   ],
   kykah: [
-    ['Ce collier de coquillages, je l\'ai enfilé perle par perle. Ça m\'a pris trois soirées ! 📿'],
-    ['Les plus beaux coquillages arrivent après la tempête. La mer nous fait des cadeaux ! 🐚'],
-    ['Chaque perle a son histoire. Celle-ci vient du fond de la baie, là où l\'eau est la plus bleue. 💎'],
-    ['Tu veux un conseil ? Marche pieds nus dans le sable à marée basse. On y trouve des trésors ! 🏖️'],
-    ['Mon étal sent la mer et le sel. J\'adore ça ! 🌊'],
+    ['Ce collier de coquillages, je l\'ai enfilé perle par perle. Ça m\'a pris trois soirées !'],
+    ['Les plus beaux coquillages arrivent après la tempête. La mer nous fait des cadeaux !'],
+    ['Chaque perle a son histoire. Celle-ci vient du fond de la baie, là où l\'eau est la plus bleue.'],
+    ['Tu veux un conseil ? Marche pieds nus dans le sable à marée basse. On y trouve des trésors !'],
+    ['Mon étal sent la mer et le sel. J\'adore ça !'],
   ],
   gardien: [
-    ['Regarde ce colibri ! Ses ailes battent plus de cinquante fois par seconde. 🐦'],
-    ['Les perroquets de l\'île se reconnaissent à leur cri. Écoute bien : celui-là dit « Myah » ! 🦜'],
-    ['Depuis l\'observatoire, je note chaque oiseau qui passe dans mon carnet. Ma femme Yulia dit que j\'en ai trop ! 😄'],
-    ['Quand Gaïkin volait au-dessus du lac, tous les oiseaux se taisaient un instant. C\'était impressionnant. 🪶'],
-    ['Avec la longue-vue, tu peux les voir passer : le jour pour les colibris, le soir pour les chouettes ! 🔭'],
-    ['Les pirates venaient de partout pour les plumes de Gaïkin. Heureusement, il a pu s\'échapper. 🏴‍☠️'],
+    ['Regarde ce colibri ! Ses ailes battent plus de cinquante fois par seconde.'],
+    ['Les perroquets de l\'île se reconnaissent à leur cri. Écoute bien : celui-là dit « Myah » !'],
+    ['Depuis l\'observatoire, je note chaque oiseau qui passe dans mon carnet. Ma femme Yulia dit que j\'en ai trop !'],
+    ['Quand Gaïkin volait au-dessus du lac, tous les oiseaux se taisaient un instant. C\'était impressionnant.'],
+    ['Avec la longue-vue, tu peux les voir passer : le jour pour les colibris, le soir pour les chouettes !'],
+    ['Les pirates venaient de partout pour les plumes de Gaïkin. Heureusement, il a pu s\'échapper.'],
   ],
 };
 const chatLast = {};
 /* ----- après le retour de Gaïkin : les habitants parlent du lac redevenu clair, des poissons et de la fête ----- */
 const CHAT_END = {
-  maman: [['Depuis que Gaïkin est revenu, l\'eau du bassin est si claire que je vois mon reflet ! 💧'], ['Tout le monde parle encore de ton gâteau à la fête, ma chérie. Tu me donneras ta recette ? 🍰'], ['Ta grand-mère serait si fière : tu as pris soin du lac, comme elle. 💛']],
-  kahn: [['J\'arrose mon potager avec l\'eau du lac, et mes tomates sont deux fois plus grosses ! 🍅'], ['Mes légumes n\'ont jamais été aussi beaux ! L\'eau du lac nourrit à nouveau la terre. 🥕'], ['Je suis tellement fier de toi, ma grande. Toute l\'île te doit beaucoup.']],
-  frere: [['J\'ai compté 27 papillons sur un seul buisson ! Avant, j\'en voyais deux ou trois. 🦋'], ['Myah ! Il y a plein de papillons partout maintenant ! 🦋 Je les compte, mais il y en a trop !'], ['Quand je serai grand, moi aussi je volerai sur le dos de Gaïkin, comme toi ! 🦢']],
-  soigneuse: [['Mes mesures sont formelles : les fleurs près du lac ont doublé de taille en un mois ! 📏🌺'], ['Les fleurs ont retrouvé toutes leurs couleurs. Je n\'ai plus besoin de les soigner ! 🌸'], ['L\'eau propre, c\'est la meilleure médecine pour toute l\'île. Merci, Myah.']],
-  pecheur: [['Ce matin, mes filets étaient si pleins que j\'ai dû appeler Poggi pour m\'aider à les remonter ! 🎣'], ['Ho ho ! Les poissons sont revenus dans le lac ! Ma pêche n\'a jamais été aussi belle. 🐟'], ['Les pirates peuvent bien revenir : Gaïkin n\'est plus seul, il a toute l\'île avec lui ! ⚓']],
-  juliana: [['J\'ai ajouté une page au vieux livre de la légende : celle d\'une petite fille appelée Myah. 📖'], ['Au musée, on prépare une vitrine pour raconter le retour de Gaïkin. Tu en seras la vedette ! ✨']],
-  maima: [['Grâce à toi, Myah, l\'île respire de nouveau. Je suis fière d\'être ta cheffe… et ton amie. 🌺'], ['Chaque année, nous fêterons ce jour sur la plage. Ce sera la fête de Myah et de Gaïkin !']],
-  poggi: [['Les cocotiers donnent des noix plus grosses que jamais ! C\'est l\'eau du lac, j\'en suis sûr. 🥥'], ['Quelle fête sur la plage, hein ? J\'ai encore mal aux pieds d\'avoir tant dansé ! 💃']],
+  maman: [['Depuis que Gaïkin est revenu, l\'eau du bassin est si claire que je vois mon reflet !'], ['Tout le monde parle encore de ton gâteau à la fête, ma chérie. Tu me donneras ta recette ?'], ['Ta grand-mère serait si fière : tu as pris soin du lac, comme elle.']],
+  kahn: [['J\'arrose mon potager avec l\'eau du lac, et mes tomates sont deux fois plus grosses !'], ['Mes légumes n\'ont jamais été aussi beaux ! L\'eau du lac nourrit à nouveau la terre.'], ['Je suis tellement fier de toi, ma grande. Toute l\'île te doit beaucoup.']],
+  frere: [['J\'ai compté 27 papillons sur un seul buisson ! Avant, j\'en voyais deux ou trois.'], ['Myah ! Il y a plein de papillons partout maintenant ! Je les compte, mais il y en a trop !'], ['Quand je serai grand, moi aussi je volerai sur le dos de Gaïkin, comme toi !']],
+  soigneuse: [['Mes mesures sont formelles : les fleurs près du lac ont doublé de taille en un mois !'], ['Les fleurs ont retrouvé toutes leurs couleurs. Je n\'ai plus besoin de les soigner !'], ['L\'eau propre, c\'est la meilleure médecine pour toute l\'île. Merci, Myah.']],
+  pecheur: [['Ce matin, mes filets étaient si pleins que j\'ai dû appeler Poggi pour m\'aider à les remonter !'], ['Ho ho ! Les poissons sont revenus dans le lac ! Ma pêche n\'a jamais été aussi belle.'], ['Les pirates peuvent bien revenir : Gaïkin n\'est plus seul, il a toute l\'île avec lui !']],
+  juliana: [['J\'ai ajouté une page au vieux livre de la légende : celle d\'une petite fille appelée Myah.'], ['Au musée, on prépare une vitrine pour raconter le retour de Gaïkin. Tu en seras la vedette !']],
+  maima: [['Grâce à toi, Myah, l\'île respire de nouveau. Je suis fière d\'être ta cheffe… et ton amie.'], ['Chaque année, nous fêterons ce jour sur la plage. Ce sera la fête de Myah et de Gaïkin !']],
+  poggi: [['Les cocotiers donnent des noix plus grosses que jamais ! C\'est l\'eau du lac, j\'en suis sûr.'], ['Quelle fête sur la plage, hein ? J\'ai encore mal aux pieds d\'avoir tant dansé !']],
   kito: [['Gaaa ! Cy-gne ! 🦢'], ['Mymy ! Mymy ! 💛']],
-  lila: [['Avec ma loupe, je regarde les petits poissons dans l\'eau claire. On voit même leurs écailles ! 🔍'], ['Tu m\'apprendras à voler sur Gaïkin, dis ? Juste un tout petit tour ?']],
-  romi: [['Franchement, Myah… ce que tu as fait, c\'est trop stylé. 😎'], ['Avec l\'eau claire, le bruit de la rivière est revenu… je l\'ai enregistré pour ma prochaine musique ! 🎧']],
-  kykah: [['Les plus beaux coquillages reviennent sur la plage depuis que l\'eau est propre ! 🐚'], ['J\'ai fait un collier en souvenir de la fête. Il brille comme les plumes de Gaïkin !']],
-  gardien: [['J\'ai noté dans mon carnet : 14 espèces d\'oiseaux sont revenues au bord du lac cette saison. 📒'], ['Je vois Gaïkin voler tous les soirs dans ma longue-vue. Quel spectacle ! 🔭'], ['Les oiseaux chantent de nouveau au-dessus du lac. Mon carnet n\'a plus assez de pages ! 🐦']],
+  lila: [['Avec ma loupe, je regarde les petits poissons dans l\'eau claire. On voit même leurs écailles !'], ['Tu m\'apprendras à voler sur Gaïkin, dis ? Juste un tout petit tour ?']],
+  romi: [['Franchement, Myah… ce que tu as fait, c\'est trop stylé.'], ['Avec l\'eau claire, le bruit de la rivière est revenu… je l\'ai enregistré pour ma prochaine musique !']],
+  kykah: [['Les plus beaux coquillages reviennent sur la plage depuis que l\'eau est propre !'], ['J\'ai fait un collier en souvenir de la fête. Il brille comme les plumes de Gaïkin !']],
+  gardien: [['J\'ai noté dans mon carnet : 14 espèces d\'oiseaux sont revenues au bord du lac cette saison.'], ['Je vois Gaïkin voler tous les soirs dans ma longue-vue. Quel spectacle !'], ['Les oiseaux chantent de nouveau au-dessus du lac. Mon carnet n\'a plus assez de pages !']],
 };
 function chatter(key) {
   if (phase === 'returned' && storyOn() && CHAT_END[key] && Math.random() < .6) { const e = CHAT_END[key]; let j; do { j = Math.floor(Math.random() * e.length); } while (e.length > 1 && j === chatLast['e_' + key]); chatLast['e_' + key] = j; return e[j]; }   // après la fin : surtout des phrases sur le retour de Gaïkin
-  const a = CHAT[key]; if (!a) return ['Belle journée sur l\'île, n\'est-ce pas ? ☀️'];
+  const a = CHAT[key]; if (!a) return ['Belle journée sur l\'île, n\'est-ce pas ?'];
   const choices = level === 'balade' ? a.filter(lines => !lines.some(line => /\bplumes?\b/i.test(line))) : a;
-  if (!choices.length) return ['Belle journée sur l\'île, n\'est-ce pas ? ☀️'];
+  if (!choices.length) return ['Belle journée sur l\'île, n\'est-ce pas ?'];
   let i; do { i = Math.floor(Math.random() * choices.length); } while (choices.length > 1 && i === chatLast[key]);
   chatLast[key] = i; return choices[i];
 }
@@ -458,33 +458,33 @@ const needStr = (q, txt) => Object.entries(q.need).filter(([, n]) => n !== 0).ma
 const FREE_QUEST_TEXT = {
   rose: {
     title: 'Noix de coco et gâteau pour Maman',
-    start: ['Myah, ma chérie ! Je prépare un goûter pour la famille. 🥥', 'Peux-tu me rapporter 4 noix de coco ? Prends ton panier [panier] et cherche les cocotiers, près de la maison rose et du bassin !', 'Et prépare aussi un Maïmaïa 🍰, le gâteau à la mangue : 2 mangues 🥭 près du musée, et chez Kykah la farine, le sucre, les œufs et les épices. Puis direction la cuisine !'],
-    remind: ['Pour le goûter, il me faut 4 noix de coco 🥥 et un Maïmaïa 🍰 !'],
-    done: ['Oh merci ma puce ! Ces noix de coco sont parfaites, et ce gâteau sent si bon ! 🥥🍰', 'Un petit coffre t’attend dans le buisson qui scintille ✨ devant la maison, à gauche de la porte.']
+    start: ['Myah, ma chérie ! Je prépare un goûter pour la famille.', 'Peux-tu me rapporter 4 noix de coco ? Prends ton panier [panier] et cherche les cocotiers, près de la maison rose et du bassin !', 'Et prépare aussi un Maïmaïa, le gâteau à la mangue : 2 mangues près du musée, et chez Kykah la farine, le sucre, les œufs et les épices. Puis direction la cuisine !'],
+    remind: ['Pour le goûter, il me faut 4 noix de coco et un Maïmaïa !'],
+    done: ['Oh merci ma puce ! Ces noix de coco sont parfaites, et ce gâteau sent si bon !', 'Un petit coffre t’attend dans le buisson qui scintille devant la maison, à gauche de la porte.']
   },
   bleu: {
     title: 'Papillons pour Nijan',
-    start: ['Myah ! Myah ! Je voudrais observer des papillons de près ! 🦋', 'Peux-tu attraper 3 papillons avec ton filet [filet] ? Avance doucement : ils se posent sur les fleurs.'],
-    remind: ['Il m’en faut encore, des papillons 🦋 ! Approche-toi doucement avec ton filet !'],
-    done: ['Waaaah ! Ils sont trop beaux ! Merci Myah, tu es la meilleure grande sœur !', 'Les papillons aiment les fleurs du lac. Quand l\'eau était propre, il y en avait partout ! Ma plume, je l\'ai cachée dans ma boîte à trésors.', 'Mon petit coffre est caché à l’étage du musée, en haut de l’échelle ✨ Va le chercher !']
+    start: ['Myah ! Myah ! Je voudrais observer des papillons de près !', 'Peux-tu attraper 3 papillons avec ton filet [filet] ? Avance doucement : ils se posent sur les fleurs.'],
+    remind: ['Il m’en faut encore, des papillons ! Approche-toi doucement avec ton filet !'],
+    done: ['Waaaah ! Ils sont trop beaux ! Merci Myah, tu es la meilleure grande sœur !', 'Les papillons aiment les fleurs du lac. Quand l\'eau était propre, il y en avait partout ! Ma plume, je l\'ai cachée dans ma boîte à trésors.', 'Mon petit coffre est caché à l’étage du musée, en haut de l’échelle Va le chercher !']
   },
   soleil: {
     title: 'Fleurs pour Lulia',
-    start: ['Bonjour Myah ! J’aimerais décorer le poste de soin avec de jolies fleurs. 🌼', 'Peux-tu en cueillir 5 avec ton panier [panier] ?'],
-    remind: ['Encore quelques fleurs 🌸, s’il te plaît ! Elles poussent dans les petits jardins.'],
-    done: ['Quel beau bouquet ! Merci pour ton aide ! 🌸', 'Un petit coffre t’attend dans le buisson qui scintille ✨ devant le poste de soin.']
+    start: ['Bonjour Myah ! J’aimerais décorer le poste de soin avec de jolies fleurs.', 'Peux-tu en cueillir 5 avec ton panier [panier] ?'],
+    remind: ['Encore quelques fleurs, s’il te plaît ! Elles poussent dans les petits jardins.'],
+    done: ['Quel beau bouquet ! Merci pour ton aide !', 'Un petit coffre t’attend dans le buisson qui scintille devant le poste de soin.']
   },
   toto: {
     title: 'Poissons et crabes pour Zyno',
-    start: ['Ho ho, Myah ! Je prépare un repas de la plage et il me faut du poisson et des crabes ! 🐟🦀', 'Pêche 3 poissons avec ta canne [canne], depuis la plage, et attrape 2 crabes rouges avec ton panier [panier], sur le sable !'],
-    remind: ['Il me faut encore du poisson 🐟 et des crabes 🦀 pour le repas. Les poissons sont près de l’eau, les crabes sur le sable !'],
-    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans ma cale.', 'Mon petit coffre est caché dans la cale de mon bateau, devant le lit ✨']
+    start: ['Ho ho, Myah ! Je prépare un repas de la plage et il me faut du poisson et des crabes !', 'Pêche 3 poissons avec ta canne [canne], depuis la plage, et attrape 2 crabes rouges avec ton panier [panier], sur le sable !'],
+    remind: ['Il me faut encore du poisson et des crabes pour le repas. Les poissons sont près de l’eau, les crabes sur le sable !'],
+    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans ma cale.', 'Mon petit coffre est caché dans la cale de mon bateau, devant le lit']
   },
   plume: {
     title: 'Fruits pour le musée',
-    start: ['Myah ! Je prépare un goûter au musée. 🎉', 'Peux-tu apporter 5 mangues 🥭 et 6 bananes 🍌 ? Les manguiers près du musée et de l’escalier de l’observatoire, et les bananiers du jardin, en sont pleins !', 'Un petit coffre se trouve dans l’observatoire : quand tu auras fini, va voir Yurii là-bas !'],
-    remind: ['Pour le goûter, il me faut 5 mangues 🥭 et 6 bananes 🍌 !'],
-    done: ['Hourra ! Le goûter sera délicieux !', 'Le petit coffre est à l’intérieur de l’observatoire, derrière les plantes ✨']
+    start: ['Myah ! Je prépare un goûter au musée.', 'Peux-tu apporter 5 mangues et 6 bananes ? Les manguiers près du musée et de l’escalier de l’observatoire, et les bananiers du jardin, en sont pleins !', 'Un petit coffre se trouve dans l’observatoire : quand tu auras fini, va voir Yurii là-bas !'],
+    remind: ['Pour le goûter, il me faut 5 mangues et 6 bananes !'],
+    done: ['Hourra ! Le goûter sera délicieux !', 'Le petit coffre est à l’intérieur de l’observatoire, derrière les plantes']
   }
 };
 const questText = (q, part) => level === 'balade' ? FREE_QUEST_TEXT[q.id][part] : q[part];
@@ -564,13 +564,13 @@ const COLL = [
 ];
 const coll = {};   // objets donnés au musée : { id: true }
 function renderColl() {
-  const cats = [['fleurs', '🌸 Fleurs'], ['poissons', '🐟 Poissons'], ['coquillages', '🐚 Coquillages'], ['nuit', '🌙 Trouvailles de nuit'], ['tresors', '✨ Trésors rares'], ['cadeaux', '🎁 Cadeaux d\'amitié']];
+  const cats = [['fleurs', '🌸 Fleurs'], ['poissons', '🐟 Poissons'], ['coquillages', '🐚 Coquillages'], ['nuit', 'Trouvailles de nuit'], ['tresors', 'Trésors rares'], ['cadeaux', '🎁 Cadeaux d\'amitié']];
   const got = COLL.filter(c => coll[c.id]).length;
-  let h = '<div class="ch"><b>🏛️ Collection du Musée Kaïkiti</b><span>' + got + ' / ' + COLL.length + '</span><button id="collX" aria-label="Fermer">✕</button></div><div class="cb">';
+  let h = '<div class="ch"><b> Collection du Musée Kaïkiti</b><span>' + got + ' / ' + COLL.length + '</span><button id="collX" aria-label="Fermer">✕</button></div><div class="cb">';
   cats.forEach(([k, t]) => {
     const L = COLL.filter(c => c.cat === k);
     h += '<h3>' + t + (L.length ? ' <small>' + L.filter(c => coll[c.id]).length + '/' + L.length + '</small>' : '') + '</h3>';
-    if (!L.length) { h += '<p class="soon">Bientôt… Yulia prépare la place pour les coquillages ✨</p>'; return; }
+    if (!L.length) { h += '<p class="soon">Bientôt… Yulia prépare la place pour les coquillages </p>'; return; }
     h += '<div class="grid">' + L.map(c => {
       const ok = !!coll[c.id], nm = ok ? c.name : (c.rare ? '???' : c.name);
       return '<div class="slot' + (ok ? ' ok' : '') + (c.rare ? ' rare' : '') + '"><img src="assets/spr/' + c.img + '.png?v=2" alt="">' + (c.rare ? '<i>✨</i>' : '') + '<span>' + nm + '</span>' + (ok ? '<em>' + c.desc + '</em>' : '') + '</div>';
@@ -695,7 +695,7 @@ function miniAnimalsInit() {
     { id: 'singe', img: 'an_singe', x: tr[0], y: tr[1], hx: tr[0], hy: tr[1], h: 17, tx: tr[0], ty: tr[1], wait: 2, face: 1, heart: 0, snd: [600, 800] },
   ];
 }
-const ANIMAL_TXT = { chat: ['Sukah fait « Miaou ! » 💕', 'Sukah ronronne tout doucement…'], tortue: ['La tortue sourit doucement 🐢', 'Elle rentre un peu la tête, toute contente'], crabe: ['Le crabe agite ses pinces 🦀', 'Cliquetis de joie ! Avec le panier, tu pourrais l\'attraper…'], singe: ['Jukii fait « Hou hou ! » 🐒', 'Il te tend une petite main'], singeDort: ['Jukii dort profondément. Chut, reviens demain matin.', 'Jukii ronfle tout doucement. Ne le réveille pas.'] };
+const ANIMAL_TXT = { chat: ['Sukah fait « Miaou ! »', 'Sukah ronronne tout doucement…'], tortue: ['La tortue sourit doucement', 'Elle rentre un peu la tête, toute contente'], crabe: ['Le crabe agite ses pinces', 'Cliquetis de joie ! Avec le panier, tu pourrais l\'attraper…'], singe: ['Jukii fait « Hou hou ! »', 'Il te tend une petite main'], singeDort: ['Jukii dort profondément. Chut, reviens demain matin.', 'Jukii ronfle tout doucement. Ne le réveille pas.'] };
 const crZone = () => (chal && !chal.done && chal.c.k === 'crab') ? [.15, .95] : IS_TOUCH ? [.28, .9] : [.38, .85];   // zone verte du crabe (plus large sur téléphone)
 const CRAB_ZONES = [[412, 436, 16, 4], [524, 436, 16, 4]];   // deux coins de sable, de chaque côté de l'étal : le crabe change de côté au hasard
 let CRAB_ZONE = CRAB_ZONES[0];   // x, y, demi-largeur, demi-hauteur : petit coin de sable sans objet
@@ -824,7 +824,7 @@ function miniDeliver(target) {   // appelé quand Myah parle à quelqu'un : livr
   const got = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'].filter(id => !coll[id]), gift = got.length ? got[Math.floor(Math.random() * got.length)] : null; if (gift) coll[gift] = true;
   const c = gift && COLL.find(o => o.id === gift); faceTo(ref.x); blip(660, .1, 'sine', .08); blip(990, .12, 'sine', .07, .09); blip(1320, .16, 'sine', .06, .2); burst(ref.x, ref.y - 40, 16, ['#ffd84d', '#ff8fc4', '#fff'], true);
   const T = nm1(d.to.name); player.state = 'talk'; setAnim('idle');
-  openDialog(d.to.name, ['Oh, ' + (d.kind === 'lettre' ? 'une lettre' : 'un colis') + ' pour moi ! Merci beaucoup, Myah ! 💌', gift ? 'Tiens, un petit cadeau pour te remercier : ' + c.name + ' ✨ (ajouté à ta collection)' : 'Tu es la meilleure factrice de l\'île ! 💕'], () => { player.state = 'free'; }, ref.portrait); save(); return true;
+  openDialog(d.to.name, ['Oh, ' + (d.kind === 'lettre' ? 'une lettre' : 'un colis') + ' pour moi ! Merci beaucoup, Myah !', gift ? 'Tiens, un petit cadeau pour te remercier : ' + c.name + ' ✨ (ajouté à ta collection)' : 'Tu es la meilleure factrice de l\'île !'], () => { player.state = 'free'; }, ref.portrait); save(); return true;
 }
 function miniPropsUpdate(dt, ns) {
   for (const p of MI.props) { if (p.ring > 0) p.ring -= dt; if (p.id === 'lamp' && ns < .1) p.lit = false; }
@@ -843,7 +843,7 @@ function miniPropsDraw(ns) {
 function miniPropAction() {
   const p = player; let best = null, bd = 30; for (const o of MI.props) { const d = dist(o.x, o.y - 6, p.x, p.y - 10); if (d < bd) { bd = d; best = o; } } if (!best) return false; faceTo(best.x);
   if (best.id === 'bell') { best.ring = 1.4; [660, 990, 1320].forEach((f, i) => blip(f, .9, 'sine', .07 / (i + 1), i * .01)); say('🔔 Dong ! La cloche de l\'île résonne', 2.8); return true; }
-  if (best.id === 'lamp') { if (nightAmt() < .3) { say('La lanterne s\'allumera quand la nuit viendra 🌙', 2.6); return true; } best.lit = !best.lit; blip(best.lit ? 700 : 400, .12, 'triangle', .07); burst(best.x, best.y - 8, 8, ['#ffe9a0', '#fff'], true); say(best.lit ? '🏮 Tu allumes la lanterne' : 'Tu éteins la lanterne', 2.2); return true; }
+  if (best.id === 'lamp') { if (nightAmt() < .3) { say('La lanterne s\'allumera quand la nuit viendra', 2.6); return true; } best.lit = !best.lit; blip(best.lit ? 700 : 400, .12, 'triangle', .07); burst(best.x, best.y - 8, 8, ['#ffe9a0', '#fff'], true); say(best.lit ? '🏮 Tu allumes la lanterne' : 'Tu éteins la lanterne', 2.2); return true; }
   if (best.id === 'mail') {
     const wk = Math.floor((mini.dayNo || 0) / 7);
     if (mini.giftWk !== wk) {   // 1 cadeau rare par semaine de jeu (7 jours)
@@ -853,12 +853,12 @@ function miniPropAction() {
       else say('💌 ' + from + ' t\'a laissé un petit mot gentil. Tu as déjà tous les cadeaux rares !', 4.5);
       save(); return true; }
     if (MI.deliv) { say('Tu as déjà ' + (MI.deliv.kind === 'lettre' ? 'une lettre' : 'un colis') + ' pour ' + nm1(MI.deliv.to.name) + ' !', 3); return true; }
-    if (!MI.mailUp) { say('La boîte aux lettres est vide pour le moment 📭', 2.6); return true; }
+    if (!MI.mailUp) { say('La boîte aux lettres est vide pour le moment', 2.6); return true; }
     const L = DELIV_TO(), to = L[Math.floor(Math.random() * L.length)], kind = Math.random() < .5 ? 'lettre' : 'colis'; MI.deliv = { to, kind }; MI.mailUp = false; blip(520, .1, 'sine', .07); blip(780, .12, 'sine', .06, .08);
     say('📬 ' + (kind === 'lettre' ? 'Une lettre' : 'Un colis') + ' pour ' + to.name + ' ! Va le lui porter.', 4.5); return true; }
   return false;
 }
-const KOB_ZONES = [   // les noms de lieux de l'île Koala (pastille « 📍 » en haut de l'écran, comme sur l'île du Cygne) : [id, nom, [x1, y1, x2, y2]]
+const KOB_ZONES = [   // les noms de lieux de l'île Koala (pastille « » en haut de l'écran, comme sur l'île du Cygne) : [id, nom, [x1, y1, x2, y2]]
   ['k_ponton', 'Le Ponton', [190, 540, 440, 720]], ['k_shop', 'La Boutique de Koki', [270, 410, 450, 540]], ['k_disp', 'Le Dispensaire d\'Okaï', [410, 255, 590, 390]],
   ['k_potager', 'Le Potager', [585, 330, 790, 450]], ['k_arbre', 'La Maison dans l\'Arbre', [800, 20, 1000, 200]], ['k_phare', 'Le Phare', [1040, 40, 1230, 190]],
   ['k_mare', 'La Mare aux Nénuphars', [1080, 215, 1290, 320]], ['k_marches', 'Les Marches du Phare', [1000, 190, 1140, 410]], ['k_euca', 'Le Grand Eucalyptus', [780, 200, 1000, 520]],
@@ -931,7 +931,7 @@ function crabAction() {   // attraper le crabe avec le panier : prioritaire sur 
   const p = player;
   { const cr = MI.animals.find(a => a.id === 'crabe' && !a.hidden && dist(a.x, a.y - a.h / 2, player.x, player.y - 12) < 36);   // attraper le crabe avec le panier : mini-action de timing
       if (cr && tool === 'basket') {
-        if (!cr.catch) { cr.catch = { t: 0, T: IS_TOUCH ? 2.4 : 2 }; faceTo(cr.x); blip(520, .08, 'triangle', .06); say('🦀 Doucement… appuie quand le marqueur est dans le vert !', 2.4); return true; }
+        if (!cr.catch) { cr.catch = { t: 0, T: IS_TOUCH ? 2.4 : 2 }; faceTo(cr.x); blip(520, .08, 'triangle', .06); say('Doucement… appuie quand le marqueur est dans le vert !', 2.4); return true; }
         const u = cr.catch.t / cr.catch.T; cr.catch = null;
         if (u > crZone()[0] && u < crZone()[1]) { cr.hidden = true; cr.flash = { p: 4, t: 1.1 }; cr.cyc = 60 + Math.random() * 30; const isNew = !coll.crabe; coll.crabe = true; mini.crabs = (mini.crabs || 0) + 1; burst(cr.x, cr.y - 6, 14, ['#ff8a5a', '#fff', '#ffe9a0'], true); blip(760, .1, 'sine', .08); blip(1140, .14, 'sine', .07, .08); blip(1520, .16, 'sine', .06, .18); bedAsk = 'crab'; bedBtns('Garder dans mon sac', 'Remettre à l’eau'); $('#bedPickT').textContent = 'Crabe rouge'; $('#bedPickP').textContent = 'Tu as attrapé un crabe. Que veux-tu faire ?'; $('#bedPick').style.display = 'grid'; crabChoiceNew = isNew; save(); }
         else { player.surprise = time + 1.1; cr.hidden = true; cr.flash = { p: 3, t: .8 }; cr.cyc = 10 + Math.random() * 6; blip(240, .18, 'sawtooth', .07); blip(180, .2, 'sawtooth', .06, .1); burst(cr.x, cr.y - 6, 6, ['#ff8a5a', '#fff'], false); say('🦀 Aïe ! Il t\'a pincé le doigt ! Il se cache…', 3); }
@@ -944,7 +944,7 @@ function offerMonkey(an) {
   let o = document.getElementById('offer'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'offer';
   o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:pan-y';
-  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">Offrir une banane au singe ?</div><button id="offYes" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c">🍌 Banane (' + inv.banana + ')</button><br><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
+  o.innerHTML = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">Offrir une banane au singe ?</div><button id="offYes" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:8px 14px;font-size:15px;color:#5a3b1c"> Banane (' + inv.banana + ')</button><br><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button></div>';
   document.body.appendChild(o);
   const stop = e => { e.preventDefault(); e.stopPropagation(); audio(); };
   o.addEventListener('pointerdown', e => e.stopPropagation());
@@ -955,7 +955,7 @@ function offerMonkey(an) {
       an.react = 0; an.eatT = time + 4.4; an.tx = an.x; an.ty = an.y; an.heart = 2.4; an.wait = Math.max(an.wait, 3); an.face = player.x > an.x ? 1 : -1; mini.pet = (mini.pet || 0) + 1;
       burst(an.x, an.y - an.h, 18, ['#ff8fc4', '#ffd0e6', '#fff', '#ffe27a'], true); floatText(an.x, an.y - an.h - 14, '+ ❤', '#ff7eb6');
       blip(an.snd[0], .12, 'triangle', .08); blip(an.snd[1], .16, 'triangle', .07, .1); blip(an.snd[0] * 1.5, .14, 'triangle', .06, .22);
-      say('Jukii raffole des bananes ! Hou hou hou ! 🐒', 3.4); player.state = 'free';
+      say('Jukii raffole des bananes ! Hou hou hou !', 3.4); player.state = 'free';
     });
   });
 }
@@ -983,11 +983,11 @@ cv.addEventListener('pointerup', e => {   // toucher le singe : si Myah est prè
 });
 function miniAction() {   // renvoie true si l'action a été utilisée
   const p = player, fishNow = tool === 'fish' && !!waterNear();   // canne en main au bord de l'eau : on pêche (coquillages, bestioles et lucioles alentour ne bloquent plus)
-  if (MI.star && MI.wishT > 0) { say('Prends ta longue-vue pour voir l’étoile filante 🔭', 2.8); return true; }
+  if (MI.star && MI.wishT > 0) { say('Prends ta longue-vue pour voir l’étoile filante', 2.8); return true; }
   { let nf = null, nd = 52; for (const f of MI.flies) { const d = dist(f.x, f.y - f.z, p.x, p.y - 20); if (d < nd && f.life > 1) { nd = d; nf = f; } }
     if (nf && tool !== 'net' && tool !== 'basket' && !fishNow) { hint('Pour les lucioles ✨, prends le filet [filet] (touche 2)', 'net'); return true; } }
   { let bi = null, bd2 = 40; for (const it of MI.items) { const d = dist(it.x, it.y - 6, p.x, p.y - 12); if (d < bd2 && it.t > .6) { bd2 = d; bi = it; } }
-    if (bi && (bi.kind === 'shell' || bi.kind === 'flower') && tool !== 'basket' && !fishNow) { hint(bi.kind === 'shell' ? 'Pour les coquillages 🐚, prends le panier [panier] (touche 1)' : 'Pour les fleurs 🌸, prends le panier [panier] (touche 1)', 'basket'); return true; }
+    if (bi && (bi.kind === 'shell' || bi.kind === 'flower') && tool !== 'basket' && !fishNow) { hint(bi.kind === 'shell' ? 'Pour les coquillages, prends le panier [panier] (touche 1)' : 'Pour les fleurs, prends le panier [panier] (touche 1)', 'basket'); return true; }
     if (bi && !fishNow) { const c = COLL.find(o => o.id === bi.id), isNew = !coll[bi.id]; coll[bi.id] = true; if (bi.id === 'hu') { MI['huGap' + bi.hu] = time + 45; const pe = Math.random() < .5; if (pe) inv.perle = (inv.perle | 0) + 1; renderHud(); setTimeout(() => showTrophy('assets/spr/' + (pe ? 'huitre_open' : 'huitre') + '.png', 'Huître perlière', pe ? 'Une perle ! Elle va dans ton sac.' : 'Pas de perle cette fois, juste de la belle nacre.'), 50); } else if (bi.kind === 'shell') { inv.shell++; renderHud(); MI.shGap = time + 8; } MI.items = MI.items.filter(o => o !== bi); faceTo(bi.x); burst(bi.x, bi.y - 8, 12, ['#fff', '#ffe9a0', '#cfeaff'], true); blip(760, .1, 'sine', .08); blip(1140, .14, 'sine', .07, .08); say((isNew ? '✨ Nouveau ! ' : 'Déjà dans ta collection : ') + (c ? c.name : 'trouvaille'), 3.2); if (c) showTrophy(trophyImgColl(c.id), c.name, isNew ? 'Nouveau dans ta collection !' : c.desc); save(); return true; }
     if (crabAction()) return true;
     let an = null, bd3 = 34; for (const a of MI.animals) { if (a.hidden) continue; const d = dist(a.x, a.y - a.h / 2, p.x, p.y - 12); if (d < bd3 && !(fishNow && d > 20)) { bd3 = d; an = a; } }
@@ -1080,21 +1080,21 @@ QUESTS.forEach(q => {
 // PNJ d'ambiance (pas de quête)
 const KID_BEACH = { lila: [-70, 14], romi: [52, -26] };   // où Lila et Romi se promènent sur la plage (autour de l'étal de Kykah)
 const EXTRAS = [
-  { key: 'maima', who: 'Maïmaï, la cheffe de l\'île', spot: 'haut4', dx: 0, dy: 0, flip: false, lines: ['Bonjour ma petite Myah ! Je suis Maïmaï, la cheffe de l\'île. 🌺', 'Gaïkin, notre grand cygne, est parti depuis des années. Son lac devient trouble… je suis très inquiète. 😟', 'Les habitants gardent ses plumes en secret. Aide-les, gagne leur confiance, et Gaïkin reviendra peut-être. 🪶'] },
-  { key: 'poggi', who: 'Poggi, l\'ouvrier agricole', spot: 'haut3', dx: -99, dy: -144, flip: true, lines: ['Hé, Myah ! Je suis Poggi, l\'ouvrier agricole : je récolte les fruits et les légumes de l\'île, et je ramasse des noix de coco 🥥 pour le festin.', 'Si tu cherches des noix de coco 🥥, des mangues 🥭 ou des bananes 🍌, regarde près du bassin et du musée : les arbres refont des fruits au bout de 30 secondes !'] },
-  { key: 'gardien', who: 'Yurii, l\'ornithologue', spot: 'obs', dx: 0, dy: 0, flip: false, lines: ['Bonjour Myah ! Je suis Yurii, l\'ornithologue : je suis les oiseaux de l\'île depuis l\'observatoire. 🦜', 'Depuis que Gaïkin est parti, je cherche son ombre dans le ciel chaque soir. Prends la longue-vue : tu verras peut-être quelque chose ! 🔭'] },
+  { key: 'maima', who: 'Maïmaï, la cheffe de l\'île', spot: 'haut4', dx: 0, dy: 0, flip: false, lines: ['Bonjour ma petite Myah ! Je suis Maïmaï, la cheffe de l\'île. 🌺', 'Gaïkin, notre grand cygne, est parti depuis des années. Son lac devient trouble… je suis très inquiète.', 'Les habitants gardent ses plumes en secret. Aide-les, gagne leur confiance, et Gaïkin reviendra peut-être.'] },
+  { key: 'poggi', who: 'Poggi, l\'ouvrier agricole', spot: 'haut3', dx: -99, dy: -144, flip: true, lines: ['Hé, Myah ! Je suis Poggi, l\'ouvrier agricole : je récolte les fruits et les légumes de l\'île, et je ramasse des noix de coco pour le festin.', 'Si tu cherches des noix de coco, des mangues ou des bananes, regarde près du bassin et du musée : les arbres refont des fruits au bout de 30 secondes !'] },
+  { key: 'gardien', who: 'Yurii, l\'ornithologue', spot: 'obs', dx: 0, dy: 0, flip: false, lines: ['Bonjour Myah ! Je suis Yurii, l\'ornithologue : je suis les oiseaux de l\'île depuis l\'observatoire.', 'Depuis que Gaïkin est parti, je cherche son ombre dans le ciel chaque soir. Prends la longue-vue : tu verras peut-être quelque chose !'] },
   { key: 'kykah', who: 'Kykah, la marchande', spot: 'bas', dx: 0, dy: 0, flip: false, lines: ['Bienvenue ! Perles, coquillages et colliers : tout vient de nos plages. 🐚', 'Colliers, épicerie, bocaux : tout s\'échange contre des coquillages !'] },
   { key: 'kahn', who: 'Kahn, ton papa, le poissonnier', spot: 'sud', dx: 142, dy: -23, flip: false, chal: true, still: true, via: [[219, 341], [210, 298], [170, 278], [130, 245]], lines: ['Ma puce ! Te voilà ! Aujourd\'hui, on a du travail avec Zyno : les filets se remplissent vite sur la plage.', 'Tu veux bien m\'aider à pêcher ? Je te réserve un trésor rare !'] },
   { key: 'kito', who: 'Kito, le bébé de la marchande', spot: 'bas', dx: -26, dy: 6, flip: false, kid: true, follow: 'kykah', lines: ['Gouuu ! Ba-ba !', 'Kito agite son petit perroquet rouge. Il ne quitte jamais sa maman.'] },
   { key: 'lila', who: 'Lila, la fille de Kykah et de Poggi', spot: 'bas', dx: KID_BEACH.lila[0], dy: KID_BEACH.lila[1], flip: false, kid: true, lines: ['Salut Myah ! Moi, c\'est Lila. Maman vend des coquillages et papa récolte les fruits et les légumes de l\'île.', 'Avec ma loupe et mon carnet, je cherche des indices partout sur l\'île. Même mon perroquet m\'aide !'] },
   { key: 'romi', who: 'Romi, le grand frère', spot: 'bas', dx: KID_BEACH.romi[0], dy: KID_BEACH.romi[1], flip: false, kid: true, lines: ['Salut Myah. Moi, c\'est Romi, le grand frère de Lila et de Kito.', 'Moi, je ne quitte jamais mon casque : je compose mes propres musiques. Maman dit que j\'écoute trop fort, mais j\'entends quand même tout.'] },
 ].map(e => { const st = D.stands[e.spot]; e.sprite = npcSprite(e.key); e.x = st[0] + e.dx; e.y = st[1] + e.dy; Object.defineProperty(e, 'portrait', { get() { return npcPortrait(e.sprite); } }); return e; });
-const YUR = { key: 'gardien', who: 'Yurii, l\'ornithologue', lines: ['Bonjour Myah ! Je suis Yurii, l\'ornithologue : je suis les oiseaux de l\'île depuis l\'observatoire. 🦜', 'Depuis que Gaïkin est parti, je cherche son ombre dans le ciel chaque soir. Prends la longue-vue : tu verras peut-être quelque chose ! 🔭'] };
+const YUR = { key: 'gardien', who: 'Yurii, l\'ornithologue', lines: ['Bonjour Myah ! Je suis Yurii, l\'ornithologue : je suis les oiseaux de l\'île depuis l\'observatoire.', 'Depuis que Gaïkin est parti, je cherche son ombre dans le ciel chaque soir. Prends la longue-vue : tu verras peut-être quelque chose !'] };
 YUR.sprite = npcSprite('gardien'); Object.defineProperty(YUR, 'portrait', { get() { return npcPortrait(YUR.sprite); } });
 YUR.met = false;
 const FREE_EXTRA_LINES = {
-  maima: ['Bonjour ma petite Myah ! Je suis Maïmaï, la cheffe de l’île. 🌺', 'Je veille sur le village. Profite de cette île et de toutes ses activités !'],
-  gardien: ['Bonjour Myah ! Je suis Yurii, l’ornithologue. J’observe les oiseaux depuis la tour d’observation. 🦜', 'Prends la longue-vue : tu verras peut-être des oiseaux passer au-dessus de cette île ! 🔭']
+  maima: ['Bonjour ma petite Myah ! Je suis Maïmaï, la cheffe de l’île.', 'Je veille sur le village. Profite de cette île et de toutes ses activités !'],
+  gardien: ['Bonjour Myah ! Je suis Yurii, l’ornithologue. J’observe les oiseaux depuis la tour d’observation.', 'Prends la longue-vue : tu verras peut-être des oiseaux passer au-dessus de cette île !']
 };
 const extraLines = e => level === 'balade' ? (FREE_EXTRA_LINES[e.key] || e.lines) : e.lines;
 // coffres : près de chaque PNJ, sur un point marchable
@@ -1626,7 +1626,7 @@ $('#inv').addEventListener('pointerdown', e => { const jb = e.target.closest('.j
 $('#quests').addEventListener('pointerdown', e => { const b = e.target.closest('.qtab'); if (!b) return; e.preventDefault(); e.stopPropagation(); audio(); if (b.dataset.qi) { questIsl = b.dataset.qi; renderHud(); return; } questTab = b.dataset.qt; renderHud(); });
 const setLevelTxt = () => { tileSet('#setLevel', '<img src="assets/ui/lv_' + level + '.png" alt="" style="height:34px;width:auto">', LEVEL_NAME[level].replace(/^\S+\s/, '')); };
 document.querySelectorAll('#lvBtns button').forEach(b => b.addEventListener('click', () => { audio(); $('#lvSel').value = b.dataset.v; document.querySelectorAll('#lvBtns button').forEach(x => x.classList.toggle('sel', x === b)); }));
-press($('#setLevel'), () => { setLevel(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]); setLevelTxt(); save(); renderHud(); $('#setMsg').textContent = level === 'balade' ? 'Balade : la pêche est toute douce 🌿' : level === 'aventure' ? 'Aventure : un petit défi 🐟' : 'Défi : pour les pros de la canne 🔥'; });
+press($('#setLevel'), () => { setLevel(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]); setLevelTxt(); save(); renderHud(); $('#setMsg').textContent = level === 'balade' ? 'Balade : la pêche est toute douce' : level === 'aventure' ? 'Aventure : un petit défi' : 'Défi : pour les pros de la canne'; });
 autoSv = true; setTimeout(() => { const b = document.getElementById('setAuto'); if (b) b.style.display = 'none'; }, 0);   // la sauvegarde est toujours automatique (choix retiré)
 const setAutoTxt = () => { $('#setAuto').textContent = autoSv ? '💾 Sauvegarde : automatique' : '✋ Sauvegarde : manuelle'; };
 const TXT_NAME = ['normale', 'grande', 'très grande'];
@@ -1643,7 +1643,7 @@ function backupCode() { const o = { v: 1, slots: {}, looks: null }; try { for (l
 press($('#setCopy'), () => { const c = backupCode(), ok = () => { $('#setMsg').textContent = '📋 Code copié ! Il peut être très long ; pour une sauvegarde plus pratique, préfère le fichier.'; }; try { navigator.clipboard.writeText(c).then(ok, () => { prompt('Copie ce code de secours (il peut être très long) :', c); }); } catch (e) { prompt('Copie ce code de secours (il peut être très long) :', c); } });
 function restoreCode(c) { try { const o = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); let n = 0; for (const k in o.slots) { const f = +k; if (f >= 1 && f <= NSLOTS && !localStorage.getItem(slotKey(f))) { localStorage.setItem(slotKey(f), o.slots[k]); idbPut(slotKey(f), o.slots[k]); n++; } } if (o.looks && !localStorage.getItem(WD_SAVE_KEY)) localStorage.setItem(WD_SAVE_KEY, o.looks); refreshTitle(); $('#setMsg').textContent = n ? '✔ ' + n + ' partie(s) retrouvée(s) : elles sont sur l\'écran titre.' : 'Rien de nouveau à récupérer (les emplacements sont déjà pris).'; } catch (e) { $('#setMsg').textContent = '❌ Ce code n\'est pas valide.'; } }
 press($('#setPaste'), () => { const c = prompt('Colle ici ton code de secours :'); if (c) restoreCode(c); });
-press($('#setFile'), () => { try { const c = backupCode(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'swaalia-sauvegarde.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); $('#setMsg').textContent = 'Fichier de sauvegarde créé : garde-le dans tes fichiers ou sur une clé USB.'; } catch (e) { $('#setMsg').textContent = 'Impossible de créer le fichier : utilise plutôt le code de secours.'; } });
+press($('#setFile'), () => { try { const c = backupCode(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'swaalia-sauvegarde.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); $('#setMsg').textContent = 'Fichier de sauvegarde créé : garde-le dans tes fichiers ou sur une clé USB.'; } catch (e) { $('#setMsg').textContent = 'Impossible de créer le fichier. Réessaie dans un moment.'; } });
 press($('#setLoad'), () => { $('#setPick').click(); });
 $('#setPick').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => restoreCode(String(r.result || '')); r.readAsText(f); e.target.value = ''; });
 press($('#setClose'), () => { $('#settings').style.display = 'none'; });
@@ -1742,19 +1742,19 @@ const fishHoldNeeded = () => player.state === 'fishing' && (fs.phase === 'bite' 
     if (!started || dlg.open || cine) return;
     const p = player;
     if (IN.on) {
-      if (IN.busy || IN.lie || IN.sit || IN.shower || IN.wash || IN.climb || IN.bunk || IN.puff) { say('Termine ce que tu fais d\'abord 🛟', 2.5); return; }
+      if (IN.busy || IN.lie || IN.sit || IN.shower || IN.wash || IN.climb || IN.bunk || IN.puff) { say('Termine ce que tu fais d\'abord', 2.5); return; }
       const okC = (x, y) => { const poly = IN_FLOORS[IN.floor], bl = IN.floor === 0 ? ((SC === SC_HOME || SC === SC_UKAI) ? SC.blocks.concat(SC.walls) : SC.blocks) : SC.blocks1; return inPoly(poly, x, y) && !(bl && bl.some(q => inPoly(q, x, y))); };   // salle de bain comptée comme fermée : on ne te remet jamais derrière un mur
       const st = IN.floor === 1 ? IN_LADDER[1] : [IN_EXIT[0], IN_EXIT[1] - 40];
       const t = reachNearest(IN.x, IN.y, st[0], st[1], okC, 8, 30) || [st[0], st[1]];
-      IN.x = t[0]; IN.y = t[1]; sfx.hop && sfx.hop(); say('🛟 Myah est remise sur un chemin libre', 2.8); return;
+      IN.x = t[0]; IN.y = t[1]; sfx.hop && sfx.hop(); say('Myah est remise sur un chemin libre', 2.8); return;
     }
     if (p.state === 'fishing') { try { bubble.t = 0; } catch (e) {} endFishing(); }   // coincée en pêche (poisson qui ne mord pas) : la bouée arrête la canne et libère Myah
-    if (p.mount) { say('Pose-toi d\'abord : tu peux voler partout ! 🦢', 2.8); return; }
+    if (p.mount) { say('Pose-toi d\'abord : tu peux voler partout !', 2.8); return; }
     if (p.state !== 'free') { say('Termine ce que tu fais d\'abord 🛟', 2.5); return; }
     const ok = (x, y) => walkable(x, y) && !npcBlocked(x, y) && (!WIDE || cell(WIDE, x, y));
     const sp = nearestWalk(D.start[0], D.start[1], 120) || D.start;
     const t = reachNearest(p.x, p.y, sp[0], sp[1], ok, 6, 24) || nearestWalk(p.x, p.y, 260);
-    if (t) { p.x = t[0]; p.y = t[1]; burst(p.x, p.y - 20, 12); sfx.hop && sfx.hop(); say('🛟 Myah est remise sur un chemin libre', 2.8); }
+    if (t) { p.x = t[0]; p.y = t[1]; burst(p.x, p.y - 20, 12); sfx.hop && sfx.hop(); say('Myah est remise sur un chemin libre', 2.8); }
   };
   b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); rescue(); });
 }
@@ -1931,7 +1931,7 @@ function taOpen(kind) {
   const bar = (v, c, ic) => '<div class="taBar"><span>' + taIc(ic, 16) + '</span><i><b style="width:' + Math.round(v) + '%;background:' + c + '"></b></i></div>';
   const draw = () => {
     const mood = act && performance.now() < actT ? act : taMood(s), egg = s.st === 'egg';
-    o.innerHTML = '<div class="taBox"><button class="taX" data-a="close" aria-label="Fermer">✕</button><div class="taName">' + (s.name || TAP[kind].nm) + (egg ? '' : ' <small>· ' + TA_STN[s.st] + '</small>') + '</div>'
+    o.innerHTML = '<div class="taBox"><button class="taX" data-a="close" aria-label="Fermer"></button><div class="taName">' + (s.name || TAP[kind].nm) + (egg ? '' : ' <small>· ' + TA_STN[s.st] + '</small>') + '</div>'
       + '<div class="taDev"><div class="taScr"><img class="taBg" src="assets/tamak/bg_' + TA_BG[s.bg | 0] + '.jpg?v=2" alt="">'
       + (egg ? '' : '<div class="taBars">' + bar(s.faim, '#7cc46a', TAP[kind].food) + bar(s.prop, '#6ab8e8', 'bub') + bar(s.joie, '#e889b6', 'heart') + '</div>')
       + taSpr(kind, s, mood) + '</div><img class="taFr" src="' + taFr(kind) + '" alt=""></div>'
@@ -1989,14 +1989,14 @@ function jrnOpen() {
   let ov = $('#jrnOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'jrnOv'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-j]'); if (!b && e.target !== ov) return; e.preventDefault(); e.stopPropagation(); const a = b ? b.dataset.j : 'x'; if (a === 'x') { ov.remove(); return; } jrnPg += a === 'n' ? 2 : -2; jrnOpen(); }); }
   const E = jrnEntries(), n = E.length; jrnPg = Math.max(0, Math.min(jrnPg, Math.max(0, n - 1) & ~1));
   const page = e => !e ? '<div class="jp"></div>' : '<div class="jp"><img class="jst" src="assets/journal/st_' + e.st + '.png" alt="">' + (e.pt ? '<img class="jpt" src="' + e.pt + '" alt="">' : '') + '<div class="jtx">' + e.t + '</div>' + (e.s ? '<div class="jstars">' + '★'.repeat(e.s) + '</div>' : '') + '</div>';
-  ov.innerHTML = emoFix('<div class="jbook"><img class="jbg" src="assets/journal/book.webp" alt="">' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir ✨</div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x">✕</button>');
+  ov.innerHTML = emoFix('<div class="jbook"><img class="jbg" src="assets/journal/book.webp" alt="">' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir </div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x"></button>');
 }
 $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#jrnOpen'); if (b) { e.preventDefault(); e.stopPropagation(); jrnPg = 0; jrnOpen(); } }, true);
-const SCI = ['🐟 <b>Observation 1</b> : au bord du lac, les fines particules de la plume se déposent dans l\'eau. Un petit poisson est venu s\'en nourrir.',
-  '🌱 <b>Observation 2</b> : les plumes agissent comme un engrais naturel. Autour de la flaque, l\'herbe est plus verte qu\'ailleurs.',
-  '💧 <b>Observation 3</b> : les particules piègent la vase. Près de la rive, l\'eau est devenue plus transparente.',
-  '🪶 <b>Observation 4</b> : quatre plumes suffisent pour nettoyer le lac. Mais pour qu\'il reste propre, il faut les mues régulières de Gaïkin.',
-  '🦢 <b>Observation 5</b> : Gaïkin est revenu ! Plus de poissons, des fleurs qui repoussent, des papillons partout : tout le milieu naturel de l\'île se rétablit.'];
+const SCI = ['<b>Observation 1</b> : au bord du lac, les fines particules de la plume se déposent dans l\'eau. Un petit poisson est venu s\'en nourrir.',
+  '<b>Observation 2</b> : les plumes agissent comme un engrais naturel. Autour de la flaque, l\'herbe est plus verte qu\'ailleurs.',
+  '<b>Observation 3</b> : les particules piègent la vase. Près de la rive, l\'eau est devenue plus transparente.',
+  '<b>Observation 4</b> : quatre plumes suffisent pour nettoyer le lac. Mais pour qu\'il reste propre, il faut les mues régulières de Gaïkin.',
+  '<b>Observation 5</b> : Gaïkin est revenu ! Plus de poissons, des fleurs qui repoussent, des papillons partout : tout le milieu naturel de l\'île se rétablit.'];
 function renderHud() { try { shopBtn(); } catch (e) {}
   const no = nOpened();
   const collected = COLL.filter(item => coll[item.id]).length;
@@ -2006,15 +2006,15 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     QUESTS.forEach(q => { h += `<img src="${FICON[q.fe]}" class="${opened[q.id] ? '' : 'off'}" alt="">`; });
     h += `<span>${no}/5</span></div>`;
   } else h += `<div class="row pl"><span>Collection du musée : ${collected}/${COLL.length}</span></div>`;
-  h += '<button class="mapOpen" id="mapOpen">🗺️ Carte de l\'île</button><button class="mapOpen" id="jrnOpen"><img src="assets/journal/diary.png" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">Mon journal</button>' + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
+  h += '<button class="mapOpen" id="mapOpen"> Carte de l\'île</button><button class="mapOpen" id="jrnOpen"><img src="assets/journal/diary.png" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">Mon journal</button>' + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
   $('#inv').innerHTML = emoFix(h);
   { const bn = $('#bagN'), count = storyOn() ? no + '/5' : collected + '/' + COLL.length; bn.textContent = count; bn.classList.toggle('show', storyOn() ? no > 0 : collected > 0); }
-  let t = '<h3>📜 Mes quêtes</h3>';
+  let t = '<h3> Mes quêtes</h3>';
   let kq = 0, isl = 'swan'; try { kq = kobQ; isl = IN.on && kobScene() ? 'kob' : 'swan'; } catch (e) {}   // chaque île a ses propres missions : on voit celles de l'île où l'on est
   if (kq >= 1 && isl === 'kob') {
     const KS = ['Parler au docteur Tarah', 'Cueillir toutes les plantes de l\'île', 'Retourner voir le docteur Tarah', 'Préparer la tisane au poste de soin', 'Soigner la famille koala', 'Retourner voir le docteur Tarah', 'Soigner les animaux malades de l\'île', 'Retourner voir le docteur Tarah'];
     t += KS.map((s, i) => i < kobQ ? '' : i === kobQ ? '<div class="q qred"><span>' + s + '</span><span class="cnt">!</span></div>' : '').join('');
-    if (kobQ >= KS.length) t += '<div class="q"><span>Tous les animaux de l\'île sont soignés 🐨 Retrouve tes souvenirs dans ton journal 📔</span></div>';
+    if (kobQ >= KS.length) t += '<div class="q"><span>Tous les animaux de l\'île sont soignés Retrouve tes souvenirs dans ton journal </span></div>';
     $('#quests').innerHTML = emoFix(shopLine() + t);
   } else {
   const seen = QUESTS.filter(q => qState[q.id] !== 'new');
@@ -2038,11 +2038,11 @@ function renderHud() { try { shopBtn(); } catch (e) {}
   { const g = nextTarget(); if (g) t += '<div class="q guide"><span>Prochaine étape : ' + g.txt + '</span></div>'; }
   if (questTab === 'sci') {   // le carnet de science de Myah : une observation par plume, et une à la fin
     const nf = QUESTS.filter(o => !o.final && opened[o.id]).length, L = SCI.slice(0, nf).concat(phase === 'returned' ? [SCI[4]] : []);
-    t += L.length ? L.map(x => '<div class="q"><span>' + x + '</span></div>').join('') : '<div class="q"><span>Ton carnet est encore vide. Chaque plume trouvée t\'apprendra quelque chose sur le lac 🔬</span></div>';
-  } else if (questTab === 'done') { if (!doneQ.length) t += '<div class="q"><span>Aucune quête accomplie pour le moment : ouvre le coffre d\'une mission pour la ranger ici ✨</span></div>'; doneQ.forEach(q => { t += line(q); }); }
+    t += L.length ? L.map(x => '<div class="q"><span>' + x + '</span></div>').join('') : '<div class="q"><span>Ton carnet est encore vide. Chaque plume trouvée t\'apprendra quelque chose sur le lac </span></div>';
+  } else if (questTab === 'done') { if (!doneQ.length) t += '<div class="q"><span>Aucune quête accomplie pour le moment : ouvre le coffre d\'une mission pour la ranger ici </span></div>'; doneQ.forEach(q => { t += line(q); }); }
   else { if (!seen.length) t += '<div class="q"><span>' + (storyOn() ? 'Va parler aux habitants de l\'île : chacun a besoin d\'un coup de main !' : 'Promène-toi à ton rythme : si un habitant a besoin d\'aide, tu peux l\'aider quand tu veux.') + '</span></div>'; todoQ.forEach(q => { t += line(q); }); }
   const sw = phase === 'quests' || phase === 'reveal';
-  if (storyOn() && !sw) t += `<div class="q ${phase === 'returned' ? 'done' : ''}"><span>🦢 Rendre les plumes au Cygne</span><span class="cnt">${phase === 'returned' ? '✔' : '! lac'}</span></div>`;
+  if (storyOn() && !sw) t += `<div class="q ${phase === 'returned' ? 'done' : ''}"><span> Rendre les plumes au Cygne</span><span class="cnt">${phase === 'returned' ? '✔' : '! lac'}</span></div>`;
   $('#quests').innerHTML = emoFix(shopLine() + t);
   }
   $('#bSwan').classList.toggle('on', mountUnlocked || level === 'balade');
@@ -2126,7 +2126,7 @@ const DIFF = {
   },
 };
 let level = 'aventure';
-const WORDS = { coconut: 'noix de coco|🥥', mango: 'mangues?|🥭', banana: 'bananes?|🍌', butterfly: 'papillons?|🦋', flower: 'fleurs?|🌸', fish: 'poissons?|🐟' };
+const WORDS = { coconut: 'noix de coco|', mango: 'mangues?|🥭', banana: 'bananes?|🍌', butterfly: 'papillons?|🦋', flower: 'fleurs?|🌸', fish: 'poissons?|🐟' };
 function applyLevel() {   // recalcule les missions (quantités + textes) et les réglages du jeu pour le niveau courant
   const D = DIFF[level]; TREE_WAIT = D.treeWait;
   QUESTS.forEach(q => {
@@ -2145,7 +2145,7 @@ function doAction() {
   if (cine) return;
   if (player.state === 'talk') return;
   if (player.state === 'fishing') { fishPress(); return; }
-  if (player.mount) { if (player.mount === 'wings') say('Touche « Voler » pour te poser 🪽', 2.4); else summon(); return; }   // sur Gaïkin : Action = descendre (plus de bouton Cygne)
+  if (player.mount) { if (player.mount === 'wings') say('Touche « Voler » pour te poser', 2.4); else summon(); return; }   // sur Gaïkin : Action = descendre (plus de bouton Cygne)
   if (player.state !== 'free') return;
   if (IN.on && SC === SC_KOBHAK && tool === 'fish' && kobFishAct()) return;   // canne en main sur l'île du Koala
   if (postAct() || tamaAct()) return;
@@ -2183,19 +2183,19 @@ function doAction() {
   if (miniAction()) return;
   if (tool === 'none') {
     if (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK)) return hint('Pour cueillir, prends le panier [panier] (touche 1)', 'basket');
-    if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons 🦋, prends le filet [filet] (touche 2)', 'net');
-    if (waterNear()) return hint('Pour pêcher 🐟, prends la canne [canne] (touche 3)', 'fish');
+    if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons, prends le filet [filet] (touche 2)', 'net');
+    if (waterNear()) return hint('Pour pêcher, prends la canne [canne] (touche 3)', 'fish');
     sfx.no(); return say('Mains libres ! Choisis un outil pour agir [panier] [filet] [canne]', 2.6);
   }
   if (tool === 'basket') {
     const b = nearestItem(bananas, player.x, player.y, R_PICK), f = nearestItem(flowers, player.x, player.y, R_PICK);
     const t = b || f;   // près d'un arbre : on cueille toujours le fruit, pas la fleur à côté
     if (t) { faceTo(t.x); act.kind = 'pick'; act.target = t; act.done = false; player.state = 'act'; setAnim('basket'); return; }
-    if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons 🦋, il faut le filet [filet] (touche 2)', 'net');
-    if (waterNear()) return hint('Pour pêcher 🐟, il faut la canne [canne] (touche 3)', 'fish');
+    if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons, il faut le filet [filet] (touche 2)', 'net');
+    if (waterNear()) return hint('Pour pêcher, il faut la canne [canne] (touche 3)', 'fish');
     const et = bananas.find(o => o.fruits <= 0 && dist(o.x, o.y, player.x, player.y) < R_PICK + 6);
-    if (et) { sfx.no(); return say('Cet arbre est vide 🌱 : reviens dans ' + Math.ceil(TREE_WAIT - et.t) + ' s'); }
-    sfx.no(); return say('Rien à ramasser ici. Cherche les arbres fruitiers 🥥🥭🍌 ou des fleurs 🌸 !');
+    if (et) { sfx.no(); return say('Cet arbre est vide : reviens dans ' + Math.ceil(TREE_WAIT - et.t) + ' s'); }
+    sfx.no(); return say('Rien à ramasser ici. Cherche les arbres fruitiers ou des fleurs !');
   }
   if (tool === 'net') {
     if (!butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 60) && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, il faut le panier [panier] (touche 1)', 'basket');
@@ -2204,7 +2204,7 @@ function doAction() {
   if (tool === 'fish') {
     if (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK)) return hint('Pour cueillir, il faut le panier [panier] (touche 1)', 'basket');
     const w = waterNear();
-    if (!w) { sfx.no(); return say(!lakeClear() && pondClose() ? 'L\'eau du lac est toute trouble 😟 Les poissons sont partis : pêche depuis la plage !' : 'Approche-toi de l\'eau 🌊 (près de la plage) pour pêcher !'); }
+    if (!w) { sfx.no(); return say(!lakeClear() && pondClose() ? 'L\'eau du lac est toute trouble Les poissons sont partis : pêche depuis la plage !' : 'Approche-toi de l\'eau (près de la plage) pour pêcher !'); }
     faceTo(w.x);
     const dx = w.x - player.x, dy = w.y - player.y, L = Math.hypot(dx, dy) || 1;
     fs.tx = w.x + dx / L * 14; fs.ty = w.y + dy / L * 14;
@@ -2221,7 +2221,7 @@ function fishPress() {
     const D = DIFF[level]; fs.phase = 'fight';
     fs.fight = { T: .1, mode: 'rest', mt: 1.1, prog: D.start, t: 0, lost: 0, inZ: false }; sfx.bite(); return;   // tension de la ligne : on tient quand le poisson est fatigué, on relâche quand il tire
   }
-  if (fs.phase === 'wait') say('Patience… attends que le poisson morde 🐟', 2);
+  if (fs.phase === 'wait') say('Patience… attends que le poisson morde', 2);
 }
 function updateFishingFight(dt) {
   const D = DIFF[level], F = fs.fight; F.t += dt;
@@ -2289,7 +2289,7 @@ function talkTo0(q) {
   const nextQ = QUESTS.find(o => qState[o.id] !== 'done');
   const freeO = () => dishAsk(q, free, free);
   if (!unlocked(q) || (st === 'new' && storyOn() && q !== nextQ)) return openDialog(q.who, chatter(q.npc), freeO, q.portrait);
-  if (st === 'done') return openDialog(q.who, opened[q.id] ? chatter(q.npc) : [q.inside ? 'Mon coffre est caché ' + q.inside.where + ' ✨ Cherche-le, Myah !' : 'Cherche le buisson qui scintille ✨ ' + (q.where || 'près de moi') + ', Myah !'], opened[q.id] ? freeO : free, q.portrait);
+  if (st === 'done') return openDialog(q.who, opened[q.id] ? chatter(q.npc) : [q.inside ? 'Mon coffre est caché ' + q.inside.where + ' ✨ Cherche-le, Myah !' : 'Cherche le buisson qui scintille ' + (q.where || 'près de moi') + ', Myah !'], opened[q.id] ? freeO : free, q.portrait);
   if (st === 'new' && isEve()) return openDialog(q.who, ['Il se fait tard, Myah. Reviens demain matin, on en reparlera !'], freeO, q.portrait);   // pas de mission proposée la nuit tombée
   if (st === 'new') {
     const accept = () => { qState[q.id] = 'active'; { const dk = Object.keys(q.need || {}).find(k => RECIPES[k]); if (dk && !((inv[dk] | 0) >= q.need[dk])) setTimeout(() => shopSet(dk, 'dish'), 900); } if (q.tool) flashTool(q.tool); save(); renderHud(); if (hasAll(q)) setTimeout(() => talkTo0(q), 100); else free0(); };
@@ -2310,7 +2310,7 @@ function talkTo0(q) {
       }, q.portrait);
     }), free0);
   } else { const dk = Object.keys(q.need).find(k => recOf(k) && (inv[k] | 0) < q.need[k]);   // le plat manque : rappeler où trouver les ingrédients
-    openDialog(q.who, questText(q, 'remind').concat(dk ? ['Pour le ' + recOf(dk).name + ', il faut cuisiner à la maison. S\'il te manque des ingrédients (farine, sucre, œufs, épices…), Kykah les échange contre des coquillages 🐚 à sa boutique !'] : [], [needStr(q, true)]), free, q.portrait); }
+    openDialog(q.who, questText(q, 'remind').concat(dk ? ['Pour le ' + recOf(dk).name + ', il faut cuisiner à la maison. S\'il te manque des ingrédients (farine, sucre, œufs, épices…), Kykah les échange contre des coquillages à sa boutique !'] : [], [needStr(q, true)]), free, q.portrait); }
 }
 
 
@@ -2386,7 +2386,7 @@ function fireGame(done) {
     }
     // texte
     g.textAlign = 'center'; g.font = '800 28px "Trebuchet MS",sans-serif'; g.lineWidth = 6; g.strokeStyle = 'rgba(5,10,30,.85)';
-    const msg = mode === 'win' ? 'Bravo ! Le coffre s\'ouvre ! ✨' : mode === 'show' ? 'Regarde bien l\'ordre des formes… 👀' : mode === 'wrong' ? 'Oups ! On regarde encore une fois 🌙' : 'Touche la luciole devant chaque forme, dans l\'ordre !';
+    const msg = mode === 'win' ? 'Bravo ! Le coffre s\'ouvre ! ✨' : mode === 'show' ? 'Regarde bien l\'ordre des formes…' : mode === 'wrong' ? 'Oups ! On regarde encore une fois' : 'Touche la luciole devant chaque forme, dans l\'ordre !';
     g.strokeText(msg, W / 2, 44); g.fillStyle = '#ffe9a8'; g.fillText(msg, W / 2, 44);
     // étapes
     for (let k = 0; k < LEN; k++) { g.fillStyle = k < (mode === 'win' ? LEN : ip) ? '#ffd86b' : 'rgba(255,255,255,.25)'; g.beginPath(); g.arc(W / 2 + (k - (LEN - 1) / 2) * 26, 70, 7, 0, 7); g.fill(); }
@@ -2419,10 +2419,10 @@ function touchChest(q) {
 const BKI = new Image(); BKI.src = 'assets/book/livre.png';
 const BK_SRC = { open: [0, 0, 1264, 848], turn: [0, 848, 1264, 848], cover: [0, 1696, 554, 620], chest: [640, 1696, 420, 434] };
 const BK_PAGES = [
-  ['Il y a très longtemps, un grand Cygne blanc vivait sur l\'île. Il s\'appelait Gaïkin. 🦢', 'Chaque fois qu\'une de ses plumes tombait dans le lac, l\'eau devenait plus claire, grâce aux fines particules de ses plumes. 💧'],
-  ['Grâce à lui, l\'eau était pure, les poissons nageaient joyeusement et les fleurs poussaient partout. Toute l\'île vivait de ses plumes.', 'Mais la nouvelle s\'est répandue très loin, et des pirates sont venus du monde entier pour les lui arracher. 🏴‍☠️'],
-  ['Gaïkin a eu si peur qu\'il s\'est envolé. Avant de partir, il a confié quatre plumes très spéciales à des habitants de confiance. 🪶', 'Chacun en garde une seule, bien cachée, et n\'en parle à personne. Les pirates ne doivent jamais les trouver.'],
-  ['Depuis son départ, l\'eau du lac se trouble un peu plus chaque année. 😟 Sans les plumes, l\'île ne pourra pas vivre longtemps.', 'Gaïkin l\'a promis : quand quelqu\'un réunira ses quatre plumes, il reviendra les chercher. Ses plumes nourriront de nouveau le lac, et l\'eau redeviendra pure. 🌟']];
+  ['Il y a très longtemps, un grand Cygne blanc vivait sur l\'île. Il s\'appelait Gaïkin.', 'Chaque fois qu\'une de ses plumes tombait dans le lac, l\'eau devenait plus claire, grâce aux fines particules de ses plumes.'],
+  ['Grâce à lui, l\'eau était pure, les poissons nageaient joyeusement et les fleurs poussaient partout. Toute l\'île vivait de ses plumes.', 'Mais la nouvelle s\'est répandue très loin, et des pirates sont venus du monde entier pour les lui arracher.'],
+  ['Gaïkin a eu si peur qu\'il s\'est envolé. Avant de partir, il a confié quatre plumes très spéciales à des habitants de confiance.', 'Chacun en garde une seule, bien cachée, et n\'en parle à personne. Les pirates ne doivent jamais les trouver.'],
+  ['Depuis son départ, l\'eau du lac se trouble un peu plus chaque année. Sans les plumes, l\'île ne pourra pas vivre longtemps.', 'Gaïkin l\'a promis : quand quelqu\'un réunira ses quatre plumes, il reviendra les chercher. Ses plumes nourriront de nouveau le lac, et l\'eau redeviendra pure.']];
 function bookShow(done) {
   const old = document.getElementById('bkOv'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'bkOv';
@@ -2439,13 +2439,13 @@ function bookShow(done) {
   const btnSet = (label, f) => { B.innerHTML = ''; if (!label) return; const b = document.createElement('button'); b.textContent = label; btn(b, f); B.appendChild(b); };
   const spread = () => {
     const pg = BK_PAGES[k].map(t => emoText(t, false, true)); L.textContent = R.textContent = ''; full = pg; draw('open'); T.textContent = ''; btnSet(null);
-    const last = k === BK_PAGES.length - 1, after = () => btnSet(last ? 'Fermer le livre ✓' : 'Page suivante ▶', last ? close : turn);
+    const last = k === BK_PAGES.length - 1, after = () => btnSet(last ? 'Fermer le livre' : 'Page suivante ▶', last ? close : turn);
     type(L, pg[0], () => type(R, pg[1], after));
   };
   const turn = () => { clearInterval(tim); L.textContent = R.textContent = ''; btnSet(null); draw('turn'); setTimeout(() => { k++; spread(); }, 420); };
   el.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (k >= 0 && !over && (L.textContent.length < full[0].length || R.textContent.length < full[1].length)) { clearInterval(tim); L.textContent = full[0]; R.textContent = full[1]; const last = k === BK_PAGES.length - 1; btnSet(last ? 'Fermer le livre ✓' : 'Page suivante ▶', last ? close : turn); } });
   draw('cover'); BKI.addEventListener('load', () => { if (k < 0) draw('cover'); }, { once: true });
-  T.textContent = 'Un très vieux livre ! 📖'; btnSet('Ouvrir ▶', () => { k = 0; spread(); });
+  T.textContent = 'Un très vieux livre !'; btnSet('Ouvrir ▶', () => { k = 0; spread(); });
 }
 
 function finishChest(q) {
@@ -2460,12 +2460,12 @@ function finishChest(q) {
     return;
   }
   const n = nOpened(), nf = QUESTS.filter(o => !o.final && opened[o.id]).length, CL = [
-    ['Une plume de Gaïkin ! 🪶 (1/4)', 'Elle brille doucement. Les habitants la gardaient en secret, pour que les pirates ne la volent pas.'],
-    ['Deux plumes ! 🪶🪶 (2/4)', 'Quand une plume de Gaïkin touche l\'eau, elle la nettoie, comme un engrais naturel qui garde l\'eau pure. Sans elles, l\'eau du lac devient trouble.'],
-    ['Trois plumes ! 🪶🪶🪶 (3/4)', 'Il y a des années, des pirates sont venus du monde entier pour lui arracher ses plumes. Gaïkin a eu très peur : il s\'est enfui.'],
-    ['Quatre plumes ! 🪶🪶🪶🪶 (4/4)', 'Ce sont les quatre plumes les plus spéciales. Yurii en est sûr : grâce à ses quatre plumes réunies, Gaïkin reviendra. Il reste un dernier coffre, dans l\'observatoire de Yurii.']],
+    ['Une plume de Gaïkin ! (1/4)', 'Elle brille doucement. Les habitants la gardaient en secret, pour que les pirates ne la volent pas.'],
+    ['Deux plumes ! (2/4)', 'Quand une plume de Gaïkin touche l\'eau, elle la nettoie, comme un engrais naturel qui garde l\'eau pure. Sans elles, l\'eau du lac devient trouble.'],
+    ['Trois plumes ! (3/4)', 'Il y a des années, des pirates sont venus du monde entier pour lui arracher ses plumes. Gaïkin a eu très peur : il s\'est enfui.'],
+    ['Quatre plumes ! (4/4)', 'Ce sont les quatre plumes les plus spéciales. Yurii en est sûr : grâce à ses quatre plumes réunies, Gaïkin reviendra. Il reste un dernier coffre, dans l\'observatoire de Yurii.']],
     lines = q.final ? ['Tu as les quatre plumes ! Quelque chose brille au bord du lac… Gaïkin t\'attend peut-être !'] : CL[Math.min(3, Math.max(0, nf - 1))];
-  const MG = ['Tu poses la plume au bord de l\'eau. Les fines particules se déposent… et un petit poisson vient y chercher sa nourriture. 🐟', 'Les plumes nourrissent la terre comme un engrais naturel : autour de la flaque, l\'herbe est déjà plus verte. 🌱', 'Les particules piègent la vase : l\'eau près de la rive devient un peu plus transparente. 💧', 'Avec quatre plumes, il y en a assez pour nettoyer le lac. Mais pour qu\'il reste pur, il faudra que Gaïkin revienne : à chaque mue, ses nouvelles plumes nourriront l\'eau.']
+  const MG = ['Tu poses la plume au bord de l\'eau. Les fines particules se déposent… et un petit poisson vient y chercher sa nourriture.', 'Les plumes nourrissent la terre comme un engrais naturel : autour de la flaque, l\'herbe est déjà plus verte.', 'Les particules piègent la vase : l\'eau près de la rive devient un peu plus transparente.', 'Avec quatre plumes, il y en a assez pour nettoyer le lac. Mais pour qu\'il reste pur, il faudra que Gaïkin revienne : à chaque mue, ses nouvelles plumes nourriront l\'eau.']
   if (!q.final) { lines.push(MG[Math.min(3, Math.max(0, nf - 1))]); burst(player.x, player.y - 30, 30, ['#fff', '#d9c2ff', '#ffe27a', '#9fe8ff'], true); try { sfx.star(); } catch (e) {} }
   const dlgGo0 = () => openDialog(q.final ? 'Le livre de la légende' : 'Plume de Gaïkin', lines, () => { player.state = 'free'; if (n === QUESTS.length && phase === 'quests' && storyOn()) startWatch(); }, LP());
   const dlgGo = () => { if (q.final || IN.on) return dlgGo0(); player.state = 'talk'; showTrophy(PLUME, 'Plume de Gaïkin (' + nf + '/4)', 'Une plume brillante, gagnée grâce à ta mission !', 4.5, dlgGo0); };
@@ -2563,9 +2563,9 @@ function startParty() {
     const M = who('maima'), MA = who('maman');
     setTimeout(() => {
       confetti();
-      openDialog(M.who || 'Maïmaï', ['Ce soir, toute l\'île est réunie sur la plage pour fêter le retour de Gaïkin ! 🎉', 'Merci, Myah : grâce à toi, le lac est clair et notre grand cygne est revenu.'], () =>
-        openDialog(MA.who || 'Miraaï', ['Regarde la table, ma chérie : la boisson de coco et ton gâteau sont là ! 🥥🍰', 'Je suis tellement fière de toi. 💛'], () =>
-          openDialog('Gaïkin, le grand Cygne', ['Merci à vous tous d\'avoir gardé mes plumes en secret. Je veillerai sur l\'île pour toujours. 🦢✨'], () => {
+      openDialog(M.who || 'Maïmaï', ['Ce soir, toute l\'île est réunie sur la plage pour fêter le retour de Gaïkin !', 'Merci, Myah : grâce à toi, le lac est clair et notre grand cygne est revenu.'], () =>
+        openDialog(MA.who || 'Miraaï', ['Regarde la table, ma chérie : la boisson de coco et ton gâteau sont là !', 'Je suis tellement fière de toi.'], () =>
+          openDialog('Gaïkin, le grand Cygne', ['Merci à vous tous d\'avoir gardé mes plumes en secret. Je veillerai sur l\'île pour toujours.'], () => {
             confetti(); sfx.star && sfx.star();
             setTimeout(() => { endParty(); startEnding(); }, 3500);
           }, LP()), MA.portrait), M.portrait);
@@ -2586,15 +2586,15 @@ let post = { day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, e
 const postOn = () => phase === 'returned' && (endingSeen || !storyOn()) && !party;
 const pKey = o => o.npc || o.key;
 const POST_REQ = {
-  maman: [{ need: { coconut: 3 }, txt: 'Ma chérie, je refais la boisson de coco de la fête : tu me rapportes 3 noix de coco ? 🥥' }, { need: { gmangue: 1 }, txt: 'Tout le monde me réclame ton gâteau ! Tu nous refais un Maïmaïa ? 🍰' }],
-  pecheur: [{ need: { fish: 3 }, txt: 'Ho ho ! Avec l\'eau claire, les poissons sont revenus. Tu m\'en pêches 3 pour mon étal ? 🐟' }],
-  soigneuse: [{ need: { flower: 4 }, txt: 'Je voudrais un bouquet pour le poste de soin. Tu me cueilles 4 fleurs ? 🌸' }],
-  frere: [{ need: { butterfly: 2 }, txt: 'Myah ! Tu m\'attrapes 2 papillons ? Je veux les dessiner, et après on les relâche ! 🦋' }],
-  kykah: [{ need: { shell: 3 }, txt: 'J\'ai plein de commandes de colliers ! Tu me trouves 3 coquillages sur la plage ? 🐚' }],
-  poggi: [{ need: { banana: 4 }, txt: 'Les bananiers croulent sous les fruits ! Tu m\'aides à en récolter 4 ? 🍌' }],
-  kahn: [{ need: { mango: 3 }, txt: 'Ma grande, il me faudrait 3 mangues pour le marché de demain. 🥭' }],
-  lila: [{ need: { crab: 2 }, txt: 'Pour mon carnet de sciences, tu m\'attrapes 2 crabes ? Je les observe à la loupe et je les relâche ! 🦀' }],
-  romi: [{ need: { fish: 2 }, txt: 'Yo Myah ! Tu me pêches 2 poissons ? On fait un barbecue sur la plage ce soir. 😎' }],
+  maman: [{ need: { coconut: 3 }, txt: 'Ma chérie, je refais la boisson de coco de la fête : tu me rapportes 3 noix de coco ?' }, { need: { gmangue: 1 }, txt: 'Tout le monde me réclame ton gâteau ! Tu nous refais un Maïmaïa ?' }],
+  pecheur: [{ need: { fish: 3 }, txt: 'Ho ho ! Avec l\'eau claire, les poissons sont revenus. Tu m\'en pêches 3 pour mon étal ?' }],
+  soigneuse: [{ need: { flower: 4 }, txt: 'Je voudrais un bouquet pour le poste de soin. Tu me cueilles 4 fleurs ?' }],
+  frere: [{ need: { butterfly: 2 }, txt: 'Myah ! Tu m\'attrapes 2 papillons ? Je veux les dessiner, et après on les relâche !' }],
+  kykah: [{ need: { shell: 3 }, txt: 'J\'ai plein de commandes de colliers ! Tu me trouves 3 coquillages sur la plage ?' }],
+  poggi: [{ need: { banana: 4 }, txt: 'Les bananiers croulent sous les fruits ! Tu m\'aides à en récolter 4 ?' }],
+  kahn: [{ need: { mango: 3 }, txt: 'Ma grande, il me faudrait 3 mangues pour le marché de demain.' }],
+  lila: [{ need: { crab: 2 }, txt: 'Pour mon carnet de sciences, tu m\'attrapes 2 crabes ? Je les observe à la loupe et je les relâche !' }],
+  romi: [{ need: { fish: 2 }, txt: 'Yo Myah ! Tu me pêches 2 poissons ? On fait un barbecue sur la plage ce soir.' }],
 };
 const POST_STK = [{ id: 'swfly0', k: 'swfly0', n: 'Gaïkin en vol' }, { id: 'bfly1', k: 'bfly1', n: 'Papillon vert' }, { id: 'bfly3', k: 'bfly3', n: 'Papillon violet' }, { id: 'fishA1', k: 'fishA1', n: 'Poisson jaune' }, { id: 'fish4', k: 'fish4', n: 'Poisson-clown' }, { id: 'flower2', k: 'flower2', trim: .2, n: 'Orchidée' }, { id: 'flower7', k: 'flower7', trim: .2, n: 'Fleur dorée' }, { id: 'swan1', k: 'swan1', trim: .2, n: 'Petit cygne' }];
 const RINGS = [[210, 160], [420, 115], [640, 95], [790, 250], [560, 385]], FEATHERS = [[770, 70], [140, 300], [880, 430]];
@@ -2626,43 +2626,43 @@ function postTalk(o) {   // retourne true si une mission prend la discussion
     const okHave = Object.entries(r.need).every(([i, n]) => (inv[i] || 0) >= n);
     if (!okHave) { openDialog(who, [r.txt, 'Reviens me voir quand tu as tout ! (' + Object.entries(r.need).map(([i, n]) => n + ' ' + (ICON[i] || i)).join(', ') + ')'], free, por); return true; }
     handIn({ who, need: r.need }, () => giveAnim(r.need, () => { Object.entries(r.need).forEach(([i, n]) => { inv[i] -= n; }); r.done = true; post.nd++; renderHud(); save();
-      openDialog(who, ['Merci, Myah ! Tu es la meilleure ! 💛'], () => { free(); if (post.nd % 2 === 0) postReward(who); else say('Mission du jour réussie ! Encore une, et tu gagnes un cadeau. ⭐', 4); if (post.nd >= 3 && !post.egg) setTimeout(() => say('Gaïkin a l\'air de vouloir te dire quelque chose… Va le voir au lac ! 🦢', 6), 3500); }, por); }), free);
+      openDialog(who, ['Merci, Myah ! Tu es la meilleure ! 💛'], () => { free(); if (post.nd % 2 === 0) postReward(who); else say('Mission du jour réussie ! Encore une, et tu gagnes un cadeau.', 4); if (post.nd >= 3 && !post.egg) setTimeout(() => say('Gaïkin a l\'air de vouloir te dire quelque chose… Va le voir au lac !', 6), 3500); }, por); }), free);
     return true;
   }
-  if (k === 'gardien' && !post.ring) { openDialog(who, ['Myah ! Depuis l\'observatoire, j\'ai vu des anneaux de nuages dorés au-dessus de l\'île. ☁️', 'Ce sont les chemins du vent des grands cygnes. Monte sur le dos de Gaïkin et vole à travers les 5 anneaux !'], () => { post.ring = { got: [] }; save(); free(); say('Va voir Gaïkin, monte sur son dos et traverse les 5 anneaux dorés en vol !', 6); }, por); return true; }
+  if (k === 'gardien' && !post.ring) { openDialog(who, ['Myah ! Depuis l\'observatoire, j\'ai vu des anneaux de nuages dorés au-dessus de l\'île.', 'Ce sont les chemins du vent des grands cygnes. Monte sur le dos de Gaïkin et vole à travers les 5 anneaux !'], () => { post.ring = { got: [] }; save(); free(); say('Va voir Gaïkin, monte sur son dos et traverse les 5 anneaux dorés en vol !', 6); }, por); return true; }
   if (k === 'gardien' && post.ring && !post.ring.done) { openDialog(who, ['Encore ' + (RINGS.length - post.ring.got.length) + ' anneau(x) de nuages à traverser, à dos de Gaïkin ! ☁️'], free, por); return true; }
   if (k === 'juliana') { const c = MUS_CAT.find(([c]) => musFull(c) && !post.mus[c]);
     if (c) { post.mus[c[0]] = true; save(); openDialog(who, ['Oh ! Tu as trouvé toutes les ' + c[1] + ' de l\'île ! 📖', 'J\'en fais une vitrine au musée, avec ton nom dessus. Merci, Myah !'], () => { free(); postReward(who); }, por); return true; }
     if (Math.random() < .5) { const L = MUS_CAT.filter(([c]) => !post.mus[c]); if (L.length) { openDialog(who, ['Pour le musée, je rêve d\'une collection complète !', L.map(([c, n]) => n + ' : encore ' + musLeft(c)).join(' · ')], free, por); return true; } }
   }
   if (k === 'soigneuse' && post.egg === 2) { const need = { flower: 5, coconut: 2 };
-    if (!Object.entries(need).every(([i, n]) => (inv[i] || 0) >= n)) { openDialog(who, ['Un œuf de cygne ! Il lui faut un nid bien douillet. 🪺', 'Rapporte-moi 5 fleurs 🌸 et 2 noix de coco 🥥 (pour la fibre) : on lui fera un nid.'], free, por); return true; }
+    if (!Object.entries(need).every(([i, n]) => (inv[i] || 0) >= n)) { openDialog(who, ['Un œuf de cygne ! Il lui faut un nid bien douillet.', 'Rapporte-moi 5 fleurs et 2 noix de coco (pour la fibre) : on lui fera un nid.'], free, por); return true; }
     handIn({ who, need }, () => giveAnim(need, () => { Object.entries(need).forEach(([i, n]) => { inv[i] -= n; }); post.egg = 3; post.eggDay = mini.dayNo || 0; renderHud(); save();
-      if (!babies().length) babies().push(babyNew(0)); babies()[0].warm = 1; save(); openDialog(who, ['Voilà un nid tout doux ! Je le pose sur la plage, au bord de l\'eau. 🪺', 'Maintenant, il faut attendre une nuit. Va dormir, et reviens voir Gaïkin demain !'], free, por); }), free); return true; }
+      if (!babies().length) babies().push(babyNew(0)); babies()[0].warm = 1; save(); openDialog(who, ['Voilà un nid tout doux ! Je le pose sur la plage, au bord de l\'eau.', 'Maintenant, il faut attendre une nuit. Va dormir, et reviens voir Gaïkin demain !'], free, por); }), free); return true; }
   player.state = 'free'; return false;
 }
 function postSwan() {   // Gaïkin : plumes perdues et histoire de l'œuf
   if (!postOn() || player.mount) return false; const free = () => { player.state = 'free'; };
-  if (post.nd >= 3 && !post.egg) { player.state = 'talk'; openDialog('Gaïkin, le grand Cygne', ['Myah… cette nuit, j\'ai entendu un tout petit bruit dans les roseaux, au bord du lac. 🦢', 'Il y a un œuf là-bas ! Un œuf de cygne, tout seul. Peux-tu le trouver ? Cherche ce qui scintille près de l\'eau.'], () => { post.egg = 1; save(); free(); }, LP()); return true; }
+  if (post.nd >= 3 && !post.egg) { player.state = 'talk'; openDialog('Gaïkin, le grand Cygne', ['Myah… cette nuit, j\'ai entendu un tout petit bruit dans les roseaux, au bord du lac.', 'Il y a un œuf là-bas ! Un œuf de cygne, tout seul. Peux-tu le trouver ? Cherche ce qui scintille près de l\'eau.'], () => { post.egg = 1; save(); free(); }, LP()); return true; }
   if (post.egg === 3 && (mini.dayNo || 0) > post.eggDay) { player.state = 'talk'; post.egg = 4; save(); sfx.star && sfx.star(); confetti();
-    openDialog('Gaïkin, le grand Cygne', ['Regarde, Myah ! L\'œuf craque… 🥚', 'Un bébé cygne ! Il te regarde comme si tu étais sa maman. 🤍', 'Elle s\'appellera Plume. Elle vivra dans son nid, sur la plage. Nourris-la, lave-la, joue avec elle et fais-lui plein de câlins !', 'Voici 2 repas de graines pour commencer. Ensuite, cultive des cacahuètes au potager : Kykah les échangera contre des sachets de graines. 🥜'], () => { free(); if (babies()[0]) { babies()[0].st = 'baby'; babies()[0].warm = 0; } inv.graine = (inv.graine || 0) + 2; save(); postReward('Gaïkin'); say('Va voir Plume dans son nid, sur la plage ! 🪺', 5); }, LP()); return true; }
-  if (post.egg === 3) { player.state = 'talk'; openDialog('Gaïkin, le grand Cygne', ['L\'œuf est bien au chaud dans son nid. Il faut attendre une nuit… va dormir ! 🌙'], free, LP()); return true; }
+    openDialog('Gaïkin, le grand Cygne', ['Regarde, Myah ! L\'œuf craque… 🥚', 'Un bébé cygne ! Il te regarde comme si tu étais sa maman.', 'Elle s\'appellera Plume. Elle vivra dans son nid, sur la plage. Nourris-la, lave-la, joue avec elle et fais-lui plein de câlins !', 'Voici 2 repas de graines pour commencer. Ensuite, cultive des cacahuètes au potager : Kykah les échangera contre des sachets de graines.'], () => { free(); if (babies()[0]) { babies()[0].st = 'baby'; babies()[0].warm = 0; } inv.graine = (inv.graine || 0) + 2; save(); postReward('Gaïkin'); say('Va voir Plume dans son nid, sur la plage !', 5); }, LP()); return true; }
+  if (post.egg === 3) { player.state = 'talk'; openDialog('Gaïkin, le grand Cygne', ['L\'œuf est bien au chaud dans son nid. Il faut attendre une nuit… va dormir !'], free, LP()); return true; }
   if (tamaGaikin()) return true;
-  if (post.nd >= 1 && !post.fea) { player.state = 'talk'; openDialog('Gaïkin, le grand Cygne', ['Pendant que je volais, trois de mes plumes se sont envolées au loin. 🪶', 'Viens sur mon dos, on va les chercher ! Elles brillent : passe juste au-dessus en volant.'], () => { post.fea = { got: [] }; save(); free(); }, LP()); return true; }
+  if (post.nd >= 1 && !post.fea) { player.state = 'talk'; openDialog('Gaïkin, le grand Cygne', ['Pendant que je volais, trois de mes plumes se sont envolées au loin.', 'Viens sur mon dos, on va les chercher ! Elles brillent : passe juste au-dessus en volant.'], () => { post.fea = { got: [] }; save(); free(); }, LP()); return true; }
   return false;
 }
 const eggSpot = () => (post._es = post._es || nearestWalk(430, 300));
 function postAct() {   // ramasser l'œuf
   if (!postOn() || post.egg !== 1 || player.mount) return false; const e = eggSpot(); if (dist(player.x, player.y, e[0], e[1]) > 24) return false;
   post.egg = 2; save(); sfx.chest && sfx.chest(); burst(e[0], e[1] - 6, 14, ['#fff', '#d9f2ff', '#ffe27a'], true);
-  player.state = 'talk'; openDialog('Myah', ['Un œuf de cygne, tout tiède ! 🥚', 'Lulia saura comment lui faire un nid. Je vais la voir au poste de soin !'], () => { player.state = 'free'; }); return true;
+  player.state = 'talk'; openDialog('Myah', ['Un œuf de cygne, tout tiède !', 'Lulia saura comment lui faire un nid. Je vais la voir au poste de soin !'], () => { player.state = 'free'; }); return true;
 }
 function postUpdate() {
   if (!postOn()) return; postNewDay(); tamaUpdate(); folUpdate(1 / 60);
   const p = player, fly = p.mount === 'fly';
   [['ring', RINGS, 'anneau'], ['fea', FEATHERS, 'plume']].forEach(([k, L, n]) => { const m = post[k]; if (!m || m.done || !fly) return;
     L.forEach((q, i) => { if (m.got.includes(i) || dist(p.x, p.y, q[0], q[1]) > 26) return; m.got.push(i); if (k === 'ring') ringPop.push([q[0], q[1] - 52, time]); sfx.reveal && sfx.reveal(m.got.length); burst(q[0], q[1] - 52, 12, ['#ffe27a', '#fff'], true);
-      if (m.got.length >= L.length) { m.done = true; save(); say(k === 'ring' ? 'Les 5 anneaux ! Va raconter ça à Yurii !' : 'Toutes les plumes sont retrouvées ! Merci, Myah ! 🪶', 4); setTimeout(() => postReward(k === 'ring' ? 'Yurii' : 'Gaïkin'), 1500); } else say(n[0].toUpperCase() + n.slice(1) + ' ' + m.got.length + '/' + L.length + ' !', 2); }); });
+      if (m.got.length >= L.length) { m.done = true; save(); say(k === 'ring' ? 'Les 5 anneaux ! Va raconter ça à Yurii !' : 'Toutes les plumes sont retrouvées ! Merci, Myah !', 4); setTimeout(() => postReward(k === 'ring' ? 'Yurii' : 'Gaïkin'), 1500); } else say(n[0].toUpperCase() + n.slice(1) + ' ' + m.got.length + '/' + L.length + ' !', 2); }); });
 }
 const RINGI = ['ring0', 'ring1', 'ring2'].map(n => { const i = new Image(); i.src = 'assets/spr/' + n + '.png?v=51'; return i; }), ringPop = [];   // anneaux de nuages : calme, qui brille, qui éclate
 function postDraw(items) {   // anneaux, plumes, l'œuf qui scintille
@@ -2740,7 +2740,7 @@ function tamaOpen(b) {   // l'écran façon Tamagotchi
   const busy = { on: false };
   const draw = (act) => {
     const all = babies(), stg = { egg: 'œuf', baby: 'bébé', teen: 'ado' }[b.st], mood = act || babyMood(b), sleeping = mood === 'sleep' || mood === 't_sleep';
-    o.innerHTML = '<div class="tc"><button class="x" id="tmX">✕</button>' + (all.length > 1 ? '<div class="tabs">' + all.map((c, i) => '<button data-i="' + i + '" class="' + (c === b ? 'on' : '') + '">' + c.name + '</button>').join('') + '</div>' : '') +
+    o.innerHTML = '<div class="tc"><button class="x" id="tmX"></button>' + (all.length > 1 ? '<div class="tabs">' + all.map((c, i) => '<button data-i="' + i + '" class="' + (c === b ? 'on' : '') + '">' + c.name + '</button>').join('') + '</div>' : '') +
       '<h3>' + b.name + '</h3><div class="sub">' + (b.st === 'egg' ? 'Un œuf tout tiède… fais-lui un câlin chaque jour pour qu\'il éclose !' : b.st === 'teen' ? 'C\'est maintenant un jeune cygne : il se promène sur la plage.' : sleeping ? 'Chut… il dort. Reviens demain matin !' : 'Bébé cygne · bonnes journées : ' + b.good + '/3') + '</div>' +
       '<div class="scr"><span id="tmPic" class="' + (act ? 'hop' : '') + '">' + (act === 'feed' ? tmSpr('feed_hand', 60, 0) : '') + tmSpr(mood, act === 'bath' || act === 'cuddle' || act === 'play' ? 150 : b.st === 'teen' ? 165 : 150, b.hue) + '</span>' + (mood === 'hungry' ? '<span style="position:absolute;right:18%;top:12%">' + tmSpr('think', 46, 0) + '</span>' : '') + '<div class="fx" id="tmFx"></div></div>' +
       (b.st === 'baby' ? '<div class="g">' + NEED_K.map(([k, n]) => '<span>' + n + '</span><div class="bar"><i style="width:' + (b[k] * .884).toFixed(1) + '%;background:' + (b[k] < 35 ? '#ff7a5a' : b[k] < 65 ? '#ffc23d' : '#6fd16f') + '"></i></div>').join('') + '</div>' : '<div style="height:10px"></div>') +
@@ -2765,7 +2765,7 @@ function tamaAct() { return false; if (!postOn() || player.mount) return false; 
 function tamaGaikin() { return false;   // Gaïkin confie un nouvel œuf quand le dernier bébé est devenu ado
   const B = babies(); if (!postOn() || !B.length || B.length >= 3 || B.some(b => b.st !== 'teen')) return false;
   player.state = 'talk'; const n = B.length;
-  openDialog('Gaïkin, le grand Cygne', ['Myah… ' + B[n - 1].name + ' est devenu un beau jeune cygne grâce à toi. 🦢', 'J\'ai un nouvel œuf à te confier. Je le pose dans le nid, sur la plage. Il s\'appellera ' + BABY_NAMES[n] + '. Prends-en soin !'], () => { B.push(babyNew(n)); save(); player.state = 'free'; say('Un nouvel œuf t\'attend dans le nid, sur la plage ! 🥚', 5); }, LP());
+  openDialog('Gaïkin, le grand Cygne', ['Myah… ' + B[n - 1].name + ' est devenu un beau jeune cygne grâce à toi. 🦢', 'J\'ai un nouvel œuf à te confier. Je le pose dans le nid, sur la plage. Il s\'appellera ' + BABY_NAMES[n] + '. Prends-en soin !'], () => { B.push(babyNew(n)); save(); player.state = 'free'; say('Un nouvel œuf t\'attend dans le nid, sur la plage !', 5); }, LP());
   return true;
 }
 /* ================= cinématiques et Cygne légendaire ================= */
@@ -2775,8 +2775,8 @@ const SW_PERCH = SW_SMALL * 4 / 3,   // première apparition : 1/3 plus grand qu
   SW_MOUNT = .45;
 
 // avant l'apparition : Yurii invite Myah à regarder dans la longue-vue de l'observatoire ; elle y voit Gaïkin se poser sur le lac
-function startWatch() { phase = 'watch'; save(); player.state = 'talk'; (window.yuriiEnter || (f => f()))(() => openDialog('Yurii, le gardien de l\'observatoire', ['Myah ! Tu as rassemblé les quatre plumes… 🪶', 'Attends… j\'ai vu quelque chose de très grand voler au-dessus de l\'île !', 'Vite, regarde dans la longue-vue, juste là ! 🔭'], () => { player.state = 'free'; }, LP())); }
-function watchSeen() { closeScope(); phase = 'seek'; save(); openDialog('Myah', ['Waouh ! 😮 Quelque chose brille dans le ciel…', 'C\'est un immense cygne blanc ! Il s\'est posé sur le lac !', 'Il faut aller voir ! 🦢'], () => { player.state = 'free'; }, LP()); }
+function startWatch() { phase = 'watch'; save(); player.state = 'talk'; (window.yuriiEnter || (f => f()))(() => openDialog('Yurii, le gardien de l\'observatoire', ['Myah ! Tu as rassemblé les quatre plumes…', 'Attends… j\'ai vu quelque chose de très grand voler au-dessus de l\'île !', 'Vite, regarde dans la longue-vue, juste là !'], () => { player.state = 'free'; }, LP())); }
+function watchSeen() { closeScope(); phase = 'seek'; save(); openDialog('Myah', ['Waouh ! Quelque chose brille dans le ciel…', 'C\'est un immense cygne blanc ! Il s\'est posé sur le lac !', 'Il faut aller voir !'], () => { player.state = 'free'; }, LP()); }
 function startReveal() {
   phase = 'reveal'; cine = { kind: 'reveal', t: 0, k: -1 }; swanAlt = 320; swanSparkle = 1; player.state = 'cine'; setAnim('idle');
   $('#veil').classList.add('on'); save();
@@ -2797,7 +2797,7 @@ function updateCine(dt) {
     swanSparkle = c.t < 5.5 ? 1 : 1 - (c.t - 5.5) * .5;
     if (c.t >= 6.2) {
       cine = null; swanAlt = 0; swanSparkle = .55; phase = 'appeared'; $('#veil').classList.remove('on'); save(); renderHud();
-      openDialog('Gaïkin, le grand Cygne', ['Je suis Gaïkin, le grand Cygne du lac. 🦢', 'Il y a longtemps, des pirates voulaient mes plumes. J\'ai eu peur et je suis parti. J\'ai confié quatre de mes plumes les plus spéciales à des amis de confiance.', 'Mes plumes nettoient l\'eau du lac : sans elles, il tombe malade. Les habitants m\'ont parlé de toi, petite Myah.', 'Tu as de petites ailes, comme les enfants du lac. Mais surtout, tu as aidé tout le monde sans rien demander : tu as un grand cœur. C\'est pour ça que tu as été choisie.', 'Approche-toi du bord de l\'eau, près de moi, et rends-moi mes quatre plumes.'], () => { player.state = 'free'; }, LP());
+      openDialog('Gaïkin, le grand Cygne', ['Je suis Gaïkin, le grand Cygne du lac.', 'Il y a longtemps, des pirates voulaient mes plumes. J\'ai eu peur et je suis parti. J\'ai confié quatre de mes plumes les plus spéciales à des amis de confiance.', 'Mes plumes nettoient l\'eau du lac : sans elles, il tombe malade. Les habitants m\'ont parlé de toi, petite Myah.', 'Tu as de petites ailes, comme les enfants du lac. Mais surtout, tu as aidé tout le monde sans rien demander : tu as un grand cœur. C\'est pour ça que tu as été choisie.', 'Approche-toi du bord de l\'eau, près de moi, et rends-moi mes quatre plumes.'], () => { player.state = 'free'; }, LP());
     }
   } else if (c.kind === 'return') {
     c.focus = [(px + player.x) / 2, py - 30];
@@ -2808,7 +2808,7 @@ function updateCine(dt) {
     swanSparkle = 1;
     if (c.t >= 4.2) {
       cine = null; phase = 'returned'; mountUnlocked = true; swanFeathers = 0; $('#veil').classList.remove('on'); save(); renderHud(); sfx.star(); confetti();
-      openDialog('Gaïkin, le grand Cygne', ['Mes plumes brillent de nouveau ! Merci, Myah ! ✨', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de toute l\'île.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles ! ✨', 'Viens me voir et appuie sur Action pour monter sur mon dos. Action pour redescendre sur la terre ferme.'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
+      openDialog('Gaïkin, le grand Cygne', ['Mes plumes brillent de nouveau ! Merci, Myah !', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de toute l\'île.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles !', 'Viens me voir et appuie sur Action pour monter sur mon dos. Action pour redescendre sur la terre ferme.'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
     }
   }
 }
@@ -3001,7 +3001,7 @@ function kidTalk0(e) {   // Kito gazouille ; Lila et Romi bavardent et proposent
         try { sfx.star(); if (!IN.on) burst(player.x, player.y - 24, 18, ['#ffd84d', '#7fd3ff', '#fff'], true); } catch (er) { }
         save(); free(); if (c && !IN.on) showTrophy(trophyImgColl(c.id), c.name, 'Un poisson rare offert par Papa : mets-le dans un bocal !'); }, e.portrait); }
     if (pp === 1) return openDialog(e.who, ['J\'ai faim… Apporte-moi une Uja-Jiji, un Tipa Iki ou une Papillote des récifs, et je t\'offre un poisson rare !'], free, e.portrait);
-    if (!pp && !isEve()) return openDialog(e.who, ['Ouf, quelle matinée de pêche ! J\'ai un creux… Tu me ferais une Uja-Jiji, la soupe de crabe ? 🦀'], () => askQuest('Cuisiner une Uja-Jiji pour Papa ? Récompense : un poisson rare à mettre en bocal !', () => { kobD.papa = 1; try { shopSet('soupe', 'dish'); } catch (er) { } save(); say('Ajouté à ta liste de courses !', 2.6); free(); }, free), e.portrait);
+    if (!pp && !isEve()) return openDialog(e.who, ['Ouf, quelle matinée de pêche ! J\'ai un creux… Tu me ferais une Uja-Jiji, la soupe de crabe ?'], () => askQuest('Cuisiner une Uja-Jiji pour Papa ? Récompense : un poisson rare à mettre en bocal !', () => { kobD.papa = 1; try { shopSet('soupe', 'dish'); } catch (er) { } save(); say('Ajouté à ta liste de courses !', 2.6); free(); }, free), e.portrait);
   }
   if (chal && chal.done && chal.who === e.key) {   // rapporter les objets : récompense
     const fp = (chal.c.k === 'fish' || chal.c.k === 'crab') ? COLL.filter(c => /^r\d$/.test(c.id) && !coll[c.id]) : [], pool = fp.length ? fp : COLL.filter(c => c.cat === 'tresors' && !coll[c.id]), c = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
@@ -3744,7 +3744,7 @@ const KOB_BEDS = [   // jardinières de Tomba : on y récolte de quoi cuisiner c
   { ck: 'bed2', k: 'arachide', n: 'Cacahuètes', x: 744, y: 390 },   // bac de cacahuètes (huile de cacahuète)
   { ck: 'bed3', k: 'citronnelle', n: 'Citronnelle', x: 676, y: 366 }];
 function kobFlPick(f, n) { const k = 'bq' + f.i.slice(2); kobD.fls = kobD.fls || {}; kobD.fls[k] = (kobD.fls[k] | 0) + 1; kobCut()['fl' + n] = Date.now(); save(); sfx.pick && sfx.pick(); say(bqName(k) + ' cueillie ! Tu en as ' + kobD.fls[k] + ' pour tes bouquets 💐', 3.4); }
-function kobBedPick(b) { inv[b.k] = (inv[b.k] || 0) + 1; kobCut()[b.ck] = Date.now(); save(); renderHud(); sfx.pick && sfx.pick(); say(b.n + (b.k === 'arachide' ? ' récoltées' : ' récoltée') + ' ! Tu en as ' + inv[b.k] + '. Elle repoussera bientôt 🌱', 3.4); }
+function kobBedPick(b) { inv[b.k] = (inv[b.k] || 0) + 1; kobCut()[b.ck] = Date.now(); save(); renderHud(); sfx.pick && sfx.pick(); say(b.n + (b.k === 'arachide' ? ' récoltées' : ' récoltée') + ' ! Tu en as ' + inv[b.k] + '. Elle repoussera bientôt', 3.4); }
 const KOB_PLT = [
   { k: 'euca', n: 'Eucalyptus argenté', x: 693, y: 326, d: 'Ses feuilles argentées font du bien quand on tousse.' },
   { k: 'baies', n: 'Baies roses', x: 188, y: 346, d: 'Petites et sucrées, pleines de vitamines pour reprendre des forces.' },
@@ -3788,7 +3788,7 @@ function kobGather() {
   const first = !kobPick[p.k]; kobPick[p.k] = true; if (first) kobNew[p.k] = true; sfx.pick(); player.dir4 = 'down';
   kobHS()[p.k] = (kobHS()[p.k] | 0) + 1; kobCut()[p.ck || p.k] = Date.now();
   if (kobQ >= 2 && p.k === 'racine') { kobHud(); save(); kobHold(3, 'Racine tendre cueillie ! Tu en as ' + kobHS()[p.k] + '.'); return true; }
-  if (kobQ >= 2) { say(p.n + ' cueilli ! Tu en as ' + kobHS()[p.k] + ' dans ton panier. La plante repoussera bientôt 🌱', 3.4); kobHud(); save(); return true; }
+  if (kobQ >= 2) { say(p.n + ' cueilli ! Tu en as ' + kobHS()[p.k] + ' dans ton panier. La plante repoussera bientôt', 3.4); kobHud(); save(); return true; }
   const left = KOB_PLT.filter(q => !kobPick[q.k]).length;
   if (!left) { kobQ = 2; say('Tout est cueilli ! Retourne voir le docteur Tarah !', 5); } else say(p.n + ' cueilli (encore ' + left + ')', 3);
   kobHud(); save(); return true;
@@ -3796,17 +3796,17 @@ function kobGather() {
 const ECHL = new Image(); ECHL.src = 'assets/kob2/echelle.png?v=1';
 const ECH = [0, 1, 2, 3].map(i => { const m = new Image(); m.src = 'assets/kob2/ech' + i + '.png?v=4'; return m; });
 function kobClimb() {   // on monte soi-même à l'échelle (en tenue d'apicultrice) ; en haut : 1) on enfume, 2) on découpe un rayon
-  if (!mini.apiOwn) { sfx.no && sfx.no(); say('Oulala, ne monte pas sans combinaison ! Koki en vend une à la boutique de la plage 🐝', 4.5); return; }
+  if (!mini.apiOwn) { sfx.no && sfx.no(); say('Oulala, ne monte pas sans combinaison ! Koki en vend une à la boutique de la plage', 4.5); return; }
   if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour rapporter le rayon de miel ! 🧺', 3.2); return; }
   player.mvx = player.mvy = 0; player.state = 'talk'; IN.smoke = time; say('Pouf ! Myah enfile sa tenue d\'apicultrice 🐝', 1.6);
   setTimeout(() => { IN.hive = { i: 0 }; say('Myah grimpe à l\'échelle…', 1.4); }, 700);
-  setTimeout(() => { if (!IN.hive) return; IN.hive = { i: 1, top: true, st: 0 }; say(kobGrown({ k: 'ruche' }) ? 'Étape 1 : touche la ruche pour l\'enfumer doucement. La fumée calme les abeilles 🌫️' : 'La ruche est presque vide… touche-la pour redescendre.', 4); }, 1800);
+  setTimeout(() => { if (!IN.hive) return; IN.hive = { i: 1, top: true, st: 0 }; say(kobGrown({ k: 'ruche' }) ? 'Étape 1 : touche la ruche pour l\'enfumer doucement. La fumée calme les abeilles' : 'La ruche est presque vide… touche-la pour redescendre.', 4); }, 1800);
 }
 function kobHiveTap() {
   const h = IN.hive; if (!h || !h.top || h.busy) return; h.busy = true;
   const down = got => { h.i = 3; h.top = false; say(got ? 'Myah redescend avec son rayon de miel !' : 'Myah redescend.', 1.4); setTimeout(() => { IN.hive = null; IN.apiT = time + 4; player.state = 'free'; actBlock = time + .5; if (got) kobHold(0, 'Un rayon de miel ! Prépare le miel et la cire au poste de soin 🍯'); }, 1300); };
   if (!kobGrown({ k: 'ruche' })) { say('Les abeilles refont leur cire… reviens plus tard !', 2.4); return down(false); }
-  if (h.st === 0) { h.i = 1; sfx.pick && sfx.pick(); say('Pfff… la fumée endort les abeilles…', 1.6); setTimeout(() => { h.st = 1; h.i = 2; h.busy = false; say('Étape 2 : les abeilles sont calmes ! Touche la ruche pour découper un morceau de rayon 🔪', 4); }, 1600); return; }
+  if (h.st === 0) { h.i = 1; sfx.pick && sfx.pick(); say('Pfff… la fumée endort les abeilles…', 1.6); setTimeout(() => { h.st = 1; h.i = 2; h.busy = false; say('Étape 2 : les abeilles sont calmes ! Touche la ruche pour découper un morceau de rayon', 4); }, 1600); return; }
   h.i = 2; sfx.pick && sfx.pick(); say('Elle découpe délicatement un morceau de rayon…', 1.4); kobHS().rayon = (kobHS().rayon | 0) + 1; stkGive('kb_miel'); kobCut().ruche = Date.now(); save(); setTimeout(() => down(true), 1400);
 }
 cv.addEventListener('pointerdown', e => { if (IN.hive && IN.hive.top && SC === SC_KOBHAK) { e.preventDefault(); e.stopImmediatePropagation(); audio(); kobHiveTap(); } }, true);
@@ -4269,7 +4269,7 @@ function mgBouquet(p) {
   if (kobD.bq.carry) { openDialog('Tomba', ['Tu as déjà ton joli bouquet ! Va vite l\'offrir à ' + (BQ_TO.find(w => w.k === (kobD.bq.ord || {}).to) || { n: 'Koki' }).n + ' !'], null, kobPortrait('tomba')); return; }
   const today = new Date().toDateString(); if (kobD.bq.day !== today) { kobD.bq.day = today; kobD.bq.cnt = 0; kobD.bq.ord = null; }
   if (!kobD.bq.ord) {
-    if ((kobD.bq.cnt | 0) >= 2) { openDialog('Tomba', ['Plus de commande de bouquet pour aujourd\'hui ! Reviens me voir demain, les habitants auront sûrement envie de fleurs 🌸'], null, kobPortrait('tomba')); return; }
+    if ((kobD.bq.cnt | 0) >= 2) { openDialog('Tomba', ['Plus de commande de bouquet pour aujourd\'hui ! Reviens me voir demain, les habitants auront sûrement envie de fleurs'], null, kobPortrait('tomba')); return; }
     const who = BQ_TO.filter(w => !kobD.bqs || !kobD.bq.last || w.k !== kobD.bq.last), to = who[Math.floor(Math.random() * who.length)];
     const fl = BQF.map(f => f.k).sort(() => Math.random() - .5).slice(0, 2 + Math.floor(Math.random() * 2)), want = {}; fl.forEach((k, i) => { want[k] = i === 0 && Math.random() < .6 ? 2 : 1; });
     kobD.bq.ord = { to: to.k, want }; save();
@@ -4279,7 +4279,7 @@ function mgBouquet(p) {
 }
 function mgBqPlay(p, want, need) {
   let got = []; mgRestart = () => mgBqPlay(p, want, need);
-  mgShow('Un bouquet pour Koki', '<div class="mgBq"><div class="mgSlip"><b>La commande</b>' + Object.keys(want).map(k => '<div class="mgSl" data-k="' + k + '">' + bqImg(k, 34) + '<span>× ' + want[k] + '</span></div>').join('') + '</div><div class="mgVase"><div class="mgBou" id="mgBou"></div>' + mgS('vase', 78) + '</div><div class="mgPl">' + BQF.map(q => '<button class="mgPb" data-k="' + q.k + '">' + bqImg(q.k, 44) + '<span>' + q.s + ' <b class="bqN"></b></span></button>').join('') + '</div></div><p class="kvMsg" id="mgM">Touche les fleurs pour les mettre dans le vase. Les fleurs se cueillent sur l\'île 🌸</p><div class="kvBtns"><button class="kvBtn alt" id="mgUn">Enlever</button><button class="kvBtn" id="mgGo">C\'est prêt !</button></div>');
+  mgShow('Un bouquet pour Koki', '<div class="mgBq"><div class="mgSlip"><b>La commande</b>' + Object.keys(want).map(k => '<div class="mgSl" data-k="' + k + '">' + bqImg(k, 34) + '<span>× ' + want[k] + '</span></div>').join('') + '</div><div class="mgVase"><div class="mgBou" id="mgBou"></div>' + mgS('vase', 78) + '</div><div class="mgPl">' + BQF.map(q => '<button class="mgPb" data-k="' + q.k + '">' + bqImg(q.k, 44) + '<span>' + q.s + ' <b class="bqN"></b></span></button>').join('') + '</div></div><p class="kvMsg" id="mgM">Touche les fleurs pour les mettre dans le vase. Les fleurs se cueillent sur l\'île </p><div class="kvBtns"><button class="kvBtn alt" id="mgUn">Enlever</button><button class="kvBtn" id="mgGo">C\'est prêt !</button></div>');
   const cnt = k => got.filter(x => x === k).length;
   const draw = () => { $('#mgBou').innerHTML = got.map((k, i) => { const a = (i - (got.length - 1) / 2) * 16; return '<i style="position:absolute;left:50%;bottom:0;transform-origin:50% 100%;transform:translateX(-50%) rotate(' + a + 'deg)">' + bqImg(k, 62) + '</i>'; }).join(''); document.querySelectorAll('.mgPb').forEach(b => { const k = b.dataset.k, left = ((kobD.fls || {})[k] | 0) - cnt(k); b.querySelector('.bqN').textContent = '×' + left; b.style.opacity = left > 0 ? 1 : .45; }); document.querySelectorAll('.mgSl').forEach(s => { const k = s.dataset.k; s.classList.toggle('ok', cnt(k) === want[k]); s.querySelector('span').textContent = cnt(k) + ' / ' + want[k]; }); };
   draw();
@@ -4407,7 +4407,7 @@ function kobAmbNet() {   // filet en main : coup de filet, puis on attrape un pa
 function kobSwingResolve() {
   const sw = kobFx.sw, night = nightAmt() > .3, cx = IN.x + sw.face * 22, cy = IN.y - 18;
   const L = (night ? kobFlyList() : kobBflyList()).filter(o => !o.gone && dist(o.p.x, o.p.y - o.p.z, cx, cy) < 78);
-  if (!L.length) { sfx.no && sfx.no(); say(night ? 'Raté ! Approche-toi plus des lucioles ✨' : 'Raté ! Approche-toi plus des papillons 🦋', 2.4); return; }
+  if (!L.length) { sfx.no && sfx.no(); say(night ? 'Raté ! Approche-toi plus des lucioles' : 'Raté ! Approche-toi plus des papillons', 2.4); return; }
   sw.got = true; sfx.catchb && sfx.catchb();
   L.forEach(o => {
     const bx = o.p.x, by = o.p.y - o.p.z; kobAmbGone[(night ? 'f' : '') + o.a.i] = time + 25;
@@ -4465,7 +4465,7 @@ const kobShellNear = () => SC === SC_KOBHAK && IN.floor === 0 ? kobShells().find
 function kobShellDraw() { if (SC !== SC_KOBHAK) return; const nr = tool === 'basket' ? kobShellNear() : null;
   kobShells().forEach(o => { const im = KSHI[o.id]; if (!im.complete || !im.naturalWidth) return; const h = 13, w = h * im.naturalWidth / im.naturalHeight; if (nr === o) drawHalo({ x: o.x, y: o.y + 1, r: 9 }); ctx.save(); ctx.globalAlpha = .9; ctx.drawImage(im, o.x - w / 2, o.y - h + 2, w, h); ctx.restore(); }); }
 function kobShellPick() { const o = kobShellNear(); if (!o) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour ramasser le coquillage ! 🧺', 3); return true; }
-  kobD.shd.got[o.i] = Date.now(); kobD.shd.n[o.i] = (kobD.shd.n[o.i] | 0) + 1; inv.shell = (inv.shell || 0) + 1; sfx.pick(); save(); renderHud(); say('Un coquillage ! Tu en as ' + inv.shell + ' 🐚 (pour la boutique de Koki)', 3); return true; }
+  kobD.shd.got[o.i] = Date.now(); kobD.shd.n[o.i] = (kobD.shd.n[o.i] | 0) + 1; inv.shell = (inv.shell || 0) + 1; sfx.pick(); save(); renderHud(); say('Un coquillage ! Tu en as ' + inv.shell + ' (pour la boutique de Koki)', 3); return true; }
 function kobBeachFishDraw() {
   if (SC !== SC_KOBHAK || !KDI.complete || !KDI.naturalWidth) return;
   kobBeachFish.forEach(f => {
@@ -4529,7 +4529,7 @@ function drawKobFishingLine() {
 function kobFishing() {
   if (player.state === 'fishing' || !kobFishNear()) return;
   const fish = kobBeachFish.filter(f => f.state !== 'gone').reduce((best, f) => !best || dist(IN.x, IN.y, f.x, f.y) < dist(IN.x, IN.y, best.x, best.y) ? f : best, null);
-  if (!fish) { say('Pas de poisson par ici… approche-toi de l\'eau 🐟', 3); return; }
+  if (!fish) { say('Pas de poisson par ici… approche-toi de l\'eau', 3); return; }
   const dx = fish.x - IN.x, dy = fish.y - IN.y, d = Math.hypot(dx, dy) || 1;
   player.dir4 = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   player.face = dx >= 0 ? 1 : -1;
@@ -4549,12 +4549,12 @@ function updateKobFishing(dt) {
       let best = null, bd = 190;
       for (const f of kobBeachFish) if (f.state === 'swim' && f.cool <= 0) { const d = dist(f.x, f.y, fs.tx, fs.ty); if (d < bd) { bd = d; best = f; } }
       if (best) { fs.fish = best; best.state = 'lured'; fs.t = 0; }
-      else if (fs.t > 3.4) { say('Pas de poisson par ici… essaie un autre endroit 🐟', 3.2); sfx.no(); endFishing(); }
+      else if (fs.t > 3.4) { say('Pas de poisson par ici… essaie un autre endroit', 3.2); sfx.no(); endFishing(); }
     } else if (fs.fish.state === 'biting') { fs.phase = 'bite'; fs.t = 0; sfx.bite(); }
     else if (fs.fish.state === 'lured' && fs.t > 5) fs.fish.state = 'biting';
   } else if (fs.phase === 'bite') {
     fs.t += dt; p.fr = 11 + (Math.sin(time * 26) * .5 + .5) * 2.5;
-    if (fs.t > 3) { releaseFish(7); fs.phase = 'wait'; fs.t = 0; say('Oh, il s\'est échappé ! Réessaie 🐟', 2.2); }
+    if (fs.t > 3) { releaseFish(7); fs.phase = 'wait'; fs.t = 0; say('Oh, il s\'est échappé ! Réessaie', 2.2); }
   } else if (fs.phase === 'fight') {
     p.fr = 11 + (Math.sin(time * 26) * .5 + .5) * 2.5;
     updateFishingFight(dt);
@@ -4700,15 +4700,15 @@ let kobRx = {};   // remèdes déjà préparés (nombre)
 function deskMenu() {
   if (kobQ < 2) { openDialog('Poste de soin', ['C\'est le poste de soin du docteur Tarah.', 'Il me faudra d\'abord cueillir toutes les plantes de l\'île !'], null, ''); return; }
   const tab = deskMenu.tab || 'rem', tb = (k, n) => '<button class="kvBtn" data-tab="' + k + '" style="flex:1;' + (tab === k ? 'background:#4b2a7a;color:#fff' : 'opacity:.75') + '">' + n + '</button>', ico = k => '<img src="assets/kob2/' + k + '.png?v=2" alt="" style="height:46px;display:block;margin:0 auto 4px">';
-  $('#remBody').innerHTML = '<div class="kvH">Poste de soin</div><div class="kvBtns" style="gap:6px;margin:4px 0 8px">' + tb('base', '🧪 Préparations de base') + tb('rem', '💊 Remèdes') + '</div>' + (tab === 'base' ? '<p class="kvMsg">Prépare d\'abord les ingrédients des remèdes.</p><div class="kvTools"><button class="kvTool" id="pxM">' + ico('miel') + '<span>Miel</span></button><button class="kvTool" id="pxC">' + ico('cire') + '<span>Cire</span></button><button class="kvTool" id="pxH">' + ico('huile') + '<span>Huile de cacahuète</span></button></div>' : '<p class="kvMsg">Les recettes de la vétérinaire. Quelle recette veux-tu préparer ?</p><div class="kvTools">' + REC.map(r => { const on = kobQ >= r.q || vetShowAll === 1; return '<button class="kvTool' + (on ? '' : ' lock') + '" data-k="' + r.k + '">' + r.ico() + '<span>' + r.n + (on ? (kobRx[r.k] ? ' ×' + kobRx[r.k] : '') : ' (bientôt)') + '</span></button>'; }).join('') + '</div>') + '<p class="kvMsg" style="font-size:13px">🧺 Dans ton panier : ' + KOB_PLT.map(p => p.n.split(' ')[0] + ' ×' + (kobHS()[p.k] | 0)).join(' · ') + ' · Rayon ×' + (kobHS().rayon | 0) + ' · Cire ×' + (kobHS().cire | 0) + ' · Miel ×' + (kobHS().mielj | 0) + ' · Huile ×' + (kobHS().huile | 0) + '</p><p class="kvMsg" id="rcD">Touche une recette.</p>';
+  $('#remBody').innerHTML = '<div class="kvH">Poste de soin</div><div class="kvBtns" style="gap:6px;margin:4px 0 8px">' + tb('base', 'Préparations de base') + tb('rem', '💊 Remèdes') + '</div>' + (tab === 'base' ? '<p class="kvMsg">Prépare d\'abord les ingrédients des remèdes.</p><div class="kvTools"><button class="kvTool" id="pxM">' + ico('miel') + '<span>Miel</span></button><button class="kvTool" id="pxC">' + ico('cire') + '<span>Cire</span></button><button class="kvTool" id="pxH">' + ico('huile') + '<span>Huile de cacahuète</span></button></div>' : '<p class="kvMsg">Les recettes de la vétérinaire. Quelle recette veux-tu préparer ?</p><div class="kvTools">' + REC.map(r => { const on = kobQ >= r.q || vetShowAll === 1; return '<button class="kvTool' + (on ? '' : ' lock') + '" data-k="' + r.k + '">' + r.ico() + '<span>' + r.n + (on ? (kobRx[r.k] ? ' ×' + kobRx[r.k] : '') : ' (bientôt)') + '</span></button>'; }).join('') + '</div>') + '<p class="kvMsg" style="font-size:13px"> Dans ton panier : ' + KOB_PLT.map(p => p.n.split(' ')[0] + ' ×' + (kobHS()[p.k] | 0)).join(' · ') + ' · Rayon ×' + (kobHS().rayon | 0) + ' · Cire ×' + (kobHS().cire | 0) + ' · Miel ×' + (kobHS().mielj | 0) + ' · Huile ×' + (kobHS().huile | 0) + '</p><p class="kvMsg" id="rcD">Touche une recette.</p>';
   document.querySelectorAll('#remBody .kvTool').forEach(b => { const r = REC.find(x => x.k === b.dataset.k); b.onclick = () => { if ((RMD[r.k] || []).some(d => ingKey(d[0]) && !(kobHS()[ingKey(d[0])] > 0)) && !(kobD.shop && kobD.shop.k === r.k)) { const d = document.createElement('div');   // il manque une plante : on propose la liste de courses
       d.style.cssText = 'position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;background:rgba(30,20,10,.45)';
-      d.innerHTML = emoFix('<div style="width:min(340px,86vw);background:#fff8e8;border:3px solid #7a4b24;border-radius:18px;padding:16px;text-align:center;color:#5a3412;font-family:\'Trebuchet MS\',system-ui,sans-serif"><div style="font-weight:800;font-size:18px;margin-bottom:6px">' + (r.n || r.name || 'Remède') + '</div><div style="font-size:15px;margin-bottom:12px">Il te manque des ingrédients. Veux-tu faire ta liste de courses ? 🧾</div><div style="display:flex;gap:10px;justify-content:center"><button data-a="y" style="border:2px solid #4f8a3c;background:#7cc36a;color:#fff;border-radius:99px;padding:8px 18px;font:800 15px \'Trebuchet MS\'">Oui</button><button data-a="n" style="border:2px solid #b9915a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:8px 18px;font:800 15px \'Trebuchet MS\'">Non merci</button></div></div>');
+      d.innerHTML = emoFix('<div style="width:min(340px,86vw);background:#fff8e8;border:3px solid #7a4b24;border-radius:18px;padding:16px;text-align:center;color:#5a3412;font-family:\'Trebuchet MS\',system-ui,sans-serif"><div style="font-weight:800;font-size:18px;margin-bottom:6px">' + (r.n || r.name || 'Remède') + '</div><div style="font-size:15px;margin-bottom:12px">Il te manque des ingrédients. Veux-tu faire ta liste de courses ? </div><div style="display:flex;gap:10px;justify-content:center"><button data-a="y" style="border:2px solid #4f8a3c;background:#7cc36a;color:#fff;border-radius:99px;padding:8px 18px;font:800 15px \'Trebuchet MS\'">Oui</button><button data-a="n" style="border:2px solid #b9915a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:8px 18px;font:800 15px \'Trebuchet MS\'">Non merci</button></div></div>');
       d.addEventListener('pointerdown', e => { const a = e.target.closest('[data-a]'); if (!a && e.target !== d) return; e.preventDefault(); e.stopPropagation(); d.remove(); if (a && a.dataset.a === 'y') { kobD.shopTuto = 1; shopSet(r.k, 'rem'); } });
-      document.body.appendChild(d); } const miss = (RMD[r.k] || []).filter(d => ingKey(d[0]) && !(kobHS()[ingKey(d[0])] > 0)).map(d => d[0] === 'huile' ? 'Huile de cacahuète (à préparer ici)' : ING[d[0]][0].replace(/ \(.*\)/, '')); if ((kobQ >= r.q || vetShowAll === 1) && miss.length && vetShowAll !== 1) { sfx.no && sfx.no(); $('#rcD').innerHTML = 'Il te manque : <b>' + miss.join(', ') + '</b>. Prends le panier et va les cueillir sur l\'île : les plantes repoussent ! 🧺' + ((kobD.bkH | 0) < 2 ? (kobD.bkH = (kobD.bkH | 0) + 1, save(), '<br><i>Docteur Tarah : « Tu ne sais plus à quoi elles ressemblent ? Regarde dans le carnet de plantes ! »</i><br><button class="kvTool" id="rcBk" style="margin-top:6px">📖 Ouvrir le carnet de plantes</button>') : ''); { const bk = $('#rcBk'); if (bk) bk.onclick = () => kobBkOpenNow(); } return; } if (kobQ >= r.q || vetShowAll === 1) kobRem(r.k); else $('#rcD').textContent = r.n + ' : ' + r.d + ' Le docteur Tarah t\'apprendra cette recette quand les koalas seront guéris !'; }; });
+      document.body.appendChild(d); } const miss = (RMD[r.k] || []).filter(d => ingKey(d[0]) && !(kobHS()[ingKey(d[0])] > 0)).map(d => d[0] === 'huile' ? 'Huile de cacahuète (à préparer ici)' : ING[d[0]][0].replace(/ \(.*\)/, '')); if ((kobQ >= r.q || vetShowAll === 1) && miss.length && vetShowAll !== 1) { sfx.no && sfx.no(); $('#rcD').innerHTML = 'Il te manque : <b>' + miss.join(', ') + '</b>. Prends le panier et va les cueillir sur l\'île : les plantes repoussent !' + ((kobD.bkH | 0) < 2 ? (kobD.bkH = (kobD.bkH | 0) + 1, save(), '<br><i>Docteur Tarah : « Tu ne sais plus à quoi elles ressemblent ? Regarde dans le carnet de plantes ! »</i><br><button class="kvTool" id="rcBk" style="margin-top:6px"> Ouvrir le carnet de plantes</button>') : ''); { const bk = $('#rcBk'); if (bk) bk.onclick = () => kobBkOpenNow(); } return; } if (kobQ >= r.q || vetShowAll === 1) kobRem(r.k); else $('#rcD').textContent = r.n + ' : ' + r.d + ' Le docteur Tarah t\'apprendra cette recette quand les koalas seront guéris !'; }; });
   document.querySelectorAll('#remBody [data-tab]').forEach(b => b.onclick = () => { deskMenu.tab = b.dataset.tab; sfx.pick && sfx.pick(); deskMenu(); });
   if ($('#pxM')) $('#pxM').onclick = () => { if (!(kobHS().rayon > 0)) { sfx.no && sfx.no(); $('#rcD').innerHTML = 'Il te faut un <b>rayon de miel</b> : grimpe à la ruche avec le panier 🐝'; return; } kobPrep('xmiel'); };
-  if ($('#pxC')) $('#pxC').onclick = () => { if (!(kobHS().cireb > 0)) { sfx.no && sfx.no(); $('#rcD').innerHTML = 'Il te faut d\'abord la <b>cire d\'un rayon</b> : prépare le miel, la cire reste après 🐝'; return; } kobPrep('xcire'); };
+  if ($('#pxC')) $('#pxC').onclick = () => { if (!(kobHS().cireb > 0)) { sfx.no && sfx.no(); $('#rcD').innerHTML = 'Il te faut d\'abord la <b>cire d\'un rayon</b> : prépare le miel, la cire reste après'; return; } kobPrep('xcire'); };
   if ($('#pxH')) $('#pxH').onclick = () => { if (!((inv.arachide | 0) >= 2)) { sfx.no && sfx.no(); $('#rcD').innerHTML = 'Il te faut <b>2 cacahuètes</b> du potager 🥜'; return; } kobPrep('xhuile'); };
   $('#remOv').style.display = 'grid'; player.mvx = player.mvy = 0;
 }
@@ -4739,8 +4739,8 @@ function kobRem(rk) {
       });
     } else if (t === 'pile' || t === 'mix' || t === 'stir' || t === 'caps' || t === 'set' || t === 'filter') {
       const C = { pile: { n: 8, h: 'Pile avec le pilon !', f: [a + '_whole', a + '_half', a + '_half', a + '_good'], m: 'Tape plusieurs fois sur le mortier', ok: 'Une poudre bien fine !' },
-        mix: { n: 9, h: 'Mélange les poudres !', f: ['p_piles', 'p_mix1', 'p_mix2', 'p_perfect'], m: 'Fais des ronds avec ton doigt pour mélanger 🥄', ok: 'Bien mélangé !', rub: 1 },
-        stir: { n: 6, h: 'Remue la poudre de racine', f: ['w_perfect', 'w_perfect', 'w_root'], m: 'Fais des ronds avec ton doigt pour remuer 🥄', ok: 'Crémeux et doux !', rub: 1 },
+        mix: { n: 9, h: 'Mélange les poudres !', f: ['p_piles', 'p_mix1', 'p_mix2', 'p_perfect'], m: 'Fais des ronds avec ton doigt pour mélanger', ok: 'Bien mélangé !', rub: 1 },
+        stir: { n: 6, h: 'Remue la poudre de racine', f: ['w_perfect', 'w_perfect', 'w_root'], m: 'Fais des ronds avec ton doigt pour remuer', ok: 'Crémeux et doux !', rub: 1 },
         caps: { n: 9, h: 'Remplis et ferme les gélules', f: ['g_0', 'g_fill', 'g_fill', 'g_1', 'g_3', 'g_6', 'g_jar'], m: 'Tape pour remplir, puis refermer', ok: 'Les gélules sont rangées dans le pot !' },
         set: { n: 4, h: 'Laisse durcir, puis ferme', f: ['pot_100', 'pot_set', 'pot_set', 'pot_lid'], m: 'Le baume refroidit et durcit… patience !', ok: 'Le baume est bien pris !', wait: 1 },
         filter: { n: 6, h: 'Filtre doucement', f: ['f_0', 'f_drip', 'f_half', 'f_half', 'f_press', 'f_ok'], m: 'Garde le doigt appuyé sur Verser, tout doucement…', ok: 'Un beau liquide clair !', pour: 1 } }[t];
@@ -4832,7 +4832,7 @@ function kobTalk() {
     openDialog(KOB_TALK.maia.who, ['Bravo pour les koalas, Myah !', 'Pour certaines recettes, tu auras besoin des produits de la ruche, près du poste de soin : le miel et la cire.', 'Pour récolter, il te faut d\'abord une tenue d\'apicultrice. Koki en vend à la boutique de la plage !'], () => { kobD.apiInfo = 1; save(); player.state = 'free'; }, ''); return true; }
   if (n.k === 'maia') {
     const pend = VET.filter(v => vetS[v.k] === 1 && !vetAdv[v.k]);
-    if (kobQ === 0) { lines = T.first.concat(['Tiens, voici mon carnet de plantes : chaque plante y est dessinée, pour que tu saches à quoi elle ressemble.', 'Quand un remède te demande une plante, ouvre le carnet pour la reconnaître. Regardons-le ensemble !']); after = () => { kobQ = 1; kobHud(); save(); setTimeout(() => { kobBkOpenNow(); say('📖 Ton carnet de plantes ! Tu le retrouves à tout moment avec le bouton dans ton coin d\'écran.', 6); }, 400); }; }
+    if (kobQ === 0) { lines = T.first.concat(['Tiens, voici mon carnet de plantes : chaque plante y est dessinée, pour que tu saches à quoi elle ressemble.', 'Quand un remède te demande une plante, ouvre le carnet pour la reconnaître. Regardons-le ensemble !']); after = () => { kobQ = 1; kobHud(); save(); setTimeout(() => { kobBkOpenNow(); say('Ton carnet de plantes ! Tu le retrouves à tout moment avec le bouton dans ton coin d\'écran.', 6); }, 400); }; }
     else if (kobQ === 2) { lines = ['Tu as trouvé toutes les plantes ? Bravo, Myah !', 'Viens, on prépare la tisane ensemble : mortier, pilon, casserole...']; after = () => { kobQ = 3; kobHud(); save(); kobRem(); }; }
     else if (kobQ === 3) { lines = ['On prépare la tisane ? Je te regarde faire !']; after = () => kobRem(); }
     else if (kobQ === 4) lines = ['Va donner la tisane à la famille koala, sous le grand eucalyptus. N\'oublie pas ta mallette !'];
@@ -4848,7 +4848,7 @@ function kobTalk() {
   }
   if (n.k === 'koki' && kobD.apiInfo && !mini.apiOwn && !after) {   // Koki (boutique de la plage) vend la tenue d'apicultrice (2 coquillages, une seule fois)
     lines = ['Tu veux récolter le miel de la ruche ? Il te faut une tenue d\'apicultrice, sinon gare aux piqûres !', 'J\'en ai cousu une à ta taille. Elle est à toi pour 2 coquillages.'];
-    after = () => { if ((inv.shell | 0) >= 2) { inv.shell -= 2; mini.apiOwn = 1; mini.api = 1; save(); renderHud(); sfx.chest && sfx.chest(); say('Tenue d\'apicultrice achetée ! Tu la retrouves au vestiaire 🐝', 4.5); } else say('Il te faut 2 coquillages pour la tenue.', 4); }; }
+    after = () => { if ((inv.shell | 0) >= 2) { inv.shell -= 2; mini.apiOwn = 1; mini.api = 1; save(); renderHud(); sfx.chest && sfx.chest(); say('Tenue d\'apicultrice achetée ! Tu la retrouves au vestiaire', 4.5); } else say('Il te faut 2 coquillages pour la tenue.', 4); }; }
   if (!n.ko && n.k !== 'maia' && !after) { const df = kobDefiTalk(n); if (df) { lines = df.lines; after = df.after || null; } }
   if (!n.ko && !after && kobQ >= 5 && KOB_REQ[n.k]) {   // les habitants demandent un plat, en échange d'un trésor pour la table de Myah
     const dsh = KOB_REQ[n.k], r = recOf(dsh), tid = 'kbt_' + n.k, tc = COLL.find(o => o.id === tid);
@@ -5207,7 +5207,7 @@ function tblEdOpen(which) {
   const free = () => { for (const sp of S.spots) if (!TE.list.some(id => Math.hypot(TE.pos[id][0] - sp[0], TE.pos[id][1] - sp[1]) < 14)) return sp.slice(); return S.spots[0].slice(); };
   const v = () => { const c = S.view, w = c[2], h = w * 320 / 560; return { x0: c[0] - w / 2, y0: c[1] - h / 2, w, h }; };
   const thumbs = () => { $('#teTh').innerHTML = items().map(o => '<button data-i="' + o.id + '" title="' + o.name + '" class="' + (TE.list.includes(o.id) ? 'cur ' : '') + (TE.sel === o.id ? 'sel' : '') + '"><img src="' + o.img + '" alt="">' + (TE.list.includes(o.id) ? '<i class="tk">✓</i>' : '') + '</button>').join(''); const n = $('#teCnt'); if (n) n.textContent = TE.list.length + ' / ' + S.max + ' sur ' + S.name; };
-  box.innerHTML = '<div class="hc"><button id="teX" class="xclose" aria-label="Fermer">✖</button><div class="hr hb" style="position:static"><button class="ok" id="teOk">✔ Valider</button><button id="teNo">✖ Annuler</button></div><p id="teMsg">Touche un objet pour le poser (touche-le encore pour le retirer), puis glisse-le où tu veux sur ' + S.name + '.</p><div id="teCnt" class="tecnt"></div><canvas id="teCv" width="560" height="320"></canvas><div class="hr" id="teTh"></div><div class="hr"><button id="teRm" style="font-size:14px;padding:3px 12px;height:auto">Retirer de la table</button><button id="teOff" style="font-size:14px;padding:3px 12px;height:auto">Tout enlever</button></div></div>';
+  box.innerHTML = '<div class="hc"><button id="teX" class="xclose" aria-label="Fermer"></button><div class="hr hb" style="position:static"><button class="ok" id="teOk"> Valider</button><button id="teNo"> Annuler</button></div><p id="teMsg">Touche un objet pour le poser (touche-le encore pour le retirer), puis glisse-le où tu veux sur ' + S.name + '.</p><div id="teCnt" class="tecnt"></div><canvas id="teCv" width="560" height="320"></canvas><div class="hr" id="teTh"></div><div class="hr"><button id="teRm" style="font-size:14px;padding:3px 12px;height:auto">Retirer de la table</button><button id="teOff" style="font-size:14px;padding:3px 12px;height:auto">Tout enlever</button></div></div>';
   const cv = $('#teCv'), x = cv.getContext('2d');
   const draw = () => { if (!TE) return; const w = v(), k = cv.width / w.w; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, -w.x0 * k, -w.y0 * k); if (imgIn.complete && imgIn.naturalWidth) x.drawImage(imgIn, 0, 0, SC_HOME.W, SC_HOME.H);
     x.save(); x.lineWidth = 1.6; x.strokeStyle = 'rgba(255,240,170,.9)'; x.fillStyle = 'rgba(255,240,170,.14)'; S.spots.forEach(q => { x.beginPath(); x.ellipse(q[0], q[1], 14, 6, 0, 0, 7); x.fill(); x.stroke(); }); x.restore();
@@ -5261,8 +5261,8 @@ async function hangEdOpen(z) {
   const HL = hangList(), cur = HL.findIndex(p => p.hung === z.id); HE.z = z; HE.sel = cur >= 0 ? cur : (HL.length ? 0 : -1); HE.cache = {};
   const p0 = cur >= 0 ? HL[cur] : null; HE.shape = p0 ? p0.hs : z.ds; HE.sc = p0 ? (p0.hz || 1) : 1; HE.rot = p0 ? (p0.hr || 0) : 0; HE.x = p0 ? p0.hx : (z.z[0] + z.z[2]) / 2; HE.y = p0 ? p0.hy : (z.z[1] + z.z[3]) / 2;
   HE.cz = cur >= 0 ? (p0.cz || 1) : 1; HE.cox = cur >= 0 ? (p0.cox || 0) : 0; HE.coy = cur >= 0 ? (p0.coy || 0) : 0; HE.mode = 'frame';
-  box.innerHTML = '<div class="hc"><div class="hr hb"><button class="ok" id="heOk">✔ Valider</button><button id="heOff">🗑 Décrocher</button><button id="heNo">✖ Annuler</button></div><p id="heMsg"></p><canvas id="heCv" width="560" height="320"></canvas>'
-    + '<div class="hr" id="heTh"></div><div class="hr" id="hePhotoIn"><button type="button" id="heAddPhoto">📷 Importer depuis cet appareil</button><input id="hePhotoPick" type="file" accept="image/*" multiple style="display:none"></div>'
+  box.innerHTML = '<div class="hc"><div class="hr hb"><button class="ok" id="heOk"> Valider</button><button id="heOff"> Décrocher</button><button id="heNo"> Annuler</button></div><p id="heMsg"></p><canvas id="heCv" width="560" height="320"></canvas>'
+    + '<div class="hr" id="heTh"></div><div class="hr" id="hePhotoIn"><button type="button" id="heAddPhoto"> Importer depuis cet appareil</button><input id="hePhotoPick" type="file" accept="image/*" multiple style="display:none"></div>'
     + '<div class="hr" id="heSh">' + Object.keys(HANG_SHAPE).map(k => '<button data-k="' + k + '"><img src="assets/cadres/' + k + '.png" alt=""></button>').join('') + '<button data-z="-">−</button><button data-z="+">+</button><button data-r="-" title="tourner à gauche">⟲</button><button data-r="+" title="tourner à droite">⟳</button></div>'
     + '<div class="hr" id="heIn"><button data-m="frame" class="cur">Cadre</button><button data-m="photo">Photo</button><button data-c="-" title="dézoomer la photo">Zoom −</button><button data-c="+" title="zoomer la photo">Zoom +</button><button data-c="0" title="remettre la photo">↺</button></div>'
 
@@ -6196,7 +6196,7 @@ function wdNeckUi() {
   let p = document.getElementById('wdNeckEd');
   if (!p) {
     p = document.createElement('div'); p.id = 'wdNeckEd'; p.style.cssText = 'width:100%;margin-top:8px;text-align:center';
-    p.innerHTML = '<button class="mini" id="wdNeckOn"></button><div class="wdLbl">Colorie ton collier</div><div><button class="mini" id="wdNkBucket">🪣 Pot de peinture</button> <button class="mini" id="wdNkPipe">💧 Pipette</button></div><canvas id="wdNkCv" width="260" height="280" style="margin-top:6px;border-radius:12px;background:rgba(255,255,255,.55);touch-action:none;cursor:crosshair;max-width:100%"></canvas><div class="wdHint" id="wdNkMsg"></div>';
+    p.innerHTML = '<button class="mini" id="wdNeckOn"></button><div class="wdLbl">Colorie ton collier</div><div><button class="mini" id="wdNkBucket"> Pot de peinture</button> <button class="mini" id="wdNkPipe"> Pipette</button></div><canvas id="wdNkCv" width="260" height="280" style="margin-top:6px;border-radius:12px;background:rgba(255,255,255,.55);touch-action:none;cursor:crosshair;max-width:100%"></canvas><div class="wdHint" id="wdNkMsg"></div>';
     $('#wdStkRow').insertAdjacentElement('beforebegin', p); wd.nk = 'bucket';
     $('#wdNeckOn').addEventListener('click', () => { wd.o.neck = !wd.o.neck; wdDraw(); });
     { const ch = document.createElement('div'); ch.id = 'wdNkPick'; ch.style.cssText = 'display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0'; $('#wdNeckOn').insertAdjacentElement('afterend', ch);
@@ -6214,7 +6214,7 @@ function wdNeckUi() {
   }
   p.style.display = wd.part === 'neck' ? 'block' : 'none';
   if (wd.part === 'neck') {
-    $('#wdNeckOn').textContent = wd.o.neck ? '📿 Porter un collier : OUI' : '📿 Porter un collier : NON';
+    $('#wdNeckOn').textContent = wd.o.neck ? 'Porter un collier : OUI' : 'Porter un collier : NON';
     { const L = (mini.neck ? [{ id: 'shell', nm: 'Coquillages' }] : []).concat(BIJOUX.filter(b => bijOwned(b.id))), cur = wd.o.neckId || 'shell';
       $('#wdNkPick').innerHTML = L.map(b => '<button data-nk="' + b.id + '" style="width:64px;height:64px;border-radius:12px;border:3px solid ' + (cur === b.id ? '#e2574c' : '#e6cfa3') + ';background:#fff8ec url(' + (b.id === 'shell' ? 'assets/neck.png' : 'assets/neck/' + b.id + '.png?v=1') + ') 0 0/256px 64px no-repeat" title="' + b.nm + '"></button>').join('');
       const sh = cur === 'shell'; ['wdNkBucket', 'wdNkPipe', 'wdNkCv', 'wdNkMsg'].forEach(i => { const el = $('#' + i); if (el) el.style.display = sh ? '' : 'none'; }); const lb = p.querySelector('.wdLbl'); if (lb) lb.style.display = sh ? '' : 'none'; } $('#wdNkBucket').classList.toggle('sel', wd.nk !== 'pipe'); $('#wdNkPipe').classList.toggle('sel', wd.nk === 'pipe');
@@ -6243,7 +6243,7 @@ function wdBrUi() {   // onglet Bracelets : un bracelet par poignet, pot de pein
   const side = wd.brSide || 'r', row = (w, lab) => { const cur = wd.o[w === 'l' ? 'brL' : 'brR'] || 'none'; return '<div style="margin:4px 0"><b>' + lab + '</b> ' + [['none', 'Aucun']].concat(BR_LIST.map(b => [b[0], b[1].replace('Jonc ', '').replace(/^à /, '')])).filter(([v]) => v === 'none' || (mini.br && mini.br[v])).map(([v, n]) => '<button class="mini" data-w="' + w + '" data-v="' + v + '" style="border:3px solid ' + (cur === v ? '#e2574c' : '#e6cfa3') + '">' + n + '</button>').join(' ') + '</div>'; };
   const cols = wd.o[side === 'l' ? 'brLc' : 'brRc'] || {}, kind = wd.o[side === 'l' ? 'brL' : 'brR'];
   const sw = (pt, hx, lab) => '<button class="mini" data-pt="' + pt + '" style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #3a1e14;background:' + hx + '"></i>' + lab + '</button>';
-  p.innerHTML = row('l', 'Poignet gauche') + row('r', 'Poignet droit') + '<div class="wdLbl" style="margin-top:8px">🪣 Choisis une couleur sur la roue, puis touche une partie</div><div style="margin:4px 0">' + ['l', 'r'].map(w => '<button class="mini" data-side="' + w + '" style="border:3px solid ' + (side === w ? '#e2574c' : '#e6cfa3') + '">' + (w === 'l' ? 'Gauche' : 'Droit') + '</button>').join(' ') + '</div>' + (kind ? '<div>' + sw('jonc', cols.jonc || BR_DEF.jonc, 'Jonc') + (kind === 'perles' ? [0, 1, 2].map(k => ' ' + sw(k, (cols.b && cols.b[k]) || BR_DEF.b[k], 'Perle ' + (k + 1))).join('') : '') + '</div>' : '<div style="opacity:.7">Pas de bracelet de ce côté.</div>');
+  p.innerHTML = row('l', 'Poignet gauche') + row('r', 'Poignet droit') + '<div class="wdLbl" style="margin-top:8px"> Choisis une couleur sur la roue, puis touche une partie</div><div style="margin:4px 0">' + ['l', 'r'].map(w => '<button class="mini" data-side="' + w + '" style="border:3px solid ' + (side === w ? '#e2574c' : '#e6cfa3') + '">' + (w === 'l' ? 'Gauche' : 'Droit') + '</button>').join(' ') + '</div>' + (kind ? '<div>' + sw('jonc', cols.jonc || BR_DEF.jonc, 'Jonc') + (kind === 'perles' ? [0, 1, 2].map(k => ' ' + sw(k, (cols.b && cols.b[k]) || BR_DEF.b[k], 'Perle ' + (k + 1))).join('') : '') + '</div>' : '<div style="opacity:.7">Pas de bracelet de ce côté.</div>');
 }
 function wdPatUi() {
   wdNeckUi(); wdBrUi();
@@ -6594,7 +6594,7 @@ function updateInterior(dt) {
     if (!handsFull() && IN.floor === 0 && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < exitRadius) leavePlace();
     else if (SC === SC_KOBHAK && !handsFull() && nearPl()) askDisp(true, nearPl());
     else if (icNear()) icTouch(icNear());
-    else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver. 🌸🐟']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
     else if (nearHatch()) askHatch(true);
@@ -7063,7 +7063,7 @@ function update(dt) {
     jumpQueued = false;
     if (!cine && !dlg.open) { if (p.mount === 'wings') { /* en vol avec les ailes : rien */ } else if (p.mount) toggleFlight(); else if (p.state === 'free') { p.state = 'jump'; setAnim('jump'); sfx.hop(); } }
   }
-  if (wingsOk() && !post.flyTip && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 3) { post.flyTip = 1; save(); openDialog('Gaïkin, le grand Cygne', ['Myah, les ailes que je t\'ai offertes ne sont pas qu\'un joli cadeau : elles te permettent de voler ! 🪽', 'Touche le bouton « Voler » pour t\'envoler au-dessus de l\'île et aller plus vite d\'un endroit à l\'autre.', 'Quand tu veux te poser, touche-le encore : tu atterriras sur la terre ferme.'], null); }
+  if (wingsOk() && !post.flyTip && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 3) { post.flyTip = 1; save(); openDialog('Gaïkin, le grand Cygne', ['Myah, les ailes que je t\'ai offertes ne sont pas qu\'un joli cadeau : elles te permettent de voler !', 'Touche le bouton « Voler » pour t\'envoler au-dessus de l\'île et aller plus vite d\'un endroit à l\'autre.', 'Quand tu veux te poser, touche-le encore : tu atterriras sur la terre ferme.'], null); }
   if (actQueued) { actQueued = false; if (dlg.open) advanceDialog(); else if (time >= actBlock) doAction(); }
 
   const tryMove = (speed) => {
@@ -7102,7 +7102,7 @@ function update(dt) {
     if (a.kind === 'pick') {
       if (!a.done && p.fr >= 11 && a.target.alive) {
         a.done = true;
-        if (a.target.tree) { a.target.fruits--; if (a.target.fruits <= 0) { a.target.alive = false; a.target.t = 0; say('Plus de ' + ({ coconut: 'noix de coco', mango: 'mangues' }[a.target.kind] || 'bananes') + ' sur cet arbre : il repousse dans 30 s 🌱', 3); } }
+        if (a.target.tree) { a.target.fruits--; if (a.target.fruits <= 0) { a.target.alive = false; a.target.t = 0; say('Plus de ' + ({ coconut: 'noix de coco', mango: 'mangues' }[a.target.kind] || 'bananes') + ' sur cet arbre : il repousse dans 30 s', 3); } }
         else { a.target.alive = false; a.target.t = 0; }
         const kind = bananas.includes(a.target) ? (a.target.kind || 'banana') : 'flower';
         collect(kind, a.target.x, a.target.y - (a.target.tree ? 34 : 0)); floatText(p.x + p.face * 14, p.y - 52, '+1 ' + ICON[kind]); sfx.pick(); burst(a.target.x, a.target.y - (a.target.tree ? 34 : 8), 8);
@@ -7119,7 +7119,7 @@ function update(dt) {
         a.got = got > 0 || gf > 0;
         if (got) { sfx.catchb(); floatText(p.x + p.face * 14, p.y - 52, '+' + got + ' 🦋'); }
         else if (gf) { sfx.catchb(); floatText(p.x + p.face * 14, p.y - 52, '+' + gf + ' ✨'); }
-        else { sfx.no(); say(MI.flies.length ? 'Raté ! Approche-toi plus des lucioles ✨' : 'Raté ! Approche-toi plus des papillons 🦋', 2.4); }
+        else { sfx.no(); say(MI.flies.length ? 'Raté ! Approche-toi plus des lucioles' : 'Raté ! Approche-toi plus des papillons', 2.4); }
       }
     }
   } else if (p.state === 'fishing') {
@@ -7137,11 +7137,11 @@ function update(dt) {
           let best = null, bd = 190;
           for (const f of fishes) if (f.region === fs.region && f.state === 'swim' && f.cool <= 0) { const d = dist(f.x, f.y, fs.tx, fs.ty); if (d < bd) { bd = d; best = f; } }
           if (best) { fs.fish = best; best.state = 'lured'; fs.t = 0; }
-          else if (fs.t > 3.4) { say('Pas de poisson par ici… essaie un autre endroit 🐟', 3.2); sfx.no(); endFishing(); }
+          else if (fs.t > 3.4) { say('Pas de poisson par ici… essaie un autre endroit', 3.2); sfx.no(); endFishing(); }
         } else if (fs.fish.state === 'biting') { fs.phase = 'bite'; fs.t = 0; sfx.bite(); } else if (fs.fish.state === 'lured' && fs.t > 5) { fs.fish.state = 'biting'; }   // filet de sécurité : jamais plus de 5 s à tourner autour de l'appât
       } else if (fs.phase === 'bite') {
         fs.t += dt; p.fr = 11 + (Math.sin(time * 26) * .5 + .5) * 2.5;
-        if (fs.t > 3) { releaseFish(7); fs.phase = 'wait'; fs.t = 0; say('Oh, il s\'est échappé ! Réessaie 🐟', 2.2); }
+        if (fs.t > 3) { releaseFish(7); fs.phase = 'wait'; fs.t = 0; say('Oh, il s\'est échappé ! Réessaie', 2.2); }
       } else if (fs.phase === 'fight') {   // barre de pêche : garder le poisson 🐟 dans la zone verte en maintenant Action
         p.fr = 11 + (Math.sin(time * 26) * .5 + .5) * 2.5;
         if (updateFishingFight(dt)) return;
@@ -7254,7 +7254,7 @@ function updateFightBar() {
   $('#fbZone').style.height = '70%'; $('#fbZone').style.bottom = '0%';
   $('#fbHook').style.bottom = (Math.min(1, F.T) * 100) + '%'; $('#fbProg').style.height = (F.prog * 100) + '%';
   el.classList.toggle('inz', !!F.inZ); el.classList.toggle('pull', F.mode === 'pull');
-  const hold = IS_TOUCH ? 'le bouton de pêche' : 'Espace', msg = F.mode === 'pull' ? '😮 Il tire fort ! <b>Relâche</b> !' : '😴 Il est fatigué ! <b>Maintiens ' + hold + '</b> pour tirer !';
+  const hold = IS_TOUCH ? 'le bouton de pêche' : 'Espace', msg = F.mode === 'pull' ? 'Il tire fort ! <b>Relâche</b> !' : 'Il est fatigué ! <b>Maintiens ' + hold + '</b> pour tirer !';
   const l = el.querySelector('.fbL'); if (l && l.dataset.m !== msg) { l.dataset.m = msg; l.innerHTML = msg; }
 }
 let tapT = null;   // cible touchable dehors (PNJ, buisson, fleur, eau…) : un clic / toucher assez près déclenche Action
@@ -7317,9 +7317,9 @@ function updateHint() {
   const el = $('#hint'); let t = ''; const p = player; hz = null;   // halo = zone interactive en surbrillance (à la place d'une bulle)
   if (cine || dlg.open || p.state === 'talk') t = '';
   else if (p.mount && swanLake()) t = '';   // en vol : message seulement au-dessus de la zone d'atterrissage (voir plus bas)
-  else if (p.mount === 'wings') t = '🪽 En vol ! Va où tu veux, puis touche « Voler » pour te poser';
-  else if (p.mount) t = p.mount === 'fly' ? '🦢 En vol ! Bouton Action pour descendre' : '🦢 Sur l\'eau ! ⤴ pour reprendre l\'envol · bouton Action pour descendre';
-  else if (p.state === 'fishing') t = fs.phase === 'fight' ? '' : fs.phase === 'bite' ? (IS_TOUCH ? '🐟 Ça mord ! Appuie sur le bouton de pêche !' : '🐟 Ça mord ! Appuie sur Action / Espace !') : (fs.phase === 'wait' ? tutHint('fwait', 'Attends que le poisson morde… [canne]') : '');
+  else if (p.mount === 'wings') t = 'En vol ! Va où tu veux, puis touche « Voler » pour te poser';
+  else if (p.mount) t = p.mount === 'fly' ? 'En vol ! Bouton Action pour descendre' : 'Sur l\'eau ! ⤴ pour reprendre l\'envol · bouton Action pour descendre';
+  else if (p.state === 'fishing') t = fs.phase === 'fight' ? '' : fs.phase === 'bite' ? (IS_TOUCH ? '🐟 Ça mord ! Appuie sur le bouton de pêche !' : 'Ça mord ! Appuie sur Action / Espace !') : (fs.phase === 'wait' ? tutHint('fwait', 'Attends que le poisson morde… [canne]') : '');
   else if (p.state === 'free') {
     tapT = null; let near = null, bd = 1e9, nearQ = null, nearN = '', nearP = null; const nm = w => String(w || '').split(',')[0].trim();
     for (const q of QUESTS) {
@@ -7343,7 +7343,7 @@ function updateHint() {
   }
   if (!hz && p.state === 'free' && !cine && !dlg.open && !bedPickOpen() && !handsFull() && boatTapNear()) hz = { x: BOAT_HALO[0], y: BOAT_HALO[1], r: 24, boat: 1 };
   else if (!hz && p.state === 'free' && !cine && !dlg.open && !bedPickOpen() && !p.mount && !handsFull() && doorNear()) { const h = doorNear(); tapT = { x: h.door[0], y: h.door[1] }; }
-  if (swanLake() && player.mount && dist(player.x, player.y, SW_LAKE[0], SW_LAKE[1]) < 16 && !(bubble.t > 0)) { t = IS_TOUCH ? 'Touche le bouton Descendre 🦢' : 'Appuie sur C pour descendre'; hintAt = [SW_LAKE[0], SW_LAKE[1] - 24]; }
+  if (swanLake() && player.mount && dist(player.x, player.y, SW_LAKE[0], SW_LAKE[1]) < 16 && !(bubble.t > 0)) { t = IS_TOUCH ? 'Touche le bouton Descendre' : 'Appuie sur C pour descendre'; hintAt = [SW_LAKE[0], SW_LAKE[1] - 24]; }
   if (!hz && swanHaloNear()) hz = { x: swanSpot()[0], y: swanSpot()[1] - 2, r: 24, boat: 1, swan: 1 };
   if (hz && !tapT && p.state === 'free') tapT = { x: hz.x, y: hz.y };
   if (bubble.t > 0 && p.state !== 'fishing') t = bubble.txt;
@@ -7382,7 +7382,7 @@ STK_KB.forEach(d => { STK.push(d); STK_BY[d.id] = d; const i = new Image(); i.sr
 const stkHas = id => { const s = STK_SW.find(x => x.id === id); return (s && !s.hint) || post.stk.includes(id); };
 function stkGive(id) {   // un nouveau sticker pour l'album (une seule fois)
   if (!id || !STK_BY[id] || post.stk.includes(id)) return false; post.stk.push(id); save();
-  setTimeout(() => { sfx.star && sfx.star(); say('🎉 Nouveau sticker : « ' + STK_BY[id].n + ' » ! Colle-le sur ta salopette au vestiaire.', 6); }, 700); return true;
+  setTimeout(() => { sfx.star && sfx.star(); say('Nouveau sticker : « ' + STK_BY[id].n + ' » ! Colle-le sur ta salopette au vestiaire.', 6); }, 700); return true;
 }
 const outfitEmpty = () => ({ shirt: null, overall: null, shoes: null, hair: null, glasses: null, stickers: [], bagOn: false, bag: null, patch: null, bagStk: [], neck: false, bp: false, glassId: null, neckId: null, neckCols: Array(13).fill(null), pat: { shirt: null, overall: null, bag: null, shoes: null } });
 let outfit = outfitEmpty(), outSheet = {}, outfitDirty = false;
@@ -8105,8 +8105,8 @@ function startGame(fresh) {
   if (!introSeen) { introSeen = true; player.state = 'talk'; save(true);
     { const h = HOUSES[0]; HOUSE = h; setScene(h.scene); IN.prevTool = 'none'; IN.on = true; IN.busy = false; IN.floor = 1; IN.camY = null; IN.dk = null; IN.x = 722; IN.y = 264; IN.cool = 2.5; player.dir4 = 'down'; player.x = h.exit[0]; player.y = h.exit[1]; document.body.classList.add('inside'); } if (storyOn()) whenLoaded(() => storyShow(INTRO_SLIDES, () => openDialog('La légende de l\'île', INTRO_MISSION, () => { player.state = 'free'; }, LP()), true)); else player.state = 'free'; }
   else if (phase === 'appeared') say('Gaïkin t\'attend au bord du lac !', 4);
-  else if (phase === 'watch') say('Regarde dans la longue-vue de l\'observatoire ! 🔭', 4);
-  else if (phase === 'seek') say('Quelque chose s\'est posé sur le lac… va voir ! 🦢', 4);
+  else if (phase === 'watch') say('Regarde dans la longue-vue de l\'observatoire !', 4);
+  else if (phase === 'seek') say('Quelque chose s\'est posé sur le lac… va voir !', 4);
 }
 // ancienne sauvegarde unique -> emplacement 1
 try { const old = localStorage.getItem(SAVE_KEY); if (old && !localStorage.getItem(slotKey(1))) { localStorage.setItem(slotKey(1), old); } if (old) localStorage.removeItem(SAVE_KEY); } catch (e) {}
@@ -8171,7 +8171,7 @@ function refreshTitle() {
   for (let n = 1; n <= NSLOTS; n++) {
     const sv = readSlot(n); if (!sv) { if (!free) free = n; continue; }
     const el = document.createElement('div'); el.className = 'slot';
-    el.innerHTML = '<div class="sl-n">' + n + '</div><div class="sl-b"><div class="sl-t">' + (sv.name ? esc(sv.name) + ' · ' : '') + 'Partie ' + n + '</div><div class="sl-i">' + slotSummary(sv) + '</div></div><button class="sl-d" aria-label="Effacer" data-n="' + n + '">🗑</button><div class="sl-go">▶</div>';
+    el.innerHTML = '<div class="sl-n">' + n + '</div><div class="sl-b"><div class="sl-t">' + (sv.name ? esc(sv.name) + ' · ' : '') + 'Partie ' + n + '</div><div class="sl-i">' + slotSummary(sv) + '</div></div><button class="sl-d" aria-label="Effacer" data-n="' + n + '"></button><div class="sl-go">▶</div>';
     el.addEventListener('click', e => { if (e.target.closest('.sl-d')) return; audio(); slot = n; load(n); startGame(false); });
     const wr = document.createElement('div'); wr.className = 'sl-wrap';
     const bk = document.createElement('button'); bk.className = 'sl-back'; bk.textContent = 'Supprimer';
@@ -8212,7 +8212,7 @@ press($('#newNo'), () => { $('#newConf').style.display = 'none'; pendingDel = 0;
 $('#wmPP').onclick = () => { if (!WM.au) return; if (WM.playing) WM.au.pause(); else WM.au.play().catch(() => {}); }; $('#wmUp').onclick = () => { $('#wmCf').style.display = 'block'; }; $('#wmCfY').onclick = () => { $('#wmCf').style.display = 'none'; wmStop(); }; $('#wmCfN').onclick = () => { $('#wmCf').style.display = 'none'; }; $('#wmPrev').onclick = () => wmPlay((WM.i + WM_TR.length - 1) % WM_TR.length); $('#wmNext').onclick = () => wmPlay((WM.i + 1) % WM_TR.length);
 press($('#bedYes'), () => {
   actQueued = false; actBlock = time + 5;
-  if (bedAsk === 'crab') { $('#bedPick').style.display = 'none'; bedBtns(); inv.crab = (inv.crab || 0) + 1; renderHud(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Crabe gardé dans ton sac 🦀', 3.2); crabChoiceNew = false; save(); return; }
+  if (bedAsk === 'crab') { $('#bedPick').style.display = 'none'; bedBtns(); inv.crab = (inv.crab || 0) + 1; renderHud(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Crabe gardé dans ton sac', 3.2); crabChoiceNew = false; save(); return; }
   if (bedAsk === 'swanwait') { $('#bedPick').style.display = 'none'; swanWaitHere(); return; }
   if (bedAsk === 'swan') { $('#bedPick').style.display = 'none'; if (swanLake() && !swanWait && GKTO[0].naturalWidth) { gkTake = { t0: time }; player.state = 'talk'; player.mvx = player.mvy = 0; sfx.splash && sfx.splash(); return; } summon(); return; }
   if (bedAsk === 'boat') { $('#bedPick').style.display = 'none'; bedBtns(); if (kobhakOpen()) kobTest(); else enterHouse(HOUSES.find(h => h.id === 'boat')); return; }
@@ -8240,7 +8240,7 @@ const wdApiLbl = () => { const cc = $('#wdApiC'); if (cc) { cc.style.display = m
   const row = (p, lb) => '<div>' + lb + ' ' + API_COL.map((c, i) => '<i data-p="' + p + '" data-c="' + i + '" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:2px;vertical-align:middle;cursor:pointer;border:1px solid #b9a37a;background:' + (c || 'linear-gradient(135deg,#e9dcbf 50%,#fff 50%)') + '"></i>').join('') + '</div>';
   cc.innerHTML = row('apiSuit', 'Couleur de la tenue') + '<div>Motif <i data-pp="-1" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:2px;vertical-align:middle;cursor:pointer;border:1px solid #b9a37a;background:#fff;font-style:normal;line-height:22px">✕</i>' + Array.from({ length: 24 }, (_, n) => '<i data-pp="' + n + '" style="display:inline-block;width:22px;height:22px;border-radius:50%;margin:2px;vertical-align:middle;cursor:pointer;border:1px solid #b9a37a;background:url(assets/patterns.jpg?v=2) -' + ((n % 4) * 96 * 22 / 92 + 1) + 'px -' + (Math.floor(n / 4) * 96 * 22 / 92 + 1) + 'px/' + (384 * 22 / 92) + 'px ' + (576 * 22 / 92) + 'px"></i>').join('') + '</div>'; $('#wdApi').after(cc);
   cc.addEventListener('click', e => { const pp = e.target.closest('i[data-pp]'); if (pp) { const n = +pp.dataset.pp; mini.apiPat = n < 0 ? null : n; save(); wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); return; } const i = e.target.closest('i[data-p]'); if (!i) return; mini[i.dataset.p] = +i.dataset.c; save(); wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); }); }
-$('#wdApi').addEventListener('click', () => { if (!mini.apiOwn) { sfx.no && sfx.no(); say('La tenue d\'apicultrice se trouve chez Koki, à la boutique de la plage de l\'île aux Koalas 🐝', 4); return; } IN.wdApiO = !IN.wdApiO; wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); }); setInterval(wdApiLbl, 500);
+$('#wdApi').addEventListener('click', () => { if (!mini.apiOwn) { sfx.no && sfx.no(); say('La tenue d\'apicultrice se trouve chez Koki, à la boutique de la plage de l\'île aux Koalas', 4); return; } IN.wdApiO = !IN.wdApiO; wdApiLbl(); wdDraw(); sfx.pick && sfx.pick(); }); setInterval(wdApiLbl, 500);
 $('#wdStkDel').addEventListener('click', () => { if (wd.sel >= 0) { wd.o.stickers.splice(wd.sel, 1); wd.sel = -1; wdDraw(); } });
 $('#wdStkClr').addEventListener('click', () => { wd.o.stickers = []; wd.sel = -1; wdDraw(); });
 press($('#wdHelpBtn'), () => { $('#wdHelp').style.display = 'grid'; });
@@ -8296,7 +8296,7 @@ addEventListener('keydown', e => {   // PC : barre espace / Entrée / E = « Oui
 press($('#bedAlt'), () => { actQueued = false; actBlock = time + 5; $('#bedPick').style.display = 'none'; bedBtns(); if (bedAsk === 'boat') enterHouse(HOUSES.find(h => h.id === 'boat')); });
 press($('#bedNo'), () => {
   actQueued = false; actBlock = time + 5; $('#bedPick').style.display = 'none';
-  if (bedAsk === 'crab') { bedBtns(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Tu remets le crabe à l’eau 🦀', 3.2); crabChoiceNew = false; save(); return; }
+  if (bedAsk === 'crab') { bedBtns(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Tu remets le crabe à l’eau', 3.2); crabChoiceNew = false; save(); return; }
   if (bedAsk === 'boat') { bedBtns(); return; }
   if (bedAsk === 'quest') { const a = askQ; askQ = null; a && a.no(); return; }
   if (bedAsk === 'enter' && askHouse) { askHouse.askUntil = time + 15; askHouse = null; }
@@ -8343,7 +8343,7 @@ press($('#quitNoSave'), () => saveAndQuit(false));
 press($('#quitNo'), closeQuit);
 $('#again').addEventListener('click', () => startGame(true));
 $('#keep').addEventListener('click', () => { $('#win').style.display = 'none'; });
-if ('ontouchstart' in window || navigator.maxTouchPoints > 0) $('#helpKeys').innerHTML = '<b>Glisse le doigt</b> n\'importe où pour marcher (glisse plus loin pour courir) · <b>tape</b> pour agir · <b>🛟</b> en haut à droite si tu es coincée · <b>touche un outil</b> pour le prendre ou le ranger · bouton <b>Cygne</b> : l\'appeler · bouton <b>flèche</b> : voler ou flotter avec lui';
+if ('ontouchstart' in window || navigator.maxTouchPoints > 0) $('#helpKeys').innerHTML = '<b>Glisse le doigt</b> n\'importe où pour marcher (glisse plus loin pour courir) · <b>tape</b> pour agir · <b></b> en haut à droite si tu es coincée · <b>touche un outil</b> pour le prendre ou le ranger · bouton <b>Cygne</b> : l\'appeler · bouton <b>flèche</b> : voler ou flotter avec lui';
 
 renderHud(); setTool('none');
 scheduleFrame();
@@ -8432,7 +8432,7 @@ setInterval(() => {   // le temps de pousse compte quand on joue (le jeu est ouv
 }, 250);
 function gardenBuild() {
   const o = document.createElement('div'); o.id = 'garden';
-  o.innerHTML = '<div class="gbox"><div class="gbed" id="gBed"></div><div class="gbar"><div class="gtit">🌱 Le potager</div><div class="gmsg" id="gMsg"></div><div class="gpick" id="gPick"></div><button class="gok" id="gWater">🚿 Tout arroser</button><button class="gok" id="gHarv" style="display:none">🧺 Tout cueillir</button><button class="gx" id="gClose" aria-label="Fermer" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;padding:0;font:900 20px/1 sans-serif;display:grid;place-items:center">✕</button></div></div>';
+  o.innerHTML = '<div class="gbox"><div class="gbed" id="gBed"></div><div class="gbar"><div class="gtit"> Le potager</div><div class="gmsg" id="gMsg"></div><div class="gpick" id="gPick"></div><button class="gok" id="gWater"> Tout arroser</button><button class="gok" id="gHarv" style="display:none"> Tout cueillir</button><button class="gx" id="gClose" aria-label="Fermer" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;padding:0;font:900 20px/1 sans-serif;display:grid;place-items:center"></button></div></div>';
   document.body.appendChild(o); G.el = o;
   const bed = o.querySelector('#gBed');
   GPTS.forEach((pt, i) => {
@@ -8486,7 +8486,7 @@ function openGarden(kob) {
     const tt = G.el.querySelector('.gtit'); if (tt) tt.textContent = GK ? '🌱 La jardinière de Tomba' : '🌱 Le potager'; }
   player.state = 'talk'; setAnim('idle'); G.sel = -1; G.busy = 0;
   G.el.classList.add('on'); gardenRender(); sfx.unlock();
-  gardenMsg(GD().every(p => p.c < 0) ? 'Touche une case de terre pour planter un légume 🌱' : 'Touche une case : plante, arrose ou cueille !');
+  gardenMsg(GD().every(p => p.c < 0) ? 'Touche une case de terre pour planter un légume' : 'Touche une case : plante, arrose ou cueille !');
   clearInterval(G.tick); G.tick = setInterval(() => { if (G.el.classList.contains('on')) gardenRender(); }, 400);
 }
 function closeGarden() { clearInput(); if (!G.el) return; G.el.classList.remove('on'); clearInterval(G.tick); G.sel = -1; if (player.state === 'talk') player.state = 'free'; save(); renderHud(); }
@@ -8499,14 +8499,14 @@ function gardenTap(i) {
   if (s === -1) { G.sel = i; gardenRender(); gardenMsg('Quel légume veux-tu planter ?'); sfx.talk(); }
   else if (s === 0) gardenWater([i]);
   else if (s === 4) gardenHarvest(i);
-  else { G.sel = -1; gardenRender(); sfx.talk(); const left = Math.max(1, Math.ceil(GTOT - (p.e || 0))); gardenMsg(s === 1 ? 'La terre est bien arrosée 💧 Patience, une pousse va sortir !' : s === 2 ? 'Une petite pousse ! 🌱 Le légume va bientôt sortir…' : 'Le légume sort de terre ! Encore un peu de patience… ⏳'); }
+  else { G.sel = -1; gardenRender(); sfx.talk(); const left = Math.max(1, Math.ceil(GTOT - (p.e || 0))); gardenMsg(s === 1 ? 'La terre est bien arrosée Patience, une pousse va sortir !' : s === 2 ? 'Une petite pousse ! Le légume va bientôt sortir…' : 'Le légume sort de terre ! Encore un peu de patience… ⏳'); }
 }
 function gardenPlant(j) {
   const i = G.sel; if (i < 0 || gStage(GD()[i]) !== -1) return;
   GD()[i] = { c: j, w: 0, e: 0, v: (i + j * 2) & 3 }; G.sel = -1; save(); gardenRender(); sfx.pick(); gardenFly(i, GV()[j].e);
-  gardenMsg(GV()[j].n + ' planté ! Arrose la terre 💧 en touchant la case.');
+  gardenMsg(GV()[j].n + ' planté ! Arrose la terre en touchant la case.');
 }
-function gardenWaterAll() { const l = GD().map((p, i) => gStage(p) === 0 ? i : -1).filter(i => i >= 0); if (l.length) gardenWater(l); else gardenMsg('Rien à arroser pour le moment 🙂'); }
+function gardenWaterAll() { const l = GD().map((p, i) => gStage(p) === 0 ? i : -1).filter(i => i >= 0); if (l.length) gardenWater(l); else gardenMsg('Rien à arroser pour le moment'); }
 function gardenWater(list) {   // l'arrosoir s'incline au-dessus de chaque case
   const bed = $('#gBed'), can = bed.querySelector('.gcan'), BW = bed.clientWidth, BH = bed.clientHeight, k = BW * .19 / 246 * 1.0;
   G.sel = -1; gardenRender(); G.busy = Date.now() + 1350 * list.length;
@@ -8522,7 +8522,7 @@ function gardenWater(list) {   // l'arrosoir s'incline au-dessus de chaque case
 function gardenHarvest(i, quiet) {
   const p = GD()[i], v = GV()[p.c]; inv[v.k]++; GD()[i] = { c: -1, w: 0, e: 0, v: 0 };
   sfx.catchb(); gardenFly(i, '+1 ' + v.e); gardenRender(); save(); renderHud();
-  if (!quiet) gardenMsg('Cueilli : ' + v.n + ' ! Tu peux l\'offrir ou l\'utiliser pour une mission 🎁');
+  if (!quiet) gardenMsg('Cueilli : ' + v.n + ' ! Tu peux l\'offrir ou l\'utiliser pour une mission');
 }
 function gardenHarvestAll() { let n = 0; GD().forEach((p, i) => { if (gStage(p) === 4) { gardenHarvest(i, true); n++; } }); if (n) gardenMsg('Quelle belle récolte : ' + n + ' légumes ! 🧺'); }
 
@@ -8537,7 +8537,7 @@ function handIn(q, ok, cancel) {
   const ico = k => { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<i class="gv" style="width:36px;height:36px;background-size:144px 252px;background-position:0 -' + (i * 36) + 'px"></i>' : (ICON[k] || '?'); };
   const draw = () => {
     const all = need.every(([k, n]) => sel[k] === n);
-    o.innerHTML = '<div class="card"><div class="title" id="handTitle">🎒 Remettre à ' + nm + '</div><button type="button" class="fill" data-fill-all>Choisir les quantités demandées</button>' +
+    o.innerHTML = '<div class="card"><div class="title" id="handTitle"> Remettre à ' + nm + '</div><button type="button" class="fill" data-fill-all>Choisir les quantités demandées</button>' +
       need.map(([k, n]) => '<div class="hr"><span class="ic">' + ico(k) + '</span><b>demandé : ' + n + '<br><small>dans le sac : ' + inv[k] + '</small></b><button type="button" data-d="-1" data-k="' + k + '" aria-label="Retirer un objet">−</button><span class="n" aria-live="polite">' + sel[k] + '/' + n + '</span><button type="button" data-d="1" data-k="' + k + '" aria-label="Ajouter un objet">+</button><span class="mk" style="color:' + (sel[k] === n ? '#2e9e3e' : '#d33') + '">' + (sel[k] === n ? '✓' : '✗') + '</span></div>').join('') +
       '<button type="button" class="go' + (all ? '' : ' off') + '" id="hGo"' + (all ? '' : ' disabled') + '>Remettre</button><button type="button" class="no" id="hNo">Plus tard</button></div>';
     o.innerHTML = emoFix(o.innerHTML);
@@ -8552,14 +8552,14 @@ function handIn(q, ok, cancel) {
 
 /* ----- la liste de courses : ce qu'il faut réunir pour un plat ou un remède, et où le trouver ----- */
 const SHOP_SRC = {
-  mango: 'Sur les manguiers, panier en main 🧺', banana: 'Sur les bananiers, panier en main 🧺', coconut: 'Sur les cocotiers, panier en main 🧺',
-  fish: 'Pêche-le avec la canne 🎣', crab: 'Sur la plage, attrape les crabes 🦀',
-  farine: 'Plante du maïs au potager 🌽, puis échange 2 épis chez Kykah', sucre: 'Plante de la canne à sucre au potager 🎋, puis échange-la chez Kykah',
-  oeuf: 'Chez Kykah : 6 œufs contre 3 coquillages 🐚', epices: 'Chez Kykah : un pot d\'épices contre 2 coquillages 🐚', citron: 'Chez Kykah ou chez Koki : 1 coquillage 🐚',
-  riz: 'Boutique de Koki, plage de l\'île du Koala 🐚', laitcoco: 'Boutique de Koki, plage de l\'île du Koala 🐚', citronnelle: 'Bacs de Tomba ou boutique de Koki (île du Koala)',
-  patate: 'Plante-la au potager, ou bacs de Tomba (île du Koala)', taro: 'Plante une igname au potager 🌱', plantain: 'Plante une banane plantain au potager 🌱', arachide: 'Potager, ou bac de Tomba (île du Koala) 🥜',
-  mielj: 'Prépare-le au poste de soin avec un rayon de la ruche 🐝', huile: 'Prépare-la au poste de soin avec 2 cacahuètes 🥜', cire: 'Prépare-la au poste de soin avec un rayon de la ruche 🐝',
-  euca: 'Cueille-le sur l\'île du Koala, panier en main 🧺', miel: 'Cueille-la sur l\'île du Koala, panier en main 🧺', mousse: 'Cueille-la sur l\'île du Koala, panier en main 🧺', baies: 'Cueille-les sur l\'île du Koala, panier en main 🧺', racine: 'Cueille-la sur l\'île du Koala, panier en main 🧺', coq: 'Cueille-le sur l\'île du Koala, panier en main 🧺' };
+  mango: 'Sur les manguiers, panier en main', banana: 'Sur les bananiers, panier en main', coconut: 'Sur les cocotiers, panier en main',
+  fish: 'Pêche-le avec la canne', crab: 'Sur la plage, attrape les crabes',
+  farine: 'Plante du maïs au potager, puis échange 2 épis chez Kykah', sucre: 'Plante de la canne à sucre au potager, puis échange-la chez Kykah',
+  oeuf: 'Chez Kykah : 6 œufs contre 3 coquillages', epices: 'Chez Kykah : un pot d\'épices contre 2 coquillages', citron: 'Chez Kykah ou chez Koki : 1 coquillage',
+  riz: 'Boutique de Koki, plage de l\'île du Koala', laitcoco: 'Boutique de Koki, plage de l\'île du Koala', citronnelle: 'Bacs de Tomba ou boutique de Koki (île du Koala)',
+  patate: 'Plante-la au potager, ou bacs de Tomba (île du Koala)', taro: 'Plante une igname au potager', plantain: 'Plante une banane plantain au potager', arachide: 'Potager, ou bac de Tomba (île du Koala)',
+  mielj: 'Prépare-le au poste de soin avec un rayon de la ruche', huile: 'Prépare-la au poste de soin avec 2 cacahuètes', cire: 'Prépare-la au poste de soin avec un rayon de la ruche',
+  euca: 'Cueille-le sur l\'île du Koala, panier en main', miel: 'Cueille-la sur l\'île du Koala, panier en main', mousse: 'Cueille-la sur l\'île du Koala, panier en main', baies: 'Cueille-les sur l\'île du Koala, panier en main', racine: 'Cueille-la sur l\'île du Koala, panier en main', coq: 'Cueille-le sur l\'île du Koala, panier en main' };
 const SHOP_NM = { mango: 'Mangues', banana: 'Bananes', coconut: 'Noix de coco', fish: 'Poisson', crab: 'Crabes', farine: 'Farine de maïs', sucre: 'Sucre de canne', oeuf: 'Œufs', epices: 'Épices', citron: 'Citron vert', riz: 'Riz blanc', laitcoco: 'Lait de coco', citronnelle: 'Citronnelle', patate: 'Patate douce', taro: 'Igname', plantain: 'Banane plantain', arachide: 'Cacahuètes', mielj: 'Pot de miel', huile: 'Huile de cacahuète', cire: 'Cire d\'abeille' };
 function shopItems() {
   const L = kobD.shop; if (!L) return null;
@@ -8569,25 +8569,25 @@ function shopItems() {
   const r = RECIPES[L.k]; if (!r) return null; const it = [];
   Object.entries(r.need || {}).forEach(([k, n]) => it.push({ k, nm: SHOP_NM[k] || k, n, have: inv[k] | 0 }));
   Object.entries(r.kneed || {}).forEach(([k, n]) => it.push({ k, nm: SHOP_NM[k] || k, n, have: kobHS()[k] | 0 }));
-  return { title: r.emoji + ' ' + r.name, where: r.nuna ? 'Cuisine-le au fourneau de Nuna (île du Koala)' : 'Cuisine-le dans la cuisine de la maison de Myah 🏠', it };
+  return { title: r.emoji + ' ' + r.name, where: r.nuna ? 'Cuisine-le au fourneau de Nuna (île du Koala)' : 'Cuisine-le dans la cuisine de la maison de Myah', it };
 }
 function shopSet(k, t) {
   if (kobD.shop && kobD.shop.k === k) return; kobD.shop = { k, t: t || 'dish' }; save(); shopBtn();
-  if (!kobD.shopTuto) { kobD.shopTuto = 1; save(); const S = shopItems(); openDialog('Liste de courses', ['Pour préparer ' + (S ? S.title.replace(/^\S+ /, '') : 'ça') + ', il faut d\'abord réunir les ingrédients !', 'Ouvre tes missions 📜 en haut de l\'écran : ta liste de courses est tout en haut. Tu verras ce qu\'il te manque, et où le trouver.', 'Chaque ingrédient se coche ✅ dès que tu l\'as dans ton sac.'], () => shopOpen(), ''); }
-  else say('🛒 Ajouté à ta liste de courses !', 2.6);
+  if (!kobD.shopTuto) { kobD.shopTuto = 1; save(); const S = shopItems(); openDialog('Liste de courses', ['Pour préparer ' + (S ? S.title.replace(/^\S+ /, '') : 'ça') + ', il faut d\'abord réunir les ingrédients !', 'Ouvre tes missions en haut de l\'écran : ta liste de courses est tout en haut. Tu verras ce qu\'il te manque, et où le trouver.', 'Chaque ingrédient se coche dès que tu l\'as dans ton sac.'], () => shopOpen(), ''); }
+  else say('Ajouté à ta liste de courses !', 2.6);
 }
 function shopBtn() { const S = shopItems(), b = $('#scrB'); if (b) b.classList.remove('ready');
-  if (S && S.it.every(i => i.have >= i.n)) { delete kobD.shop; save(); setTimeout(() => { try { say('🧾 Tu as tous les ingrédients nécessaires ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va préparer : ' + S.title + ',').replace(/ 🏠$/, ''), 5); renderHud(); } catch (e) {} }, 0); } }   // la liste s'efface d'elle-même quand tout est dans le sac   // la liste est rangée dans les missions 📜 (parchemin entouré de vert quand tout est prêt)
-function shopLine() { const S = shopItems(); if (!S) return ''; { const L = kobD.shop, kob = L.t === 'rem' || (RECIPES[L.k] && RECIPES[L.k].nuna), here = IN.on && kobScene(); if (!!kob !== !!here) return ''; } const ok = S.it.filter(i => i.have >= i.n).length; return '<div class="q qshop" style="cursor:pointer;background:' + (ok === S.it.length ? '#dff3d6' : '#fff3d6') + '"><span>🛒 Liste de courses : <b>' + S.title.replace(/^\S+ /, '') + '</b><br><small>Touche pour voir ce qu\'il manque et où le trouver</small></span><span class="cnt">' + ok + '/' + S.it.length + '</span></div>'; }
+  if (S && S.it.every(i => i.have >= i.n)) { delete kobD.shop; save(); setTimeout(() => { try { say('Tu as tous les ingrédients nécessaires ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va préparer : ' + S.title + ',').replace(/ 🏠$/, ''), 5); renderHud(); } catch (e) {} }, 0); } }   // la liste s'efface d'elle-même quand tout est dans le sac   // la liste est rangée dans les missions 📜 (parchemin entouré de vert quand tout est prêt)
+function shopLine() { const S = shopItems(); if (!S) return ''; { const L = kobD.shop, kob = L.t === 'rem' || (RECIPES[L.k] && RECIPES[L.k].nuna), here = IN.on && kobScene(); if (!!kob !== !!here) return ''; } const ok = S.it.filter(i => i.have >= i.n).length; return '<div class="q qshop" style="cursor:pointer;background:' + (ok === S.it.length ? '#dff3d6' : '#fff3d6') + '"><span> Liste de courses : <b>' + S.title.replace(/^\S+ /, '') + '</b><br><small>Touche pour voir ce qu\'il manque et où le trouver</small></span><span class="cnt">' + ok + '/' + S.it.length + '</span></div>'; }
 function shopOpen() {
   const S = shopItems(); if (!S) return; let o = $('#shopOv'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'shopOv'; o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.5);font-family:"Trebuchet MS",system-ui,sans-serif';
   const all = S.it.every(i => i.have >= i.n);
   o.innerHTML = '<div style="position:relative;width:min(400px,90vw);max-height:86vh;overflow-y:auto;background:url(assets/ui/ticket.png) center/100% 100% no-repeat;padding:9% 25% 40% 9%;box-sizing:border-box;color:#5a3412;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))">' +
-    '<button id="shopX" aria-label="Fermer" style="position:absolute;top:7%;right:20%;width:38px;height:38px;border-radius:50%;border:2px solid #7a4c14;background:#e8a33a;color:#fff;font:900 20px/1 sans-serif">✕</button>' +
-    '<div style="font:700 21px \'Chalkboard SE\',\'Comic Sans MS\',cursive;text-align:center;margin:2px 30px 2px">🧾 Liste de courses</div><div style="text-align:center;font-weight:700;font-size:17px;margin-bottom:2px">' + S.title + '</div>' +
+    '<button id="shopX" aria-label="Fermer" style="position:absolute;top:7%;right:20%;width:38px;height:38px;border-radius:50%;border:2px solid #7a4c14;background:#e8a33a;color:#fff;font:900 20px/1 sans-serif"></button>' +
+    '<div style="font:700 21px \'Chalkboard SE\',\'Comic Sans MS\',cursive;text-align:center;margin:2px 30px 2px"> Liste de courses</div><div style="text-align:center;font-weight:700;font-size:17px;margin-bottom:2px">' + S.title + '</div>' +
     '<div style="text-align:center;font-size:13px;opacity:.85;margin-bottom:10px">' + S.where + '</div>' +
-    S.it.map(i => { const ok = i.have >= i.n; return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;margin:0;background:none;border-bottom:2px dotted #d4b98c;' + (ok ? 'color:#4a8a3c;' : '') + '"><div style="font-size:22px;line-height:1">' + (ok ? '✅' : '⬜') + '</div><div style="flex:1"><div style="font-weight:700;font-size:15px">' + i.nm + ' <span style="font-weight:400;opacity:.8">(' + Math.min(i.have, i.n) + ' / ' + i.n + ')</span></div>' + (ok ? '' : '<div style="font-size:13px;margin-top:2px">📍 ' + (SHOP_SRC[i.k] || '') + '</div>') + '</div></div>'; }).join('') +
+    S.it.map(i => { const ok = i.have >= i.n; return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;margin:0;background:none;border-bottom:2px dotted #d4b98c;' + (ok ? 'color:#4a8a3c;' : '') + '"><div style="font-size:22px;line-height:1">' + (ok ? '✅' : '⬜') + '</div><div style="flex:1"><div style="font-weight:700;font-size:15px">' + i.nm + ' <span style="font-weight:400;opacity:.8">(' + Math.min(i.have, i.n) + ' / ' + i.n + ')</span></div>' + (ok ? '' : '<div style="font-size:13px;margin-top:2px"> ' + (SHOP_SRC[i.k] || '') + '</div>') + '</div></div>'; }).join('') +
     (all ? '<div style="text-align:center;font-weight:700;color:#2e7d32;margin-top:8px">Tout est prêt ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va le préparer') + '</div>' : '') +
     '</div>';
   document.body.appendChild(o);
@@ -8616,7 +8616,7 @@ function giveAnim(need, done) { return done();   // plus d'image de Myah tenant 
 /* ----- Kykah, la marchande : 6 coquillages contre un collier ----- */
 function kykahTalk(e) {
   faceTo(e.x); player.state = 'talk'; setAnim('idle'); const free = () => { player.state = 'free'; }, first = !e.met; e.met = true;
-  openDialog(e.who, first ? e.lines.concat(['Regarde ma boutique : colliers, épicerie (farine, sucre, œufs, épices), bocaux et aquariums, contre des coquillages 🐚 !']) : ['Bonjour Myah ! Regarde ce que j\'ai en vitrine aujourd\'hui.'], () => kykahShop(e, free), e.portrait);   // la boutique s'ouvre toujours (les colliers y sont aussi)
+  openDialog(e.who, first ? e.lines.concat(['Regarde ma boutique : colliers, épicerie (farine, sucre, œufs, épices), bocaux et aquariums, contre des coquillages !']) : ['Bonjour Myah ! Regarde ce que j\'ai en vitrine aujourd\'hui.'], () => kykahShop(e, free), e.portrait);   // la boutique s'ouvre toujours (les colliers y sont aussi)
 }
 
 
@@ -8646,7 +8646,7 @@ function kykahShop(e, free, epOnly, list, title) {
   const KCSS = '<style>#kshop .kc::-webkit-scrollbar{width:8px}#kshop .kc::-webkit-scrollbar-thumb{background:#d9a54a;border-radius:6px}#kshop .kc::-webkit-scrollbar-track{background:#f6e7c4;border-radius:6px}#kshop .kc{position:relative;background:#fff8e6;width:min(94vw,380px);max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9a54a #f6e7c4;border-radius:22px;padding:12px 12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);color:#5a3b1c;box-sizing:border-box}#kshop .kT{font:800 20px "Trebuchet MS",sans-serif;color:#8a4b1f;text-align:center}#kshop .kSh{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px auto 10px;background:#ffeecb;border:2px solid #e2b95c;border-radius:999px;padding:3px 14px;width:max-content;font-weight:800;font-size:15px}#kshop .kX{all:unset;position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #b6862c;color:#7a4b1f;font:800 18px/30px sans-serif;text-align:center;cursor:pointer}#kshop .kTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}#kshop .kTab{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;border-radius:14px;background:rgba(255,255,255,.45);border:2.5px solid rgba(27,138,148,.7);font-weight:800;font-size:12px;color:#5a3b1c;touch-action:manipulation}#kshop .kTab img{height:30px;width:auto;object-fit:contain}#kshop .kTab.sel{background:#fff3c8;border-color:#c7447a}#kshop .kg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#kshop .kk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 8px;border-radius:16px;background:#fff3d8;border:2.5px solid #e2b95c;text-align:center}#kshop .kk.z{opacity:.55}#kshop .kk img.ki{height:54px;width:auto;object-fit:contain}#kshop .kn{font-weight:800;font-size:13px;line-height:1.1}#kshop .kp{font-size:12px;line-height:1.2}#kshop .kb{all:unset;cursor:pointer;margin-top:3px;padding:7px 16px;border-radius:999px;background:#ffd36a;border:2px solid #b6862c;font-weight:800;font-size:14px;color:#5a3b1c;touch-action:manipulation}#kshop .kb[disabled]{cursor:default;background:#e3d9c2;border-color:#cdbf9c;color:#a39a86}#kshop .kv{display:flex;gap:6px;width:100%;margin-top:3px}#kshop .kv .kb{flex:1;padding:6px 4px;font-size:12px;margin:0}#kshop .kNote{font-size:12px;opacity:.8;text-align:center;margin:6px 0 0}</style>';
   const draw = () => {
     const nj = Object.assign({ id: 'kt' }, { k: 'fly', n: 0 }), tabIco = { jar: '<img src="' + jarIconUrl(nj) + '" alt="">', aq: '<img src="' + jarIconUrl({ id: 'kq', k: 'aqua', n: 0, fish: [] }) + '" alt="">', fr: '<img src="assets/spr/treat2.png" alt="">', ep: '<img src="assets/spr/ing_farine.png" alt="">' }, tabNm = { jar: 'Bocaux', aq: 'Aquariums', fr: 'Friandises', ep: 'Épicerie', bij: 'Accessoires' }; tabIco.bij = '<img src="assets/neck/' + (list ? 'n_gum' : 'n_fleur') + '.png?v=1" alt="" style="object-fit:cover;object-position:0 0;width:28px;height:28px">';
-    let h = KCSS + '<div class="kc"><button class="kX" id="ksNo" aria-label="Fermer">✕</button><div class="kT"><img src="assets/ui/caisse.png" alt="" style="height:2.2em;vertical-align:-14px;margin-right:6px">' + (title || 'La vitrine de Kykah') + '</div><div class="kSh">' + emoFix('🐚') + ' <span>' + (inv.shell || 0) + '</span></div><div class="kTabs">' + (list ? ['ep', 'bij'] : epOnly ? ['ep', 'bij'] : ['ep', 'jar', 'aq', 'fr', 'bij']).map(k => '<button class="kTab' + (ksTab === k ? ' sel' : '') + '" data-ks="' + k + '">' + tabIco[k] + tabNm[k] + '</button>').join('') + '</div>';
+    let h = KCSS + '<div class="kc"><button class="kX" id="ksNo" aria-label="Fermer"></button><div class="kT"><img src="assets/ui/caisse.png" alt="" style="height:2.2em;vertical-align:-14px;margin-right:6px">' + (title || 'La vitrine de Kykah') + '</div><div class="kSh">' + emoFix('🐚') + ' <span>' + (inv.shell || 0) + '</span></div><div class="kTabs">' + (list ? ['ep', 'bij'] : epOnly ? ['ep', 'bij'] : ['ep', 'jar', 'aq', 'fr', 'bij']).map(k => '<button class="kTab' + (ksTab === k ? ' sel' : '') + '" data-ks="' + k + '">' + tabIco[k] + tabNm[k] + '</button>').join('') + '</div>';
     const card = it => {
       const need = it.need ? Object.keys(it.need)[0] : null, haveAll = (inv.shell || 0) >= it.shell && (!need || (inv[need] || 0) >= it.need[need]), room = it.ok(), can = haveAll && room;
       const jj = it.j.k === 'jar' ? { id: 'k', k: 'fly', n: 0 } : Object.assign({ id: 'k' + it.id }, it.j);
@@ -8676,7 +8676,7 @@ function kykahShop(e, free, epOnly, list, title) {
     const bjb = t.closest('button[data-bj]'); if (bjb) { stop(ev); if (bjb.disabled) return; const b = BIJOUX.find(x => x.id === bjb.dataset.bj); if (!b) return;
       if (!bijOwned(b.id)) { if ((inv.shell | 0) < b.shell || (inv.perle | 0) < (b.perle | 0)) return; inv.shell -= b.shell; inv.perle = (inv.perle | 0) - (b.perle | 0); mini.necks = mini.necks || {}; mini.necks[b.id] = 1; }
       outfit.neck = true; outfit.neckId = b.id; outfitDirty = true; bakeOutfit(); save(); renderHud(); try { sfx.chest(); if (b.leg) sfx.star(); } catch (e) {} say((b.leg ? '✨ ' : '') + b.nm + ' : Myah le porte ! Tu peux en changer au vestiaire.', 4); draw(); return; }
-    const tmb = t.closest('button[data-tam]'); if (tmb) { stop(ev); if (tmb.disabled) return; if (taAll()[tmb.dataset.tam]) { o.remove(); clearInput(); free(); taOpen(tmb.dataset.tam); return; } if (tamaBuy(tmb.dataset.tam)) { const k = tmb.dataset.tam; o.remove(); clearInput(); player.state = 'talk'; openDialog(k === 'koala' ? 'Koki' : 'Kykah', k === 'koala' ? ['Oh, tu as pris le Tama Koala ! 🐨', 'C\'est un vrai petit compagnon : dedans, il y a un œuf. Réchauffe-le trois fois avec le bouton A et il va éclore !', 'Ensuite, nourris-le avec A, lave-le avec B et joue avec lui avec X. S\'il est bien soigné, il grandit : bébé, enfant, ado, puis jeune adulte.', 'Tu le trouveras dans ton sac à dos. Prends-en bien soin !'] : ['Tu as choisi le Tama Cygne ! 🦢', 'Ce n\'est pas un jouet comme les autres : un vrai petit œuf de cygne t\'attend dedans. Touche trois fois le bouton A pour le réchauffer.', 'Quand il aura éclos, donne-lui à manger avec A, un bon bain avec B, et joue avec lui avec X. Plus tu t\'en occupes, plus il grandit !', 'Il est rangé dans ton sac à dos : ouvre-le quand tu veux.'], free); } else draw(); return; }
+    const tmb = t.closest('button[data-tam]'); if (tmb) { stop(ev); if (tmb.disabled) return; if (taAll()[tmb.dataset.tam]) { o.remove(); clearInput(); free(); taOpen(tmb.dataset.tam); return; } if (tamaBuy(tmb.dataset.tam)) { const k = tmb.dataset.tam; o.remove(); clearInput(); player.state = 'talk'; openDialog(k === 'koala' ? 'Koki' : 'Kykah', k === 'koala' ? ['Oh, tu as pris le Tama Koala !', 'C\'est un vrai petit compagnon : dedans, il y a un œuf. Réchauffe-le trois fois avec le bouton A et il va éclore !', 'Ensuite, nourris-le avec A, lave-le avec B et joue avec lui avec X. S\'il est bien soigné, il grandit : bébé, enfant, ado, puis jeune adulte.', 'Tu le trouveras dans ton sac à dos. Prends-en bien soin !'] : ['Tu as choisi le Tama Cygne !', 'Ce n\'est pas un jouet comme les autres : un vrai petit œuf de cygne t\'attend dedans. Touche trois fois le bouton A pour le réchauffer.', 'Quand il aura éclos, donne-lui à manger avec A, un bon bain avec B, et joue avec lui avec X. Plus tu t\'en occupes, plus il grandit !', 'Il est rangé dans ton sac à dos : ouvre-le quand tu veux.'], free); } else draw(); return; }
     const brb = t.closest('button[data-bra]'); if (brb) { stop(ev); if (brb.disabled) return; const id = brb.dataset.bra, bd = BR_LIST.find(b => b[0] === id), sh = bd[2], pe = bd[3]; mini.br = mini.br || {};
       if (!mini.br[id]) { if (!brCan(bd)) return; inv.shell -= sh; inv.perle = (inv.perle | 0) - pe; Object.entries(bd[5] || {}).forEach(([k, n]) => BR_X[k][2](n)); mini.br[id] = 1; if (!outfit.brR) outfit.brR = id; else if (!outfit.brL) outfit.brL = id; outfitDirty = true; }
       save(); renderHud(); try { sfx.chest(); } catch (e) {} say(bd[1] + ' : Myah le porte ! Change ses couleurs au vestiaire, onglet Bracelets.', 4); draw(); return; }
@@ -8731,9 +8731,9 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
   const BT = 'all:unset;cursor:pointer;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:#5a3b1c;';
   const draw = tab => {
     let h = '<div style="position:relative;background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center">';
-    if (go) h += '<button id="offX" aria-label="Fermer" style="all:unset;cursor:pointer;position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:3px solid #a8691a;background:#fff;color:#7a4b24;font:900 15px/24px sans-serif;text-align:center">✕</button><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:8px">' + nm + '</div><div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px"><button data-tab="q" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'q' ? '#ffd36a' : '#ecdcb6') + '">' + (label || 'Discuter') + '</button><button data-tab="g" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'g' ? '#ffd36a' : '#ecdcb6') + '">Offrir</button></div>';
+    if (go) h += '<button id="offX" aria-label="Fermer" style="all:unset;cursor:pointer;position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:3px solid #a8691a;background:#fff;color:#7a4b24;font:900 15px/24px sans-serif;text-align:center"></button><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:8px">' + nm + '</div><div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px"><button data-tab="q" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'q' ? '#ffd36a' : '#ecdcb6') + '">' + (label || 'Discuter') + '</button><button data-tab="g" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'g' ? '#ffd36a' : '#ecdcb6') + '">Offrir</button></div>';
     if (go && tab === 'q') { h += '<button id="offGo" style="all:unset;cursor:pointer;padding:10px 22px;border-radius:14px;background:#ffd36a;color:#5a3b1c;font-weight:bold;font-size:15px">Parler à ' + nm + '</button></div>'; o.innerHTML = h; return; }
-    if (!go) h += '<div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">🎁 Offrir un cadeau à ' + nm + ' ?</div>';
+    if (!go) h += '<div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px"> Offrir un cadeau à ' + nm + ' ?</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">';
     VEG.forEach((v, i) => { if (inv[v.k] > 0) h += '<button data-k="' + i + '" style="' + BT + 'background:#ffe9b8"><i class="gv" style="width:44px;height:44px;background-size:176px 308px;background-position:0 -' + (i * 44) + 'px"></i>' + v.n + ' ×' + inv[v.k] + '</button>'; });
     jarsBag().forEach(j => { h += '<button data-j="' + j.id + '" style="' + BT + 'background:#e6f2ee"><img src="' + jarIconUrl(j) + '" style="height:44px" alt="">' + jarName(j) + '</button>'; });
@@ -8786,7 +8786,7 @@ function dishAsk(q, next, free) {
   mini.rcd = mini.rcd || 0;
   if (Date.now() < mini.rcd || Math.random() > .3) return next();
   const d = DISHES[Math.floor(Math.random() * DISHES.length)]; mini.req[id] = { d }; mini.rcd = Date.now() + 90000; save();
-  say2(['Oh Myah, j\'ai tellement envie de goûter ' + DNAME[d] + ' ! 😋', 'Si tu en cuisines, je serai ravi(e) ! (Cuisine dans ta maison 🔥)'], () => { dishGive(q, mini.req[id], next, true); });
+  say2(['Oh Myah, j\'ai tellement envie de goûter ' + DNAME[d] + ' ! 😋', 'Si tu en cuisines, je serai ravi(e) ! (Cuisine dans ta maison )'], () => { dishGive(q, mini.req[id], next, true); });
 }
 function dishGive(q, r, next, soft) {
   const have = DISHES.filter(k => (inv[k] || 0) > 0);
@@ -8795,7 +8795,7 @@ function dishGive(q, r, next, soft) {
   let o = document.getElementById('offer'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'offer';
   o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:pan-y';
-  let h = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px">🍽️ Offrir un plat ? <small>(il voulait ' + DNAME[r.d] + ')</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">';
+  let h = '<div style="background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center"><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px"> Offrir un plat ? <small>(il voulait ' + DNAME[r.d] + ')</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">';
   have.forEach(k => dishList(k).forEach((st, i) => { h += '<button data-k="' + k + '" data-i="' + i + '" style="all:unset;cursor:pointer;background:#ffe9b8;border-radius:12px;padding:6px 10px;font-size:13px;color:#5a3b1c;text-align:center"><span style="font-size:28px">' + ICON[k] + '</span><br>' + (k === r.d ? '<b>' : '') + DNAME[k].replace('du ', '') + (k === r.d ? '</b>' : '') + '<br>' + '★'.repeat(st) + '</button>'; }));
   h += '</div><button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Plus tard</button></div>';
   o.innerHTML = h; document.body.appendChild(o);
@@ -8938,7 +8938,7 @@ function openCook(nuna) {
   if (!CK.el) cookBuild(); cookStop();
   player.state = 'talk'; try { setAnim('idle'); } catch (e) {} audio(); CK.el.classList.add('on'); cookMenu();
 }
-function cookX() { return '<button class="x" id="ckX">✕</button>'; }
+function cookX() { return '<button class="x" id="ckX"></button>'; }
 function cookBind() { const x = CK.box.querySelector('#ckX'); if (x) x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); closeCook(); }); }
 function btn(el, fn) { el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); fn(e); }); }
 function cookMenu() {
@@ -9107,7 +9107,7 @@ function cookOven(S, p, fin) {   // le gâteau cuit dans le four : on garde la c
   CK.raf = requestAnimationFrame(loop);
 }
 function cookHeat(S, p, fin) {
-  S.insertAdjacentHTML('beforeend', '<div class="vb"><div class="bi"><div class="z"></div><div class="m"></div></div></div><button class="hold">🔥 Chauffer</button><div class="tm">' + p.t + ' s</div>');
+  S.insertAdjacentHTML('beforeend', '<div class="vb"><div class="bi"><div class="z"></div><div class="m"></div></div></div><button class="hold"> Chauffer</button><div class="tm">' + p.t + ' s</div>');
   const z = S.querySelector('.z'), m = S.querySelector('.m'), hb = S.querySelector('.hold'), tm = S.querySelector('.tm');
   const L = lvP(), zl = L.hl, zh = L.hh; z.style.bottom = (zl * 100) + '%'; z.style.height = ((zh - zl) * 100) + '%';
   let h = .2, on = false, good = 0, t0 = 0, last = 0, fT = 0; const fl = document.createElement('img'); fl.className = 'fx keep'; fl.style.cssText = 'left:52%;top:76%;width:20%;animation:none'; S.appendChild(fl);
@@ -9126,10 +9126,10 @@ const EAT2_K = { gmangue: 'm', gbanane: 'b' };
 function cookEat(back, burnt) {   // Myah mange le plat : 8 images de l'atlas, une rangée par plat (les gâteaux : GIF, réussi ou brûlé)
   cookStop(); const r = CK.r, row = EAT_ROW[CK.id]; if (row == null) return back();
   if (EAT2_K[CK.id]) { const L = EAT2[burnt ? 'x' : EAT2_K[CK.id]];
-    CK.box.innerHTML = cookX() + '<div class="ct">😋 Myah mange ' + (burnt ? 'son gâteau un peu trop cuit' : r.name) + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><img id="ckEat" src="' + L[0].src + '" style="height:94%;object-fit:contain" alt=""></div><div class="fin"><button class="bt" id="ckEb">↩️ Retour</button></div>';
+    CK.box.innerHTML = cookX() + '<div class="ct"> Myah mange ' + (burnt ? 'son gâteau un peu trop cuit' : r.name) + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><img id="ckEat" src="' + L[0].src + '" style="height:94%;object-fit:contain" alt=""></div><div class="fin"><button class="bt" id="ckEb">↩ Retour</button></div>';
     cookBind(); btn(CK.box.querySelector('#ckEb'), back); const el = CK.box.querySelector('#ckEat'); let f = 0;
     const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); f = (f + 1) % 30; el.src = L[f].src; if (f === 12) sfx.blip && sfx.blip(); if (f === 29) sfx.star && sfx.star(); }, 110); CK.cleanup = () => clearInterval(iv); return; }
-  CK.box.innerHTML = cookX() + '<div class="ct">😋 Myah mange ' + r.name + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><div id="ckEat" style="height:96%;aspect-ratio:1;background:url(assets/myah/eat.png) 0 0/800% 400% no-repeat;image-rendering:auto"></div></div><div class="fin"><button class="bt" id="ckEb">↩️ Retour</button></div>';
+  CK.box.innerHTML = cookX() + '<div class="ct"> Myah mange ' + r.name + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><div id="ckEat" style="height:96%;aspect-ratio:1;background:url(assets/myah/eat.png) 0 0/800% 400% no-repeat;image-rendering:auto"></div></div><div class="fin"><button class="bt" id="ckEb">↩ Retour</button></div>';
   cookBind(); btn(CK.box.querySelector('#ckEb'), back);
   const el = CK.box.querySelector('#ckEat'); let f = 0; const show = () => { el.style.backgroundPosition = (f / 7 * 100) + '% ' + (row / 3 * 100) + '%'; };
   show(); const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); f = (f + 1) % 8; show(); if (f === 2 || f === 5) sfx.blip && sfx.blip(); if (f === 7) sfx.star && sfx.star(); }, 650);
@@ -9137,13 +9137,13 @@ function cookEat(back, burnt) {   // Myah mange le plat : 8 images de l'atlas, u
 }
 function cookEnd() {
   cookStop(); const r = CK.r, sc = CK.scores.reduce((a, b) => a + b, 0) / CK.scores.length, ok = sc >= lvP().th, stars = sc >= .9 ? 3 : sc >= .75 ? 2 : ok ? 1 : 0; if (ok && stars < 1) stars = 1;
-  if (r.kob) { closeCook(); if (ok) { if (r.kob === 'miel') { kobHS().mielj = (kobHS().mielj | 0) + 1; kobHS().cireb = (kobHS().cireb | 0) + 1; } else if (r.kob === 'cire') kobHS().cire = (kobHS().cire | 0) + 1; else kobHS().huile = (kobHS().huile | 0) + 1; save(); kobHold(r.kob === 'miel' ? 1 : r.kob === 'cire' ? 0 : 2, r.kob === 'miel' ? 'Un pot de miel ! Il reste la cire du rayon : prépare-la ensuite 🍯' : r.kob === 'cire' ? 'Un pain de cire d\'abeille !' : 'Une fiole d\'huile de cacahuète ! 🥜'); } else { if (r.kob === 'miel') kobHS().rayon = (kobHS().rayon | 0) + 1; else inv.arachide = (inv.arachide | 0) + 2; save(); say('Oups, c\'est raté… mais tu peux recommencer !', 3); } return; }
+  if (r.kob) { closeCook(); if (ok) { if (r.kob === 'miel') { kobHS().mielj = (kobHS().mielj | 0) + 1; kobHS().cireb = (kobHS().cireb | 0) + 1; } else if (r.kob === 'cire') kobHS().cire = (kobHS().cire | 0) + 1; else kobHS().huile = (kobHS().huile | 0) + 1; save(); kobHold(r.kob === 'miel' ? 1 : r.kob === 'cire' ? 0 : 2, r.kob === 'miel' ? 'Un pot de miel ! Il reste la cire du rayon : prépare-la ensuite' : r.kob === 'cire' ? 'Un pain de cire d\'abeille !' : 'Une fiole d\'huile de cacahuète !'); } else { if (r.kob === 'miel') kobHS().rayon = (kobHS().rayon | 0) + 1; else inv.arachide = (inv.arachide | 0) + 2; save(); say('Oups, c\'est raté… mais tu peux recommencer !', 3); } return; }
   if (ok && r.dessert) { sfx.star && sfx.star(); save(); return cookGlaze(stars); }
   if (ok && r.deco) { sfx.star && sfx.star(); save(); return cookDeco(stars, CK_IMG(r.base || r.ok), !r.base); }
   if (ok) { stkGive('sw_colib0'); inv[CK.id] = (inv[CK.id] || 0) + 1; dishAdd(CK.id, stars); sfx.star && sfx.star(); } else sfx.blip && sfx.blip();
   save(); renderHud();
   const again = cookNeed(r);
-  CK.box.innerHTML = cookX() + '<div class="ct">' + (ok ? '<img src="'+'data:image/png;base64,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'+'" style="height:26px;vertical-align:middle;margin-right:6px">' + r.name + ' réussi !' : r.name + ' raté…') + '</div><div class="cs' + (ok ? '' : ' fit') + '" style="background-image:url(' + CK_IMG(ok ? r.ok : r.ko) + ')' + (ok ? '' : ';aspect-ratio:417/420') + '"></div><div class="res">' + (ok ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '<br><small>Ce plat est dans ton inventaire</small>' : 'Oups, il a un peu trop cuit ! Ce n\'est pas grave, on réessaie ensemble !') + '</div><div class="fin">' + (ok || EAT2_K[CK.id] ? '<button class="bt" id="ckEt">😋 Manger</button>' : '') + '<button class="bt" id="ckAg">' + (again ? '🍳 Recommencer' : '📋 Menu') + '</button><button class="bt" id="ckQ">👍 Fermer</button></div>';
+  CK.box.innerHTML = cookX() + '<div class="ct">' + (ok ? '<img src="'+'data:image/png;base64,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'+'" style="height:26px;vertical-align:middle;margin-right:6px">' + r.name + ' réussi !' : r.name + ' raté…') + '</div><div class="cs' + (ok ? '' : ' fit') + '" style="background-image:url(' + CK_IMG(ok ? r.ok : r.ko) + ')' + (ok ? '' : ';aspect-ratio:417/420') + '"></div><div class="res">' + (ok ? '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '<br><small>Ce plat est dans ton inventaire</small>' : 'Oups, il a un peu trop cuit ! Ce n\'est pas grave, on réessaie ensemble !') + '</div><div class="fin">' + (ok || EAT2_K[CK.id] ? '<button class="bt" id="ckEt"> Manger</button>' : '') + '<button class="bt" id="ckAg">' + (again ? '🍳 Recommencer' : '📋 Menu') + '</button><button class="bt" id="ckQ"> Fermer</button></div>';
   cookBind(); btn(CK.box.querySelector('#ckAg'), () => cookMenu()); btn(CK.box.querySelector('#ckQ'), closeCook); { const e = CK.box.querySelector('#ckEt'); if (e) btn(e, () => cookEat(() => cookMenu(), !ok)); }
   if (ok) burst(player.x, player.y - 30, 24, ['#ffd34d', '#ff9a3c', '#fff'], true);
 }
@@ -9176,7 +9176,7 @@ const CAKE_POLY = {"g":[[415,81],[387,65],[366,57],[326,50],[298,51],[257,61],[2
 function cookDeco(stars, baseSrc, raw) {
   cookStop(); const r = CK.r; let sel = 0, items = [];
   let pal = ''; DECO.forEach((d, i) => { pal += '<button class="dcb' + (i === 0 ? ' sel' : '') + '" data-i="' + i + '" title="' + d[0] + '"><img src="assets/cook/dc/d' + String(d[1]).padStart(2, '0') + '.png" alt=""></button>'; });
-  CK.box.innerHTML = cookX() + '<div class="ct">🎀 Décore ton gâteau : touche ou glisse le doigt !</div><div class="dcw"><div class="cs fit" id="ckD" style="background:#777"><canvas id="ckC2" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div><div class="dcp">' + pal + '</div></div><div class="fin"><button class="bt" id="ckU">↩️ Annuler</button><button class="bt" id="ckE">🧹 Effacer</button><button class="bt" id="ckV">✅ Valider</button></div>';
+  CK.box.innerHTML = cookX() + '<div class="ct"> Décore ton gâteau : touche ou glisse le doigt !</div><div class="dcw"><div class="cs fit" id="ckD" style="background:#777"><canvas id="ckC2" style="width:100%;height:100%;display:block;touch-action:none"></canvas></div><div class="dcp">' + pal + '</div></div><div class="fin"><button class="bt" id="ckU">↩ Annuler</button><button class="bt" id="ckE"> Effacer</button><button class="bt" id="ckV"> Valider</button></div>';
   cookBind();
   const st = document.createElement('style'); st.textContent = '#cook .dcw{display:flex;gap:10px;align-items:center;justify-content:center;min-height:0}#cook .dcp{display:grid;grid-template-columns:repeat(4,44px);gap:5px;align-content:start;max-height:min(calc(100vh - 175px),480px);overflow-y:auto;touch-action:pan-y;padding:2px}#cook .dcb{all:unset;cursor:pointer;width:44px;height:44px;border-radius:10px;background:#ffe9b8;display:flex;align-items:center;justify-content:center}#cook .dcb.sel{outline:3px solid #f0b429;background:#fff}#cook .dcb img{max-width:36px;max-height:36px}@media (max-height:480px){#cook .dcp{grid-template-columns:repeat(4,38px)}#cook .dcb{width:38px;height:38px}#cook .dcb img{max-width:30px;max-height:30px}}@media (max-aspect-ratio:1/1){#cook .dcw{flex-direction:column}#cook .dcp{grid-template-columns:repeat(8,1fr);max-height:none;width:100%}#cook .dcb{width:100%;aspect-ratio:1;height:auto}}'; CK.box.appendChild(st);
   const cvs = CK.box.querySelector('#ckC2'), c2 = cvs.getContext('2d'), base = new Image(), imgs = {}, CPOLY = raw ? CAKE_POLY.r : CAKE_POLY.g; let cakePath = null;
@@ -9193,7 +9193,7 @@ function cookDeco(stars, baseSrc, raw) {
   btn(CK.box.querySelector('#ckV'), () => {
     stkGive('sw_colib0'); inv[CK.id] = (inv[CK.id] || 0) + 1; dishAdd(CK.id, stars); save(); renderHud(); sfx.star && sfx.star(); burst(player.x, player.y - 30, 24, ['#ffd34d', '#ff9ec7', '#fff'], true); floatText(player.x, player.y - 46, r.emoji + ' ' + '⭐'.repeat(stars), '#fff');
     const url = cvs.toDataURL('image/jpeg', .85);
-    CK.box.innerHTML = cookX() + '<div class="ct">🎉 ' + r.name + ' terminé !</div><div class="cs fit" style="background:url(' + url + ') center/cover"></div><div class="res">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '<br><small>Ce plat est dans ton inventaire</small></div><div class="fin"><button class="bt" id="ckEt">😋 Manger</button><button class="bt" id="ckAg">' + (cookNeed(r) ? '🍳 Recommencer' : '📋 Menu') + '</button><button class="bt" id="ckQ">👍 Fermer</button></div>';
+    CK.box.innerHTML = cookX() + '<div class="ct"> ' + r.name + ' terminé !</div><div class="cs fit" style="background:url(' + url + ') center/cover"></div><div class="res">' + '⭐'.repeat(stars) + '☆'.repeat(3 - stars) + '<br><small>Ce plat est dans ton inventaire</small></div><div class="fin"><button class="bt" id="ckEt">😋 Manger</button><button class="bt" id="ckAg">' + (cookNeed(r) ? '🍳 Recommencer' : '📋 Menu') + '</button><button class="bt" id="ckQ"> Fermer</button></div>';
     cookBind(); btn(CK.box.querySelector('#ckAg'), () => cookMenu()); btn(CK.box.querySelector('#ckQ'), closeCook); btn(CK.box.querySelector('#ckEt'), () => cookEat(() => cookMenu()));
   });
 }
@@ -9259,14 +9259,14 @@ window.__game = { kobFx, kobBflyList, kobGather, waterNear, fs, doAction, mgOpen
       LSet('swaaliaOffMap', JSON.stringify(done));
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (er) {}
       if (ko > 20) show('⚠️ ' + ko + ' fichiers manqués : réessaie avec internet', true); else { LSet('swaaliaOff', M.v); show('✅ Prêt à jouer hors ligne !', true); }
-    } catch (er) { show('❌ Réessaie avec internet (' + String(er && (er.message || er.name) || er).slice(0, 50) + ')', true); }
+    } catch (er) { show('Réessaie avec internet (' + String(er && (er.message || er.name) || er).slice(0, 50) + ')', true); }
     busy = false;
   }
   if (!('caches' in window) || !('serviceWorker' in navigator)) { if (b) b.style.display = 'none'; return; }
-  if (b) { if (LS('swaaliaOff')) b.textContent = '✅ Prêt à jouer hors ligne (mettre à jour)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dl(t => { b.textContent = t; }); }); }
+  if (b) { if (LS('swaaliaOff')) b.textContent = 'Prêt à jouer hors ligne (mettre à jour)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dl(t => { b.textContent = t; }); }); }
   function ask(title, txt, btn, M) {
     const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(30,20,40,.55)';
-    d.innerHTML = '<div style="width:min(340px,88vw);background:#fff8e8;border:3px solid #c9a26a;border-radius:20px;padding:18px;text-align:center;color:#4a2c6a;font-family:system-ui,sans-serif"><div style="font-size:34px">📴</div><div style="font-weight:800;font-size:18px;margin:4px 0">' + title + '</div><div style="font-size:14px;margin-bottom:12px">' + txt + '</div><div id="offBar" style="font-size:14px;min-height:18px;margin-bottom:10px"></div><div id="offBtns" style="display:flex;gap:10px;justify-content:center"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">' + btn + '</button><button data-a="n" style="border:2px solid #c9a26a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">Plus tard</button></div></div>';
+    d.innerHTML = '<div style="width:min(340px,88vw);background:#fff8e8;border:3px solid #c9a26a;border-radius:20px;padding:18px;text-align:center;color:#4a2c6a;font-family:system-ui,sans-serif"><div style="font-size:34px"></div><div style="font-weight:800;font-size:18px;margin:4px 0">' + title + '</div><div style="font-size:14px;margin-bottom:12px">' + txt + '</div><div id="offBar" style="font-size:14px;min-height:18px;margin-bottom:10px"></div><div id="offBtns" style="display:flex;gap:10px;justify-content:center"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">' + btn + '</button><button data-a="n" style="border:2px solid #c9a26a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">Plus tard</button></div></div>';
     document.body.appendChild(d);
     d.addEventListener('pointerdown', e => { const a = e.target.closest('[data-a]'); if (!a) return; e.preventDefault(); e.stopPropagation();
       if (a.dataset.a !== 'y') { d.remove(); return; }
