@@ -658,7 +658,7 @@ MI.items = []; MI.animals = []; MI.itemT = 0;
 const SHELL_IDS = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'];
 function beachSpot() {
   for (let k = 0; k < 120; k++) {
-    const x = 40 + Math.random() * (W - 80), y = 40 + Math.random() * (H - 80); if (!walkable(x, y)) continue;
+    const x = 40 + Math.random() * (W - 80), y = 370 + Math.random() * (H - 410); if (!walkable(x, y)) continue;   // uniquement la plage du bas (jamais les pontons du musée ou de l'observatoire)
     if ([[0, 0], [18, 0], [-18, 0], [0, 18], [0, -18]].some(d => onStairs(x + d[0], y + d[1]))) continue;   // jamais sur une échelle ou un escalier
     if ([[26, 0], [-26, 0], [0, 20], [0, -20]].some(d => cell(SEA, x + d[0], y + d[1]) === 1)) return [x, y];
   } return null;
@@ -668,14 +668,14 @@ function pondSpot() {   // fleurs de minuit : uniquement sur l'herbe
   return c.length ? c[(Math.random() * c.length) | 0] : null;
 }
 function shallowSpot() {
-  for (let k = 0; k < 150; k++) { const x = 40 + Math.random() * (W - 80), y = 40 + Math.random() * (H - 80); if (cell(SEA, x, y) !== 1 || !beachSea(x, y)) continue; if ([[30, 0], [-30, 0], [0, 24], [0, -24]].some(d => walkable(x + d[0], y + d[1]))) return [x, y]; }
+  for (let k = 0; k < 150; k++) { const x = 40 + Math.random() * (W - 80), y = 380 + Math.random() * (H - 400); if (cell(SEA, x, y) !== 1 || !beachSea(x, y)) continue; if ([[30, 0], [-30, 0], [0, 24], [0, -24]].some(d => walkable(x + d[0], y + d[1]))) return [x, y]; }
   return null;
 }
 const ITEM_DEF = { hu: ['huitre', 9], sh0: ['shell0', 8], sh1: ['shell1', 8], sh2: ['shell2', 8], sh3: ['shell3', 7.5], sh4: ['shell4', 7], sh5: ['shell5', 5], sh6: ['shell6', 6.5], sh7: ['shell7', 7], sh8: ['shell8', 7.5], n1: ['nuit_fleur', 8], n2: ['nuit_poisson', 26], n3: ['nuit_meduse', 11] };
 function miniSpawn(ns) {
   const day = MI.items.filter(i => i.kind === 'shell').length;
   const SAND = [[300, 398], [352, 428], [565, 412], [250, 410]].filter(q => walkable(q[0], q[1]));   // places de sable dégagées, sans objet devant   // 7 coins de sable, bien répartis sur la plage
-  if (day < 7 && time > (MI.shGap || 0)) { let s = null; for (let k = 0; k < 12 && !s; k++) { const q = Math.random() < .3 ? SAND[Math.floor(Math.random() * SAND.length)] : beachSpot(); if (q && !MI.items.some(i => dist(i.x, i.y, q[0], q[1]) < 40) && !propBlocked(q[0], q[1])) s = q; } if (s) {   /* tout le long de la plage */ const pool = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'], id = pool[Math.floor(Math.random() * pool.length)];
+  if (day < 11 && time > (MI.shGap || 0)) { let s = null; for (let k = 0; k < 12 && !s; k++) { const q = Math.random() < .3 ? SAND[Math.floor(Math.random() * SAND.length)] : beachSpot(); if (q && !MI.items.some(i => dist(i.x, i.y, q[0], q[1]) < 40) && !propBlocked(q[0], q[1])) s = q; } if (s) {   /* tout le long de la plage */ const pool = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'], id = pool[Math.floor(Math.random() * pool.length)];
  MI.items.push({ kind: 'shell', id, x: s[0], y: s[1], ph: Math.random() * 9, t: 0 }); } }
   [[542, 418], [588, 418]].forEach((q, k) => { if (time > (MI['huGap' + k] || 0) && !MI.items.some(i => i.hu === k)) MI.items.push({ kind: 'shell', id: 'hu', hu: k, x: q[0], y: q[1], ph: Math.random() * 9, t: 0 }); });   // huîtres perlières sur les rochers de la plage
   if (ns > .3) {
@@ -1064,7 +1064,7 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
   ctx.restore();
 }
-const NPC_SX = { lila: 1.06, kykah: .92, kahn: .92, pecheur: .92 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = { lila: 1.06, kykah: .92, kahn: .92, pecheur: .92, poggi: .9, romi: 1.08 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2, poggi_d: .9, poggi_l: .9, poggi_r: .9, poggi_u: .9, romi_d: 1.08, romi_l: 1.08, romi_r: 1.08, romi_u: 1.08 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
@@ -1076,7 +1076,7 @@ function drawNpcSprite(sp, x, y, t, flip, hi) {
 }
 QUESTS.forEach(q => {
   const st = D.stands[q.spot];
-  q.x = st[0]; q.y = st[1];
+  q.x = st[0]; q.y = st[1]; if (q.id === 'toto') { q.x = 140; q.y = 425; }   // Zyno : au bout du ponton, il ne bloque plus l'accès au bateau
   q.sprite = npcSprite(q.npc); q.h = q.sprite.h;
   Object.defineProperty(q, 'portrait', { get() { return npcPortrait(q.sprite); } });
 });
@@ -1934,7 +1934,7 @@ function taOpen(kind) {
   const bar = (v, c, ic) => '<div class="taBar"><span>' + taIc(ic, 16) + '</span><i><b style="width:' + Math.round(v) + '%;background:' + c + '"></b></i></div>';
   const draw = () => {
     const mood = act && performance.now() < actT ? act : taMood(s), egg = s.st === 'egg';
-    o.innerHTML = '<div class="taBox"><button class="taX" data-a="close" aria-label="Fermer"></button><div class="taName">' + (s.name || TAP[kind].nm) + (egg ? '' : ' <small>· ' + TA_STN[s.st] + '</small>') + '</div>'
+    o.innerHTML = '<div class="taBox"><button class="taX" data-a="close" aria-label="Fermer">✕</button><div class="taName">' + (s.name || TAP[kind].nm) + (egg ? '' : ' <small>· ' + TA_STN[s.st] + '</small>') + '</div>'
       + '<div class="taDev"><div class="taScr"><img class="taBg" src="assets/tamak/bg_' + TA_BG[s.bg | 0] + '.jpg?v=2" alt="">'
       + (egg ? '' : '<div class="taBars">' + bar(s.faim, '#7cc46a', TAP[kind].food) + bar(s.prop, '#6ab8e8', 'bub') + bar(s.joie, '#e889b6', 'heart') + '</div>')
       + taSpr(kind, s, mood) + '</div><img class="taFr" src="' + taFr(kind) + '" alt=""></div>'
@@ -1992,7 +1992,7 @@ function jrnOpen() {
   let ov = $('#jrnOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'jrnOv'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-j]'); if (!b && e.target !== ov) return; e.preventDefault(); e.stopPropagation(); const a = b ? b.dataset.j : 'x'; if (a === 'x') { ov.remove(); return; } jrnPg += a === 'n' ? 2 : -2; jrnOpen(); }); }
   const E = jrnEntries(), n = E.length; jrnPg = Math.max(0, Math.min(jrnPg, Math.max(0, n - 1) & ~1));
   const page = e => !e ? '<div class="jp"></div>' : '<div class="jp"><img class="jst" src="assets/journal/st_' + e.st + '.png" alt="">' + (e.pt ? '<img class="jpt" src="' + e.pt + '" alt="">' : '') + '<div class="jtx">' + e.t + '</div>' + (e.s ? '<div class="jstars">' + '★'.repeat(e.s) + '</div>' : '') + '</div>';
-  ov.innerHTML = emoFix('<div class="jbook"><img class="jbg" src="assets/journal/book.webp" alt="">' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir </div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x"></button>');
+  ov.innerHTML = emoFix('<div class="jbook"><img class="jbg" src="assets/journal/book.webp" alt="">' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir </div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x">✕</button>');
 }
 $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#jrnOpen'); if (b) { e.preventDefault(); e.stopPropagation(); jrnPg = 0; jrnOpen(); } }, true);
 const SCI = ['<b>Observation 1</b> : au bord du lac, les fines particules de la plume se déposent dans l\'eau. Un petit poisson est venu s\'en nourrir.',
@@ -2743,7 +2743,7 @@ function tamaOpen(b) {   // l'écran façon Tamagotchi
   const busy = { on: false };
   const draw = (act) => {
     const all = babies(), stg = { egg: 'œuf', baby: 'bébé', teen: 'ado' }[b.st], mood = act || babyMood(b), sleeping = mood === 'sleep' || mood === 't_sleep';
-    o.innerHTML = '<div class="tc"><button class="x" id="tmX"></button>' + (all.length > 1 ? '<div class="tabs">' + all.map((c, i) => '<button data-i="' + i + '" class="' + (c === b ? 'on' : '') + '">' + c.name + '</button>').join('') + '</div>' : '') +
+    o.innerHTML = '<div class="tc"><button class="x" id="tmX">✕</button>' + (all.length > 1 ? '<div class="tabs">' + all.map((c, i) => '<button data-i="' + i + '" class="' + (c === b ? 'on' : '') + '">' + c.name + '</button>').join('') + '</div>' : '') +
       '<h3>' + b.name + '</h3><div class="sub">' + (b.st === 'egg' ? 'Un œuf tout tiède… fais-lui un câlin chaque jour pour qu\'il éclose !' : b.st === 'teen' ? 'C\'est maintenant un jeune cygne : il se promène sur la plage.' : sleeping ? 'Chut… il dort. Reviens demain matin !' : 'Bébé cygne · bonnes journées : ' + b.good + '/3') + '</div>' +
       '<div class="scr"><span id="tmPic" class="' + (act ? 'hop' : '') + '">' + (act === 'feed' ? tmSpr('feed_hand', 60, 0) : '') + tmSpr(mood, act === 'bath' || act === 'cuddle' || act === 'play' ? 150 : b.st === 'teen' ? 165 : 150, b.hue) + '</span>' + (mood === 'hungry' ? '<span style="position:absolute;right:18%;top:12%">' + tmSpr('think', 46, 0) + '</span>' : '') + '<div class="fx" id="tmFx"></div></div>' +
       (b.st === 'baby' ? '<div class="g">' + NEED_K.map(([k, n]) => '<span>' + n + '</span><div class="bar"><i style="width:' + (b[k] * .884).toFixed(1) + '%;background:' + (b[k] < 35 ? '#ff7a5a' : b[k] < 65 ? '#ffc23d' : '#6fd16f') + '"></i></div>').join('') + '</div>' : '<div style="height:10px"></div>') +
@@ -5211,7 +5211,7 @@ function tblEdOpen(which) {
   const free = () => { for (const sp of S.spots) if (!TE.list.some(id => Math.hypot(TE.pos[id][0] - sp[0], TE.pos[id][1] - sp[1]) < 14)) return sp.slice(); return S.spots[0].slice(); };
   const v = () => { const c = S.view, w = c[2], h = w * 320 / 560; return { x0: c[0] - w / 2, y0: c[1] - h / 2, w, h }; };
   const thumbs = () => { $('#teTh').innerHTML = items().map(o => '<button data-i="' + o.id + '" title="' + o.name + '" class="' + (TE.list.includes(o.id) ? 'cur ' : '') + (TE.sel === o.id ? 'sel' : '') + '"><img src="' + o.img + '" alt="">' + (TE.list.includes(o.id) ? '<i class="tk">✓</i>' : '') + '</button>').join(''); const n = $('#teCnt'); if (n) n.textContent = TE.list.length + ' / ' + S.max + ' sur ' + S.name; };
-  box.innerHTML = '<div class="hc"><button id="teX" class="xclose" aria-label="Fermer"></button><div class="hr hb" style="position:static"><button class="ok" id="teOk"> Valider</button><button id="teNo"> Annuler</button></div><p id="teMsg">Touche un objet pour le poser (touche-le encore pour le retirer), puis glisse-le où tu veux sur ' + S.name + '.</p><div id="teCnt" class="tecnt"></div><canvas id="teCv" width="560" height="320"></canvas><div class="hr" id="teTh"></div><div class="hr"><button id="teRm" style="font-size:14px;padding:3px 12px;height:auto">Retirer de la table</button><button id="teOff" style="font-size:14px;padding:3px 12px;height:auto">Tout enlever</button></div></div>';
+  box.innerHTML = '<div class="hc"><button id="teX" class="xclose" aria-label="Fermer">✖</button><div class="hr hb" style="position:static"><button class="ok" id="teOk">✔ Valider</button><button id="teNo">✖ Annuler</button></div><p id="teMsg">Touche un objet pour le poser (touche-le encore pour le retirer), puis glisse-le où tu veux sur ' + S.name + '.</p><div id="teCnt" class="tecnt"></div><canvas id="teCv" width="560" height="320"></canvas><div class="hr" id="teTh"></div><div class="hr"><button id="teRm" style="font-size:14px;padding:3px 12px;height:auto">Retirer de la table</button><button id="teOff" style="font-size:14px;padding:3px 12px;height:auto">Tout enlever</button></div></div>';
   const cv = $('#teCv'), x = cv.getContext('2d');
   const draw = () => { if (!TE) return; const w = v(), k = cv.width / w.w; x.setTransform(1, 0, 0, 1, 0, 0); x.fillStyle = '#000'; x.fillRect(0, 0, cv.width, cv.height); x.setTransform(k, 0, 0, k, -w.x0 * k, -w.y0 * k); if (imgIn.complete && imgIn.naturalWidth) x.drawImage(imgIn, 0, 0, SC_HOME.W, SC_HOME.H);
     x.save(); x.lineWidth = 1.6; x.strokeStyle = 'rgba(255,240,170,.9)'; x.fillStyle = 'rgba(255,240,170,.14)'; S.spots.forEach(q => { x.beginPath(); x.ellipse(q[0], q[1], 14, 6, 0, 0, 7); x.fill(); x.stroke(); }); x.restore();
@@ -5265,7 +5265,7 @@ async function hangEdOpen(z) {
   const HL = hangList(), cur = HL.findIndex(p => p.hung === z.id); HE.z = z; HE.sel = cur >= 0 ? cur : (HL.length ? 0 : -1); HE.cache = {};
   const p0 = cur >= 0 ? HL[cur] : null; HE.shape = p0 ? p0.hs : z.ds; HE.sc = p0 ? (p0.hz || 1) : 1; HE.rot = p0 ? (p0.hr || 0) : 0; HE.x = p0 ? p0.hx : (z.z[0] + z.z[2]) / 2; HE.y = p0 ? p0.hy : (z.z[1] + z.z[3]) / 2;
   HE.cz = cur >= 0 ? (p0.cz || 1) : 1; HE.cox = cur >= 0 ? (p0.cox || 0) : 0; HE.coy = cur >= 0 ? (p0.coy || 0) : 0; HE.mode = 'frame';
-  box.innerHTML = '<div class="hc"><div class="hr hb"><button class="ok" id="heOk"> Valider</button><button id="heOff"> Décrocher</button><button id="heNo"> Annuler</button></div><p id="heMsg"></p><canvas id="heCv" width="560" height="320"></canvas>'
+  box.innerHTML = '<div class="hc"><div class="hr hb"><button class="ok" id="heOk">✔ Valider</button><button id="heOff"> Décrocher</button><button id="heNo">✖ Annuler</button></div><p id="heMsg"></p><canvas id="heCv" width="560" height="320"></canvas>'
     + '<div class="hr" id="heTh"></div><div class="hr" id="hePhotoIn"><button type="button" id="heAddPhoto"> Importer depuis cet appareil</button><input id="hePhotoPick" type="file" accept="image/*" multiple style="display:none"></div>'
     + '<div class="hr" id="heSh">' + Object.keys(HANG_SHAPE).map(k => '<button data-k="' + k + '"><img src="assets/cadres/' + k + '.png" alt=""></button>').join('') + '<button data-z="-">−</button><button data-z="+">+</button><button data-r="-" title="tourner à gauche">⟲</button><button data-r="+" title="tourner à droite">⟳</button></div>'
     + '<div class="hr" id="heIn"><button data-m="frame" class="cur">Cadre</button><button data-m="photo">Photo</button><button data-c="-" title="dézoomer la photo">Zoom −</button><button data-c="+" title="zoomer la photo">Zoom +</button><button data-c="0" title="remettre la photo">↺</button></div>'
@@ -7651,12 +7651,12 @@ const STAIRS = [   // escaliers extérieurs (coordonnées du jeu) : lignes bas �
   { p: [[688, 343], [733, 320], [756, 288], [749, 248], [719, 208], [681, 164], [708, 133], [733, 112]], w: 19 },
   { p: [[215, 220], [267, 280]], w: 15 },   // escalier de bois sous la maison : de profil, en montant comme en descendant
   { p: [[133, 261], [163, 239]], w: 13 },
-  { p: [[175, 283], [223, 312]], w: 13, face: 1 },   // escalier de pierre vers la plage : de face / de dos
-  { p: [[561, 185], [573, 117]], w: 9 }];
+  { p: [[175, 283], [223, 312]], w: 13 },   // escalier de pierre vers la plage : de profil
+  { p: [[561, 185], [573, 117]], w: 9, side: 1 }];   // escalier du musée : toujours de profil
 function stairSeg(x, y) {   // le tronçon d'escalier sous Myah (dans le sens bas -> haut)
   for (const s of STAIRS) for (let i = 0; i + 1 < s.p.length; i++) {
     const a = s.p[i], b = s.p[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy), 0, 1);
-    if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= s.w) return s.face ? [dx, dy, 1] : [dx, dy];
+    if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= s.w) return s.face ? [dx, dy, 1] : s.side ? [dx || 1, dy, 0, 1] : [dx, dy];
   }
   return null;
 }
@@ -7697,7 +7697,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   if (!mv) bwPh = 0;
   const ph = Math.floor(bwPh) % N;
   if (!stair && mv && !inn && onStairs(x, y)) stair = true;
-  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && sg[2] && (player.mvy || 0) <= .05) v = 'up'; else if (sg && Math.abs(sg[0]) >= Math.abs(sg[1]) * .5) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 1.5) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
+  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && sg[2] && (player.mvy || 0) <= .05) v = 'up'; else if (sg && (sg[3] || Math.abs(sg[0]) >= Math.abs(sg[1]) * .5)) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 1.5) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
   const tk = tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
   if (false && sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
   const idl = IDLE_FR[sheet] ? IDLE_FR[sheet][dir === 'left' ? 'right' : dir === 'dl' ? 'dr' : dir] : 0;   // à l'arrêt avec un objet : une image de la nouvelle planche (les anciennes étaient plus ternes)
@@ -8443,7 +8443,7 @@ setInterval(() => {   // le temps de pousse compte quand on joue (le jeu est ouv
 }, 250);
 function gardenBuild() {
   const o = document.createElement('div'); o.id = 'garden';
-  o.innerHTML = '<div class="gbox"><div class="gbed" id="gBed"></div><div class="gbar"><div class="gtit"> Le potager</div><div class="gmsg" id="gMsg"></div><div class="gpick" id="gPick"></div><button class="gok" id="gWater"> Tout arroser</button><button class="gok" id="gHarv" style="display:none"> Tout cueillir</button><button class="gx" id="gClose" aria-label="Fermer" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;padding:0;font:900 20px/1 sans-serif;display:grid;place-items:center"></button></div></div>';
+  o.innerHTML = '<div class="gbox"><div class="gbed" id="gBed"></div><div class="gbar"><div class="gtit"> Le potager</div><div class="gmsg" id="gMsg"></div><div class="gpick" id="gPick"></div><button class="gok" id="gWater"> Tout arroser</button><button class="gok" id="gHarv" style="display:none"> Tout cueillir</button><button class="gx" id="gClose" aria-label="Fermer" style="position:absolute;top:8px;right:8px;width:40px;height:40px;border-radius:50%;padding:0;font:900 20px/1 sans-serif;display:grid;place-items:center">✕</button></div></div>';
   document.body.appendChild(o); G.el = o;
   const bed = o.querySelector('#gBed');
   GPTS.forEach((pt, i) => {
@@ -8595,7 +8595,7 @@ function shopOpen() {
   o = document.createElement('div'); o.id = 'shopOv'; o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.5);font-family:"Trebuchet MS",system-ui,sans-serif';
   const all = S.it.every(i => i.have >= i.n);
   o.innerHTML = '<div style="position:relative;width:min(400px,90vw);max-height:86vh;overflow-y:auto;background:url(assets/ui/ticket.png) center/100% 100% no-repeat;padding:9% 25% 40% 9%;box-sizing:border-box;color:#5a3412;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))">' +
-    '<button id="shopX" aria-label="Fermer" style="position:absolute;top:7%;right:20%;width:38px;height:38px;border-radius:50%;border:2px solid #7a4c14;background:#e8a33a;color:#fff;font:900 20px/1 sans-serif"></button>' +
+    '<button id="shopX" aria-label="Fermer" style="position:absolute;top:7%;right:20%;width:38px;height:38px;border-radius:50%;border:2px solid #7a4c14;background:#e8a33a;color:#fff;font:900 20px/1 sans-serif">✕</button>' +
     '<div style="font:700 21px \'Chalkboard SE\',\'Comic Sans MS\',cursive;text-align:center;margin:2px 30px 2px"> Liste de courses</div><div style="text-align:center;font-weight:700;font-size:17px;margin-bottom:2px">' + S.title + '</div>' +
     '<div style="text-align:center;font-size:13px;opacity:.85;margin-bottom:10px">' + S.where + '</div>' +
     S.it.map(i => { const ok = i.have >= i.n; return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;margin:0;background:none;border-bottom:2px dotted #d4b98c;' + (ok ? 'color:#4a8a3c;' : '') + '"><div style="font-size:22px;line-height:1">' + (ok ? '✅' : '⬜') + '</div><div style="flex:1"><div style="font-weight:700;font-size:15px">' + i.nm + ' <span style="font-weight:400;opacity:.8">(' + Math.min(i.have, i.n) + ' / ' + i.n + ')</span></div>' + (ok ? '' : '<div style="font-size:13px;margin-top:2px"> ' + (SHOP_SRC[i.k] || '') + '</div>') + '</div></div>'; }).join('') +
@@ -8657,7 +8657,7 @@ function kykahShop(e, free, epOnly, list, title) {
   const KCSS = '<style>#kshop .kc::-webkit-scrollbar{width:8px}#kshop .kc::-webkit-scrollbar-thumb{background:#d9a54a;border-radius:6px}#kshop .kc::-webkit-scrollbar-track{background:#f6e7c4;border-radius:6px}#kshop .kc{position:relative;background:#fff8e6;width:min(94vw,380px);max-height:88vh;max-height:88dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#d9a54a #f6e7c4;border-radius:22px;padding:12px 12px 14px;box-shadow:0 8px 30px rgba(0,0,0,.45);color:#5a3b1c;box-sizing:border-box}#kshop .kT{font:800 20px "Trebuchet MS",sans-serif;color:#8a4b1f;text-align:center}#kshop .kSh{display:flex;justify-content:center;align-items:center;gap:6px;margin:4px auto 10px;background:#ffeecb;border:2px solid #e2b95c;border-radius:999px;padding:3px 14px;width:max-content;font-weight:800;font-size:15px}#kshop .kX{all:unset;position:absolute;top:8px;right:10px;width:34px;height:34px;border-radius:50%;background:#fff;border:3px solid #b6862c;color:#7a4b1f;font:800 18px/30px sans-serif;text-align:center;cursor:pointer}#kshop .kTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}#kshop .kTab{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 2px 4px;border-radius:14px;background:rgba(255,255,255,.45);border:2.5px solid rgba(27,138,148,.7);font-weight:800;font-size:12px;color:#5a3b1c;touch-action:manipulation}#kshop .kTab img{height:30px;width:auto;object-fit:contain}#kshop .kTab.sel{background:#fff3c8;border-color:#c7447a}#kshop .kg{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}#kshop .kk{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 6px 8px;border-radius:16px;background:#fff3d8;border:2.5px solid #e2b95c;text-align:center}#kshop .kk.z{opacity:.55}#kshop .kk img.ki{height:54px;width:auto;object-fit:contain}#kshop .kn{font-weight:800;font-size:13px;line-height:1.1}#kshop .kp{font-size:12px;line-height:1.2}#kshop .kb{all:unset;cursor:pointer;margin-top:3px;padding:7px 16px;border-radius:999px;background:#ffd36a;border:2px solid #b6862c;font-weight:800;font-size:14px;color:#5a3b1c;touch-action:manipulation}#kshop .kb[disabled]{cursor:default;background:#e3d9c2;border-color:#cdbf9c;color:#a39a86}#kshop .kv{display:flex;gap:6px;width:100%;margin-top:3px}#kshop .kv .kb{flex:1;padding:6px 4px;font-size:12px;margin:0}#kshop .kNote{font-size:12px;opacity:.8;text-align:center;margin:6px 0 0}</style>';
   const draw = () => {
     const nj = Object.assign({ id: 'kt' }, { k: 'fly', n: 0 }), tabIco = { jar: '<img src="' + jarIconUrl(nj) + '" alt="">', aq: '<img src="' + jarIconUrl({ id: 'kq', k: 'aqua', n: 0, fish: [] }) + '" alt="">', fr: '<img src="assets/spr/treat2.png" alt="">', ep: '<img src="assets/spr/ing_farine.png" alt="">' }, tabNm = { jar: 'Bocaux', aq: 'Aquariums', fr: 'Friandises', ep: 'Épicerie', bij: 'Accessoires' }; tabIco.bij = '<img src="assets/neck/' + (list ? 'n_gum' : 'n_fleur') + '.png?v=1" alt="" style="object-fit:cover;object-position:0 0;width:28px;height:28px">';
-    let h = KCSS + '<div class="kc"><button class="kX" id="ksNo" aria-label="Fermer"></button><div class="kT"><img src="assets/ui/caisse.png" alt="" style="height:2.2em;vertical-align:-14px;margin-right:6px">' + (title || 'La vitrine de Kykah') + '</div><div class="kSh">' + emoFix('🐚') + ' <span>' + (inv.shell || 0) + '</span></div><div class="kTabs">' + (list ? ['ep', 'bij'] : epOnly ? ['ep', 'bij'] : ['ep', 'jar', 'aq', 'fr', 'bij']).map(k => '<button class="kTab' + (ksTab === k ? ' sel' : '') + '" data-ks="' + k + '">' + tabIco[k] + tabNm[k] + '</button>').join('') + '</div>';
+    let h = KCSS + '<div class="kc"><button class="kX" id="ksNo" aria-label="Fermer">✕</button><div class="kT"><img src="assets/ui/caisse.png" alt="" style="height:2.2em;vertical-align:-14px;margin-right:6px">' + (title || 'La vitrine de Kykah') + '</div><div class="kSh">' + emoFix('🐚') + ' <span>' + (inv.shell || 0) + '</span></div><div class="kTabs">' + (list ? ['ep', 'bij'] : epOnly ? ['ep', 'bij'] : ['ep', 'jar', 'aq', 'fr', 'bij']).map(k => '<button class="kTab' + (ksTab === k ? ' sel' : '') + '" data-ks="' + k + '">' + tabIco[k] + tabNm[k] + '</button>').join('') + '</div>';
     const card = it => {
       const need = it.need ? Object.keys(it.need)[0] : null, haveAll = (inv.shell || 0) >= it.shell && (!need || (inv[need] || 0) >= it.need[need]), room = it.ok(), can = haveAll && room;
       const jj = it.j.k === 'jar' ? { id: 'k', k: 'fly', n: 0 } : Object.assign({ id: 'k' + it.id }, it.j);
@@ -8742,7 +8742,7 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
   const BT = 'all:unset;cursor:pointer;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:#5a3b1c;';
   const draw = tab => {
     let h = '<div style="position:relative;background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center">';
-    if (go) h += '<button id="offX" aria-label="Fermer" style="all:unset;cursor:pointer;position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:3px solid #a8691a;background:#fff;color:#7a4b24;font:900 15px/24px sans-serif;text-align:center"></button><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:8px">' + nm + '</div><div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px"><button data-tab="q" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'q' ? '#ffd36a' : '#ecdcb6') + '">' + (label || 'Discuter') + '</button><button data-tab="g" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'g' ? '#ffd36a' : '#ecdcb6') + '">Offrir</button></div>';
+    if (go) h += '<button id="offX" aria-label="Fermer" style="all:unset;cursor:pointer;position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:3px solid #a8691a;background:#fff;color:#7a4b24;font:900 15px/24px sans-serif;text-align:center">✕</button><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:8px">' + nm + '</div><div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px"><button data-tab="q" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'q' ? '#ffd36a' : '#ecdcb6') + '">' + (label || 'Discuter') + '</button><button data-tab="g" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'g' ? '#ffd36a' : '#ecdcb6') + '">Offrir</button></div>';
     if (go && tab === 'q') { h += '<button id="offGo" style="all:unset;cursor:pointer;padding:10px 22px;border-radius:14px;background:#ffd36a;color:#5a3b1c;font-weight:bold;font-size:15px">Parler à ' + nm + '</button></div>'; o.innerHTML = h; return; }
     if (!go) h += '<div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px"> Offrir un cadeau à ' + nm + ' ?</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">';
@@ -8949,7 +8949,7 @@ function openCook(nuna) {
   if (!CK.el) cookBuild(); cookStop();
   player.state = 'talk'; try { setAnim('idle'); } catch (e) {} audio(); CK.el.classList.add('on'); cookMenu();
 }
-function cookX() { return '<button class="x" id="ckX"></button>'; }
+function cookX() { return '<button class="x" id="ckX">✕</button>'; }
 function cookBind() { const x = CK.box.querySelector('#ckX'); if (x) x.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); closeCook(); }); }
 function btn(el, fn) { el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); fn(e); }); }
 function cookMenu() {
