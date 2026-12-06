@@ -1,10 +1,11 @@
 // Jeu des familles (île Koala) : Myah joue contre Mako et Kobi.
-// Version simple : 6 familles de 4 cartes (Papa, Maman, Grand, Bébé).
+// Version simple : 7 familles de 4 cartes (Papa, Maman, Grand, Bébé).
 (function () {
   const FAM = [
     { k: 'koala', n: 'Koala', c: '#c9b3e0' }, { k: 'kangou', n: 'Kangourou', c: '#f5b99a' },
     { k: 'wombat', n: 'Wombat', c: '#dcbf8a' }, { k: 'kooka', n: 'Kookaburra', c: '#f1d47a' },
-    { k: 'tortue', n: 'Tortue', c: '#a5d8bd' }, { k: 'echid', n: 'Échidné', c: '#f2b4c4' }];
+    { k: 'tortue', n: 'Tortue', c: '#a5d8bd' }, { k: 'echid', n: 'Échidné', c: '#f2b4c4' },
+    { k: 'orni', n: 'Ornithorynque', c: '#a9c9ec' }];
   const MEM = ['Papa', 'Maman', 'Grand', 'Bébé'];
   const PL = [{ n: 'Myah' }, { n: 'Mako', k: 'kev' }, { n: 'Kobi', k: 'tobi' }];
   let G = null, ov = null, busy = false, pick = null;
@@ -179,7 +180,7 @@
   window.famOpen = () => !!ov && ov.style.display === 'flex';
   window.famPropose = function () {   // Mako propose une partie
     css(); port('kev'); const d = document.createElement('div'); d.id = 'famAsk';
-    d.innerHTML = '<div class="c"><b>Une partie du jeu des familles avec Kobi et moi ?</b><div class="r">' + [0, 4, 8, 12].map(c => '<div class="fc" style="--fc:' + FAM[fam(c)].c + '"><img src="' + img(c) + '" alt=""></div>').join('') + '</div><button data-i="1">Jouer</button><button class="no" data-i="0">Plus tard</button></div>';
+    d.innerHTML = '<div class="c"><b>Une partie du jeu des 7 familles avec Kobi et moi ?</b><div class="r">' + [0, 4, 8, 12].map(c => '<div class="fc" style="--fc:' + FAM[fam(c)].c + '"><img src="' + img(c) + '" alt=""></div>').join('') + '</div><button data-i="1">Jouer</button><button class="no" data-i="0">Plus tard</button></div>';
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.i === '1') open(); });
     document.body.appendChild(d);
   };
