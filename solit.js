@@ -13,8 +13,8 @@
   function css() {
     const st = document.createElement('style');
     st.textContent = '#solOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.5);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation}'
-      + '#solOv .sc{position:relative;width:min(420px,94vw);max-height:96vh;overflow:auto;background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:24px;box-shadow:inset 0 0 0 5px #f6ecdb,inset 0 0 0 7px #dcbf80,0 10px 30px rgba(40,25,70,.4);padding:16px 14px 14px;text-align:center;color:#4a3b2a}'
-      + '#solOv h3{margin:2px 0 4px;font-size:22px;color:#6b4a2a}#solOv .ct{font-size:15px;margin-bottom:8px}'
+      + '#solOv .sc{position:relative;width:min(420px,94vw,calc(96vh * .5586));aspect-ratio:720/1289;background:url(assets/sol/table.jpg?v=1) center/cover;border-radius:22px;box-shadow:0 10px 30px rgba(40,25,70,.45);overflow:hidden;text-align:center;color:#4a3b2a}'
+      + '#solOv .tp{position:absolute;left:50%;top:3%;transform:translateX(-50%);background:rgba(255,248,234,.88);border-radius:16px;padding:4px 16px 5px;white-space:nowrap;box-shadow:0 2px 6px rgba(80,50,30,.15)}#solOv h3{margin:0;font-size:20px;color:#6b4a2a}#solOv .ct{font-size:14px}#solOv .bd{position:absolute!important;left:8%;top:37%;width:84%!important}#solOv .end{position:absolute;left:8%;right:8%;top:72%;margin:0!important}#solOv .end:empty{display:none}#solOv .end{background:rgba(255,248,234,.9);border-radius:14px;padding:6px}#solOv .bt{position:absolute;left:0;right:0;bottom:3%;margin:0!important}'
       + '#solOv .x{position:absolute;right:8px;top:8px;width:46px;height:46px;padding:0;border:0;background:none}'
       + '#solOv .bd{position:relative;margin:0 auto;width:100%;aspect-ratio:900/686;background:url(assets/sol/board.png) center/100% 100% no-repeat}'
       + '#solOv .h{position:absolute;width:11.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:box-shadow .15s}'
@@ -73,7 +73,7 @@
     const mm = document.getElementById('miniMenu'); if (mm) mm.style.display = 'none';
     if (!ov) {
       css(); ov = document.createElement('div'); ov.id = 'solOv';
-      ov.innerHTML = '<div class="sc"><button class="x" aria-label="Fermer"><img src="assets/sol/close.png" alt=""></button><h3>Solitaire des perles</h3><div class="ct"></div><div class="bd"></div><div class="end"></div>'
+      ov.innerHTML = '<div class="sc"><button class="x" aria-label="Fermer"><img src="assets/sol/close.png" alt=""></button><div class="tp"><h3>Solitaire des perles</h3><div class="ct"></div></div><div class="bd"></div><div class="end"></div>'
         + '<div class="bt"><button class="u" aria-label="Annuler"><img src="assets/sol/undo.png" alt=""></button><button class="r" aria-label="Recommencer"><img src="assets/sol/redo.png" alt=""></button></div></div>';
       document.body.appendChild(ov);
       ov.addEventListener('pointerdown', e => {
