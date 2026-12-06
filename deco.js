@@ -28,7 +28,8 @@
     { id: 'lampeArc', opt: 1, cat: 'lampe', x: 678, y: 210, w: 110, ms: ['lampe5'] },
   ];
   const FL = { lit3: 1, frigo0: 1, frigo2: 1, frigo3: 1 };   // modèles dessinés tournés vers l'autre mur
-  const ZONED = ['lit1', 'lit3', 'lit4', 'lit5', 'canap2b', 'canap2f', 'table0', 'table1', 'table2'];
+  const ZONED = ['lit1', 'lit3', 'lit4', 'lit5', 'canap2b', 'canap2f', 'table0', 'table1', 'table2', 'plan1h', 'plan2', 'plan0', 'cuis2', 'cuis3', 'frigo4', 'frigo5', 'frigo6', 'frigo0', 'range1', 'frigo2', 'frigo3'];
+  const KZ = { plan1h: [4, 1], plan2: [4, 1], plan0: [4, 1, 3], frigo2: [4, 1] };
   const PAL = ['#f2bcc8', '#aed3c0', '#bccff2', '#f8e08a', '#d6bdec', '#f6cba8', '#ece8df', '#9fbfd4', '#e8a0a0', '#8fb98a', '#b89a78', '#6f7fa8'];
   const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol'];
   const ROOM_IC = { 1: 'lit', 2: 'canape', 3: 'douche' };
@@ -84,10 +85,10 @@
     }
   }
   async function sprite(q, cfg) {   // le meuble avec ses couleurs (tissu, coussins, rideaux, bois)
-    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=2'); if (!im) return null;
+    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=3'); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const z = cfg.z || {}; if (!Object.keys(z).length) return cv;
-    let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
+    let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=3'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
     const d = g.getImageData(0, 0, im.width, im.height), a = d.data, W = im.width, k = W / q.w;
     const P = {}; for (const zk of [1, 2, 3, 4]) { const c = z[zk]; if (!c) continue; if (c.p != null) P[zk] = await patData(c.p, Math.max(6, Math.round((c.s || 22) * k))); if (c.w != null) P[zk] = await texData('bois', c.w); }
     let ref4 = 150; if (Z && z[4] && z[4].w != null) { const v = []; for (let i = 0; i < a.length; i += 28) if (Math.round(Z[i] / 60) === 4) v.push((a[i] + a[i + 1] + a[i + 2]) / 3); v.sort((x, y) => x - y); ref4 = v[v.length >> 1] || 150; }
@@ -133,7 +134,7 @@
   // ---------- menu « Décorer » ----------
   let ui, cat = 'lit', slot = null, room = 1, zone = null, mode = 'c';
   const ic = n => '<img src="assets/ui/deco/' + n + '.png" alt="">';
-  const th = m => '<img src="' + D + 'm/t_' + m + '.webp?v=2" alt="">';
+  const th = m => '<img src="' + D + 'm/t_' + m + '.webp?v=3" alt="">';
   const price = t => '<i class="pr">' + ic('coco') + PRICE[t][0] + ' ' + ic('coquillage') + PRICE[t][1] + '</i>';
   function css() {
     const s = document.createElement('style');
@@ -155,7 +156,7 @@
     document.head.appendChild(s);
   }
   function drawPrev() { const c = ui.querySelector('.pv canvas'); if (!c || !window.DECO_CV) return; c.width = BW / 2; c.height = BH / 2; c.getContext('2d').drawImage(window.DECO_CV, 0, 0, BW / 2, BH / 2); }
-  function zonesOf(m) { return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
+  function zonesOf(m) { if (KZ[m]) return KZ[m]; if (/^(cuis|frigo|range)/.test(m)) return ZONED.includes(m) ? [4] : [1]; return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
   const ZI = { 1: m => m.startsWith('lit') ? 'drap' : m.startsWith('canap') || m.startsWith('table') ? 'coussin' : 'couleur', 2: () => 'coussin', 3: () => 'rideau', 4: () => 'bois' };
   function buy(key, t) {
     if (owned(key)) return true; const p = PRICE[t];
@@ -182,7 +183,8 @@
         const zs = zonesOf(c.m); if (!zs.includes(zone)) zone = zs[0];
         if (zs.length > 1) h += '<div class="rw">' + zs.map(z => '<button data-zone="' + z + '" class="' + (z === zone ? 'on' : '') + '">' + ic(ZI[z](c.m)) + '</button>').join('') + '</div>';
         const zc = (c.z || {})[zone] || {};
-        if (zone === 4) h += '<div class="rw big"><button data-w="-1" class="no' + (zc.w == null ? ' on' : '') + '">○</button>' + Array.from({ length: 12 }, (_, i) => '<button data-w="' + i + '" class="' + (zc.w === i ? 'on' : '') + '"><img src="' + D + 'bois/' + i + '_t.jpg" alt=""></button>').join('') + '</div>';
+        if (zone === 4) { h += '<div class="rw big"><button data-w="-1" class="no' + (zc.w == null && zc.c == null ? ' on' : '') + '">○</button>' + Array.from({ length: 12 }, (_, i) => '<button data-w="' + i + '" class="' + (zc.w === i ? 'on' : '') + '"><img src="' + D + 'bois/' + i + '_t.jpg" alt=""></button>').join('') + '</div>';
+          h += '<div class="rw">' + PAL.map((col, i) => '<button data-c="' + i + '" class="sw' + (zc.c === i ? ' on' : '') + '" style="background:' + col + '"></button>').join('') + '</div>'; }
         else {
           h += '<div class="rw"><button data-c="-1" class="sw no' + (zc.c == null && zc.p == null ? ' on' : '') + '">○</button>' + PAL.map((col, i) => '<button data-c="' + i + '" class="sw' + (zc.c === i ? ' on' : '') + '" style="background:' + col + '"></button>').join('') + '</div>';
           if (ZONED.includes(c.m)) { h += '<div class="rw">' + Array.from({ length: 24 }, (_, i) => '<button data-p="' + i + '" class="' + (zc.p === i ? 'on' : '') + '" style="background:url(assets/patterns.jpg) ' + (-(i % 4) * 64) + 'px ' + (-Math.floor(i / 4) * 64) + 'px/256px 384px"></button>').join('') + '</div>';
@@ -208,8 +210,8 @@
         const c = st.slots[slot.id];
         if (d.m != null) { if (d.m && slot.ms.indexOf(d.m) > 0 && !buy('m:' + d.m, 'm')) return draw(); c.m = d.m || null; c.z = {}; }
         else { const z = c.z || (c.z = {}), zc = z[zone] || (z[zone] = {});
-          if (d.w != null) { if (+d.w < 0) delete zc.w; else zc.w = +d.w; }
-          if (d.c != null) { delete zc.p; if (+d.c < 0) delete zc.c; else zc.c = +d.c; }
+          if (d.w != null) { delete zc.c; if (+d.w < 0) delete zc.w; else zc.w = +d.w; }
+          if (d.c != null) { delete zc.p; delete zc.w; if (+d.c < 0) delete zc.c; else zc.c = +d.c; }
           if (d.p != null) { delete zc.c; zc.p = +d.p; zc.s = zc.s || 22; }
           if (d.s != null) zc.s = Math.max(10, Math.min(60, (zc.s || 22) + 6 * +d.s));
           if (!Object.keys(zc).length) delete z[zone]; }
