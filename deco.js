@@ -94,11 +94,11 @@
     let ref4 = 150; if (Z && z[4] && z[4].w != null) { const v = []; for (let i = 0; i < a.length; i += 28) if (Math.round(Z[i] / 60) === 4) v.push((a[i] + a[i + 1] + a[i + 2]) / 3); v.sort((x, y) => x - y); ref4 = v[v.length >> 1] || 150; }
     for (let i = 0, n = 0; i < a.length; i += 4, n++) {
       if (a[i + 3] < 10) continue; const R = a[i], G = a[i + 1], B = a[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
-      const zone = Z ? Math.round(Z[i] / 60) : (mx > 165 && mx - mn < 45 ? 1 : 0); const c = z[zone]; if (!zone || !c) continue;
+      const zone = Z ? Math.round(Z[i] / 60) : ((R + G + B) / 3 > 75 ? 1 : 0); const c = z[zone]; if (!zone || !c) continue;
       const l = (R + G + B) / 3, x = n % W, y = (n / W) | 0, T = P[zone];
       if (zone === 4 && c.w != null && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = l / ref4; a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; }
       else if (c.p != null && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = l / 235; a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; }
-      else if (c.c != null) { const col = hex(PAL[c.c]), f = l / 235; a[i] = col[0] * f; a[i + 1] = col[1] * f; a[i + 2] = col[2] * f; }
+      else if (c.c != null) { const col = hex(PAL[c.c]); if (Z) { const f = l / 235; a[i] = col[0] * f; a[i + 1] = col[1] * f; a[i + 2] = col[2] * f; } else { const f = Math.min(1.15, l / 190), k = .72; a[i] = R * (1 - k) + col[0] * f * k; a[i + 1] = G * (1 - k) + col[1] * f * k; a[i + 2] = B * (1 - k) + col[2] * f * k; } }
     }
     g.putImageData(d, 0, 0); return cv;
   }
