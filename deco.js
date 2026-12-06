@@ -46,7 +46,7 @@
   window.decoState = () => st;
   window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2) ? o : fresh(); if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { if (!st.slots[q.id]) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; }); render(); };
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
-  window.decoState = () => st || (st = fresh());
+  window.decoState = () => st;
   const owned = k => free() || (st.own && st.own[k]);
 
   // ---------- rendu ----------
@@ -128,7 +128,7 @@
     } finally { busy = false; if (again) { again = false; render(); } }
   }
   window.decoRender = render;
-  setTimeout(() => { if (!st) { st = fresh(); render(); } }, 0);   // la maison est meublée dès le tout début de la partie
+  setTimeout(() => { if (!st || window.__decoSave !== undefined) { const o = window.__decoSave; window.__decoSave = undefined; if (o !== undefined) window.decoLoad(o); else st = st || fresh(); } render(); }, 0);   // la maison est meublée dès le tout début de la partie
 
   // ---------- menu « Décorer » ----------
   let ui, cat = 'lit', slot = null, room = 1, zone = null, mode = 'c';

@@ -615,7 +615,7 @@ function save(force) {   // force : sauvegarde demandée à la main ; sinon seul
   // on sauvegarde toujours tout (lieu, tenue, objets, quêtes), même si la sauvegarde automatique est coupée
   try {
     const pos = savePos() || lastPos; lastPos = pos; saveTs = Date.now();
-    const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, deco: window.decoState ? decoState() : null, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
+    const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, deco: (window.decoState && decoState()) || window.__decoSave || null, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
     try { const prev = localStorage.getItem(slotKey(slot)), bt = +localStorage.getItem(slotKey(slot) + '-baktime') || 0; if (prev && Date.now() - bt > 180000 && JSON.parse(prev)) { localStorage.setItem(slotKey(slot) + '-bak', prev); localStorage.setItem(slotKey(slot) + '-baktime', String(Date.now())); idbPut(slotKey(slot) + '-bak', prev); } } catch (e) {}   // version précédente gardée (au moins 3 min d'écart)
     localStorage.setItem(slotKey(slot), js); idbPut(slotKey(slot), js);   // copie de secours dans IndexedDB
     localStorage.setItem(SAVE_KEY + '-active', String(slot));
@@ -633,7 +633,7 @@ function resetState() {
 }
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
-  try { window.decoLoad && decoLoad(s.deco); } catch (e) {}
+  try { if (window.decoLoad) decoLoad(s.deco); else window.__decoSave = s.deco || null; } catch (e) {}
   if (isFinite(s.dayT)) dayT = s.dayT; Object.assign(inv, s.inv); Object.assign(qState, s.qState); Object.assign(opened, s.opened || {}); Object.assign(bonusStar, s.bonusStar || {}); setLevel(s.level || 'aventure'); Object.assign(coll, s.coll || {});
   phase = s.phase === 'reveal' ? 'appeared' : (s.phase || 'quests'); mountUnlocked = !!s.mountUnlocked; introSeen = !!s.introSeen; endingSeen = !!s.endingSeen; rideT = 0;
   if (s.post) post = Object.assign({ day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }, s.post); else post = { day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }; lastPos = s.pos || null; saveTs = s.ts || 0; playerName = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; setOutfit(s.outfit); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0 }, s.mini || {});
