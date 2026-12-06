@@ -115,7 +115,7 @@
   async function render() {
     if (busy) { again = true; return; } busy = true;
     try {
-      if (!(await prep())) return;
+      if (!(await prep())) { window.__decoErr = 'images de base non chargées'; return; }
       const out = new ImageData(new Uint8ClampedArray(base.data), BW, BH); await surfaces(out.data);
       const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0);
       const FR = [];
@@ -123,9 +123,9 @@
       PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(S.filter(q => (st.slots[q.id] || {}).m).map(q => q.id));
       if (ram) g.drawImage(ram, 0, 0, BW, BH);
       window.DECO_CV = cv; ready = true;
-      const im = window.__imgIn; if (im) await new Promise(res => cv.toBlob(b => { if (b) { const u = URL.createObjectURL(b), old = im.src; im.onload = () => { if (old.startsWith('blob:')) URL.revokeObjectURL(old); res(); }; im.src = u; } else res(); }, 'image/jpeg', .92));
+      const im = window.__imgIn; if (im) await new Promise(res => { im.onload = () => res(); im.onerror = () => { window.__decoErr = 'image finale refusée'; res(); }; try { im.src = cv.toDataURL('image/jpeg', .9); } catch (er) { window.__decoErr = 'export : ' + er.message; res(); } });
       if (ui && ui.style.display === 'flex') drawPrev();
-    } finally { busy = false; if (again) { again = false; render(); } }
+    } catch (er) { window.__decoErr = String(er && er.message || er); } finally { busy = false; if (again) { again = false; render(); } }
   }
   window.decoRender = render;
   setTimeout(() => { if (!st || window.__decoSave !== undefined) { const o = window.__decoSave; window.__decoSave = undefined; if (o !== undefined) window.decoLoad(o); else st = st || fresh(); } render(); }, 0);   // la maison est meublée dès le tout début de la partie
@@ -228,6 +228,7 @@
       document.body.appendChild(ui); ui.addEventListener('click', onTap);
     }
     ui.style.display = 'flex'; draw(); drawPrev(); if (!ready) render();
+    if (window.__decoErr) { const e = document.createElement('div'); e.style.cssText = 'font-size:12px;color:#a33;padding:6px'; e.textContent = 'Erreur : ' + window.__decoErr; ui.querySelector('.body').prepend(e); }
   };
   window.decoOpen = () => !!ui && ui.style.display === 'flex';
 })();
