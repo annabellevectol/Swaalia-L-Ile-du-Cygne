@@ -109,7 +109,7 @@
   window.decoSlots = () => S;
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
-    for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' && q.w < 40) continue;
+    for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || q.cat === 'douche') continue;
       if (q.y > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) place(g, q, o.sp, o.m); }
   };
   async function render() {
