@@ -7003,7 +7003,7 @@ function renderInterior(vw, vh) {
       // 2) Myah dans son nuage (dessin fourni), qui respire doucement
       if (imgShower.complete && imgShower.naturalWidth && st > .01) {
         const k = 1 + .012 * Math.sin(T * 1.7); ctx.save(); ctx.globalAlpha = st; ctx.translate(SHOWER.x, fy); ctx.scale(k, 1 + .008 * Math.sin(T * 1.3 + 1)); ctx.translate(-SHOWER.x, -fy);
-        const shH = 324 / 310 * 178 * MS * IN_K * .69, shW = shH * 246 / 324; ctx.drawImage(showerSprite(), SHOWER.x - shW / 2, SHOWER.y - shH + 2, shW, shH);   // même taille que Myah en jeu
+        const shH = 324 / 310 * 178 * MS * IN_K * .83, shW = shH * 246 / 324; ctx.drawImage(showerSprite(), SHOWER.x - shW / 2, SHOWER.y - shH + 2, shW, shH);   // même taille que Myah en jeu
         const ks = SHOWER_BOX[2] / SHOWER_BOX_PX;
         for (let i = 0; i < 9; i++) {   // petites bulles qui s'envolent
           const u = (T * .45 + i * .37) % 1, bx = SHOWER_BOX[0] + (40 + (i * 53) % 170) * ks + Math.sin(T * 2 + i) * 2, by = SHOWER_BOX[1] + (250 - u * 250) * ks, br = (2 + (i % 3)) * ks * 2.2;
