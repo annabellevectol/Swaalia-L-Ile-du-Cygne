@@ -16,6 +16,7 @@
   const back = () => '<div class="fb"></div>';
   const PIMG = { kev: ['assets/fam/mako.webp?v=1', 33], tobi: ['assets/fam/kobi.webp?v=1', 27] };   // portrait mains vides + hauteur des mains (% depuis le bas)
   const port = k => PIMG[k] ? PIMG[k][0] : '';
+  const pile = (f, w) => '<div class="pl" style="width:' + (w + 9) + 'px;height:' + (w * 1.5 + 9) + 'px">' + [0, 1, 2, 3].map(m => '<div class="fc" style="--fc:' + FAM[f].c + ';width:' + w + 'px;left:' + m * 3 + 'px;top:' + m * 3 + 'px;transform:rotate(' + (m * 4 - 6) + 'deg)"><img src="' + img(f * 4 + m) + '" alt=""></div>').join('') + '</div>';
   const fan = n => { let h = ''; for (let i = 0; i < n; i++) { const a = n > 1 ? -24 + 48 * i / (n - 1) : 0; h += '<div class="fb" style="transform:translateX(-50%) rotate(' + a.toFixed(1) + 'deg)"></div>'; } return h; };
 
   let cssDone = false;
@@ -31,7 +32,7 @@
       + '#famOv .pz{position:relative;height:150px;margin-top:2px}#famOv .pz .pp{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:150px;width:auto}#famOv .pz .hd{position:absolute;left:50%;bottom:2px;width:0;height:0}#famOv .pz .hd .fb{position:absolute;left:0;bottom:0;width:26px;height:39px;transform-origin:50% 115%}#famOv .op b{display:block;font-size:16px}'
       + '#famOv .bk{display:flex;justify-content:center;height:34px;margin-top:2px}#famOv .bk .fb{width:22px;height:33px;margin-left:-10px}#famOv .bk .fb:first-child{margin-left:0}'
       + '#famOv .fb{border-radius:5px;background:url(assets/fam/back.webp?v=1) center/100% 100%;box-shadow:0 1px 3px rgba(0,0,0,.3)}'
-      + '#famOv .dn{display:flex;gap:3px;justify-content:center;min-height:16px;margin-top:3px}#famOv .dn i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}'
+      + '#famOv .pl{position:relative;flex:none}#famOv .pl .fc{position:absolute;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.3)}#famOv .pl .fc::after{border-width:2px;border-radius:4px}#famOv .pl.new{animation:famN .7s ease-out}#famOv .op{position:relative}#famOv .dn{position:absolute;right:4px;bottom:4px;display:flex;gap:2px;flex-wrap:wrap-reverse;justify-content:flex-end;max-width:60%}#famOv .dn i{width:14px;height:14px;border-radius:50%;border:2px solid #fff}'
       + '#famOv .mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:0}'
       + '#famOv .pio{display:flex;align-items:center;gap:8px;font-weight:bold;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}#famOv .pio .fb{width:40px;height:60px}'
       + '#famOv .msg{background:rgba(255,248,234,.92);border-radius:14px;padding:8px 12px;font-size:16px;text-align:center;min-height:22px;max-width:92%}'
@@ -40,7 +41,7 @@
       + '#famOv .fc img{width:100%;height:100%;display:block;pointer-events:none}#famOv .fc::after{content:"";position:absolute;inset:0;border-radius:9px;border:5px solid var(--fc);pointer-events:none}'
       + '#famOv .fc.sel{transform:translateY(-10px);box-shadow:0 0 0 3px #fff6a8,0 0 14px #ffe36a}#famOv .fc.new{animation:famN .6s ease-out}@keyframes famN{from{transform:scale(1.4) translateY(-30px);opacity:0}}'
       + '#famOv .hand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:6px 0 2px;max-height:46%;overflow:auto}'
-      + '#famOv .mine{display:flex;gap:4px;justify-content:center;align-items:center;min-height:20px;color:#fff;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.4)}#famOv .mine i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}'
+      + '#famOv .mine{display:flex;gap:6px;justify-content:flex-end;padding-right:6px;flex-wrap:wrap;align-items:center;min-height:20px;color:#fff;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.4)}#famOv .mine i{width:16px;height:16px;border-radius:50%;border:2px solid #fff}'
       + '#famOv .go{border:0;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a}'
       + '#famAsk{position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.35)}#famAsk .c{background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:20px;padding:16px;text-align:center;width:min(320px,86vw);font-family:"Trebuchet MS",system-ui,sans-serif;color:#4a3b2a}'
       + '#famAsk .r{display:flex;gap:6px;justify-content:center;margin:10px 0}#famAsk .r .fc{width:54px;position:relative;aspect-ratio:2/3;border-radius:7px;overflow:hidden}#famAsk .r .fc img{width:100%;height:100%}#famAsk .r .fc::after{content:"";position:absolute;inset:0;border-radius:7px;border:4px solid var(--fc)}'
@@ -138,7 +139,7 @@
   function draw(asked) {
     if (!ov) return;
     const op = i => { const can = G.turn === 0 && !busy && !G.over && pick && pick.c != null && G.h[i].length;
-      return '<div class="op' + (G.turn === i ? ' turn' : '') + (can ? ' can' : '') + '" data-p="' + i + '">' + '<b>' + PL[i].n + '</b><div class="pz">' + (port(PL[i].k) ? '<img class="pp" src="' + port(PL[i].k) + '" alt="">' : '') + '<div class="hd" style="bottom:' + (PIMG[PL[i].k][1] * 1.5 - 16) + 'px">' + fan(G.h[i].length) + '</div></div><div class="dn">' + G.done[i].map(f => '<i style="background:' + FAM[f].c + '"></i>').join('') + '</div></div>'; };
+      return '<div class="op' + (G.turn === i ? ' turn' : '') + (can ? ' can' : '') + '" data-p="' + i + '">' + '<b>' + PL[i].n + '</b><div class="pz">' + (port(PL[i].k) ? '<img class="pp" src="' + port(PL[i].k) + '" alt="">' : '') + '<div class="hd" style="bottom:' + (PIMG[PL[i].k][1] * 1.5 - 16) + 'px">' + fan(G.h[i].length) + '</div></div><div class="dn">' + G.done[i].map(f => pile(f, 22)).join('') + '</div></div>'; };
     let mid = '<div class="pio">' + (G.deck.length ? back() : '') + '<span>' + G.deck.length + '</span></div><div class="msg">' + G.msg + '</div>';
     if (asked != null) mid += '<div class="ask">' + card(asked) + '</div>';
     else if (pick && !G.over) {
@@ -148,7 +149,7 @@
     if (G.over) mid += '<button class="go" data-a="again">Rejouer</button>';
     ov.querySelector('.fw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
       + '<div class="opp">' + op(1) + op(2) + '</div><div class="mid">' + mid + '</div>'
-      + '<div class="mine">' + G.done[0].map(f => '<i style="background:' + FAM[f].c + '"></i>').join('') + '</div>'
+      + '<div class="mine">' + G.done[0].map(f => pile(f, 38)).join('') + '</div>'
       + '<div class="hand">' + G.h[0].map(c => card(c, (pick && fam(c) === pick.f ? 'sel' : '') + (c === G.fresh ? ' new' : ''))).join('') + '</div>';
     G.fresh = -1;
   }
@@ -170,6 +171,7 @@
     ov.style.display = 'flex'; deal();
   }
 
+  window._famG = () => G; window._famDraw = () => draw();
   window.famOpen = () => !!ov && ov.style.display === 'flex';
   window.famPropose = function () {   // Mako propose une partie
     css(); const d = document.createElement('div'); d.id = 'famAsk';
