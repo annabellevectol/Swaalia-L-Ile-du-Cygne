@@ -7646,7 +7646,7 @@ let bwPh = 0, bwT = 0, bwX = null, bwY = null, bwDir = null;
 const WALK_N = { right: 8, left: 8, down: 8, up: 8, dr: 8, dl: 8 };   // images par cycle de marche (le profil en a 6)
 const STAIRS = [   // escaliers extérieurs (coordonnées du jeu) : lignes bas → haut et demi-largeur
   { p: [[688, 343], [733, 320], [756, 288], [749, 248], [719, 208], [681, 164], [708, 133], [733, 112]], w: 19 },
-  { p: [[215, 220], [267, 280]], w: 15, face: 1 },   // escalier de bois sous la maison : de face / de dos
+  { p: [[215, 220], [267, 280]], w: 15 },   // escalier de bois sous la maison : de profil, en montant comme en descendant
   { p: [[133, 261], [163, 239]], w: 13 },
   { p: [[175, 283], [223, 312]], w: 13, face: 1 },   // escalier de pierre vers la plage : de face / de dos
   { p: [[561, 185], [573, 117]], w: 9 }];
