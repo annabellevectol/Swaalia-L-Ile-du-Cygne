@@ -43,6 +43,7 @@
 Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)},set:function(v){if(go||!re.test(String(v)))d.set.call(this,v);else Q.push([this,v]);}});
 function rel(){if(go)return;go=true;Object.defineProperty(HTMLImageElement.prototype,'src',d);for(var i=0;i<Q.length;i++)d.set.call(Q[i][0],Q[i][1]);Q=null;}
 window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){if(window.requestIdleCallback)window.requestIdleCallback(rel,{timeout:2500});else setTimeout(rel,1800)})});setTimeout(rel,4000);})();</script><link rel="apple-touch-icon" href="icon192.png"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>#setSound .tl{display:none!important}#setSound{border-radius:50%!important;width:56px!important;height:56px;padding:0!important}</style>
 </head><body>
 <!DOCTYPE html>
 <html lang="fr">
@@ -859,6 +860,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   #tipsBody .tico .ico{position:absolute;inset:0;background-repeat:no-repeat}
 /* barres de défilement jolies (ordinateur) */*{scrollbar-width:thin;scrollbar-color:#c9a26b transparent}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent;margin:18px}::-webkit-scrollbar-thumb{background:linear-gradient(#e2c28f,#c9a26b);border-radius:10px;border:2px solid #f6ead6}::-webkit-scrollbar-thumb:hover{background:#b8894f}
 </style>
+<style>#setSound .tl{display:none!important}#setSound{border-radius:50%!important;width:56px!important;height:56px;padding:0!important}</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -1123,10 +1125,10 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
         <div class="setKid">
           <div class="setSl"><label for="setVol">🔉 <b id="setVolV"></b></label><input id="setVol" type="range" min="0" max="100" step="5" value="5"></div>
           <div class="setSl"><label for="setMus">🎵 <b id="setMusV"></b></label><input id="setMus" type="range" min="0" max="100" step="5" value="20"></div>
-          <div class="tiles"><button id="setSound" class="go alt wide tile"><span class="ti">🔊</span><span class="tl">Son</span></button></div>
+          <div style="text-align:center"><button id="setSound" class="go alt" style="width:auto;min-width:56px;padding:6px 14px;font-size:22px" aria-label="Couper le son"><span class="ti">🔊</span><span class="tl" style="display:none">Son</span></button></div>
         </div>
       </details>
-      <button id="setTips" class="go alt wide" style="margin:4px 0">💡 Astuces du jeu</button><button id="setOff" class="go alt wide" style="margin:4px 0">📥 Jouer hors ligne</button><div id="setVer" style="text-align:center;font-size:11px;opacity:.6;margin:2px 0">version 501</div>
+      <button id="setTips" class="go alt wide" style="margin:4px 0">💡 Astuces du jeu</button><button id="setOff" class="go alt wide" style="margin:4px 0">📥 Jouer hors ligne</button><div id="setVer" style="font-size:10px;opacity:.45;text-align:center;margin:2px 0">version 501</div>
       <details class="setGroup">
         <summary>✨ Affichage et confort</summary>
         <div class="setKid">
@@ -1141,11 +1143,12 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
         <summary>🎮 Partie</summary>
         <div class="setKid">
           <div class="tiles">
-            <button id="setNight" class="go wide tile"><span class="ti">🌙</span><span class="tl">Aller à la nuit</span></button>
-            <button id="setDay" class="go alt wide tile"><span class="ti">🌗</span><span class="tl">Jour et nuit</span></button>
+            <button id="setTime" class="go alt wide tile" onclick="var a=document.getElementById('setNight'),b=document.getElementById('setDay'),o=a.style.display==='none';a.style.display=b.style.display=o?'':'none'"><span class="ti">🕰️</span><span class="tl">Temps</span></button>
+            <button id="setNight" class="go wide tile" style="display:none"><span class="ti">🌙</span><span class="tl">Aller à la nuit</span></button>
+            <button id="setDay" class="go alt wide tile" style="display:none"><span class="ti">🌗</span><span class="tl">Jour et nuit</span></button>
             <button id="setLevel" class="go alt wide tile"><span class="ti"><img src="assets/ui/lv_aventure.png" alt="" style="height:34px;width:auto"></span><span class="tl">Niveau</span></button>
             <button id="setStory" class="go alt wide tile"><span class="ti">📖</span><span class="tl">Histoire</span></button>
-            <button id="setSave" class="go alt wide tile"><span class="ti">💾</span><span class="tl">Sauvegarder</span></button>
+            <button id="setSave" class="go alt wide tile" style="display:none"><span class="ti">💾</span><span class="tl">Sauvegarder</span></button>
           </div>
         </div>
       </details>
@@ -1155,14 +1158,14 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
       <h2 class="setSubhead">Options parents</h2>
       <button id="setSleep" class="go alt wide">Dormir la nuit : le matin arrive vite</button>
       <button id="setSkip" class="go alt wide">🏠 Écran d'accueil : affiché</button>
-      <button id="setAuto" class="go alt wide">💾 Sauvegarde : automatique</button>
+      <button id="setAuto" class="go alt wide" style="display:none">💾 Sauvegarde : automatique</button>
       <h2 class="setSubhead">Sauvegarder ou restaurer</h2>
-      <p>Pour une sauvegarde hors ligne, préfère le fichier : le code de secours contient toute ta partie et peut être très long.</p>
-      <button id="setFile" class="go alt wide">📁 Enregistrer un fichier de sauvegarde (recommandé)</button>
+      <p>Garde une copie de ta partie dans un fichier, au cas où.</p>
+      <button id="setFile" class="go alt wide">📁 Enregistrer un fichier de sauvegarde</button>
       <button id="setLoad" class="go alt wide">📂 Récupérer depuis un fichier</button><input type="file" id="setPick" accept=".txt,text/plain" style="display:none">
-      <button id="setCopy" class="go alt wide">📋 Copier mon code de secours (très long)</button>
-      <button id="setPaste" class="go alt wide">📥 Récupérer avec un code</button>
-      <details class="setTest">
+      <button id="setCopy" class="go alt wide" style="display:none">📋 Copier mon code de secours (très long)</button>
+      <button id="setPaste" class="go alt wide" style="display:none">📥 Récupérer avec un code</button>
+      <details class="setTest" style="display:none">
         <summary>Outils de test</summary>
         <button id="setKob" class="go alt wide">Tester l'île Kobhak (accès direct)</button>
         <button id="setVet" class="go alt wide">Test Kobhak : animaux normaux</button>
@@ -1206,7 +1209,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="beauty.js?v=45"></script>
 <script defer src="solit.js?v=5"></script>
 <script defer src="fam.js?v=8"></script>
-<script defer src="game.js?v=557"></script>
+<script defer src="game.js?v=558"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
