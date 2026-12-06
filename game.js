@@ -118,12 +118,16 @@ const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) 
 const FETE_EVERY = 7;
 const feteOn = () => (mini.dayNo | 0) >= FETE_EVERY && (mini.dayNo | 0) % FETE_EVERY === 0;
 const FETE_IM = {}; const feteIm = n => FETE_IM[n] || (FETE_IM[n] = Object.assign(new Image(), { src: 'assets/fete/' + n + '.png?v=1' }));
-const FETE_CY = [['fanions', 372, 318, 56], ['lanterne', 470, 262, 32, 1], ['lanterne', 540, 236, 30, 1], ['arche', 592, 320, 70], ['ballons', 650, 334, 60], ['feu', 362, 432, 26], ['couronne', 322, 352, 44]];
-const FETE_KOB = [['fanions', 660, 440, 60], ['lanterne', 470, 430, 36, 1], ['lanterne', 700, 340, 34, 1], ['arche', 560, 470, 74], ['table', 470, 610, 50], ['ballons', 800, 480, 62], ['feu', 545, 645, 32], ['couronne', 405, 605, 46], ['stand', 840, 625, 58]];
-function feteItem(n, x, y, h, fl) {   // un décor posé au sol (ou une lanterne qui flotte doucement)
-  const im = feteIm(n); if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight, b = fl ? Math.sin(time * 1.6 + x) * 2 - 14 : 0;
-  if (fl) { ctx.save(); ctx.globalAlpha = .35 + .15 * Math.sin(time * 2 + x); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.ellipse(x, y - h / 2 + b, h * .7, h * .7, 0, 0, TAU); ctx.fill(); ctx.restore(); }
-  ctx.drawImage(im, x - w / 2, y - h + b, w, h);
+const FETE_CY = [['fanions', 372, 318, 56], ['lanterne', 400, 168, 30, 1], ['lanterne', 470, 150, 28, 1], ['lanterne', 530, 172, 30, 1], ['arche', 592, 320, 70], ['ballons', 650, 334, 60], ['feu', 362, 432, 26], ['couronne', 322, 352, 44]];
+const FETE_KOB = [['fanions', 660, 440, 60], ['lanterne', 480, 300, 34, 1], ['lanterne', 640, 290, 32, 1], ['lanterne', 870, 330, 36, 1], ['arche', 560, 470, 74], ['table', 470, 610, 50], ['ballons', 800, 480, 62], ['feu', 545, 645, 32], ['couronne', 405, 605, 46], ['stand', 840, 625, 58]];
+function feteItem(n, x, y, h, fl) {   // un décor posé au sol, ou une lanterne suspendue à une branche (elle se balance doucement)
+  const im = feteIm(n); if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight;
+  if (!fl) { ctx.drawImage(im, x - w / 2, y - h, w, h); return; }
+  const a = Math.sin(time * 1.3 + x) * .08, L = 16;   // fil accroché à la branche, au-dessus
+  ctx.save(); ctx.translate(x, y - h - L); ctx.rotate(a);
+  ctx.globalAlpha = .3 + .12 * Math.sin(time * 2 + x); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.ellipse(0, L + h / 2, h * .65, h * .65, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.strokeStyle = '#6b4a3a'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, L + 2); ctx.stroke();
+  ctx.drawImage(im, -w / 2, L, w, h); ctx.restore();
 }
 function feteDrawCy(items) { if (!feteOn() || IN.on) return; FETE_CY.forEach(([n, x, y, h, fl]) => { items.push({ y: fl ? y + 60 : y, draw() { feteItem('cy_' + n, x, y, h, fl); } }); }); }
 function feteDrawKob() { if (!feteOn() || SC !== SC_KOBHAK) return; ctx.save(); ctx.globalAlpha = typeof KD_A === 'number' ? KD_A : 1; FETE_KOB.forEach(([n, x, y, h, fl]) => feteItem('kob_' + n, x, y, h, fl)); ctx.restore(); }
