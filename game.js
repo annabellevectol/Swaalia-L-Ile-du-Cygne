@@ -612,10 +612,7 @@ function idbPhotoAll(prefix) { return new Promise((resolve, reject) => idbOpen(d
   rq.onerror = tx.onabort = () => reject(rq.error || tx.error || new Error('Lecture impossible du stockage local.'));
 })); }
 function save(force) {   // force : sauvegarde demandée à la main ; sinon seulement si la sauvegarde automatique est active
-  if (!force && !autoSv) {   // sauvegarde automatique coupée : on garde quand même le dernier lieu et la tenue
-    try { const pos = savePos() || lastPos, raw = localStorage.getItem(slotKey(slot)); if (!raw || !pos) return; const o = JSON.parse(raw); o.pos = pos; o.outfit = outfit; lastPos = pos; const js = JSON.stringify(o); localStorage.setItem(slotKey(slot), js); idbPut(slotKey(slot), js); } catch (e) {}
-    return;
-  }
+  // on sauvegarde toujours tout (lieu, tenue, objets, quêtes), même si la sauvegarde automatique est coupée
   try {
     const pos = savePos() || lastPos; lastPos = pos; saveTs = Date.now();
     const js = JSON.stringify({ dayT, inv, qState, opened, bonusStar, level, phase, mountUnlocked, introSeen, endingSeen, coll, pos, outfit, mini, garden: gd, kob: { p: kobPick, n: kobNew, q: kobQ, k: kobKoa, v: vetS, a: vetAdv, x: kobRx, d: kobD, r: vetRnd }, name: playerName, ts: saveTs, post });
@@ -1630,6 +1627,7 @@ $('#quests').addEventListener('pointerdown', e => { const b = e.target.closest('
 const setLevelTxt = () => { tileSet('#setLevel', '<img src="assets/ui/lv_' + level + '.png" alt="" style="height:34px;width:auto">', LEVEL_NAME[level].replace(/^\S+\s/, '')); };
 document.querySelectorAll('#lvBtns button').forEach(b => b.addEventListener('click', () => { audio(); $('#lvSel').value = b.dataset.v; document.querySelectorAll('#lvBtns button').forEach(x => x.classList.toggle('sel', x === b)); }));
 press($('#setLevel'), () => { setLevel(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]); setLevelTxt(); save(); renderHud(); $('#setMsg').textContent = level === 'balade' ? 'Balade : la pêche est toute douce 🌿' : level === 'aventure' ? 'Aventure : un petit défi 🐟' : 'Défi : pour les pros de la canne 🔥'; });
+autoSv = true; setTimeout(() => { const b = document.getElementById('setAuto'); if (b) b.style.display = 'none'; }, 0);   // la sauvegarde est toujours automatique (choix retiré)
 const setAutoTxt = () => { $('#setAuto').textContent = autoSv ? '💾 Sauvegarde : automatique' : '✋ Sauvegarde : manuelle'; };
 const TXT_NAME = ['normale', 'grande', 'très grande'];
 const setTxtTxt = () => { tileSet('#setTxt', '🔤', 'Texte ' + ['normal', 'grand', 'très grand'][txtSz]); };
