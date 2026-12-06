@@ -66,7 +66,7 @@
     let pw = ''; P.forEach((q, k) => { const [x, y] = pawnPos(k); pw += '<img class="pw' + (k === 0 ? ' me' : '') + '" id="oiePw' + k + '" src="' + pawn(q.c) + '" style="left:' + x + '%;top:' + y + '%" alt="">'; });
     const can = human(turn) && !busy && !over;
     frame('<div class="msg">' + msg + '</div><div class="bd">' + CH + pw + '</div>'
-      + '<div class="bar"><div class="who">' + P.map((q, k) => '<span class="' + (k === turn && !over ? 't' : '') + '">' + (!multi && k ? '<img class="bu" src="assets/fam/' + (k === 1 ? 'mako' : 'kobi') + '.webp?v=1"' + (k === 2 ? ' style="height:35px;width:28px;margin-top:-5px"' : '') + ' alt="">' : '') + '<img src="' + pawn(q.c) + '" alt="">' + NAMES[k] + '</span>').join('') + '</div>'
+      + '<div class="bar"><div class="who">' + P.map((q, k) => '<span class="' + (k === turn && !over ? 't' : '') + '">' + (!multi && k ? '<img class="bu" src="assets/fam/' + (k === 1 ? 'mako' : 'kobi') + '.webp?v=1"' + (k === 1 ? ' style="height:46px;width:36px;margin-top:-15px"' : '') + ' alt="">' : '') + '<img src="' + pawn(q.c) + '" alt="">' + NAMES[k] + '</span>').join('') + '</div>'
       + '<button class="die' + (can ? ' can' : '') + '" data-a="roll" aria-label="Lancer le dé"><img src="assets/oie/d' + dieV + '.png?v=1" alt=""></button></div>'
       + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
   }
