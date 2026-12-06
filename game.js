@@ -118,8 +118,8 @@ const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) 
 const FETE_EVERY = 7;
 const feteOn = () => (mini.dayNo | 0) >= FETE_EVERY && (mini.dayNo | 0) % FETE_EVERY === 0;
 const FETE_IM = {}; const feteIm = n => FETE_IM[n] || (FETE_IM[n] = Object.assign(new Image(), { src: 'assets/fete/' + n + '.png?v=1' }));
-const FETE_CY = [['fanions', 372, 318, 56], ['lanterne', 400, 168, 30, 1], ['lanterne', 470, 150, 28, 1], ['lanterne', 530, 172, 30, 1], ['arche', 592, 320, 70], ['ballons', 650, 334, 60], ['feu', 362, 432, 26], ['couronne', 322, 352, 44]];
-const FETE_KOB = [['fanions', 660, 440, 60], ['lanterne', 480, 300, 34, 1], ['lanterne', 640, 290, 32, 1], ['lanterne', 870, 330, 36, 1], ['arche', 560, 470, 74], ['table', 470, 610, 50], ['ballons', 800, 480, 62], ['feu', 545, 645, 32], ['couronne', 405, 605, 46], ['stand', 840, 625, 58]];
+const FETE_CY = [['fanions', 372, 318, 56], ['lanterne', 461, 112, 20, 1], ['lanterne', 521, 130, 20, 1], ['lanterne', 432, 184, 17, 1], ['lanterne', 552, 252, 17, 1], ['arche', 592, 320, 70], ['ballons', 650, 334, 60], ['feu', 362, 432, 26], ['couronne', 322, 352, 44]];
+const FETE_KOB = [['fanions', 660, 440, 60], ['lanterne', 480, 300, 24, 1], ['lanterne', 640, 290, 22, 1], ['lanterne', 870, 330, 24, 1], ['arche', 560, 470, 74], ['table', 470, 610, 50], ['ballons', 800, 480, 62], ['feu', 545, 645, 32], ['couronne', 405, 605, 46], ['stand', 840, 625, 58]];
 function feteItem(n, x, y, h, fl) {   // un décor posé au sol, ou une lanterne suspendue à une branche (elle se balance doucement)
   const im = feteIm(n); if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight;
   if (!fl) { ctx.drawImage(im, x - w / 2, y - h, w, h); return; }
