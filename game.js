@@ -7678,10 +7678,11 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   let dir = d4;
   if (mv && !String(player.state).startsWith('cine')) {
     const mx = player.mvx || 0, my = player.mvy || 0, a = (Math.atan2(my, mx) * 180 / Math.PI + 360) % 360;   // 0° = droite, 90° = bas
-    const SEC = { right: [0, 15], dr: [45, 30], down: [90, 15], dl: [135, 30], left: [180, 15], up: [270, 75] };
+    const SEC = { right: [0, 15], dr: [45, 30], down: [90, 15], dl: [135, 30], left: [180, 15], up: [270, 30], ru: [322.5, 22.5], lu: [217.5, 22.5] };   // en diagonale vers le haut : de profil (de dos seulement quand elle monte presque tout droit)
     const inSec = (k, m) => { const c = SEC[k][0], w = SEC[k][1] + m; let df = Math.abs(a - c) % 360; if (df > 180) df = 360 - df; return df <= w; };
     if (bwDir && inSec(bwDir, bwDir === 'up' ? 10 : 6)) dir = bwDir;
     else dir = Object.keys(SEC).find(k => inSec(k, 0)) || d4;
+    if (dir === 'ru') dir = 'right'; else if (dir === 'lu') dir = 'left';
     bwDir = dir;
   } else bwDir = null;
   const _tk = tool === 'fish' ? 'walkrod' : tool === 'basket' ? 'walkbask' : tool === 'net' ? 'walknet' : 'walk', N = (MY[_tk] && MY[_tk].nf && MY[_tk].nf[dir]) || (MY.walk.nf && MY.walk.nf[dir]) || 8;
