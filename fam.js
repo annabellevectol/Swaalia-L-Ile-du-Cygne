@@ -2,10 +2,10 @@
 // Version simple : 7 familles de 4 cartes (Papa, Maman, Grand, Bébé).
 (function () {
   const FAM = [
-    { k: 'koala', n: 'Koala', c: '#c9b3e0' }, { k: 'kangou', n: 'Kangourou', c: '#f5b99a' },
-    { k: 'wombat', n: 'Wombat', c: '#dcbf8a' }, { k: 'kooka', n: 'Kookaburra', c: '#f1d47a' },
-    { k: 'tortue', n: 'Tortue', c: '#a5d8bd' }, { k: 'echid', n: 'Échidné', c: '#f2b4c4' },
-    { k: 'orni', n: 'Ornithorynque', c: '#a9c9ec' }];
+    { k: 'koala', n: 'Koala', c: '#c9b3e0' }, { k: 'kangou', n: 'Kangou', c: '#f5b99a' },
+    { k: 'wombat', n: 'Wombat', c: '#dcbf8a' }, { k: 'kooka', n: 'Oiseau', c: '#f1d47a' },
+    { k: 'tortue', n: 'Tortue', c: '#a5d8bd' }, { k: 'echid', n: 'Hérisson', c: '#f2b4c4' },
+    { k: 'orni', n: 'Ornitho', c: '#a9c9ec' }];
   const MEM = ['Papa', 'Maman', 'Grand', 'Bébé'];
   const PL = [{ n: 'Myah' }, { n: 'Mako', k: 'kev' }, { n: 'Kobi', k: 'tobi' }];
   let G = null, ov = null, busy = false, pick = null;
