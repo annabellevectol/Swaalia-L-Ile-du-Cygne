@@ -1876,7 +1876,7 @@ function jrnEntries() {   // le journal intime de Myah : les missions passées, 
 let jrnPg = 0;
 // ===== Le Tama : un petit appareil dans le sac pour élever un bébé cygne ou un bébé koala =====
 const TAP = { swan: { nm: 'Tama Cygne', egg: 'ton œuf de cygne', food: 'leaf' }, koala: { nm: 'Tama Koala', egg: 'ton œuf koala', food: 'leaf' } };
-const taIc = (k, h) => '<img src="assets/tamaic/' + k + '.png?v=1" alt="" style="height:' + (h || 18) + 'px;vertical-align:middle">';   // petites icônes du Tama (à la place des emojis)
+const taIc = (k, h) => '<img src="assets/tamaic/' + k + '.png?v=2" alt="" style="height:' + (h || 18) + 'px;vertical-align:middle">';   // petites icônes du Tama (à la place des emojis)
 const TA_BG = ['plage', 'foret', 'mare', 'prairie'], TA_ST = ['egg', 'bebe', 'enfant', 'ado', 'adulte'], TA_XP = { bebe: 12, enfant: 30, ado: 60 }, TA_STN = { egg: 'œuf', bebe: 'bébé', enfant: 'enfant', ado: 'ado', adulte: 'jeune adulte' };
 const taAll = () => (mini.tamas = mini.tamas || {});
 const taNew = () => ({ st: 'egg', name: '', xp: 0, warm: 0, faim: 80, prop: 80, joie: 80, t: Date.now(), bg: 0 });
