@@ -4304,6 +4304,7 @@ const MGP = [
   { k: 'qui', sc: SC_MK5, top: 1, x: 505, y: 642, sx: 545, sy: 597, r: 75, kind: 'chest', img: 'ch_grey', open: 'ch_greyo', h: 62, go: mgQui, hint: 'Un coffre brille au bout du comptoir...' },
   { k: 'simon', sc: SC_MK4, x: 160, y: 712, sx: 185, sy: 730, kind: 'chest', img: 'ch_gold', open: 'ch_goldo', h: 72, eve: 'Les lanternes ne s\'allument que le soir. Reviens ce soir !', go: mgSimon, hint: 'Un coffre doré brille près de la rambarde...' },
   { k: 'symb', sc: SC_MK2, fl: 1, flip: 1, rot: -.07, x: 890, y: 272, sx: 965, sy: 320, r: 100, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 46, go: mgSymb, hint: 'Un coffre scintille tout là-haut, sur la table de la chambre... Monte par l\'échelle de la trappe !' },
+  { k: 'jeux', sc: SC_MK1, x: 700, y: 905, sx: 700, sy: 925, r: 60, kind: 'chest', img: 'ch_gold', open: 'ch_goldo', h: 64, go: () => window.jeuxCoffre && jeuxCoffre(), hint: 'Un coffre à jeux brille près de la fenêtre…' },
   { k: 'bouq', sc: SC_MK3, x: 442, y: 672, sx: 470, sy: 772, kind: 'vase', go: mgBouquet, hint: 'Tomba a posé un vase sur la table ronde.' },
   { k: 'grain', sc: SC_MK3, x: 184, y: 832, sx: 226, sy: 838, kind: 'pots', go: mgGraines, hint: 'Trois pots et des graines sont posés par terre, près de l\'établi.' },
 ];
@@ -4344,7 +4345,7 @@ function wmDrawMyah() {
   ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2d6f78'; ctx.lineWidth = 2.5; ctx.textAlign = 'center'; if (WM.playing) for (let i = 0; i < 3; i++) { const u = (time * .35 + i / 3) % 1; ctx.globalAlpha = Math.sin(u * Math.PI); ctx.font = (13 + i * 2) + 'px "Trebuchet MS",sans-serif'; const nx = IN.x + (i - 1) * 22 + Math.sin(u * 6 + i) * 5, ny = IN.y - h - 2 - u * 26; ctx.strokeText('♪', nx, ny); ctx.fillText('♪', nx, ny); } ctx.restore();
 }
 const mgOpen = () => kobQ >= 5 || vetShowAll || level === 'balade';   // mini-jeux des habitants : ouverts dès l'arrivée en Balade, sinon après la guérison des koalas
-const mgOn = p => p.sc === SC && IN.floor === (p.fl || 0) && (mgOpen() || p.k === 'memory');   // le mémory est ouvert dès l'arrivée sur l'île
+const mgOn = p => p.sc === SC && IN.floor === (p.fl || 0) && (mgOpen() || p.k === 'memory' || p.k === 'jeux');   // le mémory est ouvert dès l'arrivée sur l'île
 const mgNear = () => MGP.find(p => mgOn(p) && dist(IN.x, IN.y, p.sx, p.sy) < (p.r || 46));
 function mgAct() {
   const p = mgNear(); if (!p) return false;
@@ -4367,7 +4368,8 @@ function mgDraw(top) {
   if (!KANI.complete || !KANI.naturalWidth) return;
   if (!top && SC !== mgLastSc) { mgLastSc = SC; const q = MGP.find(p => p.sc === SC && (mgOpen() || p.k === 'memory') && !kobD.done['mg_' + p.k] && (!p.eve || isEve())); if (q && q.hint && IN.on) say(q.hint, 5); }
   MGP.forEach(p => {
-    if (!mgOn(p) || ((p.kind !== 'chest') || !!p.top || (IN.on && IN.floor === (p.fl || 0) && IN.y < p.y - 2)) !== !!top) return;   // coffre : Myah derrière → il passe devant elle const done = !!kobD.done['mg_' + p.k], live = !p.eve || isEve(), draw = (key, h) => { const m = MGA[key], w = h * m[2] / m[3]; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); if (p.rot) ctx.rotate(p.rot); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); return [w, h]; };
+    if (!mgOn(p) || ((p.kind !== 'chest') || !!p.top || (IN.on && IN.floor === (p.fl || 0) && IN.y < p.y - 2)) !== !!top) return;   // coffre : Myah derrière → il passe devant elle
+    const done = !!kobD.done['mg_' + p.k], live = !p.eve || isEve(), draw = (key, h) => { const m = MGA[key], w = h * m[2] / m[3]; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); if (p.rot) ctx.rotate(p.rot); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); return [w, h]; };
     let wh;
     if (p.kind === 'chest') { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.restore(); wh = draw(done ? p.open : (p.glow && live ? 'ch_glow' : p.img), p.h); }
     else if (p.kind === 'vase') wh = draw('vase', 58);
@@ -4858,9 +4860,6 @@ function kobTalk() {
       else lines = ['Tu as pu cuisiner ' + r.name + ' ? Je garde ton trésor bien au chaud !'];
     }
   }
-  if (n.k === 'kev' && !after && !first) after = () => window.famPropose && famPropose();
-  if (n.k === 'tobi' && !after && !first) after = () => window.jxPropose && jxPropose();   // Kobi propose Puissance 4 ou Morpion
-  if (n.k === 'okai' && !after && !first && kobQ >= 2) after = () => window.damPropose && damPropose();   // Okaï propose une partie de dames   // Mako propose une partie du jeu des familles
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP, 'La boutique de l\'île');   // Koki vend le lait de coco
   openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
 }
@@ -7624,7 +7623,7 @@ function apiIdx(name) {   // la tenue d'apicultrice garde l'ancienne planche (8 
   const m = /^(right|left|down|up|dr|dl)(\d+)$/.exec(name); if (!m) return -1; const d = API_D.indexOf(m[1]), k = +m[2];
   if (!k) return 48 + d; const n = (MY.walk.nf && MY.walk.nf[m[1]]) || 8; return d * 8 + Math.min(7, Math.floor((k - 1) * 8 / n));
 }
-window.myahBust = function (w = 120, h = 120, z = 1.15) {   // buste de Myah de face, avec sa tenue actuelle (pour les jeux de société)
+window.myahBust = function (w = 120, h = 120, z = 1.28) {   // buste de Myah de face, avec sa tenue actuelle (pour les jeux de société)
   const c = document.createElement('canvas'); c.width = w; c.height = h; const o = ctx;
   try { ctx = c.getContext('2d'); myFrame('walk', 'down1', w / 2, 2 + 150 * z, false, 0, z / MS); } catch (e) {} finally { ctx = o; }
   try { const d = c.getContext('2d').getImageData(0, 0, w, h).data; let n = 0; for (let i = 3; i < d.length; i += 40) if (d[i]) n++; if (n < 50) return ''; } catch (e) {}   // pas encore chargée
