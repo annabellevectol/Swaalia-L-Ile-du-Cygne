@@ -1750,7 +1750,7 @@ const fishHoldNeeded = () => player.state === 'fishing' && (fs.phase === 'bite' 
     }
     if (p.state === 'fishing') { try { bubble.t = 0; } catch (e) {} endFishing(); }   // coincée en pêche (poisson qui ne mord pas) : la bouée arrête la canne et libère Myah
     if (p.mount) { say('Pose-toi d\'abord : tu peux voler partout !', 2.8); return; }
-    if (p.state !== 'free') { say('Termine ce que tu fais d\'abord 🛟', 2.5); return; }
+    if (p.state !== 'free') { say('Termine ce que tu fais d\'abord', 2.5); return; }
     const ok = (x, y) => walkable(x, y) && !npcBlocked(x, y) && (!WIDE || cell(WIDE, x, y));
     const sp = nearestWalk(D.start[0], D.start[1], 120) || D.start;
     const t = reachNearest(p.x, p.y, sp[0], sp[1], ok, 6, 24) || nearestWalk(p.x, p.y, 260);
