@@ -129,7 +129,7 @@
     d.innerHTML = '<div style="background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:20px;padding:16px;text-align:center;width:min(360px,92vw);font-family:Trebuchet MS,system-ui,sans-serif;color:#4a3b2a"><b>On fait un jeu, Myah ?</b><div style="margin-top:8px">'
       + '<button data-g="p4" style="' + bs + '"><img src="assets/ui/mm/p4.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Puissance 4</span></button>'
       + '<button data-g="mo" style="' + bs + '"><img src="assets/ui/mm/morp.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Morpion</span></button>'
-      + '<button data-g="oie" style="' + bs + '"><img src="assets/ui/mm/oie.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Parcours</span></button></div>'
+      + '<button data-g="oie" style="' + bs + '"><img src="assets/ui/mm/oie.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Échelles</span></button></div>'
       + '<button data-g="" style="border:0;border-radius:14px;padding:8px 18px;margin-top:8px;font-size:16px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;opacity:.75">Plus tard</button></div>';
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g === 'oie') { window.openOie && openOie(); } else if (b.dataset.g) open(b.dataset.g); });
     document.body.appendChild(d);
