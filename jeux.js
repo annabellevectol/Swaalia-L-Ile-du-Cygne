@@ -4,7 +4,7 @@
   const tok = c => 'assets/p4/t_' + COL[c] + '.png?v=1';
   const P4 = { cols: [13.6, 25.69, 37.78, 49.87, 61.87, 74.02, 86.23], rows: [10.3, 24.88, 39.29, 53.95, 68.46, 82.98], d: 8.6 };
   const MO = { cols: [20.1, 49.9, 79.8], rows: [19.6, 47.7, 76], w: 22, h: 21 };
-  let ov, game, myC = 0, okC = 3, G, busy, over, msg, win;
+  let ov, game, myC = 0, okC = 3, G, busy, over, msg, win, humans = false, NM = ['Myah', 'Kobi'], cur = 0;
 
   function css() {
     if (document.getElementById('jxCss')) return;
@@ -30,11 +30,12 @@
     ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
       + '<div class="hd"><img src="assets/fam/kobi.webp?v=1" alt=""><b>' + title() + '</b></div>' + inner;
   }
-  function pickScreen() { G = null; frame('<div class="msg">Choisis la couleur de tes jetons</div><div class="pick">' + COL.map((c, i) => '<button data-c="' + i + '"><img src="' + tok(i) + '" alt=""></button>').join('') + '</div>'); }
-  function start(c) {
-    myC = c; okC = OPP[c]; over = false; busy = false; win = null;
+  function pickScreen() { G = null; gameSetup(frame, { max: 2, img: tok, bot: 'Kobi', what: 'tes jetons' }, (pl, h) => start(pl, h)); }
+  function start(pl, h) {
+    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : OPP[myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Kobi']; cur = 0;
+    over = false; busy = false; win = null;
     G = game === 'p4' ? Array.from({ length: 6 }, () => Array(7).fill(null)) : Array(9).fill(null);
-    msg = game === 'p4' ? 'À toi ! Touche une colonne pour lâcher ton jeton.' : 'À toi ! Touche une case.'; draw();
+    msg = (humans ? 'À ' + NM[0] + ' ! ' : 'À toi ! ') + (game === 'p4' ? 'Touche une colonne pour lâcher ton jeton.' : 'Touche une case.'); draw();
   }
   // ---------- Puissance 4 ----------
   const p4Drop = (g, c, p) => { for (let r = 5; r >= 0; r--) if (g[r][c] === null) { g[r][c] = p; return r; } return -1; };
@@ -84,13 +85,14 @@
       h = '<div class="bd mo"><img class="b" src="assets/p4/morpion.png?v=1" alt="" style="z-index:1">' + h + '</div>';
     }
     frame('<div class="msg">' + msg + '</div>' + h
-      + '<div class="sc"><span><img src="' + tok(myC) + '" alt="">Myah</span><span>Kobi<img src="' + tok(okC) + '" alt=""></span></div>'
+      + '<div class="sc"><span><img src="' + tok(myC) + '" alt="">' + NM[0] + '</span><span>' + NM[1] + '<img src="' + tok(okC) + '" alt=""></span></div>'
       + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
     fresh = null;
   }
   function finish(w) {
     over = true; busy = false;
-    msg = w === 0 ? 'Bravo Myah, tu as gagné !' : w === 1 ? 'Kobi a gagné ! On rejoue ?' : 'Égalité ! Personne n\'a gagné.';
+    msg = w < 0 ? 'Égalité ! Personne n\'a gagné.' : humans ? 'Bravo ' + NM[w] + ', tu as gagné !' : w === 0 ? 'Bravo Myah, tu as gagné !' : 'Kobi a gagné ! On rejoue ?';
+    if (humans) { draw(); return; }
     try { const g = w === 0 ? 3 : 1; inv.shell = (inv.shell | 0) + g; save(); renderHud(); if (w === 0 && sfx.star) sfx.star(); say('Tu gagnes ' + g + ' coquillage' + (g > 1 ? 's' : '') + ' !', 3); } catch (e) {}
     draw();
   }
@@ -99,6 +101,7 @@
       if (win) { finish(p); return true; } if (p4Full(G)) { finish(-1); return true; } }
     else { if (G[m] !== null) return false; G[m] = p; fresh = m; win = moWin(G, p); try { blip && blip(p ? 480 : 620, .07, 'sine', .06); } catch (e) {}
       if (win) { finish(p); return true; } if (G.every(v => v !== null)) { finish(-1); return true; } }
+    if (humans) { cur = 1 - p; busy = false; msg = 'À ' + NM[cur] + ' !'; draw(); return true; }
     if (p === 0) { msg = 'Kobi réfléchit…'; busy = true; draw(); setTimeout(() => { if (!ov || ov.style.display === 'none' || over) return; play(1, game === 'p4' ? p4Bot() : moBot()); }, 800); }
     else { busy = false; msg = 'À toi !'; draw(); }
     return true;
@@ -115,7 +118,7 @@
         if (t.closest('[data-a="close"]')) { ov.style.display = 'none'; return; }
         if (t.closest('[data-a="again"]')) { pickScreen(); return; }
         const pk = t.closest('.pick button'); if (pk) { start(+pk.dataset.c); return; }
-        const hc = t.closest('.hit'); if (hc && G && !over && !busy) { e.preventDefault(); if (game === 'p4') play(0, +hc.dataset.c); else play(0, +hc.dataset.i); }
+        const hc = t.closest('.hit'); if (hc && G && !over && !busy) { e.preventDefault(); if (game === 'p4') play(cur, +hc.dataset.c); else play(cur, +hc.dataset.i); }
       });
     }
     ov.style.display = 'flex'; pickScreen();
