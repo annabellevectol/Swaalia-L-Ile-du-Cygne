@@ -4,7 +4,7 @@
   const tok = c => 'assets/p4/t_' + COL[c] + '.png?v=1';
   const P4 = { cols: [13.6, 25.69, 37.78, 49.87, 61.87, 74.02, 86.23], rows: [10.3, 24.88, 39.29, 53.95, 68.46, 82.98], d: 8.6 };
   const MO = { cols: [20.1, 49.9, 79.8], rows: [19.6, 47.7, 76], w: 22, h: 21 };
-  let ov, game, myC = 0, okC = 3, G, busy, over, msg, win, humans = false, NM = ['Myah', 'Kobi'], cur = 0;
+  let BU = ['', ''], ov, game, myC = 0, okC = 3, G, busy, over, msg, win, humans = false, NM = ['Myah', 'Kobi'], cur = 0;
 
   function css() {
     if (document.getElementById('jxCss')) return;
@@ -21,18 +21,18 @@
       + '#jxOv .tk.new{animation:jxDrop .45s cubic-bezier(.3,1.4,.6,1)}@keyframes jxDrop{from{transform:translate(-50%,-260%)}}#jxOv .mo .tk.new{animation:jxPop .35s ease-out}@keyframes jxPop{from{transform:translate(-50%,-50%) scale(.2)}}'
       + '#jxOv .tk.w{filter:drop-shadow(0 0 6px #fff6a8) drop-shadow(0 0 3px #ffe36a)}'
       + '#jxOv .hit{position:absolute;z-index:4}#jxOv .p4 .hit{top:0;bottom:0}'
-      + '#jxOv .sc{display:flex;justify-content:space-between;margin:8px 6px 0;color:#fff;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.45);font-size:15px}#jxOv .sc span{display:flex;align-items:center;gap:5px}#jxOv .sc img{width:24px}'
+      + '#jxOv .sc{display:flex;justify-content:space-between;margin:8px 6px 0;color:#fff;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.45);font-size:15px}#jxOv .sc span{display:flex;align-items:center;gap:5px}#jxOv .sc img{width:24px}#jxOv .sc img.bu{width:38px;height:38px;object-fit:contain}'
       + '#jxOv .go{border:0;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;margin-top:10px}';
     document.head.appendChild(st);
   }
-  const title = () => game === 'p4' ? 'Puissance 4 avec Kobi' : 'Morpion avec Kobi';
+  const title = () => (game === 'p4' ? 'Puissance 4' : 'Morpion') + (humans && G ? '' : ' avec Kobi');
   function frame(inner) {
     ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
-      + '<div class="hd"><img src="assets/fam/kobi.webp?v=1" alt=""><b>' + title() + '</b></div>' + inner;
+      + '<div class="hd">' + (humans && G ? '' : '<img src="assets/fam/kobi.webp?v=1" alt="">') + '<b>' + title() + '</b></div>' + inner;
   }
-  function pickScreen() { G = null; gameSetup(frame, { max: 2, img: tok, bot: 'Kobi', what: 'tes jetons' }, (pl, h) => start(pl, h)); }
+  function pickScreen() { G = null; gameSetup(frame, { max: 2, chars: true, img: tok, bot: 'Kobi', what: 'tes jetons' }, (pl, h) => start(pl, h)); }
   function start(pl, h) {
-    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : OPP[myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Kobi']; cur = 0;
+    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : OPP[myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Kobi']; BU = humans ? [pl[0].bu, pl[1].bu] : [charBust('myah'), charBust('tobi')]; cur = 0;
     over = false; busy = false; win = null;
     G = game === 'p4' ? Array.from({ length: 6 }, () => Array(7).fill(null)) : Array(9).fill(null);
     msg = (humans ? 'À ' + NM[0] + ' ! ' : 'À toi ! ') + (game === 'p4' ? 'Touche une colonne pour lâcher ton jeton.' : 'Touche une case.'); draw();
@@ -85,7 +85,7 @@
       h = '<div class="bd mo"><img class="b" src="assets/p4/morpion.png?v=1" alt="" style="z-index:1">' + h + '</div>';
     }
     frame('<div class="msg">' + msg + '</div>' + h
-      + '<div class="sc"><span><img src="' + tok(myC) + '" alt="">' + NM[0] + '</span><span>' + NM[1] + '<img src="' + tok(okC) + '" alt=""></span></div>'
+      + '<div class="sc"><span><img class="bu" src="' + BU[0] + '" alt=""><img src="' + tok(myC) + '" alt="">' + NM[0] + '</span><span>' + NM[1] + '<img src="' + tok(okC) + '" alt=""><img class="bu" src="' + BU[1] + '" alt=""></span></div>'
       + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
     fresh = null;
   }
@@ -129,9 +129,21 @@
     d.innerHTML = '<div style="background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:20px;padding:16px;text-align:center;width:min(360px,92vw);font-family:Trebuchet MS,system-ui,sans-serif;color:#4a3b2a"><b>On fait un jeu, Myah ?</b><div style="margin-top:8px">'
       + '<button data-g="p4" style="' + bs + '"><img src="assets/ui/mm/p4.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Puissance 4</span></button>'
       + '<button data-g="mo" style="' + bs + '"><img src="assets/ui/mm/morp.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Morpion</span></button>'
-      + '<button data-g="oie" style="' + bs + '"><img src="assets/ui/mm/oie.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Échelles</span></button></div>'
+      + '<button data-g="oie" style="' + bs + '"><img src="assets/ui/mm/oie.png?v=2" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Échelles</span></button></div>'
       + '<button data-g="" style="border:0;border-radius:14px;padding:8px 18px;margin-top:8px;font-size:16px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;opacity:.75">Plus tard</button></div>';
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g === 'oie') { window.openOie && openOie(); } else if (b.dataset.g) open(b.dataset.g); });
+    document.body.appendChild(d);
+  };
+  window.jeuxCoffre = function () {   // le coffre à jeux de société de la maison de pierre (île Koala)
+    css(); try { player.mvx = player.mvy = 0; setAnim('idle'); } catch (e) {}
+    const G5 = [['fam', 'assets/fam/koala0.webp?v=1', 'Les 7 familles', () => window.openFamilles && openFamilles()], ['dam', 'assets/dames/q_lilas.png?v=1', 'Les dames', () => window.openDames && openDames()],
+      ['p4', 'assets/ui/mm/p4.png?v=1', 'Puissance 4', () => open('p4')], ['mo', 'assets/ui/mm/morp.png?v=1', 'Morpion', () => open('mo')], ['oie', 'assets/ui/mm/oie.png?v=2', 'Les échelles', () => window.openOie && openOie()]];
+    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.45)';
+    d.innerHTML = '<div style="position:relative;background:#8fb38a url(assets/fam/mat.jpg?v=1) center/cover;border:4px solid #c9a35a;border-radius:24px;box-shadow:inset 0 0 0 4px #e8d29c;padding:14px 12px 16px;text-align:center;width:min(380px,92vw);font-family:Trebuchet MS,system-ui,sans-serif">'
+      + '<button data-g="x" style="position:absolute;right:8px;top:8px;width:42px;height:42px;padding:0;border:0;background:none"><img src="assets/ui/mm/x.png?v=2" style="width:100%;height:100%"></button>'
+      + '<b style="display:block;color:#fff;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.45);margin:4px 40px 12px">Le coffre à jeux</b><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">'
+      + G5.map((g, i) => '<button data-g="' + i + '" style="border:0;border-radius:16px;padding:8px 4px;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a' + (i === 4 ? ';grid-column:1/3;justify-self:center;width:50%' : '') + '"><img src="' + g[1] + '" style="height:62px;max-width:90%;object-fit:contain;display:block;margin:0 auto"><span style="font-weight:bold;color:#6b4a2a;font-size:15px">' + g[2] + '</span></button>').join('') + '</div></div>';
+    d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g !== 'x') G5[+b.dataset.g][3](); });
     document.body.appendChild(d);
   };
   window.openP4 = () => open('p4'); window.openMorpion = () => open('mo');
