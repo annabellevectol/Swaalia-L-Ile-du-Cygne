@@ -5,7 +5,7 @@
   const LAST = CASES.length - 1;
   const COL = ['lilas', 'rose', 'bleu', 'menthe', 'peche', 'jaune'];
   // cases spéciales : feuille = jusqu'à la feuille suivante, koala = rejoue, vague = recule de 3, hamac = passe un tour, pont = avance de 3, tourbillon = retour au départ
-  const SP = { 5: 'koala', 23: 'koala', 41: 'koala', 17: 'hamac', 34: 'hamac', 9: 'vague', 28: 'vague', 44: 'vague' };   // (cases comptées à partir de 0)
+  const SP = { 5: 'koala', 20: 'koala', 41: 'koala', 17: 'hamac', 34: 'hamac', 11: 'vague', 28: 'vague', 44: 'vague' };   // jamais sous une échelle ou une liane   // (cases comptées à partir de 0)
   const LAD = { 2: 18, 6: 22, 16: 32, 27: 43 };   // échelles : on monte
   const VIN = { 24: 8, 37: 21, 46: 30 };   // lianes : on glisse vers le bas
   const SPTXT = { echelle: 'Une échelle : grimpe !', liane: 'Une liane : tu glisses vers le bas !', feuille: 'Une feuille d\'eucalyptus : file jusqu\'à la feuille suivante !', koala: 'Le koala saute de joie : rejoue !', vague: 'Une vague ! Recule de 3 cases.', hamac: 'Le hamac… petite sieste : passe ton prochain tour.', pont: 'Le pont : avance de 3 cases !', tourbillon: 'Le tourbillon ! Retour au ponton de départ.' };
