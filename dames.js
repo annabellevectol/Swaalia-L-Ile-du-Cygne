@@ -4,7 +4,7 @@
 (function () {
   const COL = [['lilas', '#c9b3e0'], ['rose', '#f2a7b8'], ['bleu', '#a9d2f0'], ['menthe', '#a5dcc0'], ['peche', '#f7bf9f'], ['jaune', '#f5dc8e']];
   const N = 8, GRID = { l: 6.63, t: 6.46, w: 86.5, h: 85.5 };
-  let humans = false, NM = ['Myah', 'Okaï'], B, turn, sel, chain, ov, myC = 0, okC = 3, over, busy, msg, last;
+  let BU = ['', ''], humans = false, NM = ['Myah', 'Okaï'], B, turn, sel, chain, ov, myC = 0, okC = 3, over, busy, msg, last;
   const img = (q, c) => 'assets/dames/' + (q ? 'q_' : 'p_') + COL[c][0] + '.png?v=1';
   const dark = (r, c) => (r + c) % 2 === 1;
   const inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
@@ -32,7 +32,7 @@
       + '#damOv .sq.s img{transform:translateY(-4px) scale(1.06);filter:drop-shadow(0 0 6px #fff6a8) drop-shadow(0 3px 2px rgba(60,30,10,.35))}'
       + '#damOv .sq.t::after{content:"";position:absolute;width:42%;height:42%;border-radius:50%;background:rgba(255,246,168,.55);box-shadow:0 0 0 3px #fff6a8,0 0 12px #ffe36a;animation:damP 1s ease-in-out infinite alternate}@keyframes damP{to{transform:scale(1.15)}}'
       + '#damOv .sq.l{box-shadow:inset 0 0 0 3px rgba(255,246,168,.7)}'
-      + '#damOv .sc{display:flex;justify-content:space-between;margin:8px 6px 0;color:#fff;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.45);font-size:15px}#damOv .sc span{display:flex;align-items:center;gap:5px}#damOv .sc img{width:24px}'
+      + '#damOv .sc{display:flex;justify-content:space-between;margin:8px 6px 0;color:#fff;font-weight:bold;text-shadow:0 1px 2px rgba(0,0,0,.45);font-size:15px}#damOv .sc span{display:flex;align-items:center;gap:5px}#damOv .sc img{width:24px}#damOv .sc img.bu{width:38px;height:38px;object-fit:contain}'
       + '#damOv .go{border:0;border-radius:16px;padding:10px 22px;font-size:18px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;margin-top:10px}'
       + '#damOv .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 20px}#damOv .pick button{border:0;background:rgba(255,248,234,.85);border-radius:18px;padding:8px;box-shadow:0 0 0 3px #e8d29c}#damOv .pick img{width:72px;height:72px;object-fit:contain}';
     document.head.appendChild(st);
@@ -44,11 +44,11 @@
 
   function frame(inner) {
     ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
-      + '<div class="hd">' + (PORT ? '<img src="' + PORT + '" alt="">' : '') + '<b>Les dames avec Okaï</b></div>' + inner;
+      + '<div class="hd">' + (PORT && !(humans && B) ? '<img src="' + PORT + '" alt="">' : '') + '<b>' + (humans && B ? 'Les dames' : 'Les dames avec Okaï') + '</b></div>' + inner;
   }
-  function pickScreen() { B = null; gameSetup(frame, { max: 2, img: c => img(0, c), bot: 'Okaï', what: 'la couleur de tes pions' }, (pl, h) => start(pl, h)); }
+  function pickScreen() { B = null; gameSetup(frame, { max: 2, chars: true, img: c => img(0, c), bot: 'Okaï', what: 'la couleur de tes pions' }, (pl, h) => start(pl, h)); }
   function start(pl, h) {
-    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : [3, 2, 4, 1, 2, 0][myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Okaï'];
+    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : [3, 2, 4, 1, 2, 0][myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Okaï']; BU = humans ? [pl[0].bu, pl[1].bu] : [charBust('myah'), charBust('okai')];
     B = []; for (let r = 0; r < N; r++) { B.push([]); for (let k = 0; k < N; k++) B[r].push(dark(r, k) && r < 3 ? { p: 1 } : dark(r, k) && r > 4 ? { p: 0 } : null); }
     turn = 0; sel = null; chain = null; over = false; busy = false; last = null; msg = (humans ? 'À ' + NM[0] + ' ! ' : 'À toi ! ') + 'Touche un de tes pions.'; draw();
   }
@@ -62,7 +62,7 @@
     }
     const n0 = pieces(0).length, n1 = pieces(1).length;
     frame('<div class="msg">' + msg + '</div><div class="bd">' + h + '</div>'
-      + '<div class="sc"><span><img src="' + img(0, myC) + '" alt="">' + NM[0] + ' : ' + n0 + '</span><span>' + NM[1] + ' : ' + n1 + '<img src="' + img(0, okC) + '" alt=""></span></div>'
+      + '<div class="sc"><span><img class="bu" src="' + BU[0] + '" alt=""><img src="' + img(0, myC) + '" alt="">' + NM[0] + ' : ' + n0 + '</span><span>' + NM[1] + ' : ' + n1 + '<img src="' + img(0, okC) + '" alt=""><img class="bu" src="' + BU[1] + '" alt=""></span></div>'
       + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
   }
   function doMove(r, c, m) {   // déplace le pion (r,c) selon m = [tr, tc, (mr, mc)] ; renvoie true si le même joueur doit continuer à sauter
