@@ -1212,8 +1212,8 @@ function drawBfly(b) {
 }
 function drawPondSwan(s) {
   const near = dist(s.x, s.y, player.x, player.y) < 85 && !player.mount;
-  if (!near && time > (s.poseT || 0)) { s.poseT = time + rnd(1.6, 3.6); s.pose = swanLake() && perchVisible() ? (Math.random() < .5 ? 1 : 2) : (Math.random() < .65 ? 0 : (Math.random() < .5 ? 1 : 2)); }
-  const pose = near ? 1 : (s.pose || 0), bob = Math.sin(time * 1.6 + s.ph) * .8, k = (s.size || .8) * 1.12;
+  if (!near && time > (s.poseT || 0)) { s.poseT = time + rnd(1.6, 3.6); s.pose = Math.random() < .5 ? 1 : 2; }   // jamais l'image 0 : elle ressemble à Gaïkin (queue violette), on croyait voir un Gaïkin fantôme
+  const pose = near ? 1 : (s.pose || 1), bob = Math.sin(time * 1.6 + s.ph) * .8, k = (s.size || .8) * 1.12;
   ctx.save(); ctx.globalAlpha = .7; sprDraw('swan' + pose, s.x, s.y + bob, k, s.dir > 0); ctx.restore();   // légère transparence, comme les poissons
   if (near && dist(s.x, s.y, player.x, player.y) < 42) {   // petit cœur qui monte, seulement quand Myah est tout près
     const t = (time * .9 + s.ph) % 1, hx = s.x + (s.dir > 0 ? 1 : -1) * 13 * k, hy = s.y - 30 * k - t * 10;
