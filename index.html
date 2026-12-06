@@ -864,10 +864,10 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <body>
 <canvas id="cv"></canvas>
 <div id="veil"></div>
-<div id="fade"><div id="ldScr"><img class="ldBg" src="assets/load/bg.jpg" alt=""><img id="ldSw" src="assets/load/sw0.png" alt=""><img class="ldKo" src="assets/load/koala.png" alt=""><div class="ldBar"><img src="assets/load/lia0.png" alt=""><div class="ldFill"><img src="assets/load/lia1.png" alt=""></div></div><div class="ldTxt">L'île se réveille…</div></div></div>
+<div id="fade"><div id="ldScr"><img loading="lazy" class="ldBg" src="assets/load/bg.jpg" alt=""><img loading="lazy" id="ldSw" src="assets/load/sw0.png" alt=""><img loading="lazy" class="ldKo" src="assets/load/koala.png" alt=""><div class="ldBar"><img loading="lazy" src="assets/load/lia0.png" alt=""><div class="ldFill"><img loading="lazy" src="assets/load/lia1.png" alt=""></div></div><div class="ldTxt">L'île se réveille…</div></div></div>
 
-<div id="kobBk"><div id="kobPgW"><div id="kobPg"></div><div id="kobC"></div><div id="kobSt"></div><button id="kobX" aria-label="Fermer">✕</button></div></div><div id="vetOv"><div id="vetCard"><button id="vetX" aria-label="Fermer">✕</button><div id="vetBody"></div></div></div><div id="remOv"><div id="remCard"><button id="remX" aria-label="Fermer">✕</button><div id="remBody"></div></div></div><div id="wmOv"><div id="wmCard"><div class="wmH">Walkman</div><div id="wmList"></div><div class="wmB"><button id="wmPrev" class="kvBtn alt wmI" aria-label="Précédente"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="5" y="5" width="3" height="14"/><path d="M19 5v14L9 12z"/></svg></button><button id="wmPP" class="kvBtn wmI" aria-label="Lecture / pause"></button><button id="wmUp" class="kvBtn alt wmI" aria-label="Arrêter"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button><button id="wmNext" class="kvBtn alt wmI" aria-label="Suivante"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="16" y="5" width="3" height="14"/><path d="M5 5v14l10-7z"/></svg></button></div><div id="wmCf" style="display:none"><div class="wmH" style="font-size:15px;margin:8px 0 2px">Veux-tu arrêter ?</div><div class="wmB"><button id="wmCfY" class="kvBtn">Oui</button><button id="wmCfN" class="kvBtn alt">Non</button></div></div></div></div><div id="mgOv"><div id="mgCard"><button id="mgX" aria-label="Menu"><i class="mgBars"></i></button><div id="mgBody"></div><div id="mgPz"><b>Pause</b><button class="kvBtn" id="mgCont">Continuer</button><button class="kvBtn alt" id="mgRe">Recommencer</button><button class="kvBtn alt" id="mgQuit">Quitter</button></div></div></div><div id="placeB"></div><div id="hudB"><button id="bagB" class="hudb" aria-label="Sac à dos"><img class="hudIco" src="assets/ico_sac.png" alt=""><i id="bagN"></i></button><button id="scrB" class="hudb" aria-label="Quêtes">📜<i id="scrN"></i></button><button id="tipsB" class="hudb" aria-label="Astuces" style="display:none">💡</button><button id="memB" class="hudb" aria-label="Jeu de memory">🃏</button><button id="kobB" class="hudb" aria-label="Carnet de plantes" style="display:none"><img src="assets/carnet.png" alt="" style="width:30px;height:auto"><i id="kobN"></i></button></div>
-<div id="mapView" class="overlay"><div class="card" id="mapCard"><button id="mapX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><h1>La carte de l'île</h1><div id="mapBox"><img id="mapImg" src="assets/map.jpg" alt="Carte de l'île"><div id="mapPins"></div><div id="mapMe"><span>Myah</span></div></div><div id="mapInfo">Touche un lieu pour le découvrir</div></div></div>
+<div id="kobBk"><div id="kobPgW"><div id="kobPg"></div><div id="kobC"></div><div id="kobSt"></div><button id="kobX" aria-label="Fermer">✕</button></div></div><div id="vetOv"><div id="vetCard"><button id="vetX" aria-label="Fermer">✕</button><div id="vetBody"></div></div></div><div id="remOv"><div id="remCard"><button id="remX" aria-label="Fermer">✕</button><div id="remBody"></div></div></div><div id="wmOv"><div id="wmCard"><div class="wmH">Walkman</div><div id="wmList"></div><div class="wmB"><button id="wmPrev" class="kvBtn alt wmI" aria-label="Précédente"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="5" y="5" width="3" height="14"/><path d="M19 5v14L9 12z"/></svg></button><button id="wmPP" class="kvBtn wmI" aria-label="Lecture / pause"></button><button id="wmUp" class="kvBtn alt wmI" aria-label="Arrêter"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button><button id="wmNext" class="kvBtn alt wmI" aria-label="Suivante"><svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="16" y="5" width="3" height="14"/><path d="M5 5v14l10-7z"/></svg></button></div><div id="wmCf" style="display:none"><div class="wmH" style="font-size:15px;margin:8px 0 2px">Veux-tu arrêter ?</div><div class="wmB"><button id="wmCfY" class="kvBtn">Oui</button><button id="wmCfN" class="kvBtn alt">Non</button></div></div></div></div><div id="mgOv"><div id="mgCard"><button id="mgX" aria-label="Menu"><i class="mgBars"></i></button><div id="mgBody"></div><div id="mgPz"><b>Pause</b><button class="kvBtn" id="mgCont">Continuer</button><button class="kvBtn alt" id="mgRe">Recommencer</button><button class="kvBtn alt" id="mgQuit">Quitter</button></div></div></div><div id="placeB"></div><div id="hudB"><button id="bagB" class="hudb" aria-label="Sac à dos"><img loading="lazy" class="hudIco" src="assets/ico_sac.png" alt=""><i id="bagN"></i></button><button id="scrB" class="hudb" aria-label="Quêtes">📜<i id="scrN"></i></button><button id="tipsB" class="hudb" aria-label="Astuces" style="display:none">💡</button><button id="memB" class="hudb" aria-label="Jeu de memory">🃏</button><button id="kobB" class="hudb" aria-label="Carnet de plantes" style="display:none"><img loading="lazy" src="assets/carnet.webp" alt="" style="width:30px;height:auto"><i id="kobN"></i></button></div>
+<div id="mapView" class="overlay"><div class="card" id="mapCard"><button id="mapX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><h1>La carte de l'île</h1><div id="mapBox"><img loading="lazy" id="mapImg" src="assets/map.jpg" alt="Carte de l'île"><div id="mapPins"></div><div id="mapMe"><span>Myah</span></div></div><div id="mapInfo">Touche un lieu pour le découvrir</div></div></div>
 <div id="inv" class="hudp"></div>
 <div id="quests" class="hudp"></div>
 <button id="setB" class="panel" aria-label="Paramètres">⚙️</button>
@@ -884,7 +884,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <p><span class="tico" data-t="basket"></span> <b>Panier</b> : fruits et fleurs </p>
 <p><span class="tico" data-t="net"></span> <b>Filet</b> à insectes : papillons </p>
 <p><span class="tico" data-t="fish"></span> <b>Canne</b> : poissons (étang et mer)</p>
-<p><img class="hico" alt="" src="assets/ico_sac.png"> <b>Sac à dos</b> : ce que tu as ramassé</p>
+<p><img loading="lazy" class="hico" alt="" src="assets/ico_sac.png"> <b>Sac à dos</b> : ce que tu as ramassé</p>
 <h3>Les commandes</h3>
 <p><b>Téléphone et tablette</b> : glisse le doigt n'importe où pour marcher (plus loin : courir) et <b>tape l'écran</b> pour agir. À la pêche, tiens le <b>bouton de pêche</b> quand le poisson mord. Le <b>bouton du cygne</b> appelle Gaïkin ; une fois dessus, <b>tape l'écran</b> pour voler ou flotter. La <b>bouée</b> en haut à droite te remet sur un chemin libre si Myah est coincée.</p>
 <p><b>Clavier</b> : flèches / ZQSD marcher · Maj courir · Espace, Entrée ou E : action · X sauter · C cygne · 1 2 3 prendre ou ranger un outil · 0 tout ranger · Espace ou Entrée : valider une question (Oui), sortir d'un endroit, et jouer en cuisine (couper, remuer, chauffer) · Échap : Non / fermer</p>
@@ -925,13 +925,13 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <div id="hint" class="panel"></div>
 <div id="fightBar"><div class="fbL">🐟 Maintiens <b>Action</b> pour garder le poisson dans la zone verte !</div><div class="fbT"><div id="fbZone">🐟</div><div id="fbHook"></div></div><div class="fbP"><div id="fbProg"></div></div></div>
 
-<button id="decoBtn" style="display:none;position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 76px);z-index:9;width:58px;height:58px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))" aria-label="Décorer la maison"><img src="assets/ui/deco/decorer.png" alt="" style="width:100%;height:100%"></button>
+<button id="decoBtn" style="display:none;position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 76px);z-index:9;width:58px;height:58px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))" aria-label="Décorer la maison"><img loading="lazy" src="assets/ui/deco/decorer.png" alt="" style="width:100%;height:100%"></button>
 <div id="tools">
   <button class="tool panel" data-tool="basket"><span class="ico"></span><span class="lbl">Panier</span></button>
   <button class="tool panel" data-tool="net"><span class="ico"></span><span class="lbl">Filet</span></button>
   <button class="tool panel" data-tool="fish"><span class="ico"></span><span class="lbl">Canne</span></button>
-  <button id="bFly" class="panel flyTool" aria-label="Voler"><img src="assets/myah/fly/down0.png" alt=""><span class="lbl">Voler</span></button>
-  <button id="scopeBtn" class="panel scopeTool" style="display:none" aria-label="Ouvrir la longue-vue"><img class="scopeIcon" src="assets/icons/longue-vue.png" alt=""><span class="lbl">Longue-vue</span></button>
+  <button id="bFly" class="panel flyTool" aria-label="Voler"><img loading="lazy" src="assets/myah/fly/down0.png" alt=""><span class="lbl">Voler</span></button>
+  <button id="scopeBtn" class="panel scopeTool" style="display:none" aria-label="Ouvrir la longue-vue"><img loading="lazy" class="scopeIcon" src="assets/icons/longue-vue.webp" alt=""><span class="lbl">Longue-vue</span></button>
 </div>
 
 <button id="kitB" class="panel" aria-label="Mallette"></button>
@@ -943,11 +943,11 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 </div>
 
 <div id="coll" onclick="if(event.target===this)document.querySelector('#collX').click()"><div id="collBody"></div></div>
-<div id="dialog" class="panel"><div class="row"><img class="pt" alt=""><div class="tx"><div class="who"></div><div class="txt"></div><div class="next">Suite ▶</div></div></div></div>
+<div id="dialog" class="panel"><div class="row"><img loading="lazy" class="pt" alt=""><div class="tx"><div class="who"></div><div class="txt"></div><div class="next">Suite ▶</div></div></div></div>
 
 <div id="title" class="overlay" style="display:grid">
   <div class="card panel hero">
-    <div class="hero-deco"><img class="hero-swan" alt="Le Cygne légendaire" src="assets/ui/swan_royal.png"></div>
+    <div class="hero-deco"><img class="hero-swan" alt="Le Cygne légendaire" src="assets/ui/swan_royal.webp"></div>
     <h1>Swaalia</h1>
     <p class="sub">L'Île du Cygne</p>
     <div class="lvRow"><label>Choix du style de jeu</label><select id="lvSel" style="display:none"><option value="balade">Balade</option><option value="aventure" selected>Aventure</option><option value="defi">Défi</option></select>
@@ -1020,10 +1020,10 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   <div class="pTop"><button id="pX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><button id="pBack" class="wdRound" title="Retour" aria-label="Retour">←</button><button id="pDl" class="wdRound" title="Télécharger" aria-label="Télécharger">📥</button><button id="pSave" class="wdRound" title="Enregistrer" aria-label="Enregistrer">💾</button><button id="pHome" class="wdRound" title="Mini-jeux" aria-label="Mini-jeux">🏠</button><b>🎨 Peinture libre</b></div>
   <div class="pBody">
     <div id="pTabs"><button id="pTabFree" class="on">Dessin libre</button><button id="pTabCol">Coloriage</button><button id="pAgain" style="display:none">↩ Autres coloriages</button></div>
-    <div id="pWrap"><canvas id="pCv" width="720" height="540"></canvas><img id="pOv" alt=""></div>
+    <div id="pWrap"><canvas id="pCv" width="720" height="540"></canvas><img loading="lazy" id="pOv" alt=""></div>
     <div class="pSide">
     <div class="pTools">
-      <img id="pPal" src="assets/color/palette.png" alt="">
+      <img loading="lazy" id="pPal" src="assets/color/palette.webp" alt="">
       <div class="pRow" id="pModels"></div>
       <div id="pMix"><canvas id="pWheel" width="150" height="150" aria-label="Roue des couleurs"></canvas><div id="pMixR"><div id="pCur"></div><label>Foncé <input type="range" id="pLight" min="12" max="92" value="50" aria-label="Clair ou foncé"> Clair</label><small>Touche la roue pour choisir ta couleur</small></div></div>
       <div id="pCols"></div>
@@ -1036,20 +1036,20 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 </div>
 <div id="miniMenu" class="overlay">
   <div class="card panel">
-    <h1><img src="assets/ui/mm/chest.png?v=2" alt="" style="height:64px;vertical-align:middle"></h1>
-    <button id="mmPaint" class="go mmI" aria-label="Dessiner"><img src="assets/ui/mm/paint.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmMem" class="go mmI" aria-label="Memory"><img src="assets/ui/mm/mem.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmPuz" class="go mmI" aria-label="Puzzle"><img src="assets/ui/mm/puz.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmRyt" class="go mmI" aria-label="Rythme avec Kykah"><img src="assets/ui/mm/ryt.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmSol" class="go mmI" aria-label="Solitaire"><img src="assets/ui/mm/sol.png?v=4" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmTet" class="go mmI" aria-label="Blocs cosy"><img src="assets/ui/mm/tet.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
-    <button id="mmX" class="go alt mmI" aria-label="Plus tard"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:40px;vertical-align:middle"></button>
+    <h1><img loading="lazy" src="assets/ui/mm/chest.png?v=2" alt="" style="height:64px;vertical-align:middle"></h1>
+    <button id="mmPaint" class="go mmI" aria-label="Dessiner"><img loading="lazy" src="assets/ui/mm/paint.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
+    <button id="mmMem" class="go mmI" aria-label="Memory"><img loading="lazy" src="assets/ui/mm/mem.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
+    <button id="mmPuz" class="go mmI" aria-label="Puzzle"><img loading="lazy" src="assets/ui/mm/puz.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
+    <button id="mmRyt" class="go mmI" aria-label="Rythme avec Kykah"><img loading="lazy" src="assets/ui/mm/ryt.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
+    <button id="mmSol" class="go mmI" aria-label="Solitaire"><img loading="lazy" src="assets/ui/mm/sol.png?v=4" alt="" style="height:52px;vertical-align:middle"></button>
+    <button id="mmTet" class="go mmI" aria-label="Blocs cosy"><img loading="lazy" src="assets/ui/mm/tet.png?v=2" alt="" style="height:52px;vertical-align:middle"></button>
+    <button id="mmX" class="go alt mmI" aria-label="Plus tard"><img loading="lazy" src="assets/ui/mm/x.png?v=2" alt="" style="height:40px;vertical-align:middle"></button>
   </div>
 </div>
 <div id="tetris">
   <div id="tTop"><div id="tBan"><b>Blocs cosy</b></div><button id="tPause" class="tRound" aria-label="Pause"><svg viewBox="0 0 24 24"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg></button><button id="tAgain" class="tRound" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 7.6 5.5h-2.4A5.6 5.6 0 1 1 12 6.4c1.3 0 2.5.5 3.5 1.3L13 10h7V3l-2.7 2.7A8 8 0 0 0 12 4z"/></svg></button><button id="tBack" class="tRound" aria-label="Retour aux mini-jeux"><svg viewBox="0 0 24 24"><path d="M3 12l7-7v4.2h11v5.6H10V19z"/></svg></button></div>
   <div id="tMain">
-    <div id="tBoardW"><img src="assets/tetris/board.png" alt="" draggable="false"><div class="tTint"></div><canvas id="tCv" width="448" height="840"></canvas><canvas id="tFx" width="448" height="840"></canvas></div>
+    <div id="tBoardW"><img loading="lazy" src="assets/tetris/board.webp" alt="" draggable="false"><div class="tTint"></div><canvas id="tCv" width="448" height="840"></canvas><canvas id="tFx" width="448" height="840"></canvas></div>
     <div id="tSide">
       <div class="tLab">Suivante</div><div class="tSq" id="tNextB"><canvas id="tNext" width="120" height="120"></canvas></div>
       <div class="tLab">Réserve</div><div class="tSq" id="tHoldB"><canvas id="tHold" width="120" height="120"></canvas></div>
@@ -1060,8 +1060,8 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   <div id="tPad"><button id="tL" aria-label="Gauche"></button><button id="tRot" aria-label="Tourner"></button><button id="tD" aria-label="Descendre"></button><button id="tR" aria-label="Droite"></button></div>
   <div id="tMsg"><div class="tp" id="tPanel"><h2 id="tMT"></h2><p id="tMS"></p></div><div id="tMenu"><button class="tgo" id="tmCont">Continuer</button><button class="tgo" id="tmAgain">Recommencer</button><button class="tgo" id="tmList">Menu mini-jeux</button><button class="tgo" id="tmQuit">Quitter la partie</button></div><div id="tMBtns"><button class="tgo" id="tGo"></button><button class="tgo" id="tQuit"></button></div></div>
 </div>
-<div id="puzzle"><div class="pTop"><button id="zX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b id="zTitle">🧩 Puzzle</b></div><div id="zInfo"></div><div id="zPick"><button class="on">🗺️ La carte</button><button>🦢 Le cygne de glace</button><button>🐦 Le colibri</button></div><div id="zLevel"><button id="zG1" class="on">🌫️ Avec guide</button><button id="zG0">⭐ Sans guide</button></div><div id="zBoard"><img id="zGhost" src="assets/puzzle/carte.webp" alt=""><div id="zTray"></div></div><div id="zWin"><div class="big" id="zWinT"></div><button id="zAgain" class="pb big" style="margin:10px auto">🔄 Rejouer</button></div></div>
-<div id="rythme"><div class="pTop"><button id="rX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b>🥁 Rythme avec Kykah</b></div><div id="rMsg"></div><div id="rInfo"></div><div id="rStage"><div id="rChefW"><img id="rChef" src="assets/rythme/chef.png" alt=""><img id="rGlow" src="assets/rythme/glow.png" alt=""></div><div id="rGrid"></div><div id="rMyah"></div></div><button id="rBtn" class="pb big">▶ Commencer</button></div>
+<div id="puzzle"><div class="pTop"><button id="zX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b id="zTitle">🧩 Puzzle</b></div><div id="zInfo"></div><div id="zPick"><button class="on">🗺️ La carte</button><button>🦢 Le cygne de glace</button><button>🐦 Le colibri</button></div><div id="zLevel"><button id="zG1" class="on">🌫️ Avec guide</button><button id="zG0">⭐ Sans guide</button></div><div id="zBoard"><img loading="lazy" id="zGhost" src="assets/puzzle/carte.webp" alt=""><div id="zTray"></div></div><div id="zWin"><div class="big" id="zWinT"></div><button id="zAgain" class="pb big" style="margin:10px auto">🔄 Rejouer</button></div></div>
+<div id="rythme"><div class="pTop"><button id="rX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b>🥁 Rythme avec Kykah</b></div><div id="rMsg"></div><div id="rInfo"></div><div id="rStage"><div id="rChefW"><img loading="lazy" id="rChef" src="assets/rythme/chef.webp" alt=""><img loading="lazy" id="rGlow" src="assets/rythme/glow.png" alt=""></div><div id="rGrid"></div><div id="rMyah"></div></div><button id="rBtn" class="pb big">▶ Commencer</button></div>
 <div id="memory"><div class="pTop mTop"><button id="mX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b>🃏 Memory de l'île</b></div><div id="mInfo"></div><div id="mGrid"></div><div id="mWin"><div class="big" id="mWinT"></div><button id="mAgain" class="pb big" style="margin:10px auto">🔄 Rejouer</button></div></div>
 <div id="scope"><canvas id="scopeCv"></canvas><button id="scopeX" class="wdRound" title="Fermer" aria-label="Fermer la longue vue">✕</button><button class="scArr" id="scU" data-d="u" aria-label="Haut">▲</button><button class="scArr" id="scD" data-d="d" aria-label="Bas">▼</button><button class="scArr" id="scL" data-d="l" aria-label="Gauche">◀</button><button class="scArr" id="scR" data-d="r" aria-label="Droite">▶</button><div id="scopeHint">Glisse pour regarder autour</div></div>
 <div id="bedPick" class="overlay">
@@ -1081,7 +1081,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
     <div class="wdBody">
       <div class="wdLeft">
         <div class="wdTabs">
-          <button data-part="hair"><img src="assets/wdico/hair.png" alt="" class="wdIco"><span>Cheveux</span></button><button data-part="glasses"><img src="assets/wdico/glasses.png" alt="" class="wdIco"><span>Lunettes</span></button><button data-part="overall"><img src="assets/wdico/overall.png" alt="" class="wdIco"><span>Salopette</span></button><button data-part="shirt"><img src="assets/wdico/shirt.png" alt="" class="wdIco"><span>T-shirt</span></button><button data-part="shoes"><img src="assets/wdico/shoes.png" alt="" class="wdIco"><span>Chaussures</span></button><button data-part="bag"><img src="assets/wdico/bag.png" alt="" class="wdIco"><span>Sac</span></button><button data-part="stickers" style="display:none">Stickers</button><button data-part="saved"><img src="assets/wdico/saved.png" alt="" class="wdIco"><span>Mes tenues</span></button>
+          <button data-part="hair"><img loading="lazy" src="assets/wdico/hair.png" alt="" class="wdIco"><span>Cheveux</span></button><button data-part="glasses"><img loading="lazy" src="assets/wdico/glasses.png" alt="" class="wdIco"><span>Lunettes</span></button><button data-part="overall"><img loading="lazy" src="assets/wdico/overall.png" alt="" class="wdIco"><span>Salopette</span></button><button data-part="shirt"><img loading="lazy" src="assets/wdico/shirt.png" alt="" class="wdIco"><span>T-shirt</span></button><button data-part="shoes"><img loading="lazy" src="assets/wdico/shoes.png" alt="" class="wdIco"><span>Chaussures</span></button><button data-part="bag"><img loading="lazy" src="assets/wdico/bag.png" alt="" class="wdIco"><span>Sac</span></button><button data-part="stickers" style="display:none">Stickers</button><button data-part="saved"><img loading="lazy" src="assets/wdico/saved.png" alt="" class="wdIco"><span>Mes tenues</span></button>
         </div>
         <div class="wdPrevRow"><button id="wdUndo" class="wdArr" disabled title="Revenir en arrière" aria-label="Revenir en arrière"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M27 16H6M15 6L5 16l10 10"/></svg></button><canvas id="wdPrev" width="300" height="300"></canvas><button id="wdRedo" class="wdArr" disabled title="Revenir au présent" aria-label="Revenir au présent"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="#fff" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 16h21M17 6l10 10-10 10"/></svg></button></div>
 
@@ -1218,14 +1218,14 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="art.js"></script>
 <script defer src="beauty.js?v=45"></script>
 <script defer src="solit.js?v=5"></script>
-<script defer src="deco.js?v=7"></script>
+<script defer src="deco.js?v=8"></script>
 <script defer src="frigo.js?v=1"></script>
 <script defer src="fam.js?v=8"></script>
 <script defer src="setup.js?v=2"></script>
 <script defer src="dames.js?v=4"></script>
 <script defer src="jeux.js?v=8"></script>
 <script defer src="oie.js?v=7"></script>
-<script defer src="game.js?v=587"></script>
+<script defer src="game.js?v=588"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
