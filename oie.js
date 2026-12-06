@@ -21,7 +21,7 @@
       + '#oieOv h3{margin:4px 50px 6px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);font-size:19px}'
       + '#oieOv .msg{background:rgba(255,248,234,.93);border-radius:14px;padding:7px 12px;font-size:15px;margin:0 auto 6px;max-width:94%;min-height:38px;display:flex;align-items:center;justify-content:center}'
       + '#oieOv .bd{position:relative;width:100%;aspect-ratio:800/652;background:url(assets/oie/board.png?v=2) center/100% 100% no-repeat}'
-      + '#oieOv .nb{position:absolute;font-size:clamp(9px,2.4vw,12px);color:#5b4636;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:2}#oieOv .ic{position:absolute;width:8%;transform:translate(-50%,-50%);pointer-events:none;z-index:1}#oieOv .rp{position:absolute;pointer-events:none;z-index:3;object-fit:fill;filter:drop-shadow(0 2px 1px rgba(60,30,10,.3))}'
+      + '#oieOv .nb{position:absolute;font-size:clamp(9px,2.4vw,12px);color:#5b4636;text-shadow:0 0 2px #fff,0 0 2px #fff;pointer-events:none;z-index:2}#oieOv .ic{position:absolute;width:8.5%;filter:drop-shadow(0 1px 1px rgba(255,255,255,.8));transform:translate(-50%,-50%);pointer-events:none;z-index:1}#oieOv .rp{position:absolute;pointer-events:none;z-index:3;object-fit:fill;filter:drop-shadow(0 2px 1px rgba(60,30,10,.3))}'
       + '#oieOv .pw{position:absolute;width:6.5%;transform:translate(-50%,-88%);transition:left .22s ease,top .22s ease;z-index:5;filter:drop-shadow(0 2px 1px rgba(40,20,10,.35))}'
       + '#oieOv .pw.me{z-index:6}#oieOv .pw.hop{animation:oieHop .22s ease-out}@keyframes oieHop{50%{margin-top:-10px}}'
       + '#oieOv .end{position:absolute;width:9%;z-index:2;transform:translate(-50%,-50%);pointer-events:none;filter:drop-shadow(0 0 5px #fff3a0);animation:oieG 1.6s ease-in-out infinite alternate}@keyframes oieG{to{filter:drop-shadow(0 0 10px #ffe36a)}}'
@@ -52,7 +52,7 @@
     Object.keys(LAD).forEach(a => h += rope(+a, LAD[a], 'echelle', 6.2)); Object.keys(VIN).forEach(a => h += rope(VIN[a], +a, 'liane', 3.6));
     for (let i = 0; i < CASES.length; i++) { const [x, y] = CASES[i], s = SP[i];
       h += '<b class="nb" style="left:' + (x - 4.9) + '%;top:' + (y - 6.2) + '%">' + (i + 1) + '</b>';
-      if (s) h += '<img class="ic" src="assets/oie/s_' + s + '.png?v=1" style="left:' + x + '%;top:' + y + '%" alt="">'; }
+      if (s) h += '<img class="ic" src="assets/oie/s_' + s + '.png?v=2" style="left:' + x + '%;top:' + y + '%" alt="">'; }
     const e = CASES[LAST]; h += '<img class="end" src="assets/dames/q_jaune.png?v=1" style="left:' + e[0] + '%;top:' + e[1] + '%" alt="">';
     return h;
   }
