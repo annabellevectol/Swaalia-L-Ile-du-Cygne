@@ -7624,6 +7624,12 @@ function apiIdx(name) {   // la tenue d'apicultrice garde l'ancienne planche (8 
   const m = /^(right|left|down|up|dr|dl)(\d+)$/.exec(name); if (!m) return -1; const d = API_D.indexOf(m[1]), k = +m[2];
   if (!k) return 48 + d; const n = (MY.walk.nf && MY.walk.nf[m[1]]) || 8; return d * 8 + Math.min(7, Math.floor((k - 1) * 8 / n));
 }
+window.myahBust = function (w = 120, h = 120, z = 1.15) {   // buste de Myah de face, avec sa tenue actuelle (pour les jeux de société)
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const o = ctx;
+  try { ctx = c.getContext('2d'); myFrame('walk', 'down1', w / 2, 2 + 150 * z, false, 0, z / MS); } catch (e) {} finally { ctx = o; }
+  try { const d = c.getContext('2d').getImageData(0, 0, w, h).data; let n = 0; for (let i = 3; i < d.length; i += 40) if (d[i]) n++; if (n < 50) return ''; } catch (e) {}   // pas encore chargée
+  return c.toDataURL();
+};
 function myFrame(sheet, name, x, y, flip, lift = 0, scale = 1, cutTop = 0, cutH = 256) {
   let api = false, i; if (apiOn() && /^walk(rod|bask|net)?$/.test(sheet) && myIdx.walk[name] !== undefined) { sheet = 'walk'; api = true; }
   if (api) { i = apiIdx(name); if (i < 0) return; } else { i = myIdx[sheet][name]; if (i === undefined) return; }
