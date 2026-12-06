@@ -2153,7 +2153,7 @@ function doAction() {
   if (IN.on && SC === SC_KOBHAK && tool === 'fish' && kobFishAct()) return;   // canne en main sur l'île du Koala
   if (postAct() || tamaAct()) return;
 
-  if (storyOn() && qState.toto === 'done' && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
+  if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
   if (crabAction()) return;   // le crabe passe avant les interactions alentours
   // cibles proches : coffre, PNJ, cygne
   let target = null, bd = 1e9;
@@ -5716,7 +5716,7 @@ function closeTetris(toMenu) { if (TET.state === 'play') TET.state = 'pause'; TE
 function tetPause() { if (TET.state === 'play') { TET.state = 'pause'; tetMsg('menu'); } else if (TET.state === 'pause') { TET.state = 'play'; tetMsg(null); } }
 setTimeout(() => {
   tetSpr($('#tGo'), 'ban'); tetSpr($('#tPanel'), 'ban');
-  $('#mmTet').addEventListener('click', openTetris); $('#tBack').addEventListener('click', tetAskQuit); $('#tAgain').addEventListener('click', () => { tetNewGame(); TET.last = 0; });
+  $('#mmTet').addEventListener('click', openTetris); $('#mmSol').addEventListener('click', () => { if (window.openSolitaire) window.openSolitaire(); }); $('#tBack').addEventListener('click', tetAskQuit); $('#tAgain').addEventListener('click', () => { tetNewGame(); TET.last = 0; });
   $('#tPause').addEventListener('click', tetPause); $('#tGo').addEventListener('click', () => { if (TET.mq === 'quit') { TET.mq = null; closeTetris(false); } else if (TET.state === 'over') tetNewGame(); else tetPause(); });
   $('#tQuit').addEventListener('click', () => { if (TET.mq === 'quit') tetMsg(TET.qPrev); else tetAskQuit(); });
   tetSpr($('#tQuit'), 'ban'); ['#tmCont', '#tmAgain', '#tmList', '#tmQuit'].forEach(q => tetSpr($(q), 'ban'));
