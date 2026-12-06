@@ -114,8 +114,24 @@ const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) 
   { n: 'map', a: 1, b: 1, c: [0, 0, 0, 0] },
 ];
 // pluie tropicale : certains jours de jeu seulement, une averse d'une à deux minutes, dehors uniquement ; elle arrose le potager
+// ---- Fêtes de l'île : une fois par semaine de jeu, la fête du Cygne (île du Cygne) et la fête du Koala (île Kobhak) ----
+const FETE_EVERY = 7;
+const feteOn = () => (mini.dayNo | 0) >= FETE_EVERY && (mini.dayNo | 0) % FETE_EVERY === 0;
+const FETE_IM = {}; const feteIm = n => FETE_IM[n] || (FETE_IM[n] = Object.assign(new Image(), { src: 'assets/fete/' + n + '.png?v=1' }));
+const FETE_CY = [['fanions', 372, 318, 56], ['lanterne', 470, 262, 32, 1], ['lanterne', 540, 236, 30, 1], ['arche', 592, 320, 70], ['ballons', 650, 334, 60], ['feu', 362, 432, 26], ['couronne', 322, 352, 44]];
+const FETE_KOB = [['fanions', 660, 440, 60], ['lanterne', 470, 430, 36, 1], ['lanterne', 700, 340, 34, 1], ['arche', 560, 470, 74], ['table', 470, 610, 50], ['ballons', 800, 480, 62], ['feu', 545, 645, 32], ['couronne', 405, 605, 46], ['stand', 840, 625, 58]];
+function feteItem(n, x, y, h, fl) {   // un décor posé au sol (ou une lanterne qui flotte doucement)
+  const im = feteIm(n); if (!im.complete || !im.naturalWidth) return; const w = h * im.naturalWidth / im.naturalHeight, b = fl ? Math.sin(time * 1.6 + x) * 2 - 14 : 0;
+  if (fl) { ctx.save(); ctx.globalAlpha = .35 + .15 * Math.sin(time * 2 + x); ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); ctx.ellipse(x, y - h / 2 + b, h * .7, h * .7, 0, 0, TAU); ctx.fill(); ctx.restore(); }
+  ctx.drawImage(im, x - w / 2, y - h + b, w, h);
+}
+function feteDrawCy(items) { if (!feteOn() || IN.on) return; FETE_CY.forEach(([n, x, y, h, fl]) => { items.push({ y: fl ? y + 60 : y, draw() { feteItem('cy_' + n, x, y, h, fl); } }); }); }
+function feteDrawKob() { if (!feteOn() || SC !== SC_KOBHAK) return; ctx.save(); ctx.globalAlpha = typeof KD_A === 'number' ? KD_A : 1; FETE_KOB.forEach(([n, x, y, h, fl]) => feteItem('kob_' + n, x, y, h, fl)); ctx.restore(); }
+let feteSaid = -1;
+function feteTick() { if (!feteOn() || feteSaid === mini.dayNo || !started || cine) return; feteSaid = mini.dayNo; setTimeout(() => say(SC === SC_KOBHAK ? 'C\'est la fête du Koala aujourd\'hui ! L\'île est toute décorée.' : 'C\'est la fête du Cygne aujourd\'hui ! L\'île est toute décorée.', 5), 1500); }
 const RAIN = { day: -1, at: 0, until: 0, k: 0, cv: null, D: [], S: [] };
 function rainTick(dt) {
+  feteTick();
   const dn = mini.dayNo || 0;
   if (RAIN.day !== dn) { RAIN.day = dn; RAIN.at = RAIN.until = 0; if (dn > 1 && Math.random() < .3) { RAIN.at = time + 20 + Math.random() * 120; RAIN.until = RAIN.at + 60 + Math.random() * 60; } }
   const out = started && !cine && (!IN.on || (SC === SC_KOBHAK && IN.floor === 0)), on = RAIN.at && time >= RAIN.at && time < RAIN.until;
@@ -6937,7 +6953,7 @@ function renderInterior(vw, vh) {
   };
   if (ichest && IN.y >= ichest.inside.y) drawIC();
   if (SC === SC_UKAI && IN.floor === 0) { const ct = MI.animals.find(a => a.id === 'chat'); const zi = CHAT_Z[(n => n < 30 ? n : 58 - n)(Math.floor(time * 8) % 58)], im = zi && zi.naturalWidth ? zi : MIM.an_chat; if (ct && isEve() && im && im.complete && im.naturalWidth) { const zz0 = im !== MIM.an_chat, h = zz0 ? 24 : 36, w = h * im.naturalWidth / im.naturalHeight, cx = 466, cy = 542; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy, w * .45, 3, 0, 0, TAU); ctx.fill(); ctx.translate(cx, cy); if (zz0) ctx.drawImage(im, -w / 2, -h + 2, w, h); else { ctx.rotate(1.3); ctx.scale(1, 1 + Math.sin(time * 1.6) * .03); ctx.drawImage(im, -w / 2, -h + 4, w, h); } ctx.restore();   /* Sukah dort roulé en boule (GIF) */ ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(60,40,20,.8)'; ctx.lineWidth = .8; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; const zz = (time * .7) % 1; ctx.globalAlpha = 1 - zz; ctx.strokeText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.fillText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.restore(); } }
-  kobBeachFishDraw(); kobShellDraw(); kobDrawPlants();
+  kobBeachFishDraw(); kobShellDraw(); feteDrawKob(); kobDrawPlants();
   if (SC === SC_KOBHAK && IN.floor === 0) { const b = KOB_BEDS.filter(b => dist(IN.x, IN.y, b.x, b.y) < 70).sort((u, v) => dist(IN.x, IN.y, u.x, u.y) - dist(IN.x, IN.y, v.x, v.y))[0]; if (b) { const E = { patate: '🍠', citronnelle: '🌿', arachide: '🥜' }; drawBubble((E[b.k] || '🌱') + ' ' + b.n + (kobGrown({ k: b.ck }) ? '' : ' (en train de pousser)'), b.x, b.y - 22 + Math.sin(time * 2.4) * 2); } }   // bulle : ce que donne la jardinière vetDraw(); deskDraw(); careDraw(); mgDraw(); kobDefiDraw(); kobAmbDraw(); wmDraw(); kobFxDraw();
   { const NL = (kobScene() ? kobList() : !npcShown ? [] : SC.npcs ? SC.npcs() : [SC.npc]).slice().sort((p, q) => p.y - q.y), DN = kobScene() ? drawKobN : drawYur;
     const seq = NL.filter(n => IN.y >= n.y).map(n => ({ x: n.x, y: n.y, d: () => DN(n) })).concat([{ x: IN.x, y: IN.y, d: drawMyR, me: IN.floor === 0 }], NL.filter(n => IN.y < n.y).map(n => ({ x: n.x, y: n.y, d: () => DN(n) })));
@@ -7964,7 +7980,7 @@ function render() {
     const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && lk ? 1 : undefined, land: !!swanWait, float1: !lk });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
   if (party && !IN.on) items.push({ y: PARTY.T[1], draw: drawPartyTable });
-  postDraw(items);
+  postDraw(items); feteDrawCy(items);
   MI.animals.forEach(a => items.push({ y: a.y, draw() { drawAnimal(a); } }));
   MI.items.forEach(it => it.kind === 'shell' && items.push({ y: it.y - 10, draw() { drawMiniItem(it, 1); } }));   // coquillages triés avec Myah : elle passe devant
   if (!p.mount) items.push({ y: p.y, draw() { shadow(p.x, p.y, 8.5); ctx.save(); ctx.globalAlpha = 1; drawMyah(p.x, p.y); ctx.restore(); swanTentFg(p); } });   // sur le pont en arc, Myah marche dessus (plus de main courante devant elle)
