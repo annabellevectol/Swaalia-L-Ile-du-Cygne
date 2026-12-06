@@ -12,14 +12,14 @@
     { id: 'dressing', def: 1, fix: 1, cat: 'lit', x: 702, y: 252, w: 88, k: -22.5, h: .87, ms: ['range0'] },
     { id: 'tbasse', opt: 1, cat: 'table', x: 501, y: 711, w: 124, ms: ['tb1', 'tb0', 'tb2'] },
     { id: 'canapD', opt: 1, cat: 'canape', x: 598, y: 812, w: 204, ms: ['canap2b'] },
-    { id: 'douche', def: 1, fix: 1, cat: 'douche', x: 940, y: 594, w: 212, ms: ['dch2', 'dch1', 'dch3'] },
+    { id: 'douche', def: 1, fix: 1, cat: 'douche', x: 944, y: 591, w: 198, r: -1.4, k: 1.5, h: 1.01, f: 1, ms: ['dch2', 'dch1', 'dch3'] },
     { id: 'canapG', def: 1, cat: 'canape', x: 393, y: 691, w: 212, k: -6, ms: ['canap2f'] },
     { id: 'lavabo', def: 1, cat: 'douche', x: 1109, y: 604, w: 150, k: -7, h: .9, f: 1, ms: ['lav3', 'lav0', 'lav1', 'lav2'] },
     { id: 'wc', def: 1, cat: 'douche', x: 1220, y: 604, w: 86, k: 1.5, ms: ['wc0', 'wc1', 'wc2', 'wc3'] },
     { id: 'table', opt: 1, cat: 'table', x: 862, y: 762, w: 218, h: .91, ms: ['table0', 'table1', 'table2'] },
     { id: 'litP', def: 1, cat: 'lit', x: 518, y: 269, w: 220, ms: ['lit1'] },
     { id: 'coffre', def: 1, fix: 1, cat: 'lit', x: 930, y: 300, w: 86, r: -1.4, k: -4, f: 1, ms: ['tb3'] },
-    { id: 'lampeSdb', opt: 1, cat: 'lampe', x: 1097, y: 299, w: 36, ms: ['lampe1'] },
+    { id: 'lampeSdb', opt: 1, cat: 'lampe', x: 1112, y: 372, w: 36, ms: ['lampe1'] },
     { id: 'lampeTb', opt: 1, cat: 'lampe', x: 495, y: 650, w: 30, ms: ['lampe3'], opt: 1, on: 'tbasse' },
     { id: 'lampeCom', opt: 1, cat: 'lampe', x: 700, y: 183, w: 30, ms: ['lampe3'] },
     { id: 'appliqueG', opt: 1, cat: 'lampe', x: 599, y: 71, w: 32, f: 1, ms: ['lampe0'] },
@@ -53,7 +53,7 @@
   let base, ram, rooms, lum, medW = {}, medF = {}, wallR, floorR;
   async function prep() {
     if (base) return true;
-    const [b, r, rm] = await Promise.all([load(D + 'maison_vide.webp'), load(D + 'rambarde.webp'), load(D + 'rooms.png')]);
+    const [b, r, rm] = await Promise.all([load(D + 'maison_vide.webp?v=2'), load(D + 'rambarde.webp'), load(D + 'rooms.png?v=2')]);
     if (!b || !rm) return false;
     const c = document.createElement('canvas'); c.width = BW; c.height = BH; const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(b, 0, 0, BW, BH); base = g.getImageData(0, 0, BW, BH);
@@ -84,7 +84,7 @@
     }
   }
   async function sprite(q, cfg) {   // le meuble avec ses couleurs (tissu, coussins, rideaux, bois)
-    const m = cfg.m, im = await load(D + 'm/' + m + '.webp'); if (!im) return null;
+    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=2'); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const z = cfg.z || {}; if (!Object.keys(z).length) return cv;
     let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
@@ -133,7 +133,7 @@
   // ---------- menu « Décorer » ----------
   let ui, cat = 'lit', slot = null, room = 1, zone = null, mode = 'c';
   const ic = n => '<img src="assets/ui/deco/' + n + '.png" alt="">';
-  const th = m => '<img src="' + D + 'm/t_' + m + '.webp" alt="">';
+  const th = m => '<img src="' + D + 'm/t_' + m + '.webp?v=2" alt="">';
   const price = t => '<i class="pr">' + ic('coco') + PRICE[t][0] + ' ' + ic('coquillage') + PRICE[t][1] + '</i>';
   function css() {
     const s = document.createElement('style');
