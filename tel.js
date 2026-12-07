@@ -153,6 +153,7 @@
     let playing = false; try { playing = !!started && !cine; } catch (e) {}
     btn.style.display = 'none'; if (!s || !playing) return;
     const t = now();
+    try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if (s.papaWk == null) s.papaWk = wk; if (s.papaWk !== wk && !night()) { s.papaWk = wk; const p = people().find(q => q.k === 'kahn'); if (p) { inv.fish = (inv.fish || 0) + 1; log(p, 'Ma puce, je t\'ai gardé un beau poisson, il est dans ton sac. C\'est cadeau ! Bisous.'); s.inbox.push({ k: 'msg', who: p.id, t: 'Papa t\'a gardé un poisson' }); badge(); toast('n_msg', 'Papa t\'a gardé un poisson !'); try { renderHud(); save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : Papa garde un poisson gratuit pour Myah
     s.orders.filter(o => o.at <= t).forEach(o => { (s.parcels || (s.parcels = [])).push({ key: o.key, th: o.th, cat: o.cat }); toast('n_colis', 'Un colis est arrivé ! Touche pour l\'ouvrir'); });
     s.orders = s.orders.filter(o => o.at > t);
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
