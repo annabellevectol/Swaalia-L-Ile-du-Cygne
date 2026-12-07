@@ -62,7 +62,7 @@
   let CEN = null, base, ram, rooms, lum, medW = {}, medF = {}, wallR, floorR;
   async function prep() {
     if (base) return true;
-    const [b, r, rm] = await Promise.all([load(D + 'maison_vide.webp?v=2'), load(D + 'rambarde.webp'), load(D + 'rooms.png?v=2')]);
+    const [b, r, rm] = await Promise.all([load(D + 'maison_vide.webp?v=3'), load(D + 'rambarde.webp'), load(D + 'rooms.png?v=2')]);
     if (!b || !rm) return false;
     const c = document.createElement('canvas'); c.width = BW; c.height = BH; const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(b, 0, 0, BW, BH); base = g.getImageData(0, 0, BW, BH);
@@ -94,7 +94,7 @@
     }
   }
   async function sprite(q, cfg) {   // le meuble avec ses couleurs (tissu, coussins, rideaux, bois)
-    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=4'); if (!im) return null;
+    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=5'); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const z = cfg.z || {}; if (!Object.keys(z).length) return cv;
     let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=4'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
