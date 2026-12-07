@@ -2977,7 +2977,7 @@ function renderChal() {
   const t = chal && chal.done ? 'Défi réussi : va voir ' + CHAL_NAME[chal.who] + ' !' : chal ? 'Défi de ' + CHAL_NAME[chal.who] + ' : ' + chal.c.nm + ' ' + Math.min(chal.got, chal.c.n) + '/' + chal.c.n + (calm ? '' : ' - ' + fmtT(chal.t)) : '';
   if (t === chalTxt) return; chalTxt = t; chalEl.textContent = t; chalEl.style.display = t ? 'block' : 'none';
 }
-function chalStart(e, c) { chal = { who: e.key, c, got: 0, last: inv[c.k] || 0, t: CHAL_TIME }; renderChal(); }
+function chalStart(e, c) { chal = { who: e.key, c, got: 0, last: inv[c.k] || 0, t: e.key === 'romi' ? 60 : CHAL_TIME }; renderChal(); }
 function chalEnd(cd) { if (chal) kidCd[chal.who] = Date.now() + cd; chal = null; renderChal(); }
 function chalTick(dt) {
   if (!chal) return; if (dlg.open) return;
