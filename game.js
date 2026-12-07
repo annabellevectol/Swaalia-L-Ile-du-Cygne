@@ -1996,6 +1996,7 @@ function jrnOpen() {
   const page = e => !e ? '<div class="jp"></div>' : '<div class="jp"><img class="jst" src="assets/journal/st_' + e.st + '.png" alt="">' + (e.pt ? '<img class="jpt" src="' + e.pt + '" alt="">' : '') + '<div class="jtx">' + e.t + '</div>' + (e.s ? '<div class="jstars">' + '★'.repeat(e.s) + '</div>' : '') + '</div>';
   ov.innerHTML = emoFix('<div class="jbook"><img class="jbg" src="assets/journal/book.webp" alt="">' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir </div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x">✕</button>');
 }
+$('#inv').addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('#telOpenB'); if (t && window.telOpen) { e.preventDefault(); e.stopPropagation(); audio(); $('#inv').classList.remove('open'); $('#bagB').classList.remove('on'); window.telOpen(); } }, true);
 $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#jrnOpen'); if (b) { e.preventDefault(); e.stopPropagation(); jrnPg = 0; jrnOpen(); } }, true);
 const SCI = ['<b>Observation 1</b> : au bord du lac, les fines particules de la plume se déposent dans l\'eau. Un petit poisson est venu s\'en nourrir.',
   '<b>Observation 2</b> : les plumes agissent comme un engrais naturel. Autour de la flaque, l\'herbe est plus verte qu\'ailleurs.',
@@ -2011,7 +2012,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     QUESTS.forEach(q => { h += `<img src="${FICON[q.fe]}" class="${opened[q.id] ? '' : 'off'}" alt="">`; });
     h += `<span>${no}/5</span></div>`;
   } else h += `<div class="row pl"><span>Collection du musée : ${collected}/${COLL.length}</span></div>`;
-  h += '<button class="mapOpen" id="mapOpen"> Carte de l\'île</button><button class="mapOpen" id="jrnOpen"><img src="assets/journal/diary.png" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">Mon journal</button>' + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
+  h += '<button class="mapOpen" id="mapOpen"> Carte de l\'île</button><button class="mapOpen" id="telOpenB"><img src="assets/tel/ico_tel.webp" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">Mon téléphone</button><button class="mapOpen" id="jrnOpen"><img src="assets/journal/diary.png" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">Mon journal</button>' + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
   $('#inv').innerHTML = emoFix(h);
   { const bn = $('#bagN'), count = storyOn() ? no + '/5' : collected + '/' + COLL.length; bn.textContent = count; bn.classList.toggle('show', storyOn() ? no > 0 : collected > 0); }
   let t = '<h3> Mes quêtes</h3>';
@@ -3303,7 +3304,11 @@ const sdbNear = () => {
   else if (IN.sdbOn) { if (!IN.sdbOff) IN.sdbOff = IN.t + 20; if (IN.t >= IN.sdbOff) { IN.sdbOn = false; IN.sdbOff = 0; } }   // on sort : le passage reste ouvert encore 20 s avant de se refermer
   return IN.sdbOn;
 };
-const imgMus = new Image(); imgMus.src = 'assets/musee.jpg';
+const imgMus = new Image(); imgMus.src = 'assets/musee_v2.jpg';   // le nouveau musée : vitrines courbes et bureau en demi-cercle
+const imgMusFg = new Image(); imgMusFg.src = 'assets/musee2/fg.png';
+const imgMusEau = new Image(); imgMusEau.src = 'assets/musee2/eau.png';   // l'eau de l'aquarium   // les vitrines et le bureau seuls, pour les redessiner devant Myah
+const MUS2 = {"cells":[[470,432,525,464],[531,440,586,482],[470,467,526,498],[532,476,586,515],[601,499,642,545],[104,502,233,562],[647,530,677,578],[466,532,526,566],[267,533,326,570],[533,545,591,590],[208,549,261,595],[466,564,527,599],[267,566,326,605],[600,572,644,628],[166,578,195,622],[533,578,591,624],[208,583,261,631],[151,602,162,637],[601,608,644,663],[649,613,662,648],[166,614,195,659],[134,617,147,656],[151,639,162,673],[665,639,674,671],[123,641,131,674],[454,649,468,670],[648,649,662,685],[134,655,147,694],[665,674,673,702],[121,680,131,717],[64,716,93,784],[522,786,641,847],[148,787,268,847]],"aqua":[104,500,232,568],"night":[652,690,720,789],"strips":[[462,559,476,593],[476,561,490,595],[490,564,504,598],[504,567,518,601],[518,571,532,605],[532,576,546,610],[546,581,560,615],[560,587,574,621],[574,594,588,628],[588,601,602,635],[602,611,616,645],[616,622,630,656],[630,635,644,669],[644,756,658,790],[658,759,672,793],[672,762,686,796],[686,764,700,798],[700,753,714,787],[714,731,728,765],[728,510,731,514],[62,738,76,772],[76,760,90,794],[90,771,104,805],[104,766,118,800],[118,763,132,797],[132,760,146,794],[146,653,160,687],[160,638,174,672],[174,625,188,659],[188,615,202,649],[202,604,216,638],[216,599,230,633],[230,592,244,626],[244,585,258,619],[258,579,272,613],[272,574,286,608],[286,570,300,604],[300,566,314,600],[314,562,328,596],[328,559,331,593],[369,613,383,639],[383,612,397,633],[397,612,411,639],[411,614,414,633],[281,669,295,739],[295,681,309,751],[309,688,323,758],[323,693,337,763],[337,697,351,767],[351,699,365,769],[365,701,379,771],[379,701,393,771],[393,701,407,771],[407,700,421,770],[421,698,435,768],[435,694,449,764],[449,689,463,759],[463,683,477,753],[477,673,491,743],[491,663,495,726],[508,873,522,907],[522,880,536,914],[536,877,550,911],[550,873,564,907],[564,868,578,902],[578,863,592,897],[592,857,606,891],[606,851,620,885],[620,844,634,878],[634,836,648,870],[648,826,656,860],[132,831,146,865],[146,839,160,873],[160,847,174,881],[174,854,188,888],[188,860,202,894],[202,865,216,899],[216,870,230,904],[230,874,244,908],[244,878,258,912],[258,880,272,914],[272,868,280,902]]};
+
 imgMus.addEventListener('load', () => {   // l'ouverture du toit : le noir devient transparent, le ciel du moment de la journée passe derrière
   try {
     const c = document.createElement('canvas'); c.width = imgMus.naturalWidth; c.height = imgMus.naturalHeight; const x = c.getContext('2d'); x.drawImage(imgMus, 0, 0);
@@ -3355,7 +3360,7 @@ const imgSleepHair = new Image(); imgSleepHair.src = 'assets/myah/sleep2_hair.pn
 const sleepSprite = () => tintPart(imgSleep, imgSleepHair, outfit.hair, _slCache);
 const FOAM = [[352,64,50],[318,92,44],[388,92,44],[352,112,56],[296,128,40],[410,128,40],[330,150,38],[376,150,38],[352,160,34],[282,166,32],[424,166,32],[278,200,26],[430,200,26],[300,110,30],[404,110,30],[352,38,30],[330,60,26],[376,62,26],[266,150,24],[440,150,24]];   // mousse sur les cheveux (px du dessin)
 const SHOWER_BOX_PX = 246; const SHOWER_BOX = [902.4, 404.7, 85.3, 112.3];   // illustration de Myah sous la douche (dessin fourni)
-const SHOWER = { x: 942, y: 532, head: [952, 398], r: 55 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
+const SHOWER = { x: 934, y: 545, head: [952, 398], r: 55 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
 const bedPickOpen = () => $('#bedPick').style.display === 'grid';
 const SC_HOME = {
   img: imgIn, W: 1375, H: 768, K: 3.5, spd: .9, kitoCarryPose: false,
@@ -3385,34 +3390,22 @@ const SC_HOME = {
     [[752, 195], [935, 200], [938, 262], [760, 256]],
     [[905, 225], [985, 230], [985, 272], [910, 272]],
   ],
-  npc: { x: 360, y: 560, r: 58, get: () => MAN, wp: [[360, 560], [415, 562], [560, 640], [650, 690], [720, 620], [420, 745], [300, 720], [330, 572]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
+  npc: { x: 300, y: 640, r: 58, get: () => MAN, wp: [[300, 640], [400, 600], [540, 625], [620, 580], [780, 650], [960, 700], [1080, 650], [860, 740]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
-window.__decoBlocks = ids => { SC_HOME.blocks = SC_HOME.blk0.filter((b, i) => ids.includes(SC_HOME.blkId[i])); };   // seuls les meubles posés bloquent le passage
+window.__decoBlocks = P => { SC_HOME.blocks = P; };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
 const SC_MUS = {
   img: imgMus, W: 768, H: 1024, K: 3.2,
   floors: [
     [[300, 590], [500, 590], [600, 640], [640, 700], [660, 780], [620, 830], [480, 835], [452, 845], [452, 960], [345, 960], [332, 845], [300, 835], [170, 830], [140, 780], [160, 700], [200, 640]],
     [[268, 384], [335, 374], [465, 374], [532, 384], [515, 410], [400, 428], [285, 410]],
   ],
-  blocks: [   // meubles : Myah ne peut pas les traverser
-    [[360, 705], [430, 705], [430, 750], [360, 750]],                                  // socle central
-    [[225, 665], [290, 605], [345, 600], [345, 645], [290, 695], [230, 690]],          // vitrines du cercle intérieur
-    [[227, 700], [300, 695], [332, 730], [332, 790], [290, 810], [235, 780]],
-    [[462, 600], [575, 640], [575, 690], [505, 690], [462, 650]],
-    [[473, 745], [577, 690], [580, 770], [540, 810], [473, 790]],
-    [[57, 700], [143, 687], [143, 790], [75, 803]],                                    // vitrines du pourtour
-    [[643, 700], [727, 687], [727, 790], [660, 807]],
-    [[133, 800], [280, 780], [280, 880], [160, 910]],
-    [[510, 800], [653, 783], [653, 860], [530, 893]],
-    [[72, 650], [130, 575], [197, 575], [197, 650], [110, 707]],
-    [[173, 738], [197, 738], [197, 758], [173, 758]],                                  // Yulia (à l'endroit choisi par Annabelle, dans l'allée de gauche)
-  ],
+  blocks: MUS2.strips.map(s => [[s[0], s[1]], [s[2], s[1]], [s[2], s[3]], [s[0], s[3]]]).concat([[[372, 605], [415, 605], [415, 645], [372, 645]]]),   // le pied des vitrines et du bureau (Myah passe devant ou derrière, jamais à travers)
   gate: [[293, 775, 205, 62], [305, 833, 22, 155], [455, 833, 28, 155]],                 // portique : Myah passe derrière quand elle est à l'intérieur
   exit: [400, 945], ladder: [[397, 594], [397, 414]],
   holes: [[283, 458, 24, 24], [67, 575, 13, 27], [718, 575, 13, 27]], sky: [300, 0, 700, 190, 30, 420, 720, 200],
-  npc: { x: 185, y: 750, get: () => JUL },
+  npc: { x: 392, y: 668, r: 120, get: () => JUL },   // Yulia derrière son bureau en demi-cercle
 };
 const SC_CARE = {   // le poste de soin : petite maison au toit de chaume, à côté de la mairie (Lulia)
   img: imgCare, W: 896, H: 1195, K: 3.6,
@@ -4905,6 +4898,45 @@ function voyage(dest) {   // fondu, traversée illustrée (selon l'heure du jeu)
     sfx.hop && sfx.hop(); voyBusy = false;
   }); };
 }
+
+/* ----- le musée : la collection de Myah dans les vitrines ----- */
+const MUS_POS = {"f0":[483.8,451.2,19.8],"f1":[511.2,451.2,19.8],"f2":[544.8,465.2,19.8],"f3":[572.2,465.2,19.8],"f4":[484,485.6,20.2],"f5":[512,485.6,20.2],"f6":[545.5,499.4,19.4],"f9":[572.5,499.4,19.4],"f7":[611.2,526.6,14.8],"f8":[631.8,526.6,14.8],"p0":[116.8,513.6,16.3],"p2":[142.4,513.6,16.3],"p4":[168,513.6,16.3],"p5":[193.6,513.6,16.3],"p6":[219.2,513.6,16.3],"prb":[116.8,536.3,16.3],"r0":[142.4,536.3,16.3],"r1":[168,536.3,16.3],"r2":[193.6,536.3,16.3],"r4":[219.2,536.3,16.3],"r5":[116.8,558.9,16.3],"r6":[142.4,558.9,16.3],"r7":[168,558.9,16.3],"hu":[136.2,538,21.6],"sh0":[232.2,573.6,21.6,-5,1],"sh1":[151.8,540,11],"sh2":[183.6,521.1,11],"sh3":[485.2,546.1,21.6],"sh4":[511,552.4,21.6],"sh5":[281.8,555.2,21.2,-14,1],"sh7":[294.4,553.1,21.2],"kbt_okai":[547.5,572,20.9],"kbt_koki":[576.5,572,20.9],"kbt_maia":[221.2,576.6,19.1],"kbt_bimba":[247.8,576.6,19.1],"kbt_tobi":[481.2,585,21.6],"kbt_tomba":[511.8,585,21.6],"kbt_nuna":[281.8,589.4,21.2],"kbt_kev":[311.2,589.4,21.2],"cyt_miraai":[611,605.6,15.8],"cyt_nijan":[633,605.6,15.8],"cyt_kahn":[173.2,604.4,11],"cyt_kykah":[187.8,604.4,11],"cyt_poggi":[547.5,605.6,20.9],"cyt_yulia":[576.5,605.6,20.9],"cyt_lila":[221.2,611.8,19.1],"cyt_romi":[247.8,611.8,19.1],"g0":[153.8,623,11],"g1":[159.2,623,11],"g2":[611.8,641,15.5],"crabe":[633.2,641,15.5],"sh8":[655.5,634,11],"sh6":[179,636.5,16.3],"n0":[683.7,730.2,21.6],"n1":[700.9,726,21.6],"n2":[669,769.2,21.6],"n3":[696.7,704.3,21.6],"t0":[140.5,640.4,11],"t1":[156.5,659.4,11],"t2":[669.5,658.2,11],"t3":[127,660.8,11],"t4":[461,661.6,11],"t5":[655,670.6,11],"t6":[140.5,678.4,11],"t7":[669,690.8,11],"t8":[126,702.2,11],"t9":[78.5,756.8,20.9],"t10":[581.5,822.6,21.6],"t11":[208,823,21.6]};   // la place de chaque objet, choisie par Annabelle [x, y, largeur, ordre, derrière la vitre, retourné]
+const MUS_SLOTS = (() => {   // chaque objet a sa place : poissons dans l'aquarium, objets de nuit dans la vitrine étoilée, le reste dans les vitrines
+  const S = [], fish = COLL.filter(c => c.cat === 'poissons'), night = COLL.filter(c => c.cat === 'nuit'), rest = COLL.filter(c => c.cat !== 'poissons' && c.cat !== 'nuit');
+  const grid = (L, R, cols, v) => L.forEach((c, i) => { const rows = Math.ceil(L.length / cols), w = (R[2] - R[0]) / cols, h = (R[3] - R[1]) / rows, cx = i % cols, cy = i / cols | 0; S.push({ id: c.id, v, r: [R[0] + cx * w, R[1] + cy * h, w, h] }); });
+  grid(fish, MUS2.aqua, 5, 'aqua'); grid(night, MUS2.night, 2, 'night');
+  const C = MUS2.cells, per = C.map(() => 0); rest.forEach((c, i) => per[i % C.length]++);
+  let k = 0; C.forEach((R, ci) => { const L = rest.slice(k, k + per[ci]); k += per[ci]; L.forEach((c, j) => { const w = (R[2] - R[0]) / L.length; S.push({ id: c.id, v: ci, r: [R[0] + j * w, R[1], w, R[3] - R[1]] }); }); });
+  const V = MUS2.cells.map((R, i) => ({ v: i, R })).concat([{ v: 'aqua', R: MUS2.aqua }, { v: 'night', R: MUS2.night }]);
+  S.forEach(s => { const p = MUS_POS[s.id]; if (!p) return; let best = null, bd = 1e9; V.forEach(o => { const cx = Math.max(o.R[0], Math.min(p[0], o.R[2])), cy = Math.max(o.R[1], Math.min(p[1], o.R[3])), d = Math.hypot(p[0] - cx, p[1] - cy); if (d < bd) { bd = d; best = o; } }); s.v = best.v; s.p = p; s.cell = best.R; });
+  return S.sort((a, b) => ((a.p && a.p[3]) | 0) - ((b.p && b.p[3]) | 0));
+})();
+function drawMusItems() {
+  if (imgMusEau.complete && imgMusEau.naturalWidth) { ctx.save(); ctx.globalAlpha = .85 + .1 * Math.sin(time * 1.3); ctx.drawImage(imgMusEau, 96, 454 + Math.sin(time * 1.1) * .6); ctx.restore(); }
+  MUS_SLOTS.forEach(s => { if (!coll[s.id]) return; const im = trophyImgColl(s.id); if (!im || !im.complete || !im.naturalWidth) return;
+    if (s.p) { const [px, py, pw, , gl, fl] = s.p, ph = pw * im.naturalHeight / im.naturalWidth, R = s.cell; ctx.save(); ctx.beginPath(); ctx.rect(R[0], R[1] - 6, R[2] - R[0], R[3] - R[1] + 8); ctx.clip(); if (gl) ctx.globalAlpha = .88; ctx.translate(px, py); if (fl) ctx.scale(-1, 1); ctx.drawImage(im, -pw / 2, -ph / 2, pw, ph); ctx.restore(); return; }
+    const [x, y, w, h] = s.r, box = Math.min(w, h, s.v === 'aqua' ? 26 : 30) * .72, k = box / Math.max(im.naturalWidth, im.naturalHeight), dw = im.naturalWidth * k, dh = im.naturalHeight * k;   // tous à la même taille, bien dans leur case
+    ctx.save(); ctx.beginPath(); ctx.rect(x + 1, y + 1, w - 2, h - 2); ctx.clip(); ctx.globalAlpha = s.v === 'aqua' ? .9 : .95; ctx.drawImage(im, x + (w - dw) / 2, y + (h - dh) / 2 + h * .1, dw, dh); ctx.restore(); });
+  if (imgMusFg.complete && imgMusFg.naturalWidth) { ctx.save(); ctx.globalAlpha = .1; MUS2.cells.concat([MUS2.aqua, MUS2.night]).forEach(R => ctx.drawImage(imgMusFg, R[0], R[1], R[2] - R[0], R[3] - R[1], R[0], R[1], R[2] - R[0], R[3] - R[1])); ctx.restore(); }   // le reflet de la vitre par-dessus
+}
+function musFront() {   // une vitrine (ou le bureau) dont le pied est plus bas que Myah ou Yulia passe devant elles
+  if (!imgMusFg.complete || !imgMusFg.naturalWidth) return;
+  const who = [[IN.x, IN.y]]; if (SC.npc) who.push([SC.npc.x, SC.npc.y]);
+  MUS2.strips.forEach(s => { if (!who.some(([x, y]) => s[3] > y + 2 && x > s[0] - 30 && x < s[2] + 30 && y > s[1] - 150)) return; ctx.drawImage(imgMusFg, s[0], 0, s[2] - s[0], s[3] + 1, s[0], 0, s[2] - s[0], s[3] + 1); });
+}
+function musNear() { if (SC !== SC_MUS || IN.floor !== 0) return null; let best = null, bd = 95;
+  const V = MUS2.cells.map((R, i) => ({ v: i, R })).concat([{ v: 'aqua', R: MUS2.aqua }, { v: 'night', R: MUS2.night }]);
+  V.forEach(o => { const cx = Math.max(o.R[0], Math.min(IN.x, o.R[2])), cy = Math.max(o.R[1], Math.min(IN.y - 30, o.R[3])), d = Math.hypot(IN.x - cx, IN.y - 30 - cy); if (d < bd) { bd = d; best = o; } }); return best; }
+function musAct() { const o = musNear(); if (!o) return false; openVitrine(o.v); return true; }
+function openVitrine(v) {   // la vitrine en grand : les objets trouvés, et des points d'interrogation pour ceux qui manquent
+  const L = MUS_SLOTS.filter(s => s.v === v); if (!L.length) return;
+  let ov = document.getElementById('vitOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'vitOv'; document.body.appendChild(ov); const st = document.createElement('style');
+    st.textContent = '#vitOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:rgba(30,20,40,.6)}#vitOv .vb{width:min(92vw,520px);max-height:84vh;overflow-y:auto;background:linear-gradient(#eaf6fb,#d3ecf5);border:6px solid #8a5a32;border-radius:18px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px;position:relative}#vitOv.aqua .vb{background:linear-gradient(#bfe8f5,#6fbfdc)}#vitOv.night .vb{background:radial-gradient(#2c3a78,#10183f)}#vitOv .it{background:#ffffffb0;border-radius:12px;padding:6px;text-align:center;font:700 13px "Trebuchet MS",sans-serif;color:#4b2a7a;border:0}#vitOv .it img{width:100%;height:84px;object-fit:contain}#vitOv .it.no{opacity:.5;font-size:40px;line-height:110px}#vitOv .x{position:fixed;right:14px;top:14px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font:800 22px sans-serif;color:#4b2a7a}';
+    document.head.appendChild(st); ov.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('[data-id]'); if (b) { const c = COLL.find(o => o.id === b.dataset.id); if (c) showTrophy(trophyImgColl(c.id).src, c.name, c.desc); return; } if (e.target === ov || e.target.closest('.x')) { ov.style.display = 'none'; actQueued = false; } }); }
+  ov.className = typeof v === 'string' ? v : '';
+  ov.innerHTML = '<button class="x" aria-label="Fermer">×</button><div class="vb">' + L.map(s => { const c = COLL.find(o => o.id === s.id); return coll[s.id] ? '<button class="it" data-id="' + c.id + '"><img src="' + trophyImgColl(c.id).src + '" alt="">' + c.name + '</button>' : '<div class="it no">?</div>'; }).join('') + '</div>';
+  ov.style.display = 'flex'; try { sfx.talk(); } catch (e) {}
+}
 /* ----- coffres d'intérieur : certains coffres sont cachés dans le musée, l'observatoire et la cale du bateau ----- */
 const CHIN = {};
 ['c0', 'c1', 'c2', 'h0', 'h1', 'h2'].forEach(n => { const i = new Image(); i.src = 'assets/chin/' + n + '.png'; CHIN[n] = i; });
@@ -4960,7 +4992,7 @@ function icTouch(q) {
   installRoomNpcs(SC_HALL, 'hall', () => [N_HALL]);
   installRoomNpcs(SC_OBS, 'obs', () => [obsBase()]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
-  const KSD_DX = 20, KSD_DY = 12, KITO_SOFA = [388, 652], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) { const sp = npcSprite('kito_sd' + i); KSD.push(Object.assign(Object.create(gx('kito')), { sprite: sp })); }   /* il somnole : un peu plus dans l'angle, près du coussin */
+  const KSD_DX = 20, KSD_DY = 12, KITO_SOFA = [700, 735], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) { const sp = npcSprite('kito_sd' + i); KSD.push(Object.assign(Object.create(gx('kito')), { sprite: sp })); }   /* il somnole : un peu plus dans l'angle, près du coussin */
   const pp = L => L[(n => n < L.length ? n : 2 * L.length - 2 - n)(Math.floor(time * 7) % (2 * L.length - 2))];   /* va-et-vient : boucle sans à-coup */
   const N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => { const m = [0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]; N_KTH.x = KITO_SOFA[0] - (m === 2 ? KSD_DX : 0); N_KTH.y = KITO_SOFA[1] - (m === 2 ? KSD_DY : 0); return m === 0 && KSA.length ? pp(KSA) : m === 2 && KSD.length ? pp(KSD) : KS[m]; } });   /* Kito animé sur le canapé (GIF) */   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
   const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
@@ -6606,6 +6638,7 @@ function updateInterior(dt) {
     else if (SC === SC_KOBHAK && !handsFull() && nearPl()) askDisp(true, nearPl());
     else if (icNear()) icTouch(icNear());
     else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
     else if (nearHatch()) askHatch(true);
@@ -6774,6 +6807,7 @@ function renderInterior(vw, vh) {
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, IN_W, IN_H); holes.forEach(h => { ctx.moveTo(h[0] + h[2], h[1]); ctx.ellipse(h[0], h[1], h[2], h[3], 0, 0, TAU, true); }); (SC.polys || []).forEach(p => { p.forEach((q, qi) => qi ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); ctx.clip('evenodd');
     ctx.drawImage(SC.img, 0, 0); ctx.restore();
   }
+  if (SC === SC_MUS) drawMusItems();
   try { drawSleepers(); } catch (e) {}
   if (SC === SC_HALL) {   // la lucarne du toit : ses vitres sont bleu nuit sur le dessin, on les éclaircit (ciel) et on remet les croisillons
     const q = [[245.6, 206.4], [273.6, 220], [273, 250], [246, 235]], mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
@@ -6940,6 +6974,7 @@ function renderInterior(vw, vh) {
   const chairsFront = () => {   // les chaises du fond et le rebord de la douche passent devant Myah quand elle est derrière eux
     const dk = SC === SC_HOME && window.DECO_CV && window.decoFront;   // maison décorée : chaque meuble devant Myah est redessiné par-dessus elle
     if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit && !IN.shower) decoFront(ctx, IN.x, IN.y, IN.floor);
+    if (dk && npcShown && SC.npc && !SC.npc.sit) decoFront(ctx, SC.npc.x, SC.npc.y, 0);   // Miraaï passe aussi derrière les meubles
     if (SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb) {   // à l'étage : barres et barreaux des rambardes devant Myah, on la voit entre les barreaux
       ctx.save(); ctx.beginPath(); RAILS.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip(); ctx.drawImage(imgIn, 0, 0); ctx.restore(); return;
     }
@@ -6995,6 +7030,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_KOBHAK && [0, 2, 5, 7].includes(kobQ)) { const bx = KOB_EXCL[0], by = KOB_EXCL[1] - Math.abs(Math.sin(time * 3)) * 7; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(bx, KOB_EXCL[1] + 12, 9, 3, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.arc(bx, by, 14, 0, TAU); ctx.fillStyle = '#ffd23f'; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = '#b7791f'; ctx.stroke(); ctx.fillStyle = '#7a3b00'; ctx.font = '900 21px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('!', bx, by + 1); ctx.restore(); }
   if (ichest && IN.y < ichest.inside.y) drawIC();
   chairsFront();
+  if (SC === SC_MUS && IN.floor === 0) musFront();
   if (SC.chair && IN.floor === 0 && IN.y < SC.chair.y) { const P = SC.chair.poly; ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(SC.img, 380, 900, 140, 115, 380, 900, 140, 115); ctx.restore(); }   // Myah passe derrière la chaise
   if (SC.gate && IN.y < 955 && IN.floor === 0) SC.gate.forEach(g => ctx.drawImage(SC.img, g[0], g[1], g[2], g[3], g[0], g[1], g[2], g[3]));   // la barre passe devant Myah
   if (SC === SC_HOME && IN.floor === 0) {   // douche : l'eau coule, l'illustration de Myah dans son nuage, gouttes et éclaboussures
@@ -9242,6 +9278,10 @@ window.__game = { kobFx, kobBflyList, kobGather, waterNear, fs, doAction, mgOpen
     unlockMount() { mountUnlocked = true; phase = 'returned'; swanFeathers = 0; renderHud(); },
   },
 };
+// passerelle pour deco.js et tel.js (fichiers séparés)
+const __gv = { inv: () => inv, level: () => level, started: () => started, cine: () => cine, QUESTS: () => QUESTS, EXTRAS: () => EXTRAS, player: () => player, IN: () => IN, dlg: () => dlg, SC: () => SC, sfx: () => sfx, mini: () => mini };
+Object.keys(__gv).forEach(k => { try { Object.defineProperty(window, k, { get: __gv[k], configurable: true }); } catch (e) {} });
+Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud });
 })();
 
 /* paramètres : onglets Son / Affichage / Partie */

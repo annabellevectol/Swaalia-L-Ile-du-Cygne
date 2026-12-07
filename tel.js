@@ -1,0 +1,155 @@
+// Le téléphone de Myah : commandes chez Monsieur Trouvetout, appels et messages des habitants
+(function () {
+  const T = 'assets/tel/', LIV = 90;   // délai de livraison d'un colis (secondes de jeu réel)
+  const ic = (n, c) => '<img src="' + T + n + '.webp" alt=""' + (c ? ' class="' + c + '"' : '') + '>';
+  const st = () => (window.decoTel && decoTel()) || null;
+  const night = () => { try { return nightAmt() > .3; } catch (e) { return false; } };
+  const now = () => Date.now() / 1000;
+  const TROUVE = { id: 'trouvetout', name: 'Monsieur Trouvetout', img: T + 'trouvetout_r.webp' };
+  const LINES = {
+    trouvetout: ['Bonjour Myah ! Ici Monsieur Trouvetout. Je trouve tout, partout, pour tout le monde !', 'Hou hou ! Mes poches débordent de trésors. Regarde mon catalogue !', 'Un meuble ? Une lampe ? Je te l\'envoie par le bateau du matin !'],
+    any: ['Coucou Myah ! Je pensais à toi. Tu passes me voir bientôt ?', 'Myah ! Tu as vu le ciel aujourd\'hui ? Il est magnifique.', 'Je voulais juste te dire bonjour ! Bonne journée ma grande.', 'Tu as trouvé de jolis coquillages aujourd\'hui ?', 'Allô Myah ? J\'ai entendu dire que ta maison est toute belle !'],
+  };
+  const NIGHT_TXT = 'Il est trop tard, tout le monde dort. Rappelle demain matin !';
+  // les habitants qu'on peut appeler
+  function people() {
+    const L = [];
+    try { QUESTS.forEach(q => { if (q.sprite) L.push({ id: 'q_' + q.id, name: String(q.who).split(',')[0].trim(), ref: q }); }); } catch (e) {}
+    try { EXTRAS.forEach(e => { if (!e.kid && e.sprite) L.push({ id: 'x_' + e.key, name: String(e.who).split(',')[0].trim(), ref: e }); }); } catch (e) {}
+    const seen = {}; return L.filter(p => !seen[p.name] && (seen[p.name] = 1));
+  }
+  const nm2 = n => { const w = n.split(' '); return w.length > 1 ? '<small>' + w[0] + '</small>' + w.slice(1).join(' ') : n; };
+  const face = p => { if (p.id === 'trouvetout') return TROUVE.img; try { return npcPortrait(p.ref.sprite) || ''; } catch (e) { return ''; } };
+  const nearby = p => { try { if (IN.on) return false; return Math.hypot(p.ref.x - player.x, p.ref.y - player.y) < 260; } catch (e) { return false; } };
+  const lineOf = p => { const own = p.ref && p.ref.lines; return (own && own.length && Math.random() < .5) ? own[Math.random() * own.length | 0] : LINES.any[Math.random() * LINES.any.length | 0]; };
+
+  // ---------- interface ----------
+  let ov, btn, view = 'list', who = null, ring = null;
+  function css() {
+    const s = document.createElement('style');
+    s.textContent = '#telBtn{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 140px);z-index:9;width:58px;height:58px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35));display:none}#telBtn>img{width:100%;height:100%}#telBtn .bd{position:absolute;right:-4px;top:-4px;width:30px;height:30px}'
+      + '#telOv{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(30,20,40,.55)}#telOv .ph{position:relative;height:min(92vh,620px);aspect-ratio:501/942;background:url(' + T + 'ecran_msg.webp) center/100% 100% no-repeat}'
+      + '#telOv .ph.call{background-image:url(' + T + 'ecran_appel.webp)}#telOv .hd{position:absolute;left:0;right:0;top:0;height:17%}#telOv .hd .pp{position:absolute;left:18.8%;top:73.5%;width:11.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#fff}#telOv .wn{position:absolute;left:27%;right:34%;top:54%;height:40%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:0 6px;white-space:nowrap;font:800 14px \"Trebuchet MS\",sans-serif;color:#4b2a7a;line-height:1.05;overflow:hidden}#telOv .hd .ac{position:absolute;right:23%;top:58%;width:34px;height:34px;padding:3px}#telOv .hd .bk{position:absolute;right:9%;top:56%;width:11%;aspect-ratio:1;border:0;background:none;font-size:0}#telOv .snd{position:absolute;left:41%;width:18%;bottom:4.3%;aspect-ratio:1;border:0;border-radius:50%;background:none}'
+      + '#telOv .bd2{position:absolute;left:8%;right:8%;top:18.6%;bottom:15.6%;padding-bottom:14px;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent);overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b2a7a #efe3f5;display:flex;flex-direction:column;gap:8px;padding:6px}#telOv .ct{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;text-align:left}#telOv .ct img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f3e6d0}'
+      + '#telOv .et{flex:1;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:6px 12px;line-height:1.1;text-align:center}#telOv .et small,#telOv .wn small{display:block;font-size:11px;font-weight:600;opacity:.8}'
+      + '#telOv .bd2::-webkit-scrollbar{width:6px;display:block}#telOv .bd2::-webkit-scrollbar-thumb{background:#4b2a7a;border-radius:6px}'
+      + '#telOv .bu{max-width:82%;padding:8px 12px;border-radius:16px;font:15px "Trebuchet MS",sans-serif;line-height:1.3;color:#3d2a55;background:#fff}#telOv .bu.me{align-self:flex-end;background:#e4d6fa}'
+      + '#telOv .ft{position:absolute;left:8%;right:8%;bottom:3.5%;height:8%;display:flex;justify-content:center;align-items:center;gap:14px}#telOv .ft button,#telOv .ac{border:0;background:#fff;border-radius:50%;width:50px;height:50px;padding:6px;box-shadow:0 2px 5px #0003}#telOv .ft img,#telOv .ac img{width:100%;height:100%;object-fit:contain}'
+      + '#telOv .cat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#telOv .cat button{position:relative;border:0;background:#fffaf2;border-radius:12px;padding:4px;aspect-ratio:1}#telOv .cat button img.t{width:100%;height:70%;object-fit:contain}#telOv .cat .pr{display:flex;justify-content:center;gap:2px;font:800 12px sans-serif;color:#4b2a7a;align-items:center}#telOv .cat .pr img{width:16px;height:16px}#telOv .cat .wt{position:absolute;inset:0;background:#fffaf2cc;border-radius:12px;display:flex;align-items:center;justify-content:center}#telOv .cat .wt img{width:50%}'
+      + '#telOv .cl{position:absolute;right:-6px;top:-6px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font:800 22px sans-serif;color:#4b2a7a;box-shadow:0 2px 6px #0005}'
+      + '#telOv .cv{position:absolute;left:28%;right:28%;top:22%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:12%;right:12%;top:43.3%;height:6.4%;display:flex;align-items:center;justify-content:center;font:800 17px "Trebuchet MS",sans-serif;color:#4b2a7a}'
+      + '#telOv .yes,#telOv .no{position:absolute;top:54.2%;width:17%;aspect-ratio:1;border:0;border-radius:50%;background:none}#telOv .yes{left:28%}#telOv .no{left:55.6%}'
+      + '#telToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:63;display:none;align-items:center;gap:10px;background:#fffaf2;border-radius:30px;padding:6px 16px 6px 6px;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 10px #0004}#telToast img{width:44px;height:44px}';
+    document.head.appendChild(s);
+  }
+  function setup() {
+    if (btn) return; css();
+    btn = document.createElement('button'); btn.id = 'telBtn'; btn.setAttribute('aria-label', 'Téléphone'); btn.innerHTML = ic('ico_tel') + '<img class="bd" alt="" style="display:none">'; document.body.appendChild(btn);
+    btn.addEventListener('click', e => { e.stopPropagation(); window.telOpen(); });
+    ov = document.createElement('div'); ov.id = 'telOv'; document.body.appendChild(ov);
+    ov.addEventListener('click', onTap); ov.addEventListener('pointerdown', e => e.stopPropagation());
+    const t = document.createElement('div'); t.id = 'telToast'; document.body.appendChild(t);
+    t.addEventListener('click', () => { t.style.display = 'none'; const s = st(); if (s && s.parcels && s.parcels.length) openParcel(); else window.telOpen(); });
+  }
+  function toast(icon, txt) { const t = document.getElementById('telToast'); t.innerHTML = ic(icon) + '<span>' + txt + '</span>'; t.style.display = 'flex'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 5000); try { sfx.talk(); } catch (e) {} }
+  function badge() { const s = st(); const bag = document.getElementById('bagB'); if (!bag || !s) return; let b = bag.querySelector('.telBd'); if (!b) { b = document.createElement('img'); b.className = 'telBd'; b.alt = ''; b.style.cssText = 'position:absolute;right:-6px;top:-6px;width:28px;height:28px;pointer-events:none'; if (getComputedStyle(bag).position === 'static') bag.style.position = 'relative'; bag.appendChild(b); } const n = s.inbox.length + (s.parcels || []).length; if ((s.parcels || []).length) s.inbox.unshift({ k: 'colis', who: 'x', t: '' }), s.inbox.shift(); b.style.display = n ? '' : 'none'; if (n) b.src = T + ((s.parcels || []).length ? 'n_colis' : s.inbox[0].k === 'appel' ? 'n_appel' : 'n_msg') + '.webp'; }
+  const close = () => { ov.style.display = 'none'; ring = null; try { player.state = player.state === 'tel' ? 'free' : player.state; } catch (e) {} };
+
+  function draw() {
+    const s = st(); if (!s) return; let h = '';
+    if (view === 'ring') {
+      h = '<div class="ph call"><div class="cv"><img src="' + face(ring) + '" alt=""></div><div class="nm">' + ring.name + '</div><button class="yes" data-a="yes" aria-label="Décrocher"></button><button class="no" data-a="no" aria-label="Raccrocher"></button></div>';
+      ov.innerHTML = h; return;
+    }
+    h = '<div class="ph"><button class="cl" data-a="x">×</button><div class="hd">';
+    if (view === 'list') {
+      h += ic('ico_tel', 'pp') + '<b class="wn">Mes contacts</b></div><div class="bd2">';
+      (s.parcels || []).forEach(() => { h += '<button class="ct" data-a="open">' + ic('colis') + '<span class="et">Ouvrir mon colis</span></button>'; });
+      s.inbox.slice().reverse().forEach(m => { h += '<div class="bu">' + ic(m.k === 'colis' ? 'n_colis' : m.k === 'appel' ? 'n_appel' : 'n_msg', 'mi').replace('<img', '<img style="width:24px;vertical-align:middle;margin-right:6px"') + m.t + '</div>'; });
+      [TROUVE].concat(people()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
+      h += '</div>';
+    } else {
+      h += '<img class="pp" src="' + face(who) + '" alt=""><b class="wn">' + nm2(who.name) + '</b><button class="ac" data-a="call" aria-label="Appeler">' + ic('n_appel') + '</button><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2">';
+      (s.log && s.log[who.id] || []).forEach(m => { h += '<div class="bu' + (m.me ? ' me' : '') + '">' + m.t + '</div>'; });
+      if (who.id === 'trouvetout') {
+        const L = (window.decoCatalog && decoCatalog()) || [];
+        if (!L.length) h += '<div class="bu">Tu as déjà tous mes meubles ! Reviens plus tard, hou hou !</div>';
+        else { h += '<div class="cat">'; L.forEach(c => { h += '<button data-buy="' + c.key + '"><img class="t" src="' + c.th + '" alt=""><div class="pr">' + '<img src="assets/ui/deco/coco.png" alt="">' + c.price[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + c.price[1] + '</div>' + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>'; }); h += '</div>'; }
+      }
+      h += '</div><button class="snd" data-a="msg" aria-label="Envoyer un message"></button>';
+    }
+    ov.innerHTML = h + '</div>';
+    const b2 = ov.querySelector('.bd2'); if (b2 && view === 'chat' && who.id !== 'trouvetout') b2.scrollTop = b2.scrollHeight;
+  }
+  function log(p, t, me) { const s = st(); s.log = s.log || {}; (s.log[p.id] = s.log[p.id] || []).push({ t, me: !!me }); if (s.log[p.id].length > 60) s.log[p.id].shift(); }
+  function find(id) { return id === 'trouvetout' ? TROUVE : people().find(p => p.id === id); }
+  function talk(p) {   // décrocher ou appeler : une petite conversation
+    const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [LINES.trouvetout[Math.random() * LINES.trouvetout.length | 0]] : [lineOf(p)];
+    log(p, lines[0]); close();
+    try { openDialog(p.name, lines, () => { if (p.id === 'trouvetout') { who = p; view = 'chat'; ov.style.display = 'flex'; draw(); } }, face(p)); } catch (e) {}
+  }
+  function onTap(e) {
+    const b = e.target.closest('button'); if (!b) { if (e.target === ov && view !== 'ring') close(); return; }
+    const d = b.dataset, s = st();
+    if (d.a === 'x') return close();
+    if (d.a === 'open') { close(); return openParcel(); }
+    if (d.a === 'back') { view = 'list'; return draw(); }
+    if (d.who) { who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
+    if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p); }
+    if (d.a === 'no') { const p = ring; log(p, 'Appel manqué'); close(); return; }
+    if (d.a === 'call') { if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); } return talk(who); }
+    if (d.a === 'msg') {
+      if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); }
+      log(who, 'Coucou !', true); draw();
+      setTimeout(() => { log(who, who.id === 'trouvetout' ? 'Hou hou ! Que puis-je te trouver aujourd\'hui ?' : lineOf(who)); if (ov.style.display === 'flex' && view === 'chat') draw(); }, 1500); return;
+    }
+    if (d.buy) {
+      const L = decoCatalog(), c = L.find(x => x.key === d.buy); if (!c || c.wait) return;
+      const dn = (window.mini && mini.dayNo) | 0; if (s.day !== dn) { s.day = dn; s.bought = 0; } if ((s.bought | 0) >= 3) { log(TROUVE, 'Hou hou ! Trois colis par jour, c\'est tout ce que mon bateau peut porter. Reviens demain !'); return draw(); }
+      if (!decoOrder(c.key)) { log(TROUVE, 'Il te manque des noix de coco ou des coquillages. Reviens quand tu en auras assez !'); return draw(); }
+      s.bought = (s.bought | 0) + 1; s.orders.push({ key: c.key, th: c.th, cat: c.cat, at: now() + LIV }); log(TROUVE, 'Commande notée ! Le colis arrive très vite par le bateau.'); try { renderHud(); save(); } catch (er) {} return draw();
+    }
+  }
+
+  // ---------- ouverture des colis ----------
+  const CATN = { lit: 'un nouveau meuble pour la chambre', canape: 'un nouveau canapé', table: 'une nouvelle table', cuisine: 'un nouveau meuble de cuisine', douche: 'un nouveau meuble de salle de bain', lampe: 'une nouvelle lampe' };
+  function openParcel() {
+    setup(); const s = st(); if (!s || !s.parcels || !s.parcels.length) return; document.getElementById('telToast').style.display = 'none';
+    let pv = document.getElementById('telPar');
+    if (!pv) { pv = document.createElement('div'); pv.id = 'telPar'; document.body.appendChild(pv); const c = document.createElement('style');
+      c.textContent = '#telPar{position:fixed;inset:0;z-index:64;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(30,20,40,.65)}#telPar .st{position:relative;width:min(80vw,360px);aspect-ratio:506/354;display:flex;align-items:center;justify-content:center}#telPar .bx{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;animation:tpW 1s ease-in-out infinite}#telPar .bx.fond{opacity:.35;transition:opacity .6s}#telPar .it{position:relative;width:52%;display:none;animation:tpI .7s ease-out;filter:drop-shadow(0 0 12px #fff8)}#telPar .tx{font:800 18px "Trebuchet MS",sans-serif;color:#fff;text-align:center;padding:0 20px;text-shadow:0 2px 4px #0008}#telPar .ok{border:0;border-radius:30px;background:#fff;padding:10px 26px;font:800 16px "Trebuchet MS",sans-serif;color:#4b2a7a;display:none}'
+        + '@keyframes tpW{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg) scale(1.04)}75%{transform:rotate(6deg) scale(1.04)}}@keyframes tpO{to{transform:scale(1.5) rotate(10deg);opacity:0}}@keyframes tpI{from{transform:scale(.2) rotate(-20deg);opacity:0}60%{transform:scale(1.15)}to{transform:scale(1);opacity:1}}';
+      document.head.appendChild(c); pv.addEventListener('pointerdown', e => e.stopPropagation()); }
+    const p = s.parcels[0], left = s.parcels.length;
+    pv.innerHTML = '<div class="st"><img class="bx" src="' + T + 'colis_ferme.webp" alt=""><img class="it" src="' + p.th + '" alt=""></div><div class="tx">' + (left > 1 ? left + ' colis à ouvrir ! ' : '') + 'Touche le colis pour l\'ouvrir</div><button class="ok">Super !</button>';
+    pv.style.display = 'flex';
+    const bx = pv.querySelector('.bx');
+    bx.onclick = () => { bx.onclick = null; bx.style.animation = 'none'; bx.src = T + 'colis_anim.webp?t=' + Date.now(); try { sfx.star(); } catch (e) {} setTimeout(() => { bx.classList.add('fond'); pv.querySelector('.it').style.display = 'block'; pv.querySelector('.tx').textContent = 'Tu as reçu ' + (CATN[p.cat] || 'un nouveau meuble') + ' ! Va le placer dans le menu Décorer.'; pv.querySelector('.ok').style.display = 'block'; decoGrant(p.key); s.parcels.shift(); try { save(); } catch (e) {} badge(); }, 1900); };
+    pv.querySelector('.ok').onclick = () => { pv.style.display = 'none'; if (s.parcels.length) setTimeout(openParcel, 250); };
+  }
+  window.telParcel = openParcel;
+  window.telOpen = id => { setup(); const s = st(); if (!s) return; ov.style.display = 'flex'; try { player.mvx = player.mvy = 0; } catch (e) {} if (id) { who = find(id); view = 'chat'; } else view = 'list'; draw(); };
+  window.telOn = () => !!ov && ov.style.display === 'flex';
+
+  // ---------- les événements : colis livrés, appels et messages des habitants ----------
+  let nextCall = now() + 240;
+  function tick() {
+    setup(); const s = st();
+    let playing = false; try { playing = !!started && !cine; } catch (e) {}
+    btn.style.display = 'none'; if (!s || !playing) return;
+    const t = now();
+    s.orders.filter(o => o.at <= t).forEach(o => { (s.parcels || (s.parcels = [])).push({ key: o.key, th: o.th, cat: o.cat }); toast('n_colis', 'Un colis est arrivé ! Touche pour l\'ouvrir'); });
+    s.orders = s.orders.filter(o => o.at > t);
+    let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
+    if (t > nextCall && !busy && !night()) {
+      nextCall = t + 300 + Math.random() * 420;   // un appel de temps en temps : toutes les 5 à 12 minutes environ
+      const P = people().filter(p => !nearby(p)); if (!P.length) return;
+      const p = P[Math.random() * P.length | 0];
+      if (Math.random() < .5) { ring = p; view = 'ring'; ov.style.display = 'flex'; draw(); try { sfx.talk(); } catch (e) {} setTimeout(() => { if (ring === p && view === 'ring' && ov.style.display === 'flex') { log(p, 'Appel manqué'); s.inbox.push({ k: 'appel', who: p.id, t: 'Appel manqué de ' + p.name }); close(); badge(); } }, 12000); }
+      else { log(p, lineOf(p)); s.inbox.push({ k: 'msg', who: p.id, t: 'Nouveau message de ' + p.name }); toast('n_msg', 'Message de ' + p.name); }
+      try { save(); } catch (e) {}
+    }
+    badge();
+  }
+  setInterval(tick, 2000);
+})();
