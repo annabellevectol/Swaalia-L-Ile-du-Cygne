@@ -97,17 +97,18 @@
     const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=3'); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const z = cfg.z || {}; if (!Object.keys(z).length) return cv;
-    let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=3'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
+    let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=4'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
     const d = g.getImageData(0, 0, im.width, im.height), a = d.data, W = im.width, k = W / q.w;
     const P = {}; for (const zk of [1, 2, 3, 4]) { const c = z[zk]; if (!c) continue; if (c.p != null) P[zk] = await patData(c.p, Math.max(6, Math.round((c.s || 22) * k))); if (c.w != null) P[zk] = await texData('bois', c.w); if (c.f != null) P[zk] = await texData('tissu', c.f); }
     let ref4 = 150; if (Z && z[4] && z[4].w != null) { const v = []; for (let i = 0; i < a.length; i += 28) if (Math.round(Z[i] / 60) === 4) v.push((a[i] + a[i + 1] + a[i + 2]) / 3); v.sort((x, y) => x - y); ref4 = v[v.length >> 1] || 150; }
+    const RF = {}; if (Z) for (const zk of [1, 2, 3, 4]) { if (!z[zk]) continue; const v = []; for (let i = 0; i < a.length; i += 28) if (a[i + 3] > 10 && Math.round(Z[i] / 60) === zk) v.push((a[i] + a[i + 1] + a[i + 2]) / 3); v.sort((x, y) => x - y); RF[zk] = Math.max(40, v[Math.floor(v.length * .7)] || 235); }   // clarté de référence par zone : les coussins sombres prennent aussi la couleur
     for (let i = 0, n = 0; i < a.length; i += 4, n++) {
       if (a[i + 3] < 10) continue; const R = a[i], G = a[i + 1], B = a[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
       const zone = Z ? Math.round(Z[i] / 60) : ((R + G + B) / 3 > 75 ? 1 : 0); const c = z[zone]; if (!zone || !c) continue;
       const l = (R + G + B) / 3, x = n % W, y = (n / W) | 0, T = P[zone];
-      if ((zone === 4 && c.w != null || c.f != null) && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = zone === 4 ? l / ref4 : l / 235; if (c.c != null) { const col = hex(PAL[c.c]), tl = (T.d[q2] + T.d[q2 + 1] + T.d[q2 + 2]) / 600; a[i] = col[0] * tl * f * 1.25; a[i + 1] = col[1] * tl * f * 1.25; a[i + 2] = col[2] * tl * f * 1.25; } else { a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; } }
+      if ((zone === 4 && c.w != null || c.f != null) && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = zone === 4 ? l / ref4 : Math.min(1.12, l / (RF[zone] || 235)); if (c.c != null) { const col = hex(PAL[c.c]), tl = (T.d[q2] + T.d[q2 + 1] + T.d[q2 + 2]) / 600; a[i] = col[0] * tl * f * 1.25; a[i + 1] = col[1] * tl * f * 1.25; a[i + 2] = col[2] * tl * f * 1.25; } else { a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; } }
       else if (c.p != null && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = l / 235; a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; }
-      else if (c.c != null) { const col = hex(PAL[c.c]); if (Z) { const f = l / 235; a[i] = col[0] * f; a[i + 1] = col[1] * f; a[i + 2] = col[2] * f; } else { const f = Math.min(1.15, l / 190), k = .72; a[i] = R * (1 - k) + col[0] * f * k; a[i + 1] = G * (1 - k) + col[1] * f * k; a[i + 2] = B * (1 - k) + col[2] * f * k; } }
+      else if (c.c != null) { const col = hex(PAL[c.c]); if (Z) { const f = Math.min(1.12, l / (RF[zone] || 235)); a[i] = col[0] * f; a[i + 1] = col[1] * f; a[i + 2] = col[2] * f; } else { const f = Math.min(1.15, l / 190), k = .72; a[i] = R * (1 - k) + col[0] * f * k; a[i + 1] = G * (1 - k) + col[1] * f * k; a[i + 2] = B * (1 - k) + col[2] * f * k; } }
     }
     g.putImageData(d, 0, 0); return cv;
   }
@@ -119,7 +120,7 @@
   window.decoSlots = () => S;
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
-    for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || q.cat === 'douche' || q.cat === 'lit') continue;
+    for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
       if (q.y > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) place(g, q, o.sp, o.m); }
   };
   async function render() {
