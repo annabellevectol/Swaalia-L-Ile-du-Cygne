@@ -3394,6 +3394,7 @@ const SC_HOME = {
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
+window.__decoShower = P => { SC_HOME.blocks = SC_HOME.blocks.concat(P); };
 window.__decoBlocks = P => { const E = SC_HOME.exit, L = SC_HOME.ladder[0]; SC_HOME.blocks = P.map(b => { let q = b.map(p => p.slice()); [E, L].forEach(([ex, ey]) => { const ys = q.map(p => p[1]), xs = q.map(p => p[0]); if (ex > Math.min(...xs) - 24 && ex < Math.max(...xs) + 24 && ey > Math.min(...ys) - 24 && ey < Math.max(...ys) + 30) { const top = ey - 34; q = q.map(([x, y]) => [x, Math.min(y, top)]); } }); return q; }).filter(q => Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1])) > 6); };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
 const SC_MUS = {
   img: imgMus, W: 768, H: 1024, K: 3.2,
@@ -7175,7 +7176,7 @@ function update(dt) {
     jumpQueued = false;
     if (!cine && !dlg.open) { if (p.mount === 'wings') { /* en vol avec les ailes : rien */ } else if (p.mount) toggleFlight(); else if (p.state === 'free') { p.state = 'jump'; setAnim('jump'); sfx.hop(); } }
   }
-  if (wingsOk() && !post.flyTip && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 3) { post.flyTip = 1; save(); openDialog('Gaïkin, le grand Cygne', ['Myah, les ailes que je t\'ai offertes ne sont pas qu\'un joli cadeau : elles te permettent de voler !', 'Touche le bouton « Voler » pour t\'envoler au-dessus de l\'île et aller plus vite d\'un endroit à l\'autre.', 'Quand tu veux te poser, touche-le encore : tu atterriras sur la terre ferme.'], null); }
+  if (storyOn() && wingsOk() && !post.flyTip && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 3) { post.flyTip = 1; save(); openDialog('Gaïkin, le grand Cygne', ['Myah, les ailes que je t\'ai offertes ne sont pas qu\'un joli cadeau : elles te permettent de voler !', 'Touche le bouton « Voler » pour t\'envoler au-dessus de l\'île et aller plus vite d\'un endroit à l\'autre.', 'Quand tu veux te poser, touche-le encore : tu atterriras sur la terre ferme.'], null); }
   if (actQueued) { actQueued = false; if (dlg.open) advanceDialog(); else if (time >= actBlock) doAction(); }
 
   const tryMove = (speed) => {
