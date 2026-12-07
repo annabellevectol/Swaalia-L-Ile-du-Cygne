@@ -3385,7 +3385,7 @@ const SC_HOME = {
     [[752, 195], [935, 200], [938, 262], [760, 256]],
     [[905, 225], [985, 230], [985, 272], [910, 272]],
   ],
-  npc: { x: 360, y: 560, r: 58, get: () => MAN, wp: [[360, 560], [415, 562], [400, 545], [330, 572]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
+  npc: { x: 360, y: 560, r: 58, get: () => MAN, wp: [[360, 560], [415, 562], [560, 640], [650, 690], [720, 620], [420, 745], [300, 720], [330, 572]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
