@@ -94,7 +94,7 @@
     }
   }
   async function sprite(q, cfg) {   // le meuble avec ses couleurs (tissu, coussins, rideaux, bois)
-    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=3'); if (!im) return null;
+    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=4'); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const z = cfg.z || {}; if (!Object.keys(z).length) return cv;
     let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=4'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
@@ -117,10 +117,13 @@
     g.save(); g.translate(q.x + o[0], q.y + o[1]); if (q.r) g.rotate(q.r * Math.PI / 180); if (q.k) g.transform(1, Math.tan(q.k * Math.PI / 180), 0, 1, 0, 0); g.scale(fl ? -1 : 1, 1);
     g.drawImage(cv, -w / 2, -h, w, h); g.restore();
   }
+  const DFR = { dchI2: [[[0, .12], [.31, .27], [.31, .8], [0, .66]], [[.51, .24], [1, .08], [1, .73], [.51, .9]]], dchI0: [[[0, .2], [.27, .32], [.27, .87], [0, .76]], [[.74, .32], [1, .2], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
+  function frontOf(cv, m) { const P = DFR[m]; if (!P) return null; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.beginPath(); P.forEach(q => q.forEach(([x, y], i) => i ? g.lineTo(x * c.width, y * c.height) : g.moveTo(x * c.width, y * c.height))); g.fill(); g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0); return c; }
   window.decoSlots = () => S;
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
     for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
+      if (q.id === 'douche') { if (o.fr && q.y > y && Math.abs(x - q.x) < q.w / 2 && y > q.y - o.h * .55) place(g, q, o.fr, o.m); continue; }
       if (q.y > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) { g.save(); if (q.cat === 'canape' || q.cat === 'table') { g.beginPath(); g.rect(0, y - 58, 4000, 4000); g.clip(); } place(g, q, o.sp, o.m); g.restore(); } }   // canapé, table, chaises : on voit Myah à partir de la taille
   };
   async function render() {
@@ -130,8 +133,9 @@
       const out = new ImageData(new Uint8ClampedArray(base.data), BW, BH); await surfaces(out.data);
       const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0);
       const FR = [];
-      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; const sp = await sprite(q, c); if (sp) { place(g, q, sp, c.m); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1), fl: q.y < 400 ? 1 : 0 }); } }
+      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; const sp = await sprite(q, c); if (sp) { place(g, q, sp, c.m); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
       PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(FR.filter(o => !o.fl && !o.q.on && o.q.cat !== 'lampe' && o.q.cat !== 'douche').map(o => { const q = o.q, w = q.w * (WM[o.m] || 1), cn = q.cat === 'canape', x0 = q.x - w / 2 + (cn ? -6 : 10), x1 = q.x + w / 2 - (cn ? -6 : 10), d = cn ? Math.min(o.h * 1.2, w * .66) : Math.min(o.h * .7, w * .45), y1 = q.y - 4, y0 = q.y - d; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }));   // le pied de chaque meuble posé bloque le passage
+      { const o = FR.find(o => o.q.id === 'douche'), P = o && DFR[o.m]; if (P && window.__decoShower) { const q = o.q, w = q.w * (WM[o.m] || 1), s2 = w / o.sp.width, hk = o.h / o.sp.height, wx = x => q.x + (x * o.sp.width - o.sp.width / 2) * s2, wy = y => q.y - (o.sp.height - y * o.sp.height) * hk; window.__decoShower(P.map(p => { const a = p[3], b = p[2]; return [[wx(a[0]), wy(a[1]) - 9], [wx(b[0]), wy(b[1]) - 9], [wx(b[0]), wy(b[1]) + 3], [wx(a[0]), wy(a[1]) + 3]]; })); } }   // les panneaux du devant de la douche bloquent : on entre par l'ouverture
       if (ram) g.drawImage(ram, 0, 0, BW, BH);
       window.DECO_CV = cv; ready = true;
       const im = window.__imgIn; if (im) await new Promise(res => { im.onload = () => res(); im.onerror = () => { window.__decoErr = 'image finale refusée'; res(); }; try { im.src = cv.toDataURL('image/jpeg', .9); } catch (er) { window.__decoErr = 'export : ' + er.message; res(); } });
