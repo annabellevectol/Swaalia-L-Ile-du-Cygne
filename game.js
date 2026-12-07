@@ -1060,7 +1060,7 @@ function npcBake(sp, nk = (sp.key.startsWith('lila') ? 6 : NK), slot = 'baked') 
 const PARROT = new Image(); PARROT.src = 'assets/npc3/perroquet_kito.png?v=32';
 const PARROT_A = { l: [], r: [] }; ['l', 'r'].forEach(d => { for (let i = 0; i < 30; i++) PARROT_A[d].push(Object.assign(new Image(), { src: 'assets/spr/parrot/' + d + i + '.png?v=1' })); });
 function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé à côté de lui (animé, il se tourne de temps en temps) ; k = taille du décor
-  k = k || 1; const d = Math.floor(time / 4.3) % 2 ? 'r' : 'l', im = PARROT_A[d][Math.floor(time * 10) % 30], px = x + 13 * k;
+  k = k || 1; const d = Math.floor(time / 4.3) % 2 ? 'r' : 'l', im = PARROT_A[d][Math.floor(time * 10) % 30], px = x + (window.__pL ? -9 : 13) * k; if (window.__pL) y -= 2.5 * k;
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(px, y, 4 * k, 1.4 * k, 0, 0, TAU); ctx.fill();
   if (im && im.complete && im.naturalWidth) { const h = 12 * k, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, px - w / 2, y - h + .4 * k, w, h); }
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
@@ -6857,7 +6857,7 @@ function renderInterior(vw, vh) {
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, IN_W, IN_H); holes.forEach(h => { ctx.moveTo(h[0] + h[2], h[1]); ctx.ellipse(h[0], h[1], h[2], h[3], 0, 0, TAU, true); }); (SC.polys || []).forEach(p => { p.forEach((q, qi) => qi ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); ctx.clip('evenodd');
     ctx.drawImage(SC.img, 0, 0); ctx.restore();
   }
-  if (IN_EXIT && IN_EXIT[0] > 0 && !(IN.floor === 1 && SC === SC_HOME && false)) { const u = (Math.sin((IN.t || 0) * 3) + 1) / 2, [ex, ey] = IN_EXIT, r = 18 / (IN_K / 3.5) * 3.5 / 3.5 * (IN_K / 3.5) * 1; ctx.save(); ctx.globalAlpha = .45 + u * .35; ctx.fillStyle = 'rgba(255,214,110,.35)'; ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ex, ey, 34, 13, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = 'rgba(90,60,20,.7)'; ctx.lineWidth = 2; const ay = ey - 26 - u * 6; ctx.beginPath(); ctx.moveTo(ex - 11, ay); ctx.lineTo(ex + 11, ay); ctx.lineTo(ex + 11, ay + 8); ctx.lineTo(ex + 18, ay + 8); ctx.lineTo(ex, ay + 22); ctx.lineTo(ex - 18, ay + 8); ctx.lineTo(ex - 11, ay + 8); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // repère de sortie visible dans tous les lieux
+  if (IN_EXIT && IN_EXIT[0] > 0 && !(IN.floor === 1 && SC === SC_HOME && false)) { const u = (Math.sin((IN.t || 0) * 3) + 1) / 2, [ex, ey] = IN_EXIT, r = 18 / (IN_K / 3.5) * 3.5 / 3.5 * (IN_K / 3.5) * 1; ctx.save(); ctx.globalAlpha = .6 + u * .3; ctx.fillStyle = 'rgba(255,214,110,.4)'; ctx.beginPath(); ctx.ellipse(ex, ey, 13, 6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = 'rgba(90,60,20,.7)'; ctx.lineWidth = 2; const ay = ey - 26 - u * 6; ctx.beginPath(); ctx.moveTo(ex - 4, ay); ctx.lineTo(ex + 4, ay); ctx.lineTo(ex + 4, ay + 9); ctx.lineTo(ex + 9, ay + 9); ctx.lineTo(ex, ay + 20); ctx.lineTo(ex - 9, ay + 9); ctx.lineTo(ex - 4, ay + 9); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // repère de sortie visible dans tous les lieux
   if (SC === SC_MUS) drawMusItems();
   try { drawSleepers(); } catch (e) {}
   if (SC === SC_HALL) {   // la lucarne du toit : ses vitres sont bleu nuit sur le dessin, on les éclaircit (ciel) et on remet les croisillons
@@ -6870,7 +6870,8 @@ function renderInterior(vw, vh) {
   if (SC === SC_UKAI && imgUkSdb.complete && imgUkSdb.naturalWidth) { const a = IN.floor === 0 ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 1; if (a > .01) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgUkSdb, UK_SDB_BOX[0], UK_SDB_BOX[1]); ctx.restore(); } }
   if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); }
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
-  const drawYur = (n0) => { const n = n0 || SC.npc; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
+  const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
+  const drawYur0 = (n0) => { const n = n0 || SC.npc; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
     ctx.save(); ctx.globalAlpha = 1; ctx.translate(n.x, n.y - (n.walk ? Math.abs(Math.sin(time * 8)) * 1.6 : 0)); ctx.scale(IN_K, IN_K); { const o = n.get(); let sp = o.sprite, fl = !!n.fl;
       if (n.walk && o.sprD) {
         const tx = n.follow ? n.follow.to.x + n.follow.dx : n.go ? n.go[0] : n.x, ty = n.follow ? n.follow.to.y + n.follow.dy : n.go ? n.go[1] : n.y, dx = tx - n.x, dy = ty - n.y;
@@ -6896,8 +6897,9 @@ function renderInterior(vw, vh) {
     for (let i = 0; i < 5; i++) { const u = (T * .45 + i * .21) % 1, x = 200 + i * 7 + Math.sin(T * 2 + i * 2) * 4, y = 556 - u * 34; ctx.globalAlpha = (1 - u) * .8; ctx.fillStyle = '#ffc860'; ctx.beginPath(); ctx.arc(x, y, 1.1 + (1 - u) * .5, 0, TAU); ctx.fill(); }
     ctx.restore();
   }
-  if (SC.npc && SC === SC_HOME && (IN.dk || 0) > .004) SC_HOME.npcs().forEach(drawYur);   // les habitants restent visibles en bas, assombris quand Myah est à l'étage
+   // les habitants restent visibles en bas, assombris quand Myah est à l'étage
   if (SC === SC_HOME && (IN.dk || 0) > .004) { ctx.save(); ctx.globalAlpha = Math.min(1, IN.dk); ctx.fillStyle = '#050403'; ctx.beginPath(); DARK_LOW.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.fill(); ctx.restore(); }
+  if (SC.npc && SC === SC_HOME && (IN.dk || 0) > .004) SC_HOME.npcs().slice().sort((p, q) => p.y - q.y).forEach(drawYur);   // les habitants restent à leur place, bien visibles, quand Myah est à l'étage
   if (SC === SC_UKAI) {   // maison Ukaï : en haut le bas s'assombrit, en bas le haut est tout noir
     const fillP = (P, al, eo) => { ctx.save(); ctx.globalAlpha = Math.min(1, al); ctx.fillStyle = '#050403'; ctx.beginPath(); if (eo) { ctx.rect(-300, -500, IN_W + 600, IN_H + 1000); } P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); eo ? ctx.fill('evenodd') : ctx.fill(); ctx.restore(); };
     if ((IN.dk || 0) > .004) { SC_UKAI.all().filter(n => !n.up).sort((p, q) => p.y - q.y).forEach(n => drawYur(n)); fillP(UK_LOFT_FACE, IN.dk, true); }   // en haut : tout le rez-de-chaussée s'assombrit, le plancher de l'étage reste éclairé
