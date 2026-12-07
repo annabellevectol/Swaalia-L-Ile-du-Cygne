@@ -3370,7 +3370,7 @@ const SC_HOME = {
     [[440, 690], [500, 668], [562, 690], [562, 712], [500, 725], [440, 712]],
     [[468, 520], [560, 505], [672, 540], [672, 585], [565, 600], [470, 555]],   // frigo et meuble de rangement
     [[500, 742], [600, 702], [690, 722], [690, 768], [500, 768]],   // canapé du premier plan   // canapé du milieu : seulement son pied au sol (Myah peut passer derrière, y compris au bout côté cuisine ; le dossier est redessiné devant elle, silhouette ajustée au dessin)
-    [[295, 618], [340, 620], [465, 672], [513, 690], [508, 730], [400, 724], [300, 664]],
+    [[285, 640], [315, 598], [400, 590], [480, 615], [505, 650], [503, 712], [400, 712], [288, 700]],   // canapé de gauche : on passe derrière et sur les côtés, jamais devant à travers
     [[766, 604], [860, 598], [1005, 600], [1005, 650], [965, 742], [850, 732], [780, 742], [766, 690]],
     [[1055, 520], [1100, 500], [1160, 515], [1160, 565], [1110, 575], [1060, 565]],
     [[1165, 520], [1235, 520], [1240, 580], [1200, 598], [1165, 585]],
@@ -3385,7 +3385,7 @@ const SC_HOME = {
     [[752, 195], [935, 200], [938, 262], [760, 256]],
     [[905, 225], [985, 230], [985, 272], [910, 272]],
   ],
-  npc: { x: 360, y: 568, r: 58, get: () => MAN, wp: [[360, 568], [415, 572], [400, 548], [375, 598]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
+  npc: { x: 360, y: 560, r: 58, get: () => MAN, wp: [[360, 560], [415, 562], [400, 545], [330, 572]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
@@ -4960,7 +4960,7 @@ function icTouch(q) {
   installRoomNpcs(SC_HALL, 'hall', () => [N_HALL]);
   installRoomNpcs(SC_OBS, 'obs', () => [obsBase()]);
   const KAH = gx('kahn'), N_KH = mk(470, 612, KAH, 0, [[470, 612], [500, 640], [440, 640], [480, 585]]), N_MH = SC_HOME.npc;
-  const KSD_DX = 20, KSD_DY = 12, KITO_SOFA = [520, 585], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) { const sp = npcSprite('kito_sd' + i); KSD.push(Object.assign(Object.create(gx('kito')), { sprite: sp })); }   /* il somnole : un peu plus dans l'angle, près du coussin */
+  const KSD_DX = 20, KSD_DY = 12, KITO_SOFA = [388, 652], KS = [0, 1, 2].map(i => Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_s' + i) })), KSA = [], KSD = []; for (let i = 0; NP['kito_sa' + i]; i++) KSA.push(Object.assign(Object.create(gx('kito')), { sprite: npcSprite('kito_sa' + i) })); for (let i = 0; NP['kito_sd' + i]; i++) { const sp = npcSprite('kito_sd' + i); KSD.push(Object.assign(Object.create(gx('kito')), { sprite: sp })); }   /* il somnole : un peu plus dans l'angle, près du coussin */
   const pp = L => L[(n => n < L.length ? n : 2 * L.length - 2 - n)(Math.floor(time * 7) % (2 * L.length - 2))];   /* va-et-vient : boucle sans à-coup */
   const N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => { const m = [0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]; N_KTH.x = KITO_SOFA[0] - (m === 2 ? KSD_DX : 0); N_KTH.y = KITO_SOFA[1] - (m === 2 ? KSD_DY : 0); return m === 0 && KSA.length ? pp(KSA) : m === 2 && KSD.length ? pp(KSD) : KS[m]; } });   /* Kito animé sur le canapé (GIF) */   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
   const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
