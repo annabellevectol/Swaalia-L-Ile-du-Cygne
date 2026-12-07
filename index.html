@@ -1174,7 +1174,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
       <h2 class="setSubhead">Sauvegarder ou restaurer</h2>
       <p>Garde une copie de ta partie dans un fichier, au cas où.</p>
       <button id="setFile" class="go alt wide">📁 Enregistrer un fichier de sauvegarde</button>
-      <button id="setLoad" class="go alt wide">📂 Récupérer depuis un fichier</button><input type="file" id="setPick" accept=".txt,text/plain" style="display:none">
+      <label id="setLoad" for="setPick" class="go alt wide" style="display:block;text-align:center;cursor:pointer">📂 Récupérer depuis un fichier</label><input type="file" id="setPick" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
       <button id="setCopy" class="go alt wide" style="display:none">📋 Copier mon code de secours (très long)</button>
       <button id="setPaste" class="go alt wide" style="display:none">📥 Récupérer avec un code</button>
       <details class="setTest" style="display:none">
@@ -1221,7 +1221,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="beauty.js?v=45"></script>
 <script defer src="solit.js?v=5"></script>
 <script>addEventListener("error",function(e){if(/deco|frigo/.test(e.filename||""))window.__decoLoadErr=(e.message||"")+" (ligne "+e.lineno+")"});</script>
-<script defer src="deco.js?v=16"></script>
+<script defer src="deco.js?v=17"></script>
 <script defer src="frigo.js?v=1"></script>
 <script defer src="tel.js?v=1"></script>
 <script defer src="fam.js?v=8"></script>
@@ -1229,7 +1229,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="dames.js?v=4"></script>
 <script defer src="jeux.js?v=8"></script>
 <script defer src="oie.js?v=7"></script>
-<script defer src="game.js?v=595"></script>
+<script defer src="game.js?v=596"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
