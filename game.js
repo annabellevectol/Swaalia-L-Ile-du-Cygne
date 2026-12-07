@@ -6864,6 +6864,7 @@ function renderInterior(vw, vh) {
     ctx.drawImage(SC.img, 0, 0); ctx.restore();
   }
   if (IN_EXIT && IN_EXIT[0] > 0 && !(IN.floor === 1 && SC === SC_HOME && false)) { const u = (Math.sin((IN.t || 0) * 3) + 1) / 2, [ex, ey] = IN_EXIT, r = 18 / (IN_K / 3.5) * 3.5 / 3.5 * (IN_K / 3.5) * 1; ctx.save(); ctx.globalAlpha = .6 + u * .3; ctx.fillStyle = 'rgba(255,214,110,.4)'; ctx.beginPath(); ctx.ellipse(ex, ey, 13, 6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = 'rgba(90,60,20,.7)'; ctx.lineWidth = 2; const ay = ey - 26 - u * 6; ctx.beginPath(); ctx.moveTo(ex - 4, ay); ctx.lineTo(ex + 4, ay); ctx.lineTo(ex + 4, ay + 9); ctx.lineTo(ex + 9, ay + 9); ctx.lineTo(ex, ay + 20); ctx.lineTo(ex - 9, ay + 9); ctx.lineTo(ex - 4, ay + 9); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // repère de sortie visible dans tous les lieux
+  tapHalos();   // les auréoles sont dessinées sur le décor, derrière Myah et les habitants (toujours touchables)
   if (SC === SC_MUS) drawMusItems();
   try { drawSleepers(); } catch (e) {}
   if (SC === SC_HALL) {   // la lucarne du toit : ses vitres sont bleu nuit sur le dessin, on les éclaircit (ciel) et on remet les croisillons
@@ -7141,7 +7142,7 @@ function renderInterior(vw, vh) {
     }
   }
   if (IN.puff) steamPuffs(IN.x, IN.y + 4, puffAmt());   // nuage de changement de tenue
-  tapHalos();
+
   paintBubble();
   bedHint();
   
