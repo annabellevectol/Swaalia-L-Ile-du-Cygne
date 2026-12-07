@@ -2165,7 +2165,7 @@ function doAction() {
     if (dc < R_CHEST && dc < bd) { bd = dc; target = { kind: 'chest', q }; }
     if (dn < R_NPC && dn < bd && !talkCool(q)) { bd = dn; target = { kind: 'npc', q }; }
   }
-  for (const e of EXTRAS) { const d = dist(e.x, e.y, player.x, player.y); if (d < R_NPC && d < bd && !talkCool(e)) { bd = d; target = { kind: 'extra', e }; } }
+  for (const e of EXTRAS) { if (!shopOut(e)) continue; const d = dist(e.x, e.y, player.x, player.y); if (d < R_NPC && d < bd && !talkCool(e)) { bd = d; target = { kind: 'extra', e }; } }
   if (target && handsFull() && (target.kind === 'npc' || target.kind === 'extra')) target = null;   // mains occupées : pas de discussion
   if (target && tool === 'fish' && target.kind !== 'swan' && bd > 20 && waterNear()) target = null;   // canne en main au bord de l'eau : on pêche, sans être interrompue par un PNJ qui passe à côté
   if (target && (target.kind === 'npc' || target.kind === 'extra')) (target.q || target.e).lastTalk = time;
@@ -3307,7 +3307,7 @@ const sdbNear = () => {
 const imgMus = new Image(); imgMus.src = 'assets/musee_v2.jpg';   // le nouveau musée : vitrines courbes et bureau en demi-cercle
 const imgMusFg = new Image(); imgMusFg.src = 'assets/musee2/fg.png';
 const imgMusEau = new Image(); imgMusEau.src = 'assets/musee2/eau.png';   // l'eau de l'aquarium   // les vitrines et le bureau seuls, pour les redessiner devant Myah
-const MUS2 = {"cells":[[470,432,525,464],[531,440,586,482],[470,467,526,498],[532,476,586,515],[601,499,642,545],[104,502,233,562],[647,530,677,578],[466,532,526,566],[267,533,326,570],[533,545,591,590],[208,549,261,595],[466,564,527,599],[267,566,326,605],[600,572,644,628],[166,578,195,622],[533,578,591,624],[208,583,261,631],[151,602,162,637],[601,608,644,663],[649,613,662,648],[166,614,195,659],[134,617,147,656],[151,639,162,673],[665,639,674,671],[123,641,131,674],[454,649,468,670],[648,649,662,685],[134,655,147,694],[665,674,673,702],[121,680,131,717],[64,716,93,784],[522,786,641,847],[148,787,268,847]],"aqua":[104,500,232,568],"night":[652,690,720,789],"strips":[[462,559,476,593],[476,561,490,595],[490,564,504,598],[504,567,518,601],[518,571,532,605],[532,576,546,610],[546,581,560,615],[560,587,574,621],[574,594,588,628],[588,601,602,635],[602,611,616,645],[616,622,630,656],[630,635,644,669],[644,756,658,790],[658,759,672,793],[672,762,686,796],[686,764,700,798],[700,753,714,787],[714,731,728,765],[728,510,731,514],[62,738,76,772],[76,760,90,794],[90,771,104,805],[104,766,118,800],[118,763,132,797],[132,760,146,794],[146,653,160,687],[160,638,174,672],[174,625,188,659],[188,615,202,649],[202,604,216,638],[216,599,230,633],[230,592,244,626],[244,585,258,619],[258,579,272,613],[272,574,286,608],[286,570,300,604],[300,566,314,600],[314,562,328,596],[328,559,331,593],[369,613,383,639],[383,612,397,633],[397,612,411,639],[411,614,414,633],[281,669,295,739],[295,681,309,751],[309,688,323,758],[323,693,337,763],[337,697,351,767],[351,699,365,769],[365,701,379,771],[379,701,393,771],[393,701,407,771],[407,700,421,770],[421,698,435,768],[435,694,449,764],[449,689,463,759],[463,683,477,753],[477,673,491,743],[491,663,495,726],[508,873,522,907],[522,880,536,914],[536,877,550,911],[550,873,564,907],[564,868,578,902],[578,863,592,897],[592,857,606,891],[606,851,620,885],[620,844,634,878],[634,836,648,870],[648,826,656,860],[132,831,146,865],[146,839,160,873],[160,847,174,881],[174,854,188,888],[188,860,202,894],[202,865,216,899],[216,870,230,904],[230,874,244,908],[244,878,258,912],[258,880,272,914],[272,868,280,902]]};
+const MUS2 = {"cells":[[470,432,525,464],[531,440,586,482],[470,467,526,498],[532,476,586,515],[601,499,642,545],[104,502,233,562],[647,530,677,578],[466,532,526,566],[267,533,326,570],[533,545,591,590],[208,549,261,595],[466,564,527,599],[267,566,326,605],[600,572,644,628],[166,578,195,622],[533,578,591,624],[208,583,261,631],[151,602,162,637],[601,608,644,663],[649,613,662,648],[166,614,195,659],[134,617,147,656],[151,639,162,673],[665,639,674,671],[123,641,131,674],[454,649,468,670],[648,649,662,685],[134,655,147,694],[665,674,673,702],[121,680,131,717],[64,716,93,784],[522,786,641,847],[148,787,268,847]],"aqua":[104,500,232,568],"night":[652,690,720,789],"strips":[[462,483,474,593],[474,484,486,594],[486,486,498,596],[498,489,510,599],[510,493,522,603],[522,496,534,606],[534,500,546,610],[546,504,558,614],[558,509,570,619],[570,515,582,625],[582,521,594,631],[594,528,606,638],[606,536,618,646],[618,546,630,656],[630,557,642,667],[642,680,654,790],[654,682,666,792],[666,685,678,795],[678,687,690,797],[690,688,702,798],[702,674,714,784],[714,655,726,765],[726,627,731,737],[62,658,74,768],[74,679,86,789],[86,695,98,805],[98,694,110,804],[110,689,122,799],[122,686,134,796],[134,684,146,794],[146,577,158,687],[158,564,170,674],[170,553,182,663],[182,544,194,654],[194,535,206,645],[206,528,218,638],[218,522,230,632],[230,516,242,626],[242,523,254,620],[254,520,266,615],[266,517,278,610],[278,514,290,606],[290,512,302,602],[302,509,314,599],[314,510,326,596],[326,520,331,594],[369,613,381,639],[381,612,393,633],[393,612,405,638],[405,613,414,639],[281,667,293,737],[293,678,305,748],[305,685,317,755],[317,690,329,760],[329,694,341,764],[341,697,353,767],[353,699,365,769],[365,701,377,771],[377,701,389,771],[389,701,401,771],[401,701,413,771],[413,699,425,769],[425,697,437,767],[437,694,449,764],[449,689,461,759],[461,684,473,754],[473,676,485,746],[485,665,495,735],[508,821,520,905],[520,817,532,914],[532,812,544,912],[544,807,556,909],[556,802,568,905],[568,797,580,901],[580,792,592,896],[592,786,604,891],[604,781,616,886],[616,782,628,880],[628,789,640,873],[640,796,652,866],[652,830,656,856],[132,798,144,863],[144,791,156,871],[156,785,168,878],[168,782,180,884],[180,784,192,890],[192,790,204,895],[204,795,216,899],[216,800,228,903],[228,806,240,907],[240,810,252,911],[252,815,264,914],[264,820,276,911],[276,851,280,897]]};
 
 imgMus.addEventListener('load', () => {   // l'ouverture du toit : le noir devient transparent, le ciel du moment de la journée passe derrière
   try {
@@ -3639,21 +3639,19 @@ const SC_MK4 = Object.assign({}, SC_MK1, {   // le phare : la terrasse en bois a
 });
 const imgMk5 = new Image();
 const SC_MK5 = Object.assign({}, SC_MK1, {   // la boutique souvenir (Kobhak) : sortie par la porte du fond
-  img: imgMk5, W: 1296, H: 831, K: 3.4, spd: 1.5, win: null,
-  floors: [[[385, 530], [450, 495], [600, 462], [650, 432], [810, 438], [850, 445], [975, 445], [1195, 598], [1150, 640], [900, 780], [740, 832], [695, 805], [650, 730], [625, 660], [560, 620], [470, 580], [400, 555]],
+  img: imgMk5, W: 1296, H: 829, K: 5, spd: 1.5, win: null,
+  floors: [[[380, 520], [450, 495], [600, 420], [650, 400], [810, 410], [975, 445], [1195, 598], [1150, 640], [930, 700], [900, 780], [740, 829], [640, 829], [620, 700], [560, 650], [470, 580], [400, 555]],
     [[0, 0], [2, 0], [0, 2]]],
   blocks: [
-    [[507, 520], [640, 462], [846, 476], [852, 536], [700, 640], [604, 604], [510, 550]],   // le banc aux peluches
-    [[688, 745], [772, 732], [775, 806], [700, 816]],   // la poubelle
-    [[998, 565], [1130, 525], [1135, 600], [1002, 592]],   // le fauteuil en rotin
+    [[695, 660], [800, 625], [930, 625], [930, 700], [780, 800], [700, 790]],   // la caisse
+    [[995, 560], [1140, 520], [1140, 610], [1000, 600]],   // le fauteuil en rotin
     [[955, 478], [1010, 484], [1002, 540], [958, 522]],   // le panier
   ],
   blocks1: [],
   occ: [
-    { by: 650, bi: 0, poly: [[488, 472], [710, 466], [860, 474], [860, 545], [700, 650], [600, 615], [500, 562], [488, 540]] },   // le banc aux peluches
-    { by: 720, poly: [[113, 488], [250, 505], [630, 648], [632, 690], [548, 715], [548, 831], [120, 831], [112, 640]] },   // le comptoir
-    { by: 812, bi: 1, poly: [[680, 685], [775, 685], [775, 810], [690, 822]] },   // la poubelle
-    { by: 612, bi: 2, poly: [[995, 440], [1140, 440], [1145, 640], [1000, 620]] },   // le fauteuil
+    { by: 800, bi: 0, poly: [[690, 580], [935, 560], [935, 700], [780, 812], [690, 797]] },   // la caisse
+    { by: 720, poly: [[110, 480], [420, 560], [630, 650], [632, 700], [540, 720], [540, 829], [110, 829]] },   // le comptoir
+    { by: 612, bi: 1, poly: [[995, 440], [1140, 440], [1145, 640], [1000, 620]] },   // le fauteuil
   ],
   exit: [905, 462], ladder: [[-900, -900], [-900, -960]],
 });
@@ -3668,7 +3666,7 @@ const KOB_PL = [
 let KOB_CUR = null;
 const kobZone = { q: null, t: 0 };
 const KOB_SCS = () => [SC_KOBHAK, SC_DISP, SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5];
-const KOB_SCENE_ASSETS = new Map([[SC_DISP, 'assets/dispensaire.png'], [SC_MK1, 'assets/maison_kob1.png'], [SC_MK2, 'assets/maison_kob2.png'], [SC_MK3, 'assets/maison_kob3.jpg'], [SC_MK4, 'assets/phare.jpg'], [SC_MK5, 'assets/boutique.jpg']]);
+const KOB_SCENE_ASSETS = new Map([[SC_DISP, 'assets/dispensaire.png'], [SC_MK1, 'assets/maison_kob1.png'], [SC_MK2, 'assets/maison_kob2.png'], [SC_MK3, 'assets/maison_kob3.jpg'], [SC_MK4, 'assets/phare.jpg'], [SC_MK5, 'assets/boutique_koala.jpg']]);
 const nearPl = () => SC === SC_KOBHAK ? KOB_PL.find(q => dist(IN.x, IN.y, q.spot[0], q.spot[1]) < (q.r || 32)) : null;
 function askDisp(force, q) { q = q || nearPl(); if (!q || bedPickOpen() || IN.busy || (!force && IN.askD && IN.t < IN.askD)) return; if (q.eve && !isEve()) { say(q.eve, 3.4); IN.askD = IN.t + 12; return; } if (q.closed && isEve()) { say(q.closed, 3.6); IN.askD = IN.t + 12; return; } KOB_CUR = q; bedAsk = 'disp'; $('#bedPickT').textContent = 'Entrer'; $('#bedPickP').textContent = 'Veux-tu entrer dans ' + q.txt + ' ?'; $('#bedPick').style.display = 'grid'; }
 /* ----- les habitants de Kobhak (mi-humains, mi-koalas) : planche découpée dans assets/kob_npcs.png ----- */
@@ -4900,7 +4898,7 @@ function voyage(dest) {   // fondu, traversée illustrée (selon l'heure du jeu)
 }
 
 /* ----- le musée : la collection de Myah dans les vitrines ----- */
-const MUS_POS = {"f0":[483.8,451.2,19.8],"f1":[511.2,451.2,19.8],"f2":[544.8,465.2,19.8],"f3":[572.2,465.2,19.8],"f4":[484,485.6,20.2],"f5":[512,485.6,20.2],"f6":[545.5,499.4,19.4],"f9":[572.5,499.4,19.4],"f7":[611.2,526.6,14.8],"f8":[631.8,526.6,14.8],"p0":[116.8,513.6,16.3],"p2":[142.4,513.6,16.3],"p4":[168,513.6,16.3],"p5":[193.6,513.6,16.3],"p6":[219.2,513.6,16.3],"prb":[116.8,536.3,16.3],"r0":[142.4,536.3,16.3],"r1":[168,536.3,16.3],"r2":[193.6,536.3,16.3],"r4":[219.2,536.3,16.3],"r5":[116.8,558.9,16.3],"r6":[142.4,558.9,16.3],"r7":[168,558.9,16.3],"hu":[136.2,538,21.6],"sh0":[232.2,573.6,21.6,-5,1],"sh1":[151.8,540,11],"sh2":[183.6,521.1,11],"sh3":[485.2,546.1,21.6],"sh4":[511,552.4,21.6],"sh5":[281.8,555.2,21.2,-14,1],"sh7":[294.4,553.1,21.2],"kbt_okai":[547.5,572,20.9],"kbt_koki":[576.5,572,20.9],"kbt_maia":[221.2,576.6,19.1],"kbt_bimba":[247.8,576.6,19.1],"kbt_tobi":[481.2,585,21.6],"kbt_tomba":[511.8,585,21.6],"kbt_nuna":[281.8,589.4,21.2],"kbt_kev":[311.2,589.4,21.2],"cyt_miraai":[611,605.6,15.8],"cyt_nijan":[633,605.6,15.8],"cyt_kahn":[173.2,604.4,11],"cyt_kykah":[187.8,604.4,11],"cyt_poggi":[547.5,605.6,20.9],"cyt_yulia":[576.5,605.6,20.9],"cyt_lila":[221.2,611.8,19.1],"cyt_romi":[247.8,611.8,19.1],"g0":[153.8,623,11],"g1":[159.2,623,11],"g2":[611.8,641,15.5],"crabe":[633.2,641,15.5],"sh8":[655.5,634,11],"sh6":[179,636.5,16.3],"n0":[683.7,730.2,21.6],"n1":[700.9,726,21.6],"n2":[669,769.2,21.6],"n3":[696.7,704.3,21.6],"t0":[140.5,640.4,11],"t1":[156.5,659.4,11],"t2":[669.5,658.2,11],"t3":[127,660.8,11],"t4":[461,661.6,11],"t5":[655,670.6,11],"t6":[140.5,678.4,11],"t7":[669,690.8,11],"t8":[126,702.2,11],"t9":[78.5,756.8,20.9],"t10":[581.5,822.6,21.6],"t11":[208,823,21.6]};   // la place de chaque objet, choisie par Annabelle [x, y, largeur, ordre, derrière la vitre, retourné]
+const MUS_POS = {"f0":[483.8,451.2,15.8],"f1":[511.2,451.2,15.8],"f2":[544.8,465.2,15.8],"f3":[572.2,465.2,15.8],"f4":[484,485.6,16.2],"f5":[512,485.6,16.2],"f6":[545.5,499.4,15.5],"f9":[572.5,499.4,15.5],"f7":[611.2,526.6,11.8],"f8":[631.8,526.6,11.8],"p0":[116.8,513.6,13.0],"p2":[142.4,513.6,13.0],"p4":[168,513.6,13.0],"p5":[193.6,513.6,13.0],"p6":[219.2,513.6,13.0],"prb":[116.8,536.3,13.0],"r0":[142.4,536.3,9],"r1":[168,536.3,13.0],"r2":[193.6,536.3,13.0],"r4":[219.2,536.3,13.0],"r5":[116.8,558.9,13.0],"r6":[142.4,558.9,13.0],"r7":[168,558.9,13.0],"hu":[136.2,538,9],"sh0":[232.2,573.6,12.7,-5,1],"sh1":[151.8,540,9],"sh2":[183.6,521.1,9],"sh3":[485.2,546.1,17.3],"sh4":[511,552.4,17.3],"sh5":[281.8,555.2,13.4,-14,1],"sh7":[294.4,553.1,13.4],"kbt_okai":[547.5,572,16.7],"kbt_koki":[576.5,572,16.7],"kbt_maia":[221.2,576.6,11.3],"kbt_bimba":[247.8,576.6,15.3],"kbt_tobi":[481.2,585,17.3],"kbt_tomba":[511.8,585,17.3],"kbt_nuna":[281.8,589.4,17.0],"kbt_kev":[311.2,589.4,17.0],"cyt_miraai":[611,605.6,12.6],"cyt_nijan":[633,605.6,12.6],"cyt_kahn":[173.2,604.4,9],"cyt_kykah":[187.8,604.4,9],"cyt_poggi":[547.5,605.6,16.7],"cyt_yulia":[576.5,605.6,16.7],"cyt_lila":[221.2,611.8,15.3],"cyt_romi":[247.8,611.8,15.3],"g0":[153.8,623,9],"g1":[159.2,623,9],"g2":[611.8,641,12.4],"crabe":[633.2,641,12.4],"sh8":[655.5,634,9],"sh6":[179,636.5,13.0],"n0":[683.7,730.2,17.3],"n1":[700.9,726,17.3],"n2":[669,769.2,17.3],"n3":[696.7,704.3,17.3],"t0":[140.5,640.4,9],"t1":[156.5,659.4,9],"t2":[669.5,658.2,9],"t3":[127,660.8,9],"t4":[461,661.6,9],"t5":[655,670.6,9],"t6":[140.5,678.4,9],"t7":[669,690.8,9],"t8":[126,702.2,9],"t9":[78.5,756.8,16.7],"t10":[581.5,822.6,17.3],"t11":[208,823,17.3]};   // la place de chaque objet, choisie par Annabelle [x, y, largeur, ordre, derrière la vitre, retourné]
 const MUS_SLOTS = (() => {   // chaque objet a sa place : poissons dans l'aquarium, objets de nuit dans la vitrine étoilée, le reste dans les vitrines
   const S = [], fish = COLL.filter(c => c.cat === 'poissons'), night = COLL.filter(c => c.cat === 'nuit'), rest = COLL.filter(c => c.cat !== 'poissons' && c.cat !== 'nuit');
   const grid = (L, R, cols, v) => L.forEach((c, i) => { const rows = Math.ceil(L.length / cols), w = (R[2] - R[0]) / cols, h = (R[3] - R[1]) / rows, cx = i % cols, cy = i / cols | 0; S.push({ id: c.id, v, r: [R[0] + cx * w, R[1] + cy * h, w, h] }); });
@@ -6021,6 +6019,55 @@ $('#scopeX').addEventListener('click', e => { e.stopPropagation(); closeScope();
 addEventListener('keydown', e => { if (scopeOpen() && (e.code === 'Escape' || e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyE')) { closeScope(); e.preventDefault(); } }, true);
 let SC = SC_HOME, IN_W = SC.W, IN_H = SC.H, IN_K = SC.K, IN_FLOORS = SC.floors, IN_EXIT = SC.exit, IN_LADDER = SC.ladder;
 function setScene(sc) { SC = sc; const asset = KOB_SCENE_ASSETS.get(sc); if (asset && !sc.img.src) sc.img.src = asset; if (sc === SC_KOBHAK) kobLoad(); IN_W = sc.W; IN_H = sc.H; IN_K = sc.K; IN_FLOORS = sc.floors; IN_EXIT = sc.exit; IN_LADDER = sc.ladder; IN.sdb = 0; IN.sdbOn = false; IN.sdbOff = 0; }
+// l'épicerie-bijouterie de Kykah et la poissonnerie de Kahn : on y entre en leur parlant
+const imgEpi = new Image(); imgEpi.src = 'assets/epicerie.jpg';
+const imgPoi = new Image(); imgPoi.src = 'assets/poissonnerie.jpg';
+const SC_EPI = Object.assign({}, SC_CARE, { npcs: undefined, img: imgEpi, W: 1296, H: 829, K: 5, spd: 1.5, holes: [], polys: [], sky: [0, 0, 1, 1, -20, -20, 1, 1], win: null,
+  floors: [[[150, 625], [440, 525], [620, 440], [700, 405], [860, 420], [1190, 600], [1000, 690], [900, 760], [780, 829], [600, 800], [600, 760], [430, 700], [300, 690], [200, 670]], [[0, 0], [2, 0], [0, 2]]],
+  blocks: [
+    [[150, 520], [440, 450], [620, 430], [630, 470], [470, 520], [300, 600], [160, 625]],   // étagères de l'épicerie
+    [[205, 600], [420, 640], [600, 740], [600, 800], [500, 800], [200, 660]],   // les paniers
+    [[490, 560], [640, 500], [740, 510], [740, 620], [580, 705], [490, 670]],   // la caisse
+    [[735, 560], [770, 560], [770, 615], [735, 615]],   // le poteau
+    [[865, 460], [960, 430], [1120, 500], [1120, 600], [1060, 665], [870, 590]],   // la vitrine des bijoux
+  ],
+  occ: [
+    { by: 705, bi: 2, poly: [[488, 560], [640, 495], [742, 505], [742, 620], [585, 710], [488, 672]] },
+    { by: 665, bi: 4, poly: [[865, 420], [1125, 420], [1125, 600], [1060, 668], [865, 595]] },
+    { by: 800, poly: [[200, 560], [430, 620], [600, 720], [600, 829], [200, 700]] },
+    { by: 615, bi: 3, poly: [[738, 230], [772, 230], [772, 615], [738, 615]] },
+  ],
+  exit: [880, 760], ladder: [[-900, -900], [-900, -960]],
+  npc: { x: 610, y: 468, r: 1, get: () => EXTRAS.find(e => e.key === 'kykah') },
+  shopAt: [640, 620, 130], shopGo: () => { const e = EXTRAS.find(x => x.key === 'kykah'); kykahShop(e, () => { player.state = 'free'; }); },
+});
+const FISH_SHOP = [{ k: 'fish', img: 'poisson', nm: 'Poisson frais du jour', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'crab', img: 'crabe', nm: 'Crabe', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }];
+const SC_POI = Object.assign({}, SC_EPI, { img: imgPoi, H: 830,
+  floors: [[[130, 590], [300, 520], [420, 470], [640, 405], [810, 420], [940, 430], [1190, 595], [1000, 690], [800, 780], [640, 830], [560, 800], [300, 690]], [[0, 0], [2, 0], [0, 2]]],
+  blocks: [
+    [[400, 560], [640, 450], [850, 540], [850, 610], [610, 725], [400, 640]],   // l'étal de poissons
+    [[150, 480], [300, 470], [300, 600], [160, 600]],   // la balance
+    [[270, 440], [430, 400], [430, 550], [300, 555]],   // les paniers
+    [[935, 405], [1180, 470], [1180, 600], [1040, 665], [960, 630], [935, 530]],   // le comptoir
+    [[680, 740], [770, 730], [775, 815], [690, 820]],   // la poubelle
+  ],
+  occ: [
+    { by: 730, bi: 0, poly: [[392, 530], [635, 400], [860, 500], [855, 615], [610, 735], [395, 645]] },
+    { by: 665, bi: 3, poly: [[930, 400], [1185, 465], [1190, 600], [1045, 670], [958, 635], [935, 530]] },
+    { by: 815, bi: 4, poly: [[675, 680], [775, 680], [780, 818], [688, 825]] },
+  ],
+  exit: [880, 445],
+  npc: { x: 1135, y: 435, r: 130, get: () => EXTRAS.find(e => e.key === 'kahn') },
+  shopAt: [620, 640, 140], shopGo: () => kykahShop(null, () => { player.state = 'free'; }, true, FISH_SHOP, 'La poissonnerie de Kahn'),
+});
+const SHOP_HOUSES = [['epicerie', 'La boutique de Kykah', 'kykah', SC_EPI], ['poissonnerie', 'La poissonnerie de Kahn', 'kahn', SC_POI]].map(([id, name, k, scene]) => { const e = EXTRAS.find(x => x.key === k); return { id, name, shop: 1, scene, door: [e.x, e.y - 6], exit: [e.x, e.y + 22], r: 14 }; });   // on entre dans la boutique là où se tenait le stand
+function shopOut(e) {   // Kahn sort parfois chercher le poisson, Kykah se tient rarement devant sa boutique ; sinon ils sont à l'intérieur
+  if (e.key !== 'kahn' && e.key !== 'kykah') return true;
+  const want = e.key === 'kahn' ? Math.floor(time / 25) % 7 === 0 : Math.floor(time / 45) % 10 === 0 && nightAmt() < .3;
+  if (want) e.outVis = true; else if (e.outVis) { const vw = innerWidth, vh = innerHeight; const sx = (e.x - cam.x) * cam.z, sy = (e.y - cam.y) * cam.z; if (sx < -60 || sx > vw + 60 || sy < -80 || sy > vh + 60) e.outVis = false; }   // il ne rentre que hors de l'écran
+  return !!e.outVis && !IN.on;
+}
+function enterShop(k, e) { const sc = k === 'epi' ? SC_EPI : SC_POI; enterHouse({ id: k === 'epi' ? 'epicerie' : 'poissonnerie', shop: 1, name: k === 'epi' ? 'La boutique de Kykah' : 'La poissonnerie de Kahn', scene: sc, door: [e.x, e.y], exit: [e.x, e.y + 26], r: 1 }); }
 const HOUSES = [
   { id: 'home', name: 'La maison de Myah', lab: [172, 84], door: [188, 197], exit: [188, 211], r: 11, scene: SC_HOME },
   { id: 'care', name: 'Le Poste de Soin', lab: [342, 176], door: [350, 243], exit: [350, 250], r: 11, scene: SC_CARE },
@@ -6029,7 +6076,7 @@ const HOUSES = [
   { id: 'boat', name: 'Le Bateau', door: [182, 424], exit: [164, 422], r: 8, scene: SC_BOAT },
   { id: 'obs', name: "L'Observatoire", lab: [770, 36], door: [760, 82], hl: [736, 72], exit: [760, 92], r: 9, scene: SC_OBS },
   { id: 'ukai', name: 'Maison Ukaï', lab: [560, 222], door: [530, 292], exit: [530, 304], r: 20, scene: SC_UKAI },
-];
+].concat(SHOP_HOUSES);
 const INDOOR_QUEST_LOCATIONS = [
   { quest: 'rose', house: 'home' },
   { quest: 'soleil', house: 'care' },
@@ -6067,8 +6114,9 @@ const CLOSED_AT_NIGHT = { museum: 'Le musée Kaïkiti est fermé. Reviens demain
 const closedNow = h => isEve() && !!CLOSED_AT_NIGHT[h.id];
 function enterHouse(h) { floaters.length = 0; sparks.length = 0;   // pas de vieux messages qui traînent en changeant de lieu
   if (handsFull()) { say('Range ton objet pour entrer.', 2.5); return; }
-  if (denyHouseDuringQuest(h)) return;
-  if (closedNow(h)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); IN.cool = 4; return; }
+  if (!h.shop && denyHouseDuringQuest(h)) return;
+  if (h.shop && nightAmt() > .5) { say(h.id === 'epicerie' ? 'La boutique est fermée : Kykah est rentrée chez elle. Reviens demain !' : 'La poissonnerie est fermée pour la nuit. Reviens demain !', 3.4); IN.cool = 4; return; }
+  if (!h.shop && closedNow(h)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); IN.cool = 4; return; }
   if (!h.scene) { say('C\'est fermé. Reviens demain matin !', 3); IN.cool = 4; return; }
   swapScene(() => {
     HOUSE = h; setScene(h.scene);
@@ -6637,6 +6685,7 @@ function updateInterior(dt) {
     if (!handsFull() && IN.floor === 0 && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < exitRadius) leavePlace();
     else if (SC === SC_KOBHAK && !handsFull() && nearPl()) askDisp(true, nearPl());
     else if (icNear()) icTouch(icNear());
+    else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
     else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
@@ -8030,7 +8079,7 @@ function render() {
       marker(q.x, q.y - q.h - 10, ready ? '✔' : (st === 'new' ? '!' : '…'), ready ? '#47b84a' : '#ffc83d');
     } });
   });
-  EXTRAS.forEach(e => inV(e.x, e.y) && items.push({ y: e.y, draw() { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(e), e.x, e.y, time, false); ctx.restore(); postMark(e); if (e.key === 'kahn' && e.y < 373) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
+  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && items.push({ y: e.y, draw() { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(e), e.x, e.y, time, false); ctx.restore(); postMark(e); if (e.key === 'kahn' && e.y < 373) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
   if (!IN.on && inV(GX, GY - 40) && gd.some(p => p.c >= 0) && gd.every(p => p.c < 0 || gStage(p) === 4)) items.push({ y: GY + 400, draw() { const bob = Math.sin(time * 3) * 2.2, cx = GX + 3, cy = GY - 32 + bob; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.fillStyle = '#3fbf5a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 4.5, cy + .4); ctx.lineTo(cx - 1.2, cy + 3.8); ctx.lineTo(cx + 5, cy - 3.3); ctx.stroke(); ctx.restore(); } });
   for (const j of jarsL()) { if (j.at === 'bag' || j.at === 'tbl') continue; const n = ALLNPC().find(o => npcKeyOf(o) === j.at); if (!n || !(n.hx > 0) || !inV(n.hx + 16, n.hy)) continue; items.push({ y: n.hy + 3, draw() { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(n.hx + 16, n.hy + 2, 6, 2.2, 0, 0, 7); ctx.fill(); ctx.translate(n.hx + 16 - 9, n.hy + 2 - 22); jarDraw(ctx, j, 18, 22, time); ctx.restore(); } }); }
   butterflies.forEach(b => b.alive && inV(b.x, b.y) && items.push({ y: b.y + 30, draw() {
