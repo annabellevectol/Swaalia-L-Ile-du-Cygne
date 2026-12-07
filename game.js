@@ -6548,6 +6548,7 @@ function npcIndoorPathOk(n, x0, y0, x1, y1) {
   return true;
 }
 function npcWander(n, dt) {   // suit les mêmes sols et obstacles que Myah dans chaque intérieur
+  if (IN.on && !n.sit && !n.follow && n.x > -500 && SC.blocks && (n.fl ? false : true) && !n._snapT) { const bad = (x, y) => SC.blocks.some(b => inPoly(b, x, y)) || (IN_FLOORS[0] && !inPoly(IN_FLOORS[0], x, y)); if (bad(n.x, n.y)) { let best = null; for (let r = 10; r < 260 && !best; r += 10) for (let a = 0; a < 16 && !best; a++) { const x = n.x + Math.cos(a / 16 * TAU) * r, y = n.y + Math.sin(a / 16 * TAU) * r * .7; if (!bad(x, y)) best = [x, y]; } if (best) { n.x = best[0]; n.y = best[1]; if (n.wp) n.wp = n.wp.map(([x, y]) => bad(x, y) ? best.slice() : [x, y]); } } n._snapT = 1; setTimeout(() => { n._snapT = 0; }, 1500); }   // jamais posé sur un meuble (siège, table…) : toujours à côté
   if (n.follow) {   // le bébé reste à côté de sa maman
     const f = n.follow.to, tx = f.x + n.follow.dx, ty = f.y + n.follow.dy, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
     if (d > 1.5) { const st = Math.min(d, 24 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (npcIndoorPathOk(n, n.x, n.y, nx, ny)) { n.x = nx; n.y = ny; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > .5) n.fl = dx > 0; } else n.walk = false; } else n.walk = false;
