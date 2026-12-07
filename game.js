@@ -6175,7 +6175,7 @@ const BATH = {}; ['wash', 'towel_back', 'towel_backl', 'towel_front'].forEach(n 
 let towelUntil = 0;   // après la douche : Myah reste en serviette quelques secondes
 function bathDraw(n, x, y, h, flip) { const i = BATH[n]; if (!i || !i.complete || !i.naturalWidth) return false; const w = i.naturalWidth * h / i.naturalHeight; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(i, -w / 2, -h, w, h); ctx.restore(); return true; }
 function showerOff() { if (!IN.shower) return; towelUntil = time + 7; IN.shower = null; waterStop(); setActLabel(''); }
-const TRUNK_SPOT = [708, 232];   // le coffre, au pied du grand lit
+const TRUNK_SPOT = [699, 236];   // le coffre à jeux, au pied du grand lit
 const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 82 / (IN.zs || 1);   // la bulle « Changer de tenue » et Action marchent même depuis le haut de l'escalier
 const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30 / (IN.zs || 1);   // la question qui s'ouvre toute seule : tout près du coffre
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
@@ -6496,9 +6496,15 @@ function askPaint(force) {   // « Tu veux dessiner ? » oui / non ; 15 s de tra
   if (bedPickOpen() || IN.busy || (!force && IN.askP && IN.t < IN.askP)) return;
   tutDone('paint'); bedAsk = 'paint'; $('#bedPickT').textContent = 'Mini-jeux'; $('#bedPickP').textContent = 'Tu veux jouer ou dessiner ?'; $('#bedPick').style.display = 'grid';
 }
+function mirrorPick() {   // le miroir de la salle de bain : vestiaire ou mini-jeu maquillage
+  let o = document.getElementById('mirPick'); if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.style.cssText = 'position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;gap:18px;background:rgba(30,20,40,.5)'; document.body.appendChild(o); o.addEventListener('pointerdown', e => e.stopPropagation());
+    const bt = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border:0;border-radius:22px;background:#fffaf2;padding:18px 22px;font:800 17px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 8px #0005'; b.onclick = e => { e.stopPropagation(); o.style.display = 'none'; f(); }; o.appendChild(b); };
+    bt('Vestiaire', () => openWardrobe()); bt('Maquillage', () => { if (window.openBeauty) window.openBeauty(); }); o.onclick = e => { if (e.target === o) o.style.display = 'none'; }; }
+  player.mvx = player.mvy = 0; o.style.display = 'flex';
+}
 function askTrunk(force) {   // « Veux-tu ouvrir le coffre ? » ; après « Non », on ne reproposera pas avant 15 s (sauf si elle appuie elle-même sur Action)
   if (bedPickOpen() || IN.busy || (!force && IN.askK && IN.t < IN.askK)) return;
-  bedAsk = 'trunk'; $('#bedPickT').textContent = 'Vestiaire'; $('#bedPickP').textContent = 'Veux-tu changer de tenue ?'; $('#bedPick').style.display = 'grid';
+  bedAsk = 'trunk'; $('#bedPickT').textContent = 'Coffre à jeux'; $('#bedPickP').textContent = 'Veux-tu jouer à un mini-jeu ?'; $('#bedPick').style.display = 'grid';
 }
 function askClimb(kind) {   // on demande avant de monter / descendre une échelle
   if (bedPickOpen() || IN.busy || IN.climb || (IN.askL && IN.t < IN.askL)) return;
@@ -6732,7 +6738,7 @@ function tapSpots() {
   if (SC === SC_CABIN && IN.floor === 0 && !handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70)
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
   if (SC === SC_HOME) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
-  if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk() || dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 150 / z) L.push({ id: 'trunk', x: 632, y: 203, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
+  if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk() || dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 150 / z) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
     L.push({ id: 'paint', x: 955, y: 222, go: () => { actQueued = false; askPaint(true); } });
     return L; }
   if (kobBedNear() || (SC === SC_MK2 && IN.floor === 1 && !IN.lie && dist(IN.x, IN.y, KOB_BED.spot[0], KOB_BED.spot[1]) < 90)) L.push({ id: 'kobbed', big: 1, x: KOB_BED.halo[0], y: KOB_BED.halo[1], go: () => { actQueued = false; if (!kobBedAct()) 0; } });   // le lit superposé : on peut y dormir
@@ -6749,7 +6755,7 @@ function tapSpots() {
   if (SC === SC_UKAI && nearUkWc()) L.push({ id: 'ukwc', x: 1200, y: 500, go: ukWc });
   if (SC === SC_HOME || SC === SC_UKAI) {
     if (SC === SC_HOME && (nearShower() || dist(IN.x, IN.y, SHOWER.x, SHOWER.y) < 130)) L.push({ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, go: () => { tutDone('shower'); showerOn(); } });
-    if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; if (window.openBeauty) window.openBeauty(); } });   // le miroir : la salle de beauté
+    if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; mirrorPick(); } });   // le miroir : la salle de beauté
     WASH.forEach(w => { if ((w.sc || SC_HOME) === SC && !(SC === SC_HOME && window.decoHas && !decoHas('lavabo')) && dist(IN.x, IN.y, w.x, w.y) < 100) L.push({ id: 'wash', x: w.hl[0], y: w.hl[1], go: () => { tutDone('wash'); washOn(w); } }); });
   }
   if (SC === SC_OBS) SCOPE_SPOTS.forEach((s, i) => { if (dist(IN.x, IN.y, s[0], s[1]) < 120) L.push({ id: 'scope' + i, x: SCOPE_HL[i][0], y: SCOPE_HL[i][1], go: () => { actQueued = false; openScope(i); } }); });
@@ -6930,7 +6936,7 @@ function renderInterior(vw, vh) {
   const bedHint = () => {   // petite bulle au-dessus du lieu où l'on peut agir (pas pour le lit : le bouton Action suffit)
     if (bedPickOpen() || wardOpen() || IN.busy || IN.puff || IN.sit || IN.wash || IN.shower) return;
     let x, y, t, kind = null; const tap = IS_TOUCH ? 'Touche' : 'Clique sur';
-    if (nearTrunk()) { kind = 'trunk'; x = TRUNK_SPOT[0]; y = TRUNK_SPOT[1] - 130 - 45 / (IN.zs || 1); t = tap + ' la malle pour changer de tenue'; }
+    if (nearTrunk()) { kind = 'trunk'; x = TRUNK_SPOT[0]; y = TRUNK_SPOT[1] - 130 - 45 / (IN.zs || 1); t = tap + ' le coffre pour jouer'; }
     else if (nearPaint()) { x = PAINT_SPOT[0]; y = PAINT_SPOT[1] - 130 - 45 / (IN.zs || 1); t = 'Mini-jeux'; }
     else if (nearScope()) { kind = 'scope'; const hl = SCOPE_HL[nearScope() - 1]; x = hl[0]; y = hl[1] - 60; t = tap + ' la longue vue pour regarder'; }
     else if (nearTbl()) { kind = 'tbl'; x = TBL_C[0]; y = TBL_C[1] - 70; t = tap + ' la table basse pour y poser un trésor ou un bocal'; }
@@ -8333,7 +8339,7 @@ press($('#bedYes'), () => {
   if (bedAsk === 'quest') { $('#bedPick').style.display = 'none'; const a = askQ; askQ = null; a && a.yes(); return; }
   if (bedAsk === 'enter') { $('#bedPick').style.display = 'none'; const h = askHouse; askHouse = null; if (h) enterHouse(h); }
   else if (bedAsk === 'paint') { $('#bedPick').style.display = 'none'; IN.askP = IN.t + 15; openMiniMenu(); }
-  else if (bedAsk === 'trunk') { $('#bedPick').style.display = 'none'; IN.askK = IN.t + 15; openWardrobe(); }
+  else if (bedAsk === 'trunk') { $('#bedPick').style.display = 'none'; IN.askK = IN.t + 15; openMiniMenu(); }
   else if (bedAsk === 'cabin') { $('#bedPick').style.display = 'none'; goScene(SC_CABIN, 660, 640); }
   else if (bedAsk === 'voyage') { $('#bedPick').style.display = 'none'; voyage(SC_KOBHAK); }
   else if (bedAsk === 'disp') { $('#bedPick').style.display = 'none'; goScene(KOB_CUR.sc, KOB_CUR.inP[0], KOB_CUR.inP[1]); }
