@@ -5156,8 +5156,6 @@ const HANG_SLOTS = [   // zones des murs : le centre du cadre se glisse dans [x0
   { id: 'lit', name: 'Au-dessus du grand lit', floor: 1, z: [430, 72, 540, 118], ds: 'portrait' },
   { id: 'm1', name: 'Le salon, mur du fond', floor: 0, z: [398, 308, 438, 352], ds: 'ovale' },
   { id: 'm2', name: 'Le salon, près de la cuisine', floor: 0, z: [326, 322, 354, 388], ds: 'coeur' },
-  { id: 'mur', name: "Le mur de l'étage", floor: 0, z: [228, 208, 342, 246], ds: 'paysage' },
-  { id: 'sdb', name: 'La salle de bain', floor: 0, z: [1192, 322, 1258, 372], ds: 'rond' },
 ];
 HANG_SHAPE.coeur.dy = -4; HANG_SHAPE.ovale.dy = -.5;
 const HANG_W = { coeur: 52, portrait: 50, paysage: 56, ovale: 42, rond: 46 };
@@ -6197,7 +6195,7 @@ const SEATS = [
   { id: 'wc', ap: [1150, 628], pos: [1203, 549], hl: [1205, 495], dir: 'down', cut: 22, drop: 50, fg: null, cloud: true, label: 'Aller aux toilettes' },   // les toilettes : un petit nuage cache Myah
 ];
 const TABLE_FG = [[800, 585], [830, 570], [900, 566], [965, 580], [972, 612], [940, 648], [880, 660], [820, 650], [795, 625]];   // le plateau de la table : il passe devant Myah assise
-const MIRROR = { x: 1103, y: 578, hl: [1106, 372] };   // miroir de la salle de bain (mini-jeu beauté)
+const MIRROR = { x: 1103, y: 578, hl: [1112, 445] };   // miroir de la salle de bain (mini-jeu beauté)
 window.beautyToFrame = d => { PNT.gal.unshift({ d, hung: false }); PNT.gal = PNT.gal.slice(0, 30); paintSaveGal(); };
 const WASH = [   // se laver les mains : l'évier de la cuisine et celui de la salle de bain
   { id: 'kitchen', x: 300, y: 592, tap: [287, 448], basin: [296, 463], hl: [288, 436] },
