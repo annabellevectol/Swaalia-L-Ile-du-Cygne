@@ -896,6 +896,8 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <p>Dans les <b>Réglages</b>, tu peux changer le niveau : Balade, Aventure ou Défi. À la pêche, maintiens <b>Action</b> pour garder le poisson dans la zone verte !</p>
 <p>Rends les plumes à <b>Gaïkin</b>, le grand Cygne, pour sauver le lac et voler avec lui !</p>
 <h3>Nouveautés</h3>
+<p><img loading="lazy" class="hico" alt="" src="assets/ui/deco/decorer.png"> <b>Décorer la maison</b> : dans ta maison, touche le bouton Décorer, puis touche un meuble, un mur ou un sol. Choisis son modèle, sa texture et ses couleurs.</p>
+<p><img loading="lazy" class="hico" alt="" src="assets/tel/ico_tel.webp"> <b>Le téléphone</b> est dans ton sac. Appelle <b>Monsieur Trouvetout</b> pour commander de nouveaux meubles (3 par jour), papote avec les habitants. Les colis arrivent par bateau : touche-les pour les ouvrir. La nuit, tout le monde dort !</p>
 <p><b>Le Tama</b> : achète-le chez <b>Kykah</b>, il se range dans ton sac. Réchauffe l'œuf, puis nourris, lave et joue avec ton bébé cygne pour qu'il grandisse.</p>
 <p><b>Les cadeaux</b> : après 3 cadeaux, un habitant peut t'offrir un objet rare (un par jour).</p>
 <p><b>La pluie</b> : certains jours, il pleut un moment et ton jardin est arrosé tout seul.</p>
@@ -1219,14 +1221,15 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="beauty.js?v=45"></script>
 <script defer src="solit.js?v=5"></script>
 <script>addEventListener("error",function(e){if(/deco|frigo/.test(e.filename||""))window.__decoLoadErr=(e.message||"")+" (ligne "+e.lineno+")"});</script>
-<script defer src="deco.js?v=15"></script>
+<script defer src="deco.js?v=16"></script>
 <script defer src="frigo.js?v=1"></script>
+<script defer src="tel.js?v=1"></script>
 <script defer src="fam.js?v=8"></script>
 <script defer src="setup.js?v=2"></script>
 <script defer src="dames.js?v=4"></script>
 <script defer src="jeux.js?v=8"></script>
 <script defer src="oie.js?v=7"></script>
-<script defer src="game.js?v=592"></script>
+<script defer src="game.js?v=593"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
