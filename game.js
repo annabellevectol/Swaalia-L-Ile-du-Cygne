@@ -3381,8 +3381,8 @@ const SC_HOME = {
     [[1165, 520], [1235, 520], [1240, 580], [1200, 598], [1165, 585]],
   ],
   walls: [   // murs de la salle de bain : ils bloquent tant qu'elle est fermée
-    [[758, 470], [782, 470], [782, 566], [758, 566]],
-    [[772, 548], [1094, 664], [1094, 694], [772, 574]],
+    [[758, 470], [782, 470], [782, 612], [758, 612]],
+    [[772, 548], [1094, 664], [1094, 738], [772, 618]],   // devant le mur de la salle de bain : Myah passe à côté, jamais dessous
     [[1094, 664], [1272, 576], [1272, 604], [1094, 694]],
   ],
   blocks1: [   // étage : grand lit, lit superposé, coffre
