@@ -2183,7 +2183,7 @@ function doAction() {
     if (target.kind === 'swan') { faceTo(swanSpot()[0]); return talkSwan(); }
   }
 
-  if (!handsFull() && doorAt()) { enterHouse(doorAt()); return; }
+  if (!handsFull() && doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
   if (!handsFull() && doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
   if (gardenNear()) { faceTo(GX); return openGarden(); }
   if (miniAction()) return;
@@ -6490,7 +6490,7 @@ function askEnter(h) {   // devant une porte : on demande avant d'entrer ; aprè
   if (denyHouseDuringQuest(h)) return;
   if (closedNow(h)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); } return; }
   if (bedPickOpen() || IN.busy || (h.askUntil && time < h.askUntil)) return;
-  askHouse = h; bedAsk = 'enter'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Entrer'; $('#bedPickP').textContent = 'Veux-tu entrer : ' + h.name + ' ?'; $('#bedPick').style.display = 'grid';
+  askHouse = h; bedAsk = 'enter'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Veux-tu entrer ?'; $('#bedPickP').textContent = h.name; $('#bedPick').style.display = 'grid';
 }
 function paintBubble() {   // début de partie : bulle sur le petit coffre à mini-jeux (une seule fois, ~20 s ou jusqu'à l'ouverture des mini-jeux)
   if (tutSeen.paint || SC !== SC_HOME || IN.floor !== 1 || IN.lie || IN.bunk || IN.climb || bedPickOpen() || wardOpen() || IN.busy) return;
