@@ -6497,7 +6497,7 @@ function askPaint(force) {   // « Tu veux dessiner ? » oui / non ; 15 s de tra
 }
 function mirrorPick() {   // le miroir de la salle de bain : se changer (vestiaire) ou jeu de beauté, menu comme celui des mini-jeux
   let o = document.getElementById('mirPick');
-  if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.className = 'overlay'; o.innerHTML = '<div class="card panel"><h1><img src="assets/beauty/mi_mirror.png" alt="" style="height:64px;vertical-align:middle"></h1><button class="go mmI" data-k="w" aria-label="Vestiaire"><span style="font:800 17px \'Trebuchet MS\',sans-serif">Me changer</span></button><button class="go mmI" data-k="b" aria-label="Jeu de beauté"><img src="assets/beauty/brush.png" alt="" style="height:40px;vertical-align:middle"> <span style="font:800 17px \'Trebuchet MS\',sans-serif">Beauté</span></button><button class="go alt" data-k="x" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:34px;vertical-align:middle"></button></div>'; document.body.appendChild(o);
+  if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.className = 'overlay'; o.innerHTML = '<div class="card panel"><h1><img src="assets/beauty/mi_mirror.png" alt="" style="height:64px;vertical-align:middle"></h1><button class="go mmI" data-k="w" aria-label="Vestiaire"><span style="font:800 17px \'Trebuchet MS\',sans-serif">Me changer</span></button><button class="go mmI" data-k="b" aria-label="Jeu de beauté"><img src="assets/beauty/brush.png" alt="" style="height:40px;vertical-align:middle"> <span style="font:800 17px \'Trebuchet MS\',sans-serif">Jeu de beauté</span></button><button class="go alt" data-k="x" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:34px;vertical-align:middle"></button></div>'; document.body.appendChild(o);
     o.addEventListener('pointerdown', e => e.stopPropagation()); o.addEventListener('click', e => { const b = e.target.closest('button'); if (!b && e.target !== o) return; o.style.display = 'none'; const k = b && b.dataset.k; if (k === 'w') openWardrobe(); else if (k === 'b' && window.openBeauty) window.openBeauty(); }); }
   player.mvx = player.mvy = 0; o.style.display = 'grid';
 }
@@ -6652,7 +6652,7 @@ function updateInterior(dt) {
     }
     actQueued = false; return;
   }
-  const poly = IN_FLOORS[IN.floor], sp = (run ? 62 : 43) * SC.K * .85 * mag;   // même vitesse qu'à l'extérieur, comptée en longueurs de Myah (la pièce est agrandie d'un facteur K)
+  const poly = IN_FLOORS[IN.floor], sp = (run ? 54 : 37) * SC.K * .85 * mag;   // même vitesse qu'à l'extérieur, comptée en longueurs de Myah (la pièce est agrandie d'un facteur K)
   const bl = IN.floor === 0 ? ((SC === SC_HOME || SC === SC_UKAI) && (IN.sdb || 0) < .5 ? SC.blocks.concat(SC.walls) : SC.blocks) : SC.blocks1, okAt = (x, y) => inPoly(poly, x, y) && !(bl && bl.some(b => inPoly(b, x, y)));
   if (moving) {
     const ox0 = IN.x, oy0 = IN.y;
@@ -7191,7 +7191,7 @@ function update(dt) {
 
   if (phase === 'seek' && !IN.on && !cine && !dlg.open && p.state === 'free' && dist(p.x, p.y, D.perch[0], D.perch[1]) < 260) startReveal();   // Myah arrive au bord du lac : Gaïkin apparaît
   if (p.mount === 'wings') {
-    if (moving) tryMove(run ? 170 : 120);
+    if (moving) tryMove(run ? 146 : 103);
     { const fa = $('#flyAsk'), want = !p.wland && moving && iy > .5 && Math.abs(iy) > Math.abs(ix) && walkable(p.x, p.y) && time - (p.askNo || -9) > 4 && time - p.wT > 1;   // en descendant au-dessus d'un endroit où marcher
       if (want && !fa.classList.contains('on')) fa.classList.add('on'); else if (fa.classList.contains('on') && (!walkable(p.x, p.y) || p.wland)) fa.classList.remove('on'); }
     p.alt += (p.altT - p.alt) * Math.min(1, dt * 5);
