@@ -121,7 +121,7 @@
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
     for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
-      if (q.y > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) place(g, q, o.sp, o.m); }
+      if (q.y > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) { g.save(); if (q.cat === 'canape' || q.cat === 'table') { g.beginPath(); g.rect(0, y - 58, 4000, 4000); g.clip(); } place(g, q, o.sp, o.m); g.restore(); } }   // canapé, table, chaises : on voit Myah à partir de la taille
   };
   async function render() {
     if (busy) { again = true; return; } busy = true;
