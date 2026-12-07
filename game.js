@@ -3390,12 +3390,12 @@ const SC_HOME = {
     [[752, 195], [935, 200], [938, 262], [760, 256]],
     [[905, 225], [985, 230], [985, 272], [910, 272]],
   ],
-  npc: { x: 300, y: 640, r: 58, get: () => MAN, wp: [[300, 640], [400, 600], [540, 625], [620, 580], [780, 650], [960, 700], [1080, 650], [860, 740]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
+  npc: { x: 300, y: 640, r: 58, get: () => MAN, wp: [[300, 640], [400, 600], [540, 625], [620, 600], [780, 650], [960, 700], [1080, 650], [860, 740]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
 window.__decoShower = P => { SC_HOME.blocks = SC_HOME.blocks.concat(P); };
-window.__decoBlocks = P => { const E = SC_HOME.exit, L = SC_HOME.ladder[0]; SC_HOME.blocks = P.map(b => { let q = b.map(p => p.slice()); [E, L].forEach(([ex, ey]) => { const ys = q.map(p => p[1]), xs = q.map(p => p[0]); if (ex > Math.min(...xs) - 24 && ex < Math.max(...xs) + 24 && ey > Math.min(...ys) - 24 && ey < Math.max(...ys) + 30) { const top = ey - 34; q = q.map(([x, y]) => [x, Math.min(y, top)]); } }); return q; }).filter(q => Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1])) > 6); };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
+window.__decoBlocks = P => { const E = SC_HOME.exit, L = SC_HOME.ladder[0]; SC_HOME.blocks = [[[600, 440], [800, 440], [800, 584], [740, 584], [704, 584], [600, 584]]].concat(P.map(b => { let q = b.map(p => p.slice()); [E, L].forEach(([ex, ey]) => { const ys = q.map(p => p[1]), xs = q.map(p => p[0]); if (ex > Math.min(...xs) - 24 && ex < Math.max(...xs) + 24 && ey > Math.min(...ys) - 24 && ey < Math.max(...ys) + 30) { const top = ey - 34; q = q.map(([x, y]) => [x, Math.min(y, top)]); } }); return q; }).filter(q => Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1])) > 6)); };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
 const SC_MUS = {
   img: imgMus, W: 768, H: 1024, K: 3.2,
   floors: [
