@@ -12,16 +12,29 @@
   };
   const NIGHT_TXT = 'Il est trop tard, tout le monde dort. Rappelle demain matin !';
   // les habitants qu'on peut appeler
+  const OK = ['rose', 'kahn', 'bleu', 'soleil', 'plume', 'maima', 'kykah', 'lila', 'romi'];   // maman, papa, enfants et habitantes (pas d'hommes, sauf Monsieur Trouvetout)
   function people() {
     const L = [];
-    try { QUESTS.forEach(q => { if (q.sprite) L.push({ id: 'q_' + q.id, name: String(q.who).split(',')[0].trim(), ref: q }); }); } catch (e) {}
-    try { EXTRAS.forEach(e => { if (!e.kid && e.sprite) L.push({ id: 'x_' + e.key, name: String(e.who).split(',')[0].trim(), ref: e }); }); } catch (e) {}
-    const seen = {}; return L.filter(p => !seen[p.name] && (seen[p.name] = 1));
+    try { QUESTS.forEach(q => { if (q.sprite && OK.includes(q.id)) L.push({ id: 'q_' + q.id, k: q.id, name: String(q.who).split(',')[0].trim(), ref: q }); }); } catch (e) {}
+    try { EXTRAS.forEach(e => { if (e.sprite && OK.includes(e.key)) L.push({ id: 'x_' + e.key, k: e.key, name: String(e.who).split(',')[0].trim(), ref: e }); }); } catch (e) {}
+    const seen = {}; return L.filter(p => !seen[p.name] && (seen[p.name] = 1)).sort((a, b) => OK.indexOf(a.k) - OK.indexOf(b.k));
   }
+  const CALL = {
+    rose: ['Ma puce, c\'est Maman ! J\'ai fait des crêpes à la mangue, il en reste une pour toi.', 'Coucou ma chérie ! N\'oublie pas de boire de l\'eau quand il fait chaud.', 'Allô ? C\'est Maman. Ton petit frère a encore caché mes chaussons !'],
+    kahn: ['Allô ma puce, c\'est Papa ! J\'ai pêché un poisson si gros qu\'il ne tenait pas dans le seau !', 'Coucou ! Tu savais que les crabes marchent de côté pour aller plus vite ?', 'C\'est Papa ! Passe à la poissonnerie, j\'ai du poisson tout frais pour tes recettes.'],
+    bleu: ['Myah ! J\'ai vu une tortue géante sur la plage ! Enfin... peut-être un gros caillou.', 'C\'est Nijan ! Tu joues avec moi tout à l\'heure ? Dis oui !'],
+    soleil: ['Bonjour Myah, ici Lulia. Le saviez-vous ? La menthe sauvage pousse près de l\'eau.', 'Myah ! Mes plantes ont fleuri ce matin, viens les voir à l\'herboristerie.'],
+    plume: ['Bonjour Myah, c\'est Yulia. Un nouveau trésor t\'attend peut-être au musée !', 'Ici Yulia ! Si tu trouves un objet ancien, apporte-le au musée.'],
+    maima: ['Ici Maïmaï ! L\'île est plus belle grâce à toi, Myah.', 'Coucou Myah ! Mon perroquet a appris un nouveau mot : « coquillage » !'],
+    kykah: ['C\'est Kykah ! J\'ai reçu de nouveaux bijoux, ils brillent comme le soleil.', 'Allô Myah ? Kito vient de dire « Myah » ! Enfin, presque.'],
+    lila: ['C\'est Lila ! J\'ai trouvé un coquillage qui chante quand on le met à l\'oreille !', 'Myah ! On fait la course jusqu\'au ponton tout à l\'heure ?'],
+    romi: ['C\'est Romi ! J\'ai construit une cabane, viens voir !', 'Allô ? Tu savais que les mouettes volent jusqu\'à l\'autre bout de l\'île ?'],
+  };
+  const BYE = ['À bientôt Myah !', 'Passe une bonne journée !', 'Bisous, à tout à l\'heure !', 'Je te laisse, à bientôt !'];
   const nm2 = n => { const w = n.split(' '); return w.length > 1 ? '<small>' + w[0] + '</small>' + w.slice(1).join(' ') : n; };
   const face = p => { if (p.id === 'trouvetout') return TROUVE.img; try { return npcPortrait(p.ref.sprite) || ''; } catch (e) { return ''; } };
   const nearby = p => { try { if (IN.on) return false; return Math.hypot(p.ref.x - player.x, p.ref.y - player.y) < 260; } catch (e) { return false; } };
-  const lineOf = p => { const own = p.ref && p.ref.lines; return (own && own.length && Math.random() < .5) ? own[Math.random() * own.length | 0] : LINES.any[Math.random() * LINES.any.length | 0]; };
+  const pick = a => a[Math.random() * a.length | 0]; const lineOf = p => pick(CALL[p.k] || LINES.any);
 
   // ---------- interface ----------
   let ov, btn, view = 'list', who = null, ring = null;
@@ -29,16 +42,16 @@
     const s = document.createElement('style');
     s.textContent = '#telBtn{position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 140px);z-index:9;width:58px;height:58px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35));display:none}#telBtn>img{width:100%;height:100%}#telBtn .bd{position:absolute;right:-4px;top:-4px;width:30px;height:30px}'
       + '#telOv{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(30,20,40,.55)}#telOv .ph{position:relative;height:min(92vh,620px);aspect-ratio:501/942;background:url(' + T + 'ecran_msg.webp) center/100% 100% no-repeat}'
-      + '#telOv .ph.call{background-image:url(' + T + 'ecran_appel.webp)}#telOv .hd{position:absolute;left:0;right:0;top:0;height:17%}#telOv .hd .pp{position:absolute;left:18.8%;top:73.5%;width:11.4%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#fff}#telOv .wn{position:absolute;left:27%;right:34%;top:54%;height:40%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:0 6px;white-space:nowrap;font:800 14px \"Trebuchet MS\",sans-serif;color:#4b2a7a;line-height:1.05;overflow:hidden}#telOv .hd .ac{position:absolute;right:23%;top:58%;width:34px;height:34px;padding:3px}#telOv .hd .bk{position:absolute;right:9%;top:56%;width:11%;aspect-ratio:1;border:0;background:none;font-size:0}#telOv .snd{position:absolute;left:41%;width:18%;bottom:4.3%;aspect-ratio:1;border:0;border-radius:50%;background:none}'
+      + '#telOv .ph.call{background-image:url(' + T + 'ecran_appel.webp)}#telOv .hd{position:absolute;left:0;right:0;top:0;height:17%}#telOv .hd .pp{position:absolute;left:18.8%;top:73.5%;width:12.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#fff}#telOv .wn{position:absolute;left:27%;right:34%;top:54%;height:40%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:0 6px;white-space:nowrap;font:800 14px \"Trebuchet MS\",sans-serif;color:#4b2a7a;line-height:1.05;overflow:hidden}#telOv .hd .ac{position:absolute;right:23%;top:58%;width:34px;height:34px;padding:3px}#telOv .hd .bk{position:absolute;right:9%;top:56%;width:11%;aspect-ratio:1;border:0;background:none;font-size:0}#telOv .snd{position:absolute;left:41%;width:18%;bottom:4.3%;aspect-ratio:1;border:0;border-radius:50%;background:none}'
       + '#telOv .bd2{position:absolute;left:8%;right:8%;top:18.6%;bottom:15.6%;padding-bottom:14px;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent);overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b2a7a #efe3f5;display:flex;flex-direction:column;gap:8px;padding:6px}#telOv .ct{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;text-align:left}#telOv .ct img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f3e6d0}'
       + '#telOv .et{flex:1;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:6px 12px;line-height:1.1;text-align:center}#telOv .et small,#telOv .wn small{display:block;font-size:11px;font-weight:600;opacity:.8}'
-      + '#telOv .bd2::-webkit-scrollbar{width:6px;display:block}#telOv .bd2::-webkit-scrollbar-thumb{background:#4b2a7a;border-radius:6px}'
+      + '#telOv .bd2>*{flex-shrink:0}#telOv .sbr{position:absolute;right:4.2%;top:19%;bottom:16%;width:6px;border-radius:6px;background:#efe3f5;pointer-events:none}#telOv .sbr i{position:absolute;left:0;right:0;border-radius:6px;background:#8a5cc4}#telOv .bd2{padding-right:10px}#telOv .bd2::-webkit-scrollbar{width:6px;display:block}#telOv .bd2::-webkit-scrollbar-thumb{background:#4b2a7a;border-radius:6px}'
       + '#telOv .bu{max-width:82%;padding:8px 12px;border-radius:16px;font:15px "Trebuchet MS",sans-serif;line-height:1.3;color:#3d2a55;background:#fff}#telOv .bu.me{align-self:flex-end;background:#e4d6fa}'
       + '#telOv .ft{position:absolute;left:8%;right:8%;bottom:3.5%;height:8%;display:flex;justify-content:center;align-items:center;gap:14px}#telOv .ft button,#telOv .ac{border:0;background:#fff;border-radius:50%;width:50px;height:50px;padding:6px;box-shadow:0 2px 5px #0003}#telOv .ft img,#telOv .ac img{width:100%;height:100%;object-fit:contain}'
       + '#telOv .cat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#telOv .cat button{position:relative;border:0;background:#fffaf2;border-radius:12px;padding:4px;aspect-ratio:1}#telOv .cat button img.t{width:100%;height:70%;object-fit:contain}#telOv .cat .pr{display:flex;justify-content:center;gap:2px;font:800 12px sans-serif;color:#4b2a7a;align-items:center}#telOv .cat .pr img{width:16px;height:16px}#telOv .cat .wt{position:absolute;inset:0;background:#fffaf2cc;border-radius:12px;display:flex;align-items:center;justify-content:center}#telOv .cat .wt img{width:50%}'
       + '#telOv .cl{position:absolute;right:-6px;top:-6px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font:800 22px sans-serif;color:#4b2a7a;box-shadow:0 2px 6px #0005}'
-      + '#telOv .cv{position:absolute;left:28%;right:28%;top:22%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:12%;right:12%;top:43.3%;height:6.4%;display:flex;align-items:center;justify-content:center;font:800 17px "Trebuchet MS",sans-serif;color:#4b2a7a}'
-      + '#telOv .yes,#telOv .no{position:absolute;top:54.2%;width:17%;aspect-ratio:1;border:0;border-radius:50%;background:none}#telOv .yes{left:28%}#telOv .no{left:55.6%}'
+      + '#telOv .cv{position:absolute;left:32.6%;width:34.6%;top:18.1%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:11%;right:11%;top:40.9%;height:9.2%;display:flex;align-items:center;justify-content:center;font:800 17px "Trebuchet MS",sans-serif;color:#4b2a7a}'
+      + '#telOv .yes,#telOv .no{position:absolute;top:56%;width:27%;aspect-ratio:1;border:0;border-radius:50%;background:none;z-index:2;touch-action:manipulation}#telOv .yes{left:15.6%}#telOv .no{left:57.5%}#telOv .yes{animation:tlY 1s ease-in-out infinite}@keyframes tlY{50%{transform:scale(1.08)}}'
       + '#telToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:63;display:none;align-items:center;gap:10px;background:#fffaf2;border-radius:30px;padding:6px 16px 6px 6px;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 10px #0004}#telToast img{width:44px;height:44px}';
     document.head.appendChild(s);
   }
@@ -80,12 +93,13 @@
     }
     ov.innerHTML = h + '</div>';
     const b2 = ov.querySelector('.bd2'); if (b2 && view === 'chat' && who.id !== 'trouvetout') b2.scrollTop = b2.scrollHeight;
+    if (b2) { const ph = ov.querySelector('.ph'), r = document.createElement('div'), th = document.createElement('i'); r.className = 'sbr'; r.appendChild(th); ph.appendChild(r); const up = () => { const k = b2.clientHeight / b2.scrollHeight; r.style.display = k < .99 ? '' : 'none'; th.style.height = Math.max(12, k * 100) + '%'; th.style.top = (b2.scrollTop / b2.scrollHeight * 100) + '%'; }; b2.addEventListener('scroll', up); setTimeout(up, 50); up(); }   // barre de défilement toujours visible (iPhone)
   }
   function log(p, t, me) { const s = st(); s.log = s.log || {}; (s.log[p.id] = s.log[p.id] || []).push({ t, me: !!me }); if (s.log[p.id].length > 60) s.log[p.id].shift(); }
   function find(id) { return id === 'trouvetout' ? TROUVE : people().find(p => p.id === id); }
   function talk(p) {   // décrocher ou appeler : une petite conversation
-    const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [LINES.trouvetout[Math.random() * LINES.trouvetout.length | 0]] : [lineOf(p)];
-    log(p, lines[0]); close();
+    const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [pick(LINES.trouvetout)] : [lineOf(p), pick(BYE)];
+    lines.forEach(t => log(p, t)); close();
     try { openDialog(p.name, lines, () => { if (p.id === 'trouvetout') { who = p; view = 'chat'; ov.style.display = 'flex'; draw(); } }, face(p)); } catch (e) {}
   }
   function onTap(e) {
@@ -129,6 +143,7 @@
   }
   window.telParcel = openParcel;
   window.telOpen = id => { setup(); const s = st(); if (!s) return; ov.style.display = 'flex'; try { player.mvx = player.mvy = 0; } catch (e) {} if (id) { who = find(id); view = 'chat'; } else view = 'list'; draw(); };
+  window.__telRing = id => { setup(); ring = find(id); view = "ring"; ov.style.display = "flex"; draw(); };
   window.telOn = () => !!ov && ov.style.display === 'flex';
 
   // ---------- les événements : colis livrés, appels et messages des habitants ----------
