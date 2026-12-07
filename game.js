@@ -6754,6 +6754,7 @@ function tapSpots() {
   if (SC === SC_UKAI && nearUkWc()) L.push({ id: 'ukwc', x: 1200, y: 500, go: ukWc });
   if (SC === SC_HOME || SC === SC_UKAI) {
     if (SC === SC_HOME && (nearShower() || dist(IN.x, IN.y, SHOWER.x, SHOWER.y) < 130)) L.push({ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, go: () => { tutDone('shower'); showerOn(); } });
+    if (SC.shopGo && SC.npc && IN.floor === 0) { const v = SC.npc; L.push({ id: 'vendor', x: v.x, y: v.y - 30, go: () => { actQueued = false; SC.shopGo(); } }); }   // boutiques : on touche le vendeur, la boutique s'ouvre
     if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; mirrorPick(); } });   // le miroir : la salle de beauté
     WASH.forEach(w => { if ((w.sc || SC_HOME) === SC && !(SC === SC_HOME && window.decoHas && !decoHas('lavabo')) && dist(IN.x, IN.y, w.x, w.y) < 100) L.push({ id: 'wash', x: w.hl[0], y: w.hl[1], go: () => { tutDone('wash'); washOn(w); } }); });
   }
