@@ -6495,11 +6495,11 @@ function askPaint(force) {   // « Tu veux dessiner ? » oui / non ; 15 s de tra
   if (bedPickOpen() || IN.busy || (!force && IN.askP && IN.t < IN.askP)) return;
   tutDone('paint'); bedAsk = 'paint'; $('#bedPickT').textContent = 'Mini-jeux'; $('#bedPickP').textContent = 'Tu veux jouer ou dessiner ?'; $('#bedPick').style.display = 'grid';
 }
-function mirrorPick() {   // le miroir de la salle de bain : vestiaire ou mini-jeu maquillage
-  let o = document.getElementById('mirPick'); if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.style.cssText = 'position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;gap:18px;background:rgba(30,20,40,.5)'; document.body.appendChild(o); o.addEventListener('pointerdown', e => e.stopPropagation());
-    const bt = (t, f) => { const b = document.createElement('button'); b.textContent = t; b.style.cssText = 'border:0;border-radius:22px;background:#fffaf2;padding:18px 22px;font:800 17px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 8px #0005'; b.onclick = e => { e.stopPropagation(); o.style.display = 'none'; f(); }; o.appendChild(b); };
-    bt('Vestiaire', () => openWardrobe()); bt('Maquillage', () => { if (window.openBeauty) window.openBeauty(); }); o.onclick = e => { if (e.target === o) o.style.display = 'none'; }; }
-  player.mvx = player.mvy = 0; o.style.display = 'flex';
+function mirrorPick() {   // le miroir de la salle de bain : se changer (vestiaire) ou jeu de beauté, menu comme celui des mini-jeux
+  let o = document.getElementById('mirPick');
+  if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.className = 'overlay'; o.innerHTML = '<div class="card panel"><h1><img src="assets/beauty/mi_mirror.png" alt="" style="height:64px;vertical-align:middle"></h1><button class="go mmI" data-k="w" aria-label="Vestiaire"><span style="font:800 17px \'Trebuchet MS\',sans-serif">Me changer</span></button><button class="go mmI" data-k="b" aria-label="Jeu de beauté"><img src="assets/beauty/brush.png" alt="" style="height:40px;vertical-align:middle"> <span style="font:800 17px \'Trebuchet MS\',sans-serif">Beauté</span></button><button class="go alt" data-k="x" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:34px;vertical-align:middle"></button></div>'; document.body.appendChild(o);
+    o.addEventListener('pointerdown', e => e.stopPropagation()); o.addEventListener('click', e => { const b = e.target.closest('button'); if (!b && e.target !== o) return; o.style.display = 'none'; const k = b && b.dataset.k; if (k === 'w') openWardrobe(); else if (k === 'b' && window.openBeauty) window.openBeauty(); }); }
+  player.mvx = player.mvy = 0; o.style.display = 'grid';
 }
 function askTrunk(force) {   // « Veux-tu ouvrir le coffre ? » ; après « Non », on ne reproposera pas avant 15 s (sauf si elle appuie elle-même sur Action)
   if (bedPickOpen() || IN.busy || (!force && IN.askK && IN.t < IN.askK)) return;
