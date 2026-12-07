@@ -6685,6 +6685,7 @@ function updateInterior(dt) {
     if (!handsFull() && IN.floor === 0 && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < exitRadius) leavePlace();
     else if (SC === SC_KOBHAK && !handsFull() && nearPl()) askDisp(true, nearPl());
     else if (icNear()) icTouch(icNear());
+    else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
     else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }

@@ -51,7 +51,7 @@
       + '#telOv .cat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#telOv .cat button{position:relative;border:0;background:#fffaf2;border-radius:12px;padding:4px;aspect-ratio:1}#telOv .cat button img.t{width:100%;height:70%;object-fit:contain}#telOv .cat .pr{display:flex;justify-content:center;gap:2px;font:800 12px sans-serif;color:#4b2a7a;align-items:center}#telOv .cat .pr img{width:16px;height:16px}#telOv .cat .wt{position:absolute;inset:0;background:#fffaf2cc;border-radius:12px;display:flex;align-items:center;justify-content:center}#telOv .cat .wt img{width:50%}'
       + '#telOv .cl{position:absolute;right:-6px;top:-6px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;font:800 22px sans-serif;color:#4b2a7a;box-shadow:0 2px 6px #0005}'
       + '#telOv .cv{position:absolute;left:32.6%;width:34.6%;top:18.1%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:11%;right:11%;top:40.9%;height:9.2%;display:flex;align-items:center;justify-content:center;font:800 17px "Trebuchet MS",sans-serif;color:#4b2a7a}'
-      + '#telOv .yes,#telOv .no{position:absolute;top:56%;width:27%;aspect-ratio:1;border:0;border-radius:50%;background:none;z-index:2;touch-action:manipulation}#telOv .yes{left:15.6%}#telOv .no{left:57.5%}#telOv .yes{background:#3fd45a;mix-blend-mode:color;animation:tlY 1s ease-in-out infinite}@keyframes tlY{50%{transform:scale(1.08)}}'
+      + '#telOv .yes,#telOv .no{position:absolute;top:56.4%;width:26.2%;aspect-ratio:1;border:0;border-radius:50%;background:none;z-index:2;touch-action:manipulation}#telOv .yes{left:16%}#telOv .no{left:57.9%}#telOv .yes,#telOv .no{padding:0}#telOv .yes img,#telOv .no img{width:100%;height:100%;display:block}#telOv .yes{animation:tlY 1s ease-in-out infinite}@keyframes tlY{50%{transform:scale(1.08)}}'
       + '#telToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:63;display:none;align-items:center;gap:10px;background:#fffaf2;border-radius:30px;padding:6px 16px 6px 6px;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 10px #0004}#telToast img{width:44px;height:44px}';
     document.head.appendChild(s);
   }
@@ -71,7 +71,7 @@
   function draw() {
     const s = st(); if (!s) return; let h = '';
     if (view === 'ring') {
-      h = '<div class="ph call"><div class="cv"><img src="' + face(ring) + '" alt=""></div><div class="nm">' + ring.name + '</div><button class="yes" data-a="yes" aria-label="Décrocher"></button><button class="no" data-a="no" aria-label="Raccrocher"></button></div>';
+      h = '<div class="ph call"><div class="cv"><img src="' + face(ring) + '" alt=""></div><div class="nm">' + ring.name + '</div><button class="yes" data-a="yes" aria-label="Décrocher">' + ic('btn_oui') + '</button><button class="no" data-a="no" aria-label="Raccrocher">' + ic('btn_non') + '</button></div>';
       ov.innerHTML = h; return;
     }
     h = '<div class="ph"><button class="cl" data-a="x">×</button><div class="hd">';
