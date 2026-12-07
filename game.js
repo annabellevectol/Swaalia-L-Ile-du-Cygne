@@ -1646,10 +1646,10 @@ press($('#setStory'), () => { storyShow(phase === 'returned' ? [...INTRO_SLIDES,
 press($('#setSave'), () => { save(true); const d = new Date(); $('#setMsg').textContent = '✔ Partie sauvegardée à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + ' !'; });
 function backupCode() { const o = { v: 1, slots: {}, looks: null }; try { for (let n = 1; n <= NSLOTS; n++) { const s = localStorage.getItem(slotKey(n)); if (s) o.slots[n] = s; } o.looks = localStorage.getItem(WD_SAVE_KEY); } catch (e) {} return btoa(unescape(encodeURIComponent(JSON.stringify(o)))); }
 press($('#setCopy'), () => { const c = backupCode(), ok = () => { $('#setMsg').textContent = '📋 Code copié ! Il peut être très long ; pour une sauvegarde plus pratique, préfère le fichier.'; }; try { navigator.clipboard.writeText(c).then(ok, () => { prompt('Copie ce code de secours (il peut être très long) :', c); }); } catch (e) { prompt('Copie ce code de secours (il peut être très long) :', c); } });
-function restoreCode(c) { try { const o = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); let n = 0; for (const k in o.slots) { const f = +k; if (f >= 1 && f <= NSLOTS && !localStorage.getItem(slotKey(f))) { localStorage.setItem(slotKey(f), o.slots[k]); idbPut(slotKey(f), o.slots[k]); n++; } } if (o.looks && !localStorage.getItem(WD_SAVE_KEY)) localStorage.setItem(WD_SAVE_KEY, o.looks); refreshTitle(); $('#setMsg').textContent = n ? '✔ ' + n + ' partie(s) retrouvée(s) : elles sont sur l\'écran titre.' : 'Rien de nouveau à récupérer (les emplacements sont déjà pris).'; } catch (e) { $('#setMsg').textContent = '❌ Ce code n\'est pas valide.'; } }
+function restoreCode(c) { try { const o = JSON.parse(decodeURIComponent(escape(atob(c.trim())))); let n = 0; for (const k in o.slots) { const f = +k; if (!(f >= 1 && f <= NSLOTS)) continue; const v = o.slots[k]; let g = 0; for (let j = 1; j <= NSLOTS; j++) if (localStorage.getItem(slotKey(j)) === v) { g = -1; break; } if (g < 0) continue; if (!localStorage.getItem(slotKey(f))) g = f; else for (let j = 1; j <= NSLOTS && !g; j++) if (!localStorage.getItem(slotKey(j))) g = j; if (!g && confirm('Tous les emplacements sont pris. Remplacer la partie ' + f + ' par celle du fichier ?')) g = f; if (g) { localStorage.setItem(slotKey(g), v); idbPut(slotKey(g), v); n++; } } if (o.looks && !localStorage.getItem(WD_SAVE_KEY)) localStorage.setItem(WD_SAVE_KEY, o.looks); refreshTitle(); $('#setMsg').textContent = n ? '✔ ' + n + ' partie(s) retrouvée(s) : elles sont sur l\'écran titre.' : 'Rien de nouveau à récupérer (ces parties sont déjà là).'; } catch (e) { $('#setMsg').textContent = '❌ Ce code n\'est pas valide.'; } }
 press($('#setPaste'), () => { const c = prompt('Colle ici ton code de secours :'); if (c) restoreCode(c); });
 press($('#setFile'), () => { try { const c = backupCode(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'swaalia-sauvegarde.txt'; document.body.appendChild(a); a.click(); setTimeout(() => { a.remove(); URL.revokeObjectURL(a.href); }, 500); $('#setMsg').textContent = 'Fichier de sauvegarde créé : garde-le dans tes fichiers ou sur une clé USB.'; } catch (e) { $('#setMsg').textContent = 'Impossible de créer le fichier. Réessaie dans un moment.'; } });
-press($('#setLoad'), () => { $('#setPick').click(); });
+// #setLoad est un label relié au champ fichier (iPhone)
 $('#setPick').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => restoreCode(String(r.result || '')); r.readAsText(f); e.target.value = ''; });
 press($('#setClose'), () => { $('#settings').style.display = 'none'; });
 press($('#setKob'), () => { $('#settings').style.display = 'none'; kobTest(); });
@@ -3368,7 +3368,7 @@ const SC_HOME = {
     [[135, 585], [450, 520], [772, 462], [777, 552], [940, 474], [960, 470], [1100, 505], [1240, 585], [1225, 610], [1000, 708], [700, 748], [560, 755], [400, 742], [135, 605]],
     [[385, 200], [450, 165], [690, 197], [790, 197], [1015, 215], [1020, 285], [850, 326], [775, 312], [700, 306], [692, 268], [612, 288], [596, 291], [391, 231]],   // le bord avant suit le pied des barreaux : Myah touche le plancher le long de la rambarde
   ],
-  exit: [715, 740], ladder: [[722, 592], [722, 292]],
+  exit: [815, 722], ladder: [[722, 592], [722, 292]],
   blocks: [   // poêle, plan de travail, tables basses, canapés, table et chaises, meuble de la salle de bain, toilettes
     [[108, 585], [110, 500], [240, 470], [290, 520], [262, 585], [190, 618]],
     [[240, 548], [262, 490], [345, 500], [350, 545], [300, 575]],
@@ -3394,7 +3394,7 @@ const SC_HOME = {
   holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
-window.__decoBlocks = P => { SC_HOME.blocks = P; };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
+window.__decoBlocks = P => { const E = SC_HOME.exit, L = SC_HOME.ladder[0]; SC_HOME.blocks = P.map(b => { let q = b.map(p => p.slice()); [E, L].forEach(([ex, ey]) => { const ys = q.map(p => p[1]), xs = q.map(p => p[0]); if (ex > Math.min(...xs) - 24 && ex < Math.max(...xs) + 24 && ey > Math.min(...ys) - 24 && ey < Math.max(...ys) + 30) { const top = ey - 34; q = q.map(([x, y]) => [x, Math.min(y, top)]); } }); return q; }).filter(q => Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1])) > 6); };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
 const SC_MUS = {
   img: imgMus, W: 768, H: 1024, K: 3.2,
   floors: [
@@ -6856,6 +6856,7 @@ function renderInterior(vw, vh) {
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, IN_W, IN_H); holes.forEach(h => { ctx.moveTo(h[0] + h[2], h[1]); ctx.ellipse(h[0], h[1], h[2], h[3], 0, 0, TAU, true); }); (SC.polys || []).forEach(p => { p.forEach((q, qi) => qi ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); ctx.clip('evenodd');
     ctx.drawImage(SC.img, 0, 0); ctx.restore();
   }
+  if (IN_EXIT && IN_EXIT[0] > 0 && !(IN.floor === 1 && SC === SC_HOME && false)) { const u = (Math.sin((IN.t || 0) * 3) + 1) / 2, [ex, ey] = IN_EXIT, r = 18 / (IN_K / 3.5) * 3.5 / 3.5 * (IN_K / 3.5) * 1; ctx.save(); ctx.globalAlpha = .45 + u * .35; ctx.fillStyle = 'rgba(255,214,110,.35)'; ctx.strokeStyle = '#ffd36e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(ex, ey, 34, 13, 0, 0, TAU); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = 'rgba(90,60,20,.7)'; ctx.lineWidth = 2; const ay = ey - 26 - u * 6; ctx.beginPath(); ctx.moveTo(ex - 11, ay); ctx.lineTo(ex + 11, ay); ctx.lineTo(ex + 11, ay + 8); ctx.lineTo(ex + 18, ay + 8); ctx.lineTo(ex, ay + 22); ctx.lineTo(ex - 18, ay + 8); ctx.lineTo(ex - 11, ay + 8); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // repère de sortie visible dans tous les lieux
   if (SC === SC_MUS) drawMusItems();
   try { drawSleepers(); } catch (e) {}
   if (SC === SC_HALL) {   // la lucarne du toit : ses vitres sont bleu nuit sur le dessin, on les éclaircit (ciel) et on remet les croisillons
