@@ -3,33 +3,39 @@
   const D = 'assets/deco/', BW = 1376, BH = 768;
   // emplacements : position fixe ; le joueur choisit le modèle (m) et ses couleurs
   const S = [
-    { id: 'lampeCuis', opt: 1, cat: 'lampe', x: 447, y: 519, w: 48, f: 1, ms: ['lampe4'] },
-    { id: 'evier', def: 1, cat: 'cuisine', x: 325, y: 576, w: 218, h: .99, ms: ['plan1h', 'plan2', 'plan0'] },
-    { id: 'litE', def: 1, cat: 'lit', x: 850, y: 299, w: 188, r: -1, h: .98, ms: ['lit4', 'lit5', 'lit3'] },
-    { id: 'frigo', def: 1, cat: 'cuisine', x: 515, y: 542, w: 94, r: -.6, k: -3, h: 1.04, ms: ['frigo4', 'frigo5', 'frigo6', 'frigo0'] },
-    { id: 'cuisson', def: 1, cat: 'cuisine', x: 170, y: 611, w: 108, ms: ['cuis1', 'cuis0', 'cuis2', 'cuis3'] },
-    { id: 'meuble', opt: 1, cat: 'cuisine', x: 617, y: 589, w: 106, k: -9, h: 1.03, ms: ['range1', 'frigo2', 'frigo3'] },
-    { id: 'dressing', def: 1, fix: 1, cat: 'lit', x: 702, y: 252, w: 88, k: -22.5, h: .87, ms: ['range0'] },
-    { id: 'tbasse', opt: 1, cat: 'table', x: 501, y: 711, w: 124, ms: ['tb1', 'tb0', 'tb2'] },
-    { id: 'canapD', opt: 1, cat: 'canape', x: 598, y: 812, w: 204, ms: ['canap2b'] },
-    { id: 'douche', def: 1, fix: 1, cat: 'douche', x: 944, y: 591, w: 198, r: -1.4, k: 1.5, h: 1.01, f: 1, ms: ['dch2', 'dch1', 'dch3'] },
-    { id: 'canapG', def: 1, cat: 'canape', x: 393, y: 691, w: 212, k: -6, ms: ['canap2f'] },
-    { id: 'lavabo', def: 1, cat: 'douche', x: 1109, y: 604, w: 150, k: -7, h: .9, f: 1, ms: ['lav3', 'lav0', 'lav1', 'lav2'] },
-    { id: 'wc', def: 1, cat: 'douche', x: 1220, y: 604, w: 86, k: 1.5, ms: ['wc0', 'wc1', 'wc2', 'wc3'] },
-    { id: 'table', opt: 1, cat: 'table', x: 862, y: 762, w: 218, h: .91, ms: ['table0', 'table1', 'table2'] },
-    { id: 'litP', def: 1, cat: 'lit', x: 518, y: 269, w: 220, ms: ['lit1'] },
-    { id: 'coffre', def: 1, fix: 1, cat: 'lit', x: 930, y: 300, w: 86, r: -1.4, k: -4, f: 1, ms: ['tb3'] },
-    { id: 'lampeSdb', opt: 1, cat: 'lampe', x: 1112, y: 372, w: 36, ms: ['lampe1'] },
-    { id: 'lampeTb', opt: 1, cat: 'lampe', x: 495, y: 650, w: 30, ms: ['lampe3'], opt: 1, on: 'tbasse' },
-    { id: 'lampeCom', opt: 1, cat: 'lampe', x: 700, y: 183, w: 30, ms: ['lampe3'] },
-    { id: 'appliqueG', opt: 1, cat: 'lampe', x: 599, y: 71, w: 32, f: 1, ms: ['lampe0'] },
-    { id: 'appliqueD', opt: 1, cat: 'lampe', x: 781, y: 71, w: 32, ms: ['lampe0'] },
-    { id: 'lanterne', opt: 1, cat: 'lampe', x: 256, y: 291, w: 38, f: 1, ms: ['lampe1'] },
-    { id: 'lampeArc', opt: 1, cat: 'lampe', x: 678, y: 210, w: 110, ms: ['lampe5'] },
+    { id: 'cuisson', def: 1, cat: 'cuisine', x: 203, y: 605, w: 188, k: 1.5, h: 0.783, ms: ['cuisI2', 'cuisI0', 'cuisI1'] },
+    { id: 'frigo', opt: 1, buy: 1, cat: 'cuisine', x: 331, y: 553, w: 96, ms: ['frigoI2', 'frigoI0', 'frigoI1'] },
+    { id: 'meuble', opt: 1, buy: 1, cat: 'cuisine', x: 509, y: 559, w: 151, k: 1, h: 0.92, f: 1, ms: ['rangeI2', 'rangeI0', 'rangeI1'] },
+    { id: 'evier', def: 1, cat: 'cuisine', x: 466, y: 584, w: 181, k: -2.5, h: 1.04, f: 1, ms: ['planI2', 'planI0', 'planI1'] },
+    { id: 'meuble2', opt: 1, buy: 1, cat: 'cuisine', x: 669, y: 561, w: 151, k: 1, h: 0.91, ms: ['rangeI2', 'rangeI0', 'rangeI1'] },
+    { id: 'lampeArc', opt: 1, buy: 1, cat: 'lampe', x: 595, y: 564, w: 48, f: 1, ms: ['ladI2', 'ladI0', 'ladI1'] },
+    { id: 'coffre', def: 1, fix: 1, cat: 'lit', x: 699, y: 231, w: 63, r: -1.4, h: 1.15, ms: ['tb3'] },
+    { id: 'douche', def: 1, cat: 'douche', x: 934, y: 602, w: 212, h: 1.03, ms: ['dchI2', 'dchI0', 'dchI1'] },
+    { id: 'chev1', opt: 1, buy: 1, cat: 'lit', x: 771, y: 230, w: 56, k: -4, h: 1.071, f: 1, ms: ['chevI2', 'chevI0', 'chevI1'] },
+    { id: 'litE', def: 1, cat: 'lit', x: 863, y: 283, w: 157, k: -1, h: 0.916, f: 1, ms: ['litsI2', 'litsI0', 'litsI1'] },
+    { id: 'table', def: 1, cat: 'table', x: 414, y: 712, w: 194, k: 1.5, h: 0.96, ms: ['tableI2', 'tableI0', 'tableI1'] },
+    { id: 'canapD', def: 1, cat: 'canape', x: 667, y: 761, w: 206, f: 1, ms: ['canapI2', 'canapI0', 'canapI1'] },
+    { id: 'tbasse', def: 1, cat: 'table', x: 573, y: 819, w: 165, k: -0.5, h: 0.88, ms: ['tbI2', 'tbI0', 'tbI1'] },
+    { id: 'lavabo', def: 1, cat: 'douche', x: 1106, y: 606, w: 151, k: -6, h: 1.125, f: 1, ms: ['lavI2', 'lavI0', 'lavI1'] },
+    { id: 'lampeTb', opt: 1, buy: 1, cat: 'lampe', x: 547, y: 722, w: 29, h: 1.03, on: 'tbasse', ms: ['lpI2', 'lpI0', 'lpI1'] },
+    { id: 'wc', def: 1, cat: 'douche', x: 1216, y: 613, w: 74, k: -3.5, ms: ['wcI2', 'wcI0', 'wcI1'] },
+    { id: 'litP', def: 1, cat: 'lit', x: 509, y: 297, w: 220, r: 0.6, k: -4, f: 1, ms: ['litdI2', 'litdI0', 'litdI1'] },
+    { id: 'chev2', opt: 1, buy: 1, cat: 'lit', x: 629, y: 267, w: 54, k: -1.5, h: 1.082, f: 1, ms: ['chevI2', 'chevI0', 'chevI1'] },
+    { id: 'lampeLad', opt: 1, buy: 1, cat: 'lampe', x: 947, y: 271, w: 40, h: 1.03, ms: ['ladI2', 'ladI0', 'ladI1'] },
+    { id: 'lampeCh1', opt: 1, buy: 1, cat: 'lampe', x: 770, y: 170, w: 28, on: 'chev1', ms: ['lpI2', 'lpI0', 'lpI1'] },
+    { id: 'lampeCh2', opt: 1, buy: 1, cat: 'lampe', x: 625, y: 213, w: 28, on: 'chev2', ms: ['lpI2', 'lpI0', 'lpI1'] },
+    { id: 'appl0', opt: 1, buy: 1, cat: 'lampe', x: 246, y: 385, w: 40, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
+    { id: 'appl1', opt: 1, buy: 1, cat: 'lampe', x: 154, y: 417, w: 42, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
+    { id: 'appl2', opt: 1, buy: 1, cat: 'lampe', x: 346, y: 358, w: 40, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
+    { id: 'appl3', opt: 1, buy: 1, cat: 'lampe', x: 878, y: 405, w: 38, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
+    { id: 'appl4', opt: 1, buy: 1, cat: 'lampe', x: 1228, y: 420, w: 38, k: 5, h: 1.03, f: 1, ms: ['appI2', 'appI0', 'appI1'] },
+    { id: 'sus0', opt: 1, buy: 1, cat: 'lampe', x: 326, y: 54, w: 62, f: 1, ms: ['susI2', 'susI0', 'susI1'] },
+    { id: 'sus1', opt: 1, buy: 1, cat: 'lampe', x: 1034, y: 53, w: 62, ms: ['susI2', 'susI0', 'susI1'] },
   ];
-  const FL = { lit3: 1, frigo0: 1, frigo2: 1, frigo3: 1 };   // modèles dessinés tournés vers l'autre mur
-  const ZONED = ['lit1', 'lit3', 'lit4', 'lit5', 'canap2b', 'canap2f', 'table0', 'table1', 'table2', 'plan1h', 'plan2', 'plan0', 'cuis2', 'cuis3', 'frigo4', 'frigo5', 'frigo6', 'frigo0', 'range1', 'frigo2', 'frigo3'];
-  const KZ = { plan1h: [4, 1], plan2: [4, 1], plan0: [4, 1, 3], frigo2: [4, 1] };
+  const FL = {};
+  const WM = {"cuisI0": 0.867, "planI0": 0.61, "frigoI0": 0.881, "rangeI0": 0.952}, OFF = { cuisI0: [20, 14] };   // collection bambou : même hauteur que le bois sombre
+  const ZONED = ["appI0", "appI1", "appI2", "canapI0", "canapI1", "canapI2", "chevI0", "chevI1", "chevI2", "cuisI0", "cuisI1", "cuisI2", "dchI0", "dchI1", "dchI2", "frigoI0", "frigoI1", "frigoI2", "ladI0", "ladI1", "ladI2", "lavI0", "lavI1", "lavI2", "litdI0", "litdI1", "litdI2", "litsI0", "litsI1", "litsI2", "lpI0", "lpI1", "lpI2", "planI0", "planI1", "planI2", "rangeI0", "rangeI1", "rangeI2", "susI0", "susI1", "susI2", "tableI0", "tableI1", "tableI2", "tbI0", "tbI1", "tbI2", "wcI0", "wcI1", "wcI2"];
+  const KZ = {"planI0": [4], "planI1": [4, 1], "planI2": [4, 1], "frigoI0": [4], "frigoI1": [4, 1], "frigoI2": [4, 1], "rangeI0": [4], "rangeI1": [4, 1], "rangeI2": [4, 1], "cuisI0": [4], "cuisI1": [4, 1], "cuisI2": [4, 1], "canapI0": [4, 1, 2], "canapI1": [4, 1, 2], "canapI2": [4, 1, 2], "litsI0": [4, 1, 2], "litsI1": [4, 1, 2], "litsI2": [4, 1, 2], "litdI0": [4, 1, 2], "litdI1": [4, 1, 2], "litdI2": [4, 1, 2], "dchI0": [4], "dchI1": [4, 1], "dchI2": [4, 1], "lavI0": [4, 1], "lavI1": [4, 1], "lavI2": [1], "wcI0": [4], "wcI1": [4], "wcI2": [4, 1], "tableI0": [4, 1], "tableI1": [4, 1], "tableI2": [4, 1], "tbI0": [4], "tbI1": [4], "tbI2": [4, 1], "chevI0": [4], "chevI1": [4, 1], "chevI2": [4], "susI0": [4, 1], "susI1": [4], "susI2": [4], "lpI0": [4, 1], "lpI1": [4, 1], "lpI2": [4, 1], "appI0": [4, 1], "appI1": [4], "appI2": [4], "ladI0": [4], "ladI1": [4], "ladI2": [4, 1]};
   const PAL = ['#f2bcc8', '#aed3c0', '#bccff2', '#f8e08a', '#d6bdec', '#f6cba8', '#ece8df', '#9fbfd4', '#e8a0a0', '#8fb98a', '#b89a78', '#6f7fa8', '#f4efe6', '#efe4cc', '#e0d3bc', '#d6c29a', '#a89a8a', '#c9c9c6', '#4a4d50', '#2e2b2a', '#d9b98c', '#c08a4e', '#7a5233', '#6b2e22', '#c0643c', '#a0522d', '#d4a23a', '#c08a2e', '#a3b49a', '#7d8450', '#3e5b3a', '#2f6b70', '#5b7fa6', '#2c3e5c', '#d9a9a6', '#6e2335', '#9c7ba6', '#6b4c7a', '#ffd1dc', '#ffb7c5', '#ffdab9', '#ffe5b4', '#fff5ba', '#e2f0cb', '#c1e1c1', '#b5ead7', '#aee6e6', '#bde0fe', '#a2c4f2', '#c7ceea', '#d7c4f0', '#e0bbe4', '#cdb4db', '#f1cbff', '#e63946', '#ff006e', '#ff5d8f', '#ff7f11', '#ffbe0b', '#ffe600', '#8ac926', '#06d6a0', '#00b4d8', '#3a86ff', '#1d3fbb', '#8338ec', '#9b30ff', '#b5179e', '#7209b7', '#d100d1'];
   const PG = { cl: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], pa: [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], vi: [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69] }; let pg = 'cl';
   const palRow = (attr, cur, none) => '<div class="rw pgt">' + ['cl', 'pa', 'vi'].map(k => '<button data-pg="' + k + '" class="' + (k === pg ? 'on' : '') + '" style="background:linear-gradient(90deg,' + PAL[PG[k][3]] + ' 33%,' + PAL[PG[k][8]] + ' 33% 66%,' + PAL[PG[k][PG[k].length - 4]] + ' 66%)"></button>').join('') + '</div><div class="rw">' + (none ? '<button data-' + attr + '="-1" class="sw no' + (none === 2 ? ' on' : '') + '">○</button>' : '') + PG[pg].map(i => '<button data-' + attr + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '</div>';
@@ -43,11 +49,11 @@
   const free = () => typeof level !== 'undefined' && level === 'balade';
   function fresh() {
     const s = { v: 2, slots: {}, rooms: { 1: {}, 2: {}, 3: {} }, own: {} };
-    S.forEach(o => { s.slots[o.id] = { m: o.def ? o.ms[0] : null, z: {} }; o.ms.forEach((m, i) => { if (!i) s.own['m:' + m] = 1; }); });
+    S.forEach(o => { s.slots[o.id] = { m: o.def ? o.ms[0] : null, z: {} }; o.ms.forEach((m, i) => { if (!i && !o.buy) s.own['m:' + m] = 1; }); });
     return s;
   }
   window.decoState = () => st;
-  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2) ? o : fresh(); if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { if (!st.slots[q.id]) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; }); render(); };
+  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
   window.decoState = () => st;
   const owned = k => free() || (st.own && st.own[k]);
@@ -106,8 +112,8 @@
     g.putImageData(d, 0, 0); return cv;
   }
   function place(g, q, cv, m) {
-    const w = q.w, h = w * cv.height / cv.width * (q.h || 1), fl = !!q.f !== !!FL[m];
-    g.save(); g.translate(q.x, q.y); if (q.r) g.rotate(q.r * Math.PI / 180); if (q.k) g.transform(1, Math.tan(q.k * Math.PI / 180), 0, 1, 0, 0); g.scale(fl ? -1 : 1, 1);
+    const w = q.w * (WM[m] || 1), h = w * cv.height / cv.width * (q.h || 1), fl = !!q.f !== !!FL[m], o = OFF[m] || [0, 0];
+    g.save(); g.translate(q.x + o[0], q.y + o[1]); if (q.r) g.rotate(q.r * Math.PI / 180); if (q.k) g.transform(1, Math.tan(q.k * Math.PI / 180), 0, 1, 0, 0); g.scale(fl ? -1 : 1, 1);
     g.drawImage(cv, -w / 2, -h, w, h); g.restore();
   }
   window.decoSlots = () => S;
@@ -124,7 +130,7 @@
       const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0);
       const FR = [];
       for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; const sp = await sprite(q, c); if (sp) { place(g, q, sp, c.m); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1), fl: q.y < 400 ? 1 : 0 }); } }
-      PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(S.filter(q => (st.slots[q.id] || {}).m).map(q => q.id));
+      PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(FR.filter(o => !o.fl && !o.q.on && o.q.cat !== 'lampe' && o.q.cat !== 'douche').map(o => { const q = o.q, w = q.w * (WM[o.m] || 1), x0 = q.x - w / 2 + 10, x1 = q.x + w / 2 - 10, d = Math.min(o.h * .45, w * .32), y1 = q.y - 4, y0 = q.y - d; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }));   // le pied de chaque meuble posé bloque le passage
       if (ram) g.drawImage(ram, 0, 0, BW, BH);
       window.DECO_CV = cv; ready = true;
       const im = window.__imgIn; if (im) await new Promise(res => { im.onload = () => res(); im.onerror = () => { window.__decoErr = 'image finale refusée'; res(); }; try { im.src = cv.toDataURL('image/jpeg', .9); } catch (er) { window.__decoErr = 'export : ' + er.message; res(); } });
@@ -158,6 +164,7 @@
       + '#dcOv .body{flex:1;min-height:0;overflow-y:scroll;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;background:#f6ecdb;padding-bottom:30px;scrollbar-width:auto;scrollbar-color:#4b2a7a #e6d8c2}#dcOv .body::-webkit-scrollbar{width:10px;display:block}#dcOv .body::-webkit-scrollbar-thumb{background:#c9a35a;border-radius:8px}#dcOv .body::-webkit-scrollbar-track{background:#efe3cc}';
     s.textContent += '#dcOv .bub{position:absolute;inset:0;pointer-events:none}#dcOv .bb{pointer-events:auto;position:absolute;width:30px;height:30px;margin:-30px 0 0 -15px;border:0;border-radius:50%;background:#ffffffd9;padding:3px;box-shadow:0 2px 5px #0005;animation:dcF 2.4s ease-in-out infinite}#dcOv .bb img{width:100%;height:100%}#dcOv .bb[data-empty]{background:#ffffff70}#dcOv .bb[data-empty] img{opacity:.5}@keyframes dcF{50%{transform:translateY(-4px)}}'
       + '#dcOv .bt{position:absolute;left:8px;bottom:8px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;padding:6px;box-shadow:0 2px 6px #0006}#dcOv .bt img{width:100%}#dcOv .hint{display:flex;justify-content:center;padding:30px}#dcOv .hint img{width:70px;opacity:.5;animation:dcF 2s ease-in-out infinite}#dcOv .tag img{width:44px;height:44px}';
+    s.textContent += '#dcOv .tHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(88vw,380px);background:#fffaf2;border-radius:20px;padding:14px;box-shadow:0 6px 20px #0006;display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;font:15px "Trebuchet MS",sans-serif;color:#3d2a55}#dcOv .tHint>img{width:90px}#dcOv .tHint span{display:flex;gap:10px}#dcOv .tHint button{border:0;border-radius:20px;padding:8px 16px;font:800 15px "Trebuchet MS",sans-serif;background:#e4d6fa;color:#4b2a7a;display:flex;align-items:center;gap:6px}#dcOv .tHint button img{width:26px}';
     document.head.appendChild(s);
   }
   function drawPrev() { const c = ui.querySelector('.pv canvas'); if (!c || !window.DECO_CV) return; c.width = BW / 2; c.height = BH / 2; const g = c.getContext('2d'); g.drawImage(window.DECO_CV, 0, 0, BW / 2, BH / 2);
@@ -166,8 +173,18 @@
     if (ui.querySelector('.bub')) bubbles(); }
   function zonesOf(m) { if (KZ[m]) return KZ[m]; if (/^(cuis|frigo|range)/.test(m)) return ZONED.includes(m) ? [4] : [1]; return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
   const ZI = { 1: m => m.startsWith('lit') ? 'drap' : m.startsWith('canap') || m.startsWith('table') ? 'coussin' : 'couleur', 2: () => 'coussin', 3: () => 'rideau', 4: () => 'bois' };
+  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=3', price: PRICE.m, wait: st.wait && st.wait[k] }); })); return L; };   // ce que Monsieur Trouvetout peut livrer
+  window.decoOrder = key => { const p = PRICE.m; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
+  window.decoGrant = key => { st.own[key] = 1; if (st.wait) delete st.wait[key]; try { save(); } catch (e) {} if (ui && ui.style.display === 'flex') draw(); };
+  window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));
+  function hint(first) {   // bulle d'aide : on commande les meubles chez Monsieur Trouvetout
+    let h = ui.querySelector('.tHint'); if (!h) { h = document.createElement('div'); h.className = 'tHint'; ui.appendChild(h); }
+    h.innerHTML = '<img src="assets/tel/trouvetout_r.webp" alt=""><div>' + (first ? '<b>Décore ta maison !</b> Touche un meuble, un mur ou un sol, puis choisis son modèle, sa texture et ses couleurs. ' : '') + 'Ce meuble, tu peux le commander à <b>Monsieur Trouvetout</b> avec le téléphone de ton sac !</div><span><button data-th="call"><img src="assets/tel/n_appel.webp" alt=""> Appeler</button><button data-th="ok">Plus tard</button></span>';
+    h.style.display = 'flex';
+  }
   function buy(key, t) {
-    if (owned(key)) return true; const p = PRICE[t];
+    if (owned(key)) return true;
+    if (key.startsWith('m:') && window.telOpen) { hint(); return false; }   // les meubles se commandent par téléphone const p = PRICE[t];
     if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) { flash(); return false; }
     inv.coconut -= p[0]; inv.shell -= p[1]; st.own[key] = 1; try { save(); } catch (e) {} return true;
   }
@@ -187,7 +204,7 @@
       const L = S.filter(q => q.cat === cat); if (!slot || slot.cat !== cat) { slot = L[0]; zone = null; }
       const c = st.slots[slot.id];
       if (false) h += '<div class="rw">' + L.map(q => { const m = st.slots[q.id].m || q.ms[0]; return '<button data-slot="' + q.id + '" class="' + (q === slot ? 'on' : '') + '">' + th(m) + '</button>'; }).join('') + '</div>';
-      if (slot.ms.length > 1 || slot.opt) h += '<div class="rw big">' + (slot.opt ? '<button data-m="" class="no' + (!c.m ? ' on' : '') + '">○</button>' : '') + slot.ms.map((m, i) => { const key = 'm:' + m, lk = i && !owned(key); return '<button data-m="' + m + '" class="' + (c.m === m ? 'on' : '') + '">' + th(m) + (lk ? '<span class="lk">' + ic('cadenas') + price('m') + '</span>' : '') + '</button>'; }).join('') + '</div>';
+      if (slot.ms.length > 1 || slot.opt) h += '<div class="rw big">' + (slot.opt ? '<button data-m="" class="no' + (!c.m ? ' on' : '') + '">○</button>' : '') + slot.ms.map((m, i) => { const key = 'm:' + m, lk = (i || slot.buy) && !owned(key); return '<button data-m="' + m + '" class="' + (c.m === m ? 'on' : '') + '">' + th(m) + (lk ? '<span class="lk">' + ic('cadenas') + price('m') + '</span>' : '') + '</button>'; }).join('') + '</div>';
       if (c.m) {
         const zs = zonesOf(c.m); if (!zs.includes(zone)) zone = zs[0];
         if (zs.length > 1) h += '<div class="rw">' + zs.map(z => '<button data-zone="' + z + '" class="' + (z === zone ? 'on' : '') + '">' + ic(ZI[z](c.m)) + '</button>').join('') + '</div>';
@@ -211,7 +228,7 @@
     const M = pvMap(); if (!M.k) { L.innerHTML = ''; return; } let h = '';
     const BB = [], put = (x, y, n, a) => BB.push({ x: M.ox + x * M.k, y: M.oy + y * M.k, n, a });
     for (const q of S) { const c = st.slots[q.id] || {}; if (q.fix && q.cat !== 'lit') continue; const o = PLACED.find(p => p.q === q);
-      if (o && q.cat === 'lampe' && !['lampeCuis', 'lampeSdb', 'lampeTb'].includes(q.id)) continue; if (o) put(q.x, q.y - o.h - 8, q.cat, 'data-pk="' + q.id + '"'); else if (q.opt && q.cat !== 'lampe') put(q.x, q.y - 40, q.cat, 'data-pk="' + q.id + '" data-empty="1"'); }
+      if (o && q.cat === 'lampe' && !['lampeArc', 'lampeTb', 'appl0', 'sus0'].includes(q.id)) continue; if (o) put(q.x, q.y - o.h - 8, q.cat, 'data-pk="' + q.id + '"'); else if (q.opt && q.cat !== 'lampe') put(q.x, q.y - 40, q.cat, 'data-pk="' + q.id + '" data-empty="1"'); }
     if (CEN) for (const r of [1, 2, 3]) { if (CEN.w[r]) put(CEN.w[r][0], CEN.w[r][1] - 30, 'mur', 'data-ps="mur" data-pr="' + r + '"'); if (CEN.f[r]) put(CEN.f[r][0] + 40, CEN.f[r][1], 'sol', 'data-ps="sol" data-pr="' + r + '"'); }
     for (let it = 0; it < 40; it++) for (let i = 0; i < BB.length; i++) for (let j = i + 1; j < BB.length; j++) { const A = BB[i], C = BB[j], dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy) || 1; if (d < 34) { const p = (34 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * p; A.y -= uy * p; C.x += ux * p; C.y += uy * p; } }
     for (const b of BB) h += '<button class="bb" ' + b.a + ' style="left:' + b.x + 'px;top:' + b.y + 'px">' + ic(b.n) + '</button>';
@@ -231,6 +248,7 @@
       if (b0 && b0.dataset.pk) { choose(b0.dataset.pk); draw(); drawPrev(); return; } if (b0 && b0.dataset.ps) { chooseS(b0.dataset.ps, +b0.dataset.pr); draw(); drawPrev(); return; } }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (b.classList.contains('cl')) { close(); return; }
+    if (d.th) { ui.querySelector('.tHint').style.display = 'none'; if (d.th === 'call') { close(); window.telOpen && window.telOpen('trouvetout'); } return; }
     if (d.pg) { pg = d.pg; } else if (d.cat) { cat = d.cat; slot = null; zone = null; }
     else if (d.room) room = +d.room;
     else if (d.slot) { slot = S.find(q => q.id === d.slot); zone = null; }
@@ -242,7 +260,7 @@
         else { const v = +d.tc; if (v < 0) delete R[ck]; else R[ck] = v; }
       } else {
         const c = st.slots[slot.id];
-        if (d.m != null) { if (d.m && slot.ms.indexOf(d.m) > 0 && !buy('m:' + d.m, 'm')) return draw(); c.m = d.m || null; c.z = {}; }
+        if (d.m != null) { if (d.m && (slot.ms.indexOf(d.m) > 0 || slot.buy) && !buy('m:' + d.m, 'm')) return draw(); c.m = d.m || null; c.z = {}; }
         else { const z = c.z || (c.z = {}), zc = z[zone] || (z[zone] = {});
           if (d.w != null) { if (+d.w < 0) { delete zc.w; delete zc.c; } else zc.w = +d.w; }
           if (d.c != null) { delete zc.p; if (+d.c < 0) { delete zc.c; delete zc.f; delete zc.w; } else zc.c = +d.c; }
@@ -264,7 +282,7 @@
       ui.innerHTML = '<div class="pv"><canvas></canvas><div class="bub"></div><button class="bt" aria-label="Bulles">' + ic('decorer') + '</button><div class="bal"></div><button class="ok cl" aria-label="Valider">' + ic('ok') + '</button></div><div class="body"></div>';
       document.body.appendChild(ui); ui.addEventListener('click', onTap); addEventListener('resize', () => { if (ui.style.display === 'flex') bubbles(); });
     }
-    sel = false; slot = null; ui.style.display = 'flex'; draw(); drawPrev(); if (!ready) render();
+    sel = false; slot = null; ui.style.display = 'flex'; draw(); if (!st.tuto && !free()) { st.tuto = 1; hint(true); try { save(); } catch (e) {} } drawPrev(); if (!ready) render();
     if (window.__decoErr) { const e = document.createElement('div'); e.style.cssText = 'font-size:12px;color:#a33;padding:6px'; e.textContent = 'Erreur : ' + window.__decoErr; ui.querySelector('.body').prepend(e); }
   };
   window.decoOpen = () => !!ui && ui.style.display === 'flex';
