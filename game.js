@@ -6055,8 +6055,8 @@ const SC_POI = Object.assign({}, SC_EPI, { img: imgPoi, H: 830,
     { by: 665, bi: 3, poly: [[930, 400], [1185, 465], [1190, 600], [1045, 670], [958, 635], [935, 530]] },
     { by: 815, bi: 4, poly: [[675, 680], [775, 680], [780, 818], [688, 825]] },
   ],
-  exit: [880, 445],
-  npc: { x: 1135, y: 435, r: 130, get: () => EXTRAS.find(e => e.key === 'kahn') },
+  exit: [880, 478],
+  npc: { x: 925, y: 672, r: 130, get: () => EXTRAS.find(e => e.key === 'kahn') },
   shopAt: [620, 640, 140], shopGo: () => kykahShop(null, () => { player.state = 'free'; }, true, FISH_SHOP, 'La poissonnerie de Kahn'),
 });
 const SHOP_HOUSES = [['epicerie', 'La boutique de Kykah', 'kykah', SC_EPI], ['poissonnerie', 'La poissonnerie de Kahn', 'kahn', SC_POI]].map(([id, name, k, scene]) => { const e = EXTRAS.find(x => x.key === k); return { id, name, shop: 1, scene, door: [e.x, e.y - 6], exit: [e.x, e.y + 22], r: 14 }; });   // on entre dans la boutique là où se tenait le stand
