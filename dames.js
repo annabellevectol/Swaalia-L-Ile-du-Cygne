@@ -47,7 +47,8 @@
       + '<div class="hd">' + (PORT && !(humans && B) ? '<img src="' + PORT + '" alt="">' : '') + '<b>' + (humans && B ? 'Les dames' : 'Les dames avec Okaï') + '</b></div>' + inner;
   }
   function pickScreen() { B = null; gameSetup(frame, { max: 2, chars: true, img: c => img(0, c), bot: 'Okaï', what: 'la couleur de tes pions' }, (pl, h) => start(pl, h)); }
-  function start(pl, h) {
+  let LAST = null;
+  function start(pl, h) { LAST = [pl, h];
     humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : [3, 2, 4, 1, 2, 0][myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Okaï']; BU = humans ? [pl[0].bu, pl[1].bu] : [charBust('myah'), charBust('okai')];
     B = []; for (let r = 0; r < N; r++) { B.push([]); for (let k = 0; k < N; k++) B[r].push(dark(r, k) && r < 3 ? { p: 1 } : dark(r, k) && r > 4 ? { p: 0 } : null); }
     turn = 0; sel = null; chain = null; over = false; busy = false; last = null; msg = (humans ? 'À ' + NM[0] + ' ! ' : 'À toi ! ') + 'Touche un de tes pions.'; draw();
@@ -63,7 +64,7 @@
     const n0 = pieces(0).length, n1 = pieces(1).length;
     frame('<div class="msg">' + msg + '</div><div class="bd">' + h + '</div>'
       + '<div class="sc"><span><img class="bu" src="' + BU[0] + '" alt=""><img src="' + img(0, myC) + '" alt="">' + NM[0] + ' : ' + n0 + '</span><span>' + NM[1] + ' : ' + n1 + '<img src="' + img(0, okC) + '" alt=""><img class="bu" src="' + BU[1] + '" alt=""></span></div>'
-      + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
+      + (over ? '<button class="go" data-a="again">Rejouer</button> <button class="go" data-a="other" style="opacity:.8">Autres joueurs</button>' : ''));
   }
   function doMove(r, c, m) {   // déplace le pion (r,c) selon m = [tr, tc, (mr, mc)] ; renvoie true si le même joueur doit continuer à sauter
     const pc = B[r][c]; B[r][c] = null; B[m[0]][m[1]] = pc; last = [[r, c], [m[0], m[1]]];
@@ -122,7 +123,8 @@
       ov.addEventListener('pointerdown', e => {
         e.stopPropagation(); const t = e.target;
         if (t.closest('[data-a="close"]')) { ov.style.display = 'none'; return; }
-        if (t.closest('[data-a="again"]')) { pickScreen(); return; }
+        if (t.closest('[data-a="again"]')) { if (LAST) start(LAST[0], LAST[1]); else pickScreen(); return; }
+        if (t.closest('[data-a="other"]')) { pickScreen(); return; }
         const pk = t.closest('.pick button'); if (pk) { start(+pk.dataset.c); return; }
         const s = t.closest('.sq'); if (s) { e.preventDefault(); tap(+s.dataset.r, +s.dataset.c); }
       });
