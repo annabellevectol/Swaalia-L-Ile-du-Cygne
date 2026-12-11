@@ -31,7 +31,8 @@
       + '<div class="hd">' + (humans && G ? '' : '<img src="assets/fam/kobi.webp?v=1" alt="">') + '<b>' + title() + '</b></div>' + inner;
   }
   function pickScreen() { G = null; gameSetup(frame, { max: 2, chars: true, img: tok, bot: 'Kobi', what: 'tes jetons' }, (pl, h) => start(pl, h)); }
-  function start(pl, h) {
+  let LAST = null;
+  function start(pl, h) { LAST = [pl, h];
     humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : OPP[myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Kobi']; BU = humans ? [pl[0].bu, pl[1].bu] : [charBust('myah'), charBust('tobi')]; cur = 0;
     over = false; busy = false; win = null;
     G = game === 'p4' ? Array.from({ length: 6 }, () => Array(7).fill(null)) : Array(9).fill(null);
@@ -86,7 +87,7 @@
     }
     frame('<div class="msg">' + msg + '</div>' + h
       + '<div class="sc"><span><img class="bu" src="' + BU[0] + '" alt=""><img src="' + tok(myC) + '" alt="">' + NM[0] + '</span><span>' + NM[1] + '<img src="' + tok(okC) + '" alt=""><img class="bu" src="' + BU[1] + '" alt=""></span></div>'
-      + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
+      + (over ? '<button class="go" data-a="again">Rejouer</button> <button class="go" data-a="other" style="opacity:.8">Autres joueurs</button>' : ''));
     fresh = null;
   }
   function finish(w) {
@@ -116,7 +117,8 @@
       ov.addEventListener('pointerdown', e => {
         e.stopPropagation(); const t = e.target;
         if (t.closest('[data-a="close"]')) { ov.style.display = 'none'; return; }
-        if (t.closest('[data-a="again"]')) { pickScreen(); return; }
+        if (t.closest('[data-a="again"]')) { if (LAST) start(LAST[0], LAST[1]); else pickScreen(); return; }
+        if (t.closest('[data-a="other"]')) { pickScreen(); return; }
         const pk = t.closest('.pick button'); if (pk) { start(+pk.dataset.c); return; }
         const hc = t.closest('.hit'); if (hc && G && !over && !busy) { e.preventDefault(); if (game === 'p4') play(cur, +hc.dataset.c); else play(cur, +hc.dataset.i); }
       });
@@ -137,12 +139,12 @@
   window.jeuxCoffre = function () {   // le coffre à jeux de société de la maison de pierre (île Koala)
     css(); try { player.mvx = player.mvy = 0; setAnim('idle'); } catch (e) {}
     const G5 = [['fam', 'assets/fam/koala0.webp?v=1', 'Les 7 familles', () => window.openFamilles && openFamilles()], ['dam', 'assets/dames/q_lilas.png?v=1', 'Les dames', () => window.openDames && openDames()],
-      ['p4', 'assets/ui/mm/p4.png?v=1', 'Puissance 4', () => open('p4')], ['mo', 'assets/ui/mm/morp.png?v=1', 'Morpion', () => open('mo')], ['oie', 'assets/ui/mm/oie.png?v=2', 'Les échelles', () => window.openOie && openOie()]];
+      ['p4', 'assets/ui/mm/p4.png?v=1', 'Puissance 4', () => open('p4')], ['mo', 'assets/ui/mm/morp.png?v=1', 'Morpion', () => open('mo')], ['oie', 'assets/ui/mm/oie.png?v=2', 'Les échelles', () => window.openOie && openOie()], ['sol', 'assets/ui/mm/sol.png?v=1', 'Le solitaire', () => window.openSolitaire && openSolitaire()]];
     const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.45)';
     d.innerHTML = '<div style="position:relative;background:#8fb38a url(assets/fam/mat.jpg?v=1) center/cover;border:4px solid #c9a35a;border-radius:24px;box-shadow:inset 0 0 0 4px #e8d29c;padding:14px 12px 16px;text-align:center;width:min(380px,92vw);font-family:Trebuchet MS,system-ui,sans-serif">'
       + '<button data-g="x" style="position:absolute;right:8px;top:8px;width:42px;height:42px;padding:0;border:0;background:none"><img src="assets/ui/mm/x.png?v=2" style="width:100%;height:100%"></button>'
       + '<b style="display:block;color:#fff;font-size:20px;text-shadow:0 1px 3px rgba(0,0,0,.45);margin:4px 40px 12px">Le coffre à jeux</b><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">'
-      + G5.map((g, i) => '<button data-g="' + i + '" style="border:0;border-radius:16px;padding:8px 4px;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a' + (i === 4 ? ';grid-column:1/3;justify-self:center;width:50%' : '') + '"><img src="' + g[1] + '" style="height:62px;max-width:90%;object-fit:contain;display:block;margin:0 auto"><span style="font-weight:bold;color:#6b4a2a;font-size:15px">' + g[2] + '</span></button>').join('') + '</div></div>';
+      + G5.map((g, i) => '<button data-g="' + i + '" style="border:0;border-radius:16px;padding:8px 4px;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a' + '' + '"><img src="' + g[1] + '" style="height:62px;max-width:90%;object-fit:contain;display:block;margin:0 auto"><span style="font-weight:bold;color:#6b4a2a;font-size:15px">' + g[2] + '</span></button>').join('') + '</div></div>';
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g !== 'x') G5[+b.dataset.g][3](); });
     document.body.appendChild(d);
   };
