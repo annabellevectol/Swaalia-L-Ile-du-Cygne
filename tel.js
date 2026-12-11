@@ -45,7 +45,7 @@
       + '#telOv .ph.call{background-image:url(' + T + 'ecran_appel.webp)}#telOv .hd{position:absolute;left:0;right:0;top:0;height:17%}#telOv .hd .pp{position:absolute;left:18.8%;top:73.5%;width:12.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#fff}#telOv .wn{position:absolute;left:27%;right:34%;top:54%;height:40%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:0 6px;white-space:nowrap;font:800 14px \"Trebuchet MS\",sans-serif;color:#4b2a7a;line-height:1.05;overflow:hidden}#telOv .hd .ac{position:absolute;right:23%;top:58%;width:34px;height:34px;padding:3px}#telOv .hd .bk{position:absolute;right:9%;top:56%;width:11%;aspect-ratio:1;border:0;background:none;font-size:0}#telOv .snd{position:absolute;left:41%;width:18%;bottom:4.3%;aspect-ratio:1;border:0;border-radius:50%;background:none}'
       + '#telOv .bd2{position:absolute;left:8%;right:8%;top:18.6%;bottom:15.6%;padding-bottom:14px;-webkit-mask-image:linear-gradient(#000 92%,transparent);mask-image:linear-gradient(#000 92%,transparent);overflow-y:scroll;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#4b2a7a #efe3f5;display:flex;flex-direction:column;gap:8px;padding:6px}#telOv .ct{display:flex;align-items:center;gap:8px;border:0;background:none;padding:2px 0;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;text-align:left}#telOv .ct img{width:46px;height:46px;border-radius:50%;object-fit:cover;background:#f3e6d0}'
       + '#telOv .et{flex:1;min-height:52px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:url(' + T + 'etiquette.webp) center/100% 100% no-repeat;padding:6px 12px;line-height:1.1;text-align:center}#telOv .et small,#telOv .wn small{display:block;font-size:11px;font-weight:600;opacity:.8}'
-      + '#telOv .bd2>*{flex-shrink:0}#telOv .sbr{position:absolute;right:4.2%;top:19%;bottom:16%;width:6px;border-radius:6px;background:#efe3f5;pointer-events:none}#telOv .sbr i{position:absolute;left:0;right:0;border-radius:6px;background:#8a5cc4}#telOv .bd2{padding-right:10px}#telOv .bd2::-webkit-scrollbar{width:6px;display:block}#telOv .bd2::-webkit-scrollbar-thumb{background:#4b2a7a;border-radius:6px}'
+      + '#telOv .bd2>*{flex-shrink:0}#telOv .bd2,#telOv .bd2 *{touch-action:pan-y}#telOv .cat .promo{position:absolute;top:2px;left:2px;background:#e8503a;color:#fff;border-radius:8px;font:800 10px sans-serif;padding:1px 4px}#telOv .sbr{position:absolute;right:4.2%;top:19%;bottom:16%;width:6px;border-radius:6px;background:#efe3f5;pointer-events:none}#telOv .sbr i{position:absolute;left:0;right:0;border-radius:6px;background:#8a5cc4}#telOv .bd2{padding-right:10px}#telOv .bd2::-webkit-scrollbar{width:6px;display:block}#telOv .bd2::-webkit-scrollbar-thumb{background:#4b2a7a;border-radius:6px}'
       + '#telOv .bu{max-width:82%;padding:8px 12px;border-radius:16px;font:15px "Trebuchet MS",sans-serif;line-height:1.3;color:#3d2a55;background:#fff}#telOv .bu.me{align-self:flex-end;background:#e4d6fa}'
       + '#telOv .ft{position:absolute;left:8%;right:8%;bottom:3.5%;height:8%;display:flex;justify-content:center;align-items:center;gap:14px}#telOv .ft button,#telOv .ac{border:0;background:#fff;border-radius:50%;width:50px;height:50px;padding:6px;box-shadow:0 2px 5px #0003}#telOv .ft img,#telOv .ac img{width:100%;height:100%;object-fit:contain}'
       + '#telOv .cat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#telOv .cat button{position:relative;border:0;background:#fffaf2;border-radius:12px;padding:4px;aspect-ratio:1}#telOv .cat button img.t{width:100%;height:70%;object-fit:contain}#telOv .cat .pr{display:flex;justify-content:center;gap:2px;font:800 12px sans-serif;color:#4b2a7a;align-items:center}#telOv .cat .pr img{width:16px;height:16px}#telOv .cat .wt{position:absolute;inset:0;background:#fffaf2cc;border-radius:12px;display:flex;align-items:center;justify-content:center}#telOv .cat .wt img{width:50%}'
@@ -87,7 +87,7 @@
       if (who.id === 'trouvetout') {
         const L = (window.decoCatalog && decoCatalog()) || [];
         if (!L.length) h += '<div class="bu">Tu as déjà tous mes meubles ! Reviens plus tard, hou hou !</div>';
-        else { h += '<div class="cat">'; L.forEach(c => { h += '<button data-buy="' + c.key + '"><img class="t" src="' + c.th + '" alt=""><div class="pr">' + '<img src="assets/ui/deco/coco.png" alt="">' + c.price[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + c.price[1] + '</div>' + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>'; }); h += '</div>'; }
+        else { h += '<div class="cat">'; L.forEach(c => { h += '<button data-buy="' + c.key + '"><img class="t" src="' + c.th + '" alt=""><div class="pr">' + '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1] + '</div>' + (isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>'; }); h += '</div>'; }
       }
       h += '</div><button class="snd" data-a="msg" aria-label="Envoyer un message"></button>';
     }
@@ -96,6 +96,7 @@
     if (b2) { const ph = ov.querySelector('.ph'), r = document.createElement('div'), th = document.createElement('i'); r.className = 'sbr'; r.appendChild(th); ph.appendChild(r); const up = () => { const k = b2.clientHeight / b2.scrollHeight; r.style.display = k < .99 ? '' : 'none'; th.style.height = Math.max(12, k * 100) + '%'; th.style.top = (b2.scrollTop / b2.scrollHeight * 100) + '%'; }; b2.addEventListener('scroll', up); setTimeout(up, 50); up(); }   // barre de défilement toujours visible (iPhone)
   }
   function log(p, t, me) { const s = st(); s.log = s.log || {}; (s.log[p.id] = s.log[p.id] || []).push({ t, me: !!me }); if (s.log[p.id].length > 60) s.log[p.id].shift(); }
+  const isPromo = c => { const s = st(); return !!(s && s.promo && s.promo.keys.includes(c.key)); }, pz = c => isPromo(c) ? c.price.map(v => Math.ceil(v / 2)) : c.price;
   function find(id) { return id === 'trouvetout' ? TROUVE : people().find(p => p.id === id); }
   function talk(p) {   // décrocher ou appeler : une petite conversation
     const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [pick(LINES.trouvetout)] : [lineOf(p), pick(BYE)];
@@ -120,7 +121,7 @@
     if (d.buy) {
       const L = decoCatalog(), c = L.find(x => x.key === d.buy); if (!c || c.wait) return;
       const dn = (window.mini && mini.dayNo) | 0; if (s.day !== dn) { s.day = dn; s.bought = 0; } if ((s.bought | 0) >= 3) { log(TROUVE, 'Hou hou ! Trois colis par jour, c\'est tout ce que mon bateau peut porter. Reviens demain !'); return draw(); }
-      if (!decoOrder(c.key)) { log(TROUVE, 'Il te manque des noix de coco ou des coquillages. Reviens quand tu en auras assez !'); return draw(); }
+      if (!decoOrder(c.key, isPromo(c))) { log(TROUVE, 'Il te manque des noix de coco ou des coquillages. Reviens quand tu en auras assez !'); return draw(); }
       s.bought = (s.bought | 0) + 1; s.orders.push({ key: c.key, th: c.th, cat: c.cat, at: now() + LIV }); log(TROUVE, 'Commande notée ! Le colis arrive très vite par le bateau.'); try { renderHud(); save(); } catch (er) {} return draw();
     }
   }
@@ -157,14 +158,8 @@
     s.orders.filter(o => o.at <= t).forEach(o => { (s.parcels || (s.parcels = [])).push({ key: o.key, th: o.th, cat: o.cat }); toast('n_colis', 'Un colis est arrivé ! Touche pour l\'ouvrir'); });
     s.orders = s.orders.filter(o => o.at > t);
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
-    if (t > nextCall && !busy && !night()) {
-      nextCall = t + 300 + Math.random() * 420;   // un appel de temps en temps : toutes les 5 à 12 minutes environ
-      const P = people().filter(p => !nearby(p)); if (!P.length) return;
-      const p = P[Math.random() * P.length | 0];
-      if (Math.random() < .5) { ring = p; view = 'ring'; ov.style.display = 'flex'; draw(); try { sfx.talk(); } catch (e) {} setTimeout(() => { if (ring === p && view === 'ring' && ov.style.display === 'flex') { log(p, 'Appel manqué'); s.inbox.push({ k: 'appel', who: p.id, t: 'Appel manqué de ' + p.name }); close(); badge(); } }, 12000); }
-      else { log(p, lineOf(p)); s.inbox.push({ k: 'msg', who: p.id, t: 'Nouveau message de ' + p.name }); toast('n_msg', 'Message de ' + p.name); }
-      try { save(); } catch (e) {}
-    }
+    if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }   // plus de messages des habitants : seulement le hibou
+    try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if (!s.promo || s.promo.wk !== wk) { const L = (window.decoCatalog && decoCatalog()) || []; if (L.length && !busy && !night()) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 4); s.promo = { wk, keys: K }; log(TROUVE, 'Hou hou ! Les promos de la semaine : 4 meubles à moitié prix dans mon catalogue. Viens vite voir !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Les promos de la semaine de Monsieur Trouvetout' }); toast('n_msg', 'Promos de la semaine !'); try { save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : 4 meubles à moitié prix
     badge();
   }
   setInterval(tick, 2000);
