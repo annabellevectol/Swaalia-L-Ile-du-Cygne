@@ -6486,6 +6486,15 @@ function askBoat() {   // Zyno propose de monter sur le bateau
   const h = HOUSES.find(o => o.id === 'boat'); if (!h || bedPickOpen() || IN.busy) return;
   h.askUntil = 0; askEnter(h); $('#bedPickT').textContent = 'Le bateau'; $('#bedPickP').textContent = 'Zyno : « Tu veux monter sur mon bateau ? »';
 }
+const MICRO = [['Fleur d\'hibiscus', 0, 0, 100], ['Feuille de monstera', 1, 1, 200], ['Orchidée tropicale', 2, 2, 150], ['Fougère tropicale', 5, 4, 100], ['Fleur de passiflore', 4, 6, 180], ['Oiseau du paradis', 6, 7, 150]];   // [nom, planche plante, planche microscope, grossissement]
+function openMicro() {   // le microscope du poste de soin : on choisit une plante, on la regarde de très près
+  let o = document.getElementById('microOv');
+  if (!o) { o = document.createElement('div'); o.id = 'microOv'; o.style.cssText = 'position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;background:rgba(20,30,20,.6);font-family:"Trebuchet MS",sans-serif'; document.body.appendChild(o); o.addEventListener('pointerdown', e => e.stopPropagation()); }
+  const list = () => { o.innerHTML = '<div style="position:relative;width:min(94vw,440px);max-height:92vh;overflow:auto;background:#fff8e6;border-radius:22px;padding:14px;text-align:center"><button data-x style="position:absolute;right:8px;top:8px;width:42px;height:42px;border:0;background:none"><img src="assets/ui/mm/x.png?v=2" style="width:100%"></button><b style="font-size:19px;color:#3f5a2a">Le microscope</b><div style="font-size:14px;color:#6b5a3a;margin:2px 0 10px">Choisis une plante à observer</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">' + MICRO.map((m, i) => '<button data-i="' + i + '" style="border:0;background:none;padding:0"><img src="assets/micro/p' + m[1] + '.webp" style="width:100%"><div style="font-size:12px;font-weight:700;color:#4a3b2a">' + m[0] + '</div></button>').join('') + '</div></div>'; };
+  const view = i => { const m = MICRO[i]; o.innerHTML = '<div style="position:relative;width:min(94vw,440px);background:#1d2a20;border-radius:22px;padding:14px;text-align:center;color:#fff"><button data-b style="position:absolute;left:8px;top:8px;border:0;border-radius:12px;padding:6px 12px;font-weight:800;background:#fff8e6;color:#4a3b2a">Retour</button><b style="font-size:18px">' + m[0] + '</b><div style="font-size:13px;opacity:.8;margin-bottom:8px">Grossie ' + m[3] + ' fois</div><img src="assets/micro/m' + m[2] + '.webp" style="width:86%;filter:drop-shadow(0 0 18px #bfffd0)"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:13px"><img src="assets/micro/p' + m[1] + '.webp" style="width:64px">La plante à l\'œil nu</div></div>'; };
+  o.onclick = e => { const t = e.target.closest('button'); if (!t) return; if (t.dataset.x != null) { o.style.display = 'none'; player.state = 'free'; } else if (t.dataset.b != null) list(); else if (t.dataset.i != null) view(+t.dataset.i); };
+  list(); o.style.display = 'flex'; player.mvx = player.mvy = 0;
+}
 function askColl() { bedAsk = 'coll'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Yulia'; $('#bedPickP').textContent = 'Veux-tu voir les objets de la collection ?'; $('#bedPick').style.display = 'grid'; }   // la directrice du musée propose la collection (par catégories)
 function askEnter(h) {   // devant une porte : on demande avant d'entrer ; après « Non », 15 s de tranquillité pour passer devant
   if (denyHouseDuringQuest(h)) return;
@@ -6764,6 +6773,7 @@ function tapSpots() {
   if (SC === SC_UKAI && nearUkWc()) L.push({ id: 'ukwc', x: 1200, y: 500, go: ukWc });
   if (SC === SC_HOME || SC === SC_UKAI) {
     if (SC === SC_HOME && (nearShower() || dist(IN.x, IN.y, SHOWER.x, SHOWER.y) < 130)) L.push({ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, go: () => { tutDone('shower'); showerOn(); } });
+    if (SC === SC_CARE && IN.floor === 0 && dist(IN.x, IN.y, 250, 830) < 220) L.push({ id: 'micro', x: 192, y: 640, go: () => { actQueued = false; openMicro(); } });   // le microscope sur le bureau
     if (SC === SC_MUS && SC.npc && IN.floor === 0) { const v = SC.npc; L.push({ id: 'yulia', x: v.x, y: v.y - 30, go: () => { actQueued = false; askColl(); } }); }
     if (SC.shopGo && SC.npc && IN.floor === 0) { const v = SC.npc; L.push({ id: 'vendor', x: v.x, y: v.y - 30, go: () => { actQueued = false; SC.shopGo(); } }); }   // boutiques : on touche le vendeur, la boutique s'ouvre
     if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; mirrorPick(); } });   // le miroir : la salle de beauté

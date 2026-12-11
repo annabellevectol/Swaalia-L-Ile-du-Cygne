@@ -37,7 +37,8 @@
   const pawn = c => 'assets/oie/k_' + COL[c] + '.png?v=1';
   function frame(inner) { ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button><h3>Les échelles de l\'île</h3>' + inner; }
   function pickScreen() { P = null; gameSetup(frame, { max: 4, chars: true, img: pawn, bot: 'Mako et Kobi', what: 'ton pion koala' }, (pl, h) => start(pl, h)); }
-  function start(pl, h) {
+  let LASTG = null;
+  function start(pl, h) { LASTG = [pl, h];
     multi = h > 1;
     if (multi) { P = pl.map(p => ({ c: p.c, pos: 0, skip: 0, bu: p.bu })); NAMES = pl.map(p => p.name); }
     else { const c = pl[0].c, others = [0, 1, 2, 3, 4, 5].filter(k => k !== c).sort(() => Math.random() - .5); P = [{ c, pos: 0, skip: 0 }, { c: others[0], pos: 0, skip: 0 }, { c: others[1], pos: 0, skip: 0 }]; NAMES = ['Myah', 'Mako', 'Kobi']; }
@@ -69,7 +70,7 @@
     frame('<div class="msg">' + msg + '</div><div class="bd">' + CH + pw + '</div>'
       + '<div class="bar"><div class="who">' + P.map((q, k) => '<span class="' + (k === turn && !over ? 't' : '') + '">' + bust(k) + '<img src="' + pawn(q.c) + '" alt="">' + NAMES[k] + '</span>').join('') + '</div>'
       + '<button class="die' + (can ? ' can' : '') + '" data-a="roll" aria-label="Lancer le dé"><img src="assets/oie/d' + dieV + '.png?v=1" alt=""></button></div>'
-      + (over ? '<button class="go" data-a="again">Rejouer</button>' : ''));
+      + (over ? '<button class="go" data-a="again">Rejouer</button> <button class="go" data-a="other" style="opacity:.8">Autres joueurs</button>' : ''));
   }
   const movePw = k => { const el = document.getElementById('oiePw' + k); if (!el) return; P.forEach((q, i) => { const e2 = document.getElementById('oiePw' + i); if (e2) { const [x, y] = pawnPos(i); e2.style.left = x + '%'; e2.style.top = y + '%'; } }); el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); };
   const setMsg = t => { msg = t; const m = ov.querySelector('.msg'); if (m) m.textContent = t; };
@@ -128,7 +129,8 @@
       ov.addEventListener('pointerdown', e => {
         e.stopPropagation(); const t = e.target;
         if (t.closest('[data-a="close"]')) { ov.style.display = 'none'; return; }
-        if (t.closest('[data-a="again"]')) { pickScreen(); return; }
+        if (t.closest('[data-a="again"]')) { if (LASTG) start(LASTG[0], LASTG[1]); else pickScreen(); return; }
+        if (t.closest('[data-a="other"]')) { pickScreen(); return; }
         const pk = t.closest('.pick button'); if (pk) { start(+pk.dataset.c); return; }
         if (t.closest('[data-a="roll"]') && P && human(turn)) { e.preventDefault(); roll(); }
       });
