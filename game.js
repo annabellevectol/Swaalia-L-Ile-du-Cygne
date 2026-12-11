@@ -1294,7 +1294,7 @@ function drawTree(tr) {
   ctx.save(); ctx.globalAlpha = .84; drawTree0(tr); ctx.restore();
 }
 function drawTree0(tr) {
-  const stage = tr.fruits > 0 ? 'full' : (tr.t < 9 ? 'sapling' : tr.t < 18 ? 'bare' : 'bud'), alt = TALT[tr.kind], s = (alt || TR).s[stage], k = alt ? alt.k : .27;
+  const stage = 'full', alt = TALT[tr.kind], s = (alt || TR).s[stage], k = alt ? alt.k : .27;
   let im = alt ? img['t_' + tr.kind] : img.t_trees; if (!im.complete) return;
   if (alt) im = TT[tr.kind] || (TT[tr.kind] = tintTree(im));   // feuillage et tronc fondus dans les teintes de la carte
   // ombre douce au sol
