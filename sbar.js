@@ -1,7 +1,7 @@
 // barres de défilement toujours visibles (iPhone les cache) : une barre violette à droite de chaque menu qui défile
 (function () {
   const R = new Map(), st = document.createElement('style');
-  st.textContent = '.sbR{position:fixed;width:6px;border-radius:6px;background:rgba(239,227,245,.9);pointer-events:none;z-index:9999}.sbR i{position:absolute;left:0;right:0;border-radius:6px;background:#8a5cc4}';
+  st.textContent = '.sbScroll,.sbScroll *{touch-action:pan-y}.sbR{position:fixed;width:6px;border-radius:6px;background:rgba(239,227,245,.9);pointer-events:none;z-index:9999}.sbR i{position:absolute;left:0;right:0;border-radius:6px;background:#8a5cc4}';
   document.head.appendChild(st);
   const up = (el, r) => { const b = el.getBoundingClientRect(), k = el.clientHeight / el.scrollHeight; r.style.left = (b.right - 8) + 'px'; r.style.top = (b.top + 4) + 'px'; r.style.height = Math.max(0, b.height - 8) + 'px'; const t = r.firstChild; t.style.height = Math.max(10, k * 100) + '%'; t.style.top = (el.scrollTop / el.scrollHeight * 100) + '%'; };
   function scan() {
@@ -9,7 +9,7 @@
     document.querySelectorAll('body div, body ul, body section, body form').forEach(el => {
       if (el.closest('#telOv') || !el.offsetParent || el.scrollHeight <= el.clientHeight + 4 || el.clientHeight < 60) return;
       const oy = getComputedStyle(el).overflowY; if (oy !== 'auto' && oy !== 'scroll') return;
-      seen.add(el); let r = R.get(el);
+      seen.add(el); el.classList.add('sbScroll'); let r = R.get(el);
       if (!r) { r = document.createElement('div'); r.className = 'sbR'; r.appendChild(document.createElement('i')); document.body.appendChild(r); R.set(el, r); el.addEventListener('scroll', () => up(el, r), { passive: true }); }
       r.style.display = ''; up(el, r);
     });
