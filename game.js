@@ -1314,7 +1314,7 @@ flowers.splice(12);
 bananas.push({ x: 450, y: 172, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // cocotier côté maison rose, avec Poggi tout près
 bananas.push({ x: 508, y: 173, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // second cocotier, sur la berge nord-est du bassin
 bananas.push({ x: 606, y: 212, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur l'arbre au pied de l'échelle du musée
-bananas.push({ x: 632, y: 232, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur le sol, juste à côté de l'autre manguier (là où Myah l'a indiqué)
+bananas.push({ x: 655, y: 207, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur le sol, juste à côté de l'autre manguier (là où Myah l'a indiqué)
 // pas d'objet sous un PNJ ou un coffre
 [bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
 bananas.push({ x: 276, y: 251, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true, keep: true });
@@ -4306,7 +4306,6 @@ const MGP = [
   { k: 'qui', sc: SC_MK5, top: 1, x: 505, y: 642, sx: 545, sy: 597, r: 75, kind: 'chest', img: 'ch_grey', open: 'ch_greyo', h: 62, go: mgQui, hint: 'Un coffre brille au bout du comptoir...' },
   { k: 'simon', sc: SC_MK4, x: 160, y: 712, sx: 185, sy: 730, kind: 'chest', img: 'ch_gold', open: 'ch_goldo', h: 72, eve: 'Les lanternes ne s\'allument que le soir. Reviens ce soir !', go: mgSimon, hint: 'Un coffre doré brille près de la rambarde...' },
   { k: 'symb', sc: SC_MK2, fl: 1, flip: 1, rot: -.07, x: 890, y: 272, sx: 965, sy: 320, r: 100, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 46, go: mgSymb, hint: 'Un coffre scintille tout là-haut, sur la table de la chambre... Monte par l\'échelle de la trappe !' },
-  { k: 'jeux', sc: SC_MK1, x: 700, y: 905, sx: 700, sy: 925, r: 60, kind: 'chest', img: 'ch_gold', open: 'ch_goldo', h: 64, go: () => window.jeuxCoffre && jeuxCoffre(), hint: 'Un coffre à jeux brille près de la fenêtre…' },
   { k: 'bouq', sc: SC_MK3, x: 442, y: 672, sx: 470, sy: 772, kind: 'vase', go: mgBouquet, hint: 'Tomba a posé un vase sur la table ronde.' },
   { k: 'grain', sc: SC_MK3, x: 184, y: 832, sx: 226, sy: 838, kind: 'pots', go: mgGraines, hint: 'Trois pots et des graines sont posés par terre, près de l\'établi.' },
 ];
@@ -5634,7 +5633,7 @@ function mgIdle() {   // une fois la partie lancée : on charge tranquillement l
 function openMiniMenu() { prefetch([...MG_FILES.tet, ...MG_FILES.ryt, ...MG_FILES.mem, ...MG_FILES.puz, ...MG_FILES.paint], true); player.mvx = player.mvy = 0; setAnim('idle'); $('#miniMenu').style.display = 'grid'; }
 function openMemory() { if (memOpen()) return; player.mvx = player.mvy = 0; setAnim('idle'); memStart(); $('#memory').style.display = 'block'; }
 function closeMemory() { $('#memory').style.display = 'none'; actQueued = false; }
-setTimeout(() => { $('#mX').addEventListener('click', closeMemory); $('#mAgain').addEventListener('click', memStart); $('#memB').addEventListener('click', openMemory); $('#mmPaint').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openPaint(); }); $('#mmMem').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openMemory(); }); $('#mmX').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; }); }, 0);
+setTimeout(() => { $('#mX').addEventListener('click', closeMemory); $('#mAgain').addEventListener('click', memStart); $('#memB').addEventListener('click', openMemory); $('#mmPaint').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openPaint(); }); $('#mmMem').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openMemory(); }); $('#mmX').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; }); $('#mmJeux').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; if (window.jeuxCoffre) jeuxCoffre(); }); }, 0);
 
 
 /* ================= Blocs cosy (le Tétris du coffre) ================= */
