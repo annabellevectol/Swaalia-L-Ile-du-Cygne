@@ -7,7 +7,8 @@
     { k: 'tortue', n: 'Tortue', c: '#a5d8bd' }, { k: 'echid', n: 'Hérisson', c: '#f2b4c4' },
     { k: 'orni', n: 'Ornitho', c: '#a9c9ec' }];
   const MEM = ['Papa', 'Maman', 'Grand', 'Bébé'];
-  const PL = [{ n: 'Myah' }, { n: 'Mako', k: 'kev' }, { n: 'Kobi', k: 'tobi' }];
+  const BOTS = [{ n: 'Mako', k: 'kev' }, { n: 'Kobi', k: 'tobi' }];
+  let PL = [{ n: 'Myah', me: 1, human: 1 }].concat(BOTS), MODE = 0;   // MODE : 0 = avec Mako et Kobi, 1 = un ami + Kobi, 2 = deux amis
   let G = null, ov = null, busy = false, pick = null;
 
   const img = c => 'assets/fam/' + FAM[c >> 2].k + (c & 3) + '.webp?v=1';
@@ -52,10 +53,21 @@
   function deal() {
     const deck = []; for (let c = 0; c < FAM.length * 4; c++) deck.push(c);
     for (let i = deck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [deck[i], deck[j]] = [deck[j], deck[i]]; }
+    PL = [{ n: 'Myah', me: 1, human: 1 }, MODE >= 1 ? { n: 'Joueur 2', human: 1 } : BOTS[0], MODE >= 2 ? { n: 'Joueur 3', human: 1 } : BOTS[1]];
     G = { h: [[], [], []], done: [[], [], []], deck, turn: 0, know: [new Set(), new Set(), new Set()], msg: 'À toi ! Touche une de tes cartes.', fresh: -1, over: false };
     for (let r = 0; r < 5; r++) for (let p = 0; p < 3; p++) G.h[p].push(G.deck.pop());
     for (let p = 0; p < 3; p++) checkFam(p, true);
-    sortHand(); pick = null; busy = false; draw();
+    sortHand(); pick = null; busy = false;
+    const t0 = Math.floor(Math.random() * 3); G.turn = t0; G.msg = t0 === 0 ? 'Tu commences ! Touche une de tes cartes.' : PL[t0].n + ' commence.'; draw();   // celui qui commence est tiré au sort
+    if (t0 !== 0) setTimeout(() => turnStart(t0), 2200);
+  }
+  function rot(k) {   // un ami prend la main : on tourne la table pour que sa main soit en bas
+    const r = a => a.slice(k).concat(a.slice(0, k)); G.h = r(G.h); G.done = r(G.done); PL = r(PL);
+    G.know = r(G.know).map(s => new Set([...s].map(x => { const [i, f] = x.split(':'); return ((+i - k + 3) % 3) + ':' + f; }))); G.turn = (G.turn - k + 3) % 3;
+  }
+  function turnStart(t) {   // au tour de t : un bot joue, un ami reçoit le téléphone
+    if (!PL[t].human) return bot();
+    rot(t); sortHand(); G.msg = 'Passe le téléphone à ' + PL[0].n + ' ! Touche une de tes cartes.'; busy = false; draw();
   }
   const sortHand = () => G.h[0].sort((a, b) => a - b);
   const left = () => FAM.length - G.done.flat().length;
@@ -95,9 +107,9 @@
             checkFam(p);
           }
           next(p, false, done);
-        }, 1000);
+        }, 2400);
       }
-    }, 1100);
+    }, 2600);
   }
 
   function next(p, again, done) {
@@ -107,7 +119,7 @@
     let t = again ? p : (p + 1) % 3, guard = 0;
     while (!G.h[t].length && guard++ < 3) { if (G.deck.length) { refill(t); break; } t = (t + 1) % 3; }
     G.turn = t; busy = false; draw();
-    if (t !== 0) setTimeout(bot, 1300); else if (!again) setTimeout(() => { if (!G.over && G.turn === 0 && !busy) { G.msg = 'À toi ! Touche une de tes cartes.'; draw(); } }, 900);
+    if (t !== 0) setTimeout(() => turnStart(t), 2800); else if (!again) setTimeout(() => { if (!G.over && G.turn === 0 && !busy) { G.msg = 'À toi ! Touche une de tes cartes.'; draw(); } }, 1600);
   }
 
   function bot() {
@@ -126,8 +138,8 @@
   function finish() {
     G.over = true; busy = false;
     const sc = G.done.map(d => d.length), best = Math.max(...sc), win = sc[0] === best;
-    G.msg = 'Fin ! Myah ' + sc[0] + ', Mako ' + sc[1] + ', Kobi ' + sc[2] + '. ' + (win ? 'Tu as gagné !' : 'Bien joué !');
-    try { const g = win ? 5 : 2; inv.shell = (inv.shell | 0) + g; save(); renderHud(); sfx.star && sfx.star(); say('Tu gagnes ' + g + ' coquillages !', 3); } catch (e) {}
+    const mi = PL.findIndex(x => x.me), mw = sc[mi] === best; G.msg = 'Fin ! ' + PL.map((x, i) => x.n + ' ' + sc[i]).join(', ') + '. ' + PL.filter((x, i) => sc[i] === best).map(x => x.n).join(' et ') + ' gagne !';
+    try { const g = mw ? 5 : 2; inv.shell = (inv.shell | 0) + g; save(); renderHud(); sfx.star && sfx.star(); say('Tu gagnes ' + g + ' coquillages !', 3); } catch (e) {}
     draw();
   }
 
@@ -139,12 +151,12 @@
   function draw(asked) {
     if (!ov) return;
     const op = i => { const can = G.turn === 0 && !busy && !G.over && pick && pick.c != null && G.h[i].length;
-      return '<div class="op' + (G.turn === i ? ' turn' : '') + (can ? ' can' : '') + '" data-p="' + i + '">' + '<b>' + PL[i].n + '</b><div class="pz">' + (port(PL[i].k) ? '<img class="pp" src="' + port(PL[i].k) + '" alt="">' : '') + '<div class="hd" style="bottom:' + (PIMG[PL[i].k][1] * 1.5 - 16) + 'px">' + fan(G.h[i].length) + '</div></div><div class="dn">' + G.done[i].map(f => pile(f, 22)).join('') + '</div></div>'; };
+      return '<div class="op' + (G.turn === i ? ' turn' : '') + (can ? ' can' : '') + '" data-p="' + i + '">' + '<b>' + PL[i].n + '</b><div class="pz">' + (port(PL[i].k) ? '<img class="pp" src="' + port(PL[i].k) + '" alt="">' : '') + '<div class="hd" style="bottom:' + ((PIMG[PL[i].k] ? PIMG[PL[i].k][1] : 30) * 1.5 - 16) + 'px">' + fan(G.h[i].length) + '</div></div><div class="dn">' + G.done[i].map(f => pile(f, 22)).join('') + '</div></div>'; };
     let mid = '<div class="pio">' + (G.deck.length ? back() : '') + '<span>' + G.deck.length + '</span></div><div class="msg">' + G.msg + '</div>';
     if (asked != null) mid += '<div class="ask">' + card(asked) + '</div>';
     else if (pick && !G.over) {
       const miss = [0, 1, 2, 3].map(m => pick.f * 4 + m).filter(x => !G.h[0].includes(x));
-      mid += '<div class="msg">' + (pick.c == null ? 'Quelle carte veux-tu ?' : 'À qui la demander ? Touche Mako ou Kobi.') + '</div><div class="ask">' + miss.map(x => card(x, x === pick.c ? 'sel' : '')).join('') + '</div>';
+      mid += '<div class="msg">' + (pick.c == null ? 'Quelle carte veux-tu ?' : 'À qui la demander ? Touche ' + PL[1].n + ' ou ' + PL[2].n + '.') + '</div><div class="ask">' + miss.map(x => card(x, x === pick.c ? 'sel' : '')).join('') + '</div>';
     }
     if (G.over) mid += '<button class="go" data-a="again">Rejouer</button>';
     ov.querySelector('.fw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
@@ -175,9 +187,9 @@
   window.famOpen = () => !!ov && ov.style.display === 'flex';
   window.famPropose = function () {   // Mako propose une partie
     css(); const d = document.createElement('div'); d.id = 'famAsk';
-    d.innerHTML = '<div class="c"><b>Une partie du jeu des 7 familles avec Kobi et moi ?</b><div class="r">' + [0, 4, 8, 12].map(c => '<div class="fc" style="--fc:' + FAM[fam(c)].c + '"><img src="' + img(c) + '" alt=""></div>').join('') + '</div><button data-i="1">Jouer</button><button class="no" data-i="0">Plus tard</button></div>';
-    d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.i === '1') open(); });
+    d.innerHTML = '<div class="c"><b>Une partie du jeu des 7 familles avec Kobi et moi ?</b><div class="r">' + [0, 4, 8, 12].map(c => '<div class="fc" style="--fc:' + FAM[fam(c)].c + '"><img src="' + img(c) + '" alt=""></div>').join('') + '</div><button data-i="1" data-m="0">Avec Mako et Kobi</button><button data-i="1" data-m="1">Avec 1 ami</button><button data-i="1" data-m="2">Avec 2 amis</button><br><br><button class="no" data-i="0">Plus tard</button></div>';
+    d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.i === '1') { MODE = +(b.dataset.m || 0); open(); } });
     document.body.appendChild(d);
   };
-  window.openFamilles = open;
+  window.openFamilles = () => window.famPropose();   // on choisit toujours avec qui jouer
 })();
