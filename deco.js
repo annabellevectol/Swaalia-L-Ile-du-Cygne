@@ -179,7 +179,7 @@
   function zonesOf(m) { if (KZ[m]) return KZ[m]; if (/^(cuis|frigo|range)/.test(m)) return ZONED.includes(m) ? [4] : [1]; return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
   const ZI = { 1: m => m.startsWith('lit') ? 'drap' : m.startsWith('canap') || m.startsWith('table') ? 'coussin' : 'couleur', 2: () => 'coussin', 3: () => 'rideau', 4: () => 'bois' };
   window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=3', price: PRICE.m, wait: st.wait && st.wait[k] }); })); return L; };   // ce que Monsieur Trouvetout peut livrer
-  window.decoOrder = key => { const p = PRICE.m; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
+  window.decoOrder = (key, half) => { const p = half ? PRICE.m.map(v => Math.ceil(v / 2)) : PRICE.m; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
   window.decoGrant = key => { st.own[key] = 1; if (st.wait) delete st.wait[key]; try { save(); } catch (e) {} if (ui && ui.style.display === 'flex') draw(); };
   window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));
   function hint(first) {   // bulle d'aide : on commande les meubles chez Monsieur Trouvetout

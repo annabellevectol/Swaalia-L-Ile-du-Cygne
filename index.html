@@ -58,6 +58,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
   html,body{margin:0;height:100%;background:#0f5a80;overflow:hidden;font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;color:var(--ink)}
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  @media (hover:none) and (pointer:coarse){.kbOnly{display:none!important}}
   .panel{background:rgba(255,248,232,.94);border:3px solid #7a4b24;border-radius:16px;box-shadow:0 4px 0 rgba(0,0,0,.18)}
 
   #quests{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));width:min(330px,58vw);padding:8px 10px;font-size:clamp(11px,1.4vw + 6px,15px);line-height:1.3}
@@ -887,7 +888,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <p><img loading="lazy" class="hico" alt="" src="assets/ico_sac.png"> <b>Sac à dos</b> : ce que tu as ramassé</p>
 <h3>Les commandes</h3>
 <p><b>Téléphone et tablette</b> : glisse le doigt n'importe où pour marcher (plus loin : courir) et <b>tape l'écran</b> pour agir. À la pêche, tiens le <b>bouton de pêche</b> quand le poisson mord. Le <b>bouton du cygne</b> appelle Gaïkin ; une fois dessus, <b>tape l'écran</b> pour voler ou flotter. La <b>bouée</b> en haut à droite te remet sur un chemin libre si Myah est coincée.</p>
-<p><b>Clavier</b> : flèches / ZQSD marcher · Maj courir · Espace, Entrée ou E : action · X sauter · C cygne · 1 2 3 prendre ou ranger un outil · 0 tout ranger · Espace ou Entrée : valider une question (Oui), sortir d'un endroit, et jouer en cuisine (couper, remuer, chauffer) · Échap : Non / fermer</p>
+<p class="kbOnly"><b>Clavier</b> : flèches / ZQSD marcher · Maj courir · Espace, Entrée ou E : action · X sauter · C cygne · 1 2 3 prendre ou ranger un outil · 0 tout ranger · Espace ou Entrée : valider une question (Oui), sortir d'un endroit, et jouer en cuisine (couper, remuer, chauffer) · Échap : Non / fermer</p>
 <h3>Bon à savoir</h3>
 <p>Parle à <b>Yulia</b> au musée pour voir la collection.</p>
 <p>La partie se sauvegarde toute seule, tout le temps : Myah sera retrouvée là où tu l'as laissée, avec sa tenue.</p>
@@ -963,7 +964,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
         <b>Panier</b> : fruits et fleurs<br>
         <b>Filet</b> à insectes : papillons<br>
         <b>Canne</b> : poissons (étang et mer)<br>
-        <span id="helpKeys"><b>Flèches directionnelles</b> (ou ZQSD) : marcher · <b>Maj</b> : courir · <b>Espace</b>, <b>Entrée</b> ou <b>E</b> : action (parler, cueillir, attraper, pêcher) · <b>1 2 3</b> : prendre ou ranger un outil · <b>C</b> : appeler le Cygne · <b>X</b> : voler ou flotter avec lui · <b>Espace</b> ou <b>Entrée</b> : répondre Oui, entrer ou sortir d'un endroit, jouer en cuisine · <b>Échap</b> : Non ou fermer</span>
+        <span id="helpKeys" class="kbOnly"><b>Flèches directionnelles</b> (ou ZQSD) : marcher · <b>Maj</b> : courir · <b>Espace</b>, <b>Entrée</b> ou <b>E</b> : action (parler, cueillir, attraper, pêcher) · <b>1 2 3</b> : prendre ou ranger un outil · <b>C</b> : appeler le Cygne · <b>X</b> : voler ou flotter avec lui · <b>Espace</b> ou <b>Entrée</b> : répondre Oui, entrer ou sortir d'un endroit, jouer en cuisine · <b>Échap</b> : Non ou fermer</span>
         <b>Mini-jeux</b> : à l'étage de la maison, touche le petit coffre près du lit superposé : Dessiner, Memory, Puzzle et Rythme avec Kykah.<br>
         <b>Outils</b> : prends l'objet en main (<b>1 2 3</b> ou les boutons), puis appuie sur le bouton <b>Action</b>, dont l'icône change selon l'objet : cueillir avec le panier, attraper avec le filet, pêcher avec la canne. Les petits messages d'aide (« Touche ici pour… ») ne s'affichent qu'une seule fois, la première fois : si tu as oublié, tout est expliqué ici, dans Astuces.<br>
         <b>Dans la maison</b> : quand tu es tout près, <b>clique</b> (ordinateur) ou <b>touche</b> (tablette, téléphone) la malle pour changer de tenue, la douche, les toilettes, le lavabo, le canapé ou une chaise. Retouche pour arrêter l'eau ou te lever. Près de la table basse du salon, tu peux y poser jusqu'à 3 trésors rares.<br>
@@ -1220,16 +1221,16 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="beauty.js?v=45"></script>
 <script defer src="solit.js?v=5"></script>
 <script>addEventListener("error",function(e){if(/deco|frigo/.test(e.filename||""))window.__decoLoadErr=(e.message||"")+" (ligne "+e.lineno+")"});</script>
-<script defer src="deco.js?v=22"></script>
+<script defer src="deco.js?v=23"></script>
 <script defer src="frigo.js?v=1"></script>
-<script defer src="tel.js?v=6"></script>
-<script defer src="sbar.js?v=1"></script>
+<script defer src="tel.js?v=7"></script>
+<script defer src="sbar.js?v=2"></script>
 <script defer src="fam.js?v=8"></script>
 <script defer src="setup.js?v=2"></script>
 <script defer src="dames.js?v=4"></script>
 <script defer src="jeux.js?v=8"></script>
 <script defer src="oie.js?v=7"></script>
-<script defer src="game.js?v=617"></script>
+<script defer src="game.js?v=618"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
