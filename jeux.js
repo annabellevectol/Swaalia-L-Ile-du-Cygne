@@ -95,8 +95,15 @@
     msg = w < 0 ? 'Égalité ! Personne n\'a gagné.' : humans ? 'Bravo ' + NM[w] + ', tu as gagné !' : w === 0 ? 'Bravo Myah, tu as gagné !' : 'Kobi a gagné ! On rejoue ?';
     if (humans) { draw(); return; }
     try { const g = w === 0 ? 3 : 1; inv.shell = (inv.shell | 0) + g; save(); renderHud(); if (w === 0 && sfx.star) sfx.star(); say('Tu gagnes ' + g + ' coquillage' + (g > 1 ? 's' : '') + ' !', 3); } catch (e) {}
+    if (w === 0) kobiWin();
     draw();
   }
+  window.kobiWin = function () { try {   // toutes les 3 victoires contre Kobi : un objet de la boutique koala de Koki
+      kobD.kw = (kobD.kw | 0) + 1; save();
+      if (kobD.kw % 3 === 0 && typeof KOALA_SHOP !== 'undefined') { const L = KOALA_SHOP.filter(x => !inv[x.k]), x = (L.length ? L : KOALA_SHOP)[Math.floor(Math.random() * (L.length || KOALA_SHOP.length))];
+        inv[x.k] = (inv[x.k] || 0) + 1; save(); renderHud(); setTimeout(() => { try { sfx.chest && sfx.chest(); } catch (e) {} say('Kobi : « Tu m\'as encore battu ! Tiens, c\'est pour toi. » ' + x.nm, 5); }, 3200); }
+    } catch (e) {}
+  };
   function play(p, m) {   // joue le coup m (colonne ou case) pour le joueur p
     if (game === 'p4') { const r = p4Drop(G, m, p); if (r < 0) return false; fresh = [r, m]; win = p4Win(G, p); try { blip && blip(p ? 480 : 620, .07, 'sine', .06); } catch (e) {}
       if (win) { finish(p); return true; } if (p4Full(G)) { finish(-1); return true; } }
@@ -130,10 +137,9 @@
     const bs = 'border:0;border-radius:16px;padding:6px;margin:6px;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a';
     d.innerHTML = '<div style="background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:20px;padding:16px;text-align:center;width:min(360px,92vw);font-family:Trebuchet MS,system-ui,sans-serif;color:#4a3b2a"><b>On fait un jeu, Myah ?</b><div style="margin-top:8px">'
       + '<button data-g="p4" style="' + bs + '"><img src="assets/ui/mm/p4.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Puissance 4</span></button>'
-      + '<button data-g="mo" style="' + bs + '"><img src="assets/ui/mm/morp.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Morpion</span></button>'
-      + '<button data-g="oie" style="' + bs + '"><img src="assets/ui/mm/oie.png?v=2" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Échelles</span></button></div>'
+      + '<button data-g="mo" style="' + bs + '"><img src="assets/ui/mm/morp.png?v=1" style="height:70px;display:block"><span style="font-weight:bold;color:#6b4a2a">Morpion</span></button></div>'
       + '<button data-g="" style="border:0;border-radius:14px;padding:8px 18px;margin-top:8px;font-size:16px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;opacity:.75">Plus tard</button></div>';
-    d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g === 'oie') { window.openOie && openOie(); } else if (b.dataset.g) open(b.dataset.g); });
+    d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g) open(b.dataset.g); });
     document.body.appendChild(d);
   };
   window.jeuxCoffre = function (home) {   // le coffre à jeux de société de la maison de pierre (île Koala)
