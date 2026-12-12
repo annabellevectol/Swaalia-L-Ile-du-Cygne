@@ -5053,7 +5053,7 @@ const sleepNow = () => isEve() && dayT > .72;
   const FG = { home: [[[372, 204], [425, 201], [545, 241], [612, 192], [705, 238], [705, 310], [372, 310]], [[926, 40], [1000, 40], [1000, 250], [926, 250]]], ukai: [[[576, 212], [692, 204], [696, 284], [578, 286]], [[870, 120], [940, 120], [940, 232], [870, 232]]] };   // + le montant avant des lits superposés : les jambes passent derrière
   const poly = P => { ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); };
   const MK = {};
-  const CL = { parents: [null, [[418, 199], [440, 150], [515, 110], [628, 165], [626, 200], [552, 248]]], frere: [[[690, 0], [1010, 0], [1010, 93], [935, 93], [779, 109], [690, 115]], [[690, 120], [1010, 120], [1010, 167], [935, 167], [779, 178], [690, 184]]], lila: [null, [[690, 100], [1010, 100], [1010, 202], [935, 202], [786, 211], [690, 216]]] };   // les jambes ne dépassent pas de la rambarde avant
+  const CL = { parents: [null, [[418, 199], [440, 150], [515, 110], [628, 165], [626, 200], [552, 248]]], frere: [[[798, 40], [942, 40], [942, 128], [860, 142], [798, 132]], [[798, 150], [942, 150], [942, 230], [860, 244], [798, 234]]], lila: [null, [[690, 100], [1010, 100], [1010, 202], [935, 202], [786, 211], [690, 216]]] };   // les jambes ne dépassent pas de la rambarde avant
   const QC = {};   // la couette lilas reprend le motif du dessus-de-lit d'origine (ombres gardées), calculé une seule fois
   const QZ = {   // pour chaque dormeur : quels pixels sont sa couverture, et quel morceau du lit sert de motif
     parents: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [455, 195, 30, 10] }, couple: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [545, 170, 60, 28] },
