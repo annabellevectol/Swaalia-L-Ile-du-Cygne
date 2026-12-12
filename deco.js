@@ -137,6 +137,10 @@
       PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(FR.filter(o => !o.fl && !o.q.on && o.q.cat !== 'lampe' && o.q.id !== 'douche').map(o => { const q = o.q, w = q.w * (WM[o.m] || 1), cn = q.cat === 'canape', x0 = q.x - w / 2 + (cn ? -6 : 10), x1 = q.x + w / 2 - (cn ? -6 : 10), d = cn ? Math.min(o.h * 1.2, w * .66) : Math.min(o.h * .7, w * .45), y1 = q.y - 4, y0 = q.y - d; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }));   // le pied de chaque meuble posé bloque le passage
       { const o = FR.find(o => o.q.id === 'douche'), P = o && DFR[o.m]; if (P && window.__decoShower) { const q = o.q, w = q.w * (WM[o.m] || 1), s2 = w / o.sp.width, hk = o.h / o.sp.height, wx = x => q.x + (x * o.sp.width - o.sp.width / 2) * s2, wy = y => q.y - (o.sp.height - y * o.sp.height) * hk; window.__decoShower(P.map(p => { const a = p[3], b = p[2]; return [[wx(a[0]), wy(a[1]) - 9], [wx(b[0]), wy(b[1]) - 9], [wx(b[0]), wy(b[1]) + 3], [wx(a[0]), wy(a[1]) + 3]]; })); } }   // les panneaux du devant de la douche bloquent : on entre par l'ouverture
       if (ram) g.drawImage(ram, 0, 0, BW, BH);
+      { const fc = document.createElement('canvas'); fc.width = BW; fc.height = BH; const fg = fc.getContext('2d');   // le bois des lits seul (sans draps) : redessiné devant les dormeurs, on les voit à travers l'échelle et les montants
+        FR.filter(o => o.q.id === 'litP' || o.q.id === 'litE').forEach(o => place(fg, o.q, o.sp, o.m));
+        const fd = fg.getImageData(0, 0, BW, BH), fa = fd.data; for (let i = 0; i < fa.length; i += 4) { if (!fa[i + 3]) continue; const mx = Math.max(fa[i], fa[i + 1], fa[i + 2]), mn = Math.min(fa[i], fa[i + 1], fa[i + 2]); if (mx - mn < 22 && mx > 60) fa[i + 3] = 0; }
+        fg.putImageData(fd, 0, 0); window.DECO_BEDFR = fc; }
       window.DECO_CV = cv; ready = true;
       const im = window.__imgIn; if (im) await new Promise(res => { im.onload = () => res(); im.onerror = () => { window.__decoErr = 'image finale refusée'; res(); }; try { im.src = cv.toDataURL('image/jpeg', .9); } catch (er) { window.__decoErr = 'export : ' + er.message; res(); } });
       if (ui && ui.style.display === 'flex') drawPrev();

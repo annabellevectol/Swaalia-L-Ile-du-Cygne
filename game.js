@@ -5036,28 +5036,29 @@ function kitoBlanket(kw, kh) {   // petite couverture sur Kito endormi, de la co
   ctx.restore();
 }
 const KZZ = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/kito_zz' + i + '.png' }));
-const SLP_IMG = new Image(); SLP_IMG.src = 'assets/sleepers.png?v=62'; const SLP_M = {"maman": [0, 0, 260, 198], "kahn": [262, 0, 260, 184], "frere": [524, 0, 260, 188], "pecheur": [786, 0, 260, 189], "couple": [0, 200, 260, 152], "romi": [262, 200, 260, 206], "lila": [524, 200, 260, 184], "kito": [786, 200, 260, 248], "parents": [0, 450, 260, 153]};
+const SLP_IMG = new Image(); SLP_IMG.src = 'assets/sleepers.png?v=63'; const SLP_M = {"maman": [0, 0, 260, 198], "kahn": [262, 0, 260, 184], "frere": [524, 0, 260, 188], "pecheur": [786, 0, 260, 189], "couple": [0, 200, 260, 152], "romi": [262, 200, 260, 206], "lila": [524, 200, 260, 184], "kito": [786, 200, 260, 248], "parents": [0, 450, 260, 153]};
 const sleepNow = () => isEve() && dayT > .72;
 {
   const gx = k => EXTRAS.find(e => e.key === k), ZYN = QUESTS.find(q => q.id === 'toto'), NJN = QUESTS.find(q => q.id === 'bleu');
   const inH = (o, h) => o && o._in === h;
   const SL = [   // [image, décor, x, y, largeur, angle, miroir, condition] — chaque dormeur à la taille de son lit, la tête sur l'oreiller
-    ['parents', SC_HOME, 530, 183, 233, -.35, 0, () => true],
-    ['frere', SC_HOME, 840, 98, 100, .3, 0, () => !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 840, 200, 100, .3, 0, () => IN.lie && IN.lie.bed === 'top'],
+    ['parents', SC_HOME, 515, 196, 205, .5, 0, () => true],
+    ['frere', SC_HOME, 840, 104, 100, .3, 0, () => !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 840, 204, 100, .3, 0, () => IN.lie && IN.lie.bed === 'top'],
     ['couple', SC_UKAI, 548, 182, 237, -.35, 0, () => inH(gx('kykah'), 'ukai') || inH(gx('poggi'), 'ukai')],
     ['romi', SC_UKAI, 540, 455, 192, .72, 0, () => inH(gx('romi'), 'ukai')], ['lila', SC_UKAI, 848, 188, 110, .3, 0, () => inH(gx('lila'), 'ukai')], ['kito', SC_UKAI, 905, 252, 50, -.1, 1, () => inH(gx('kito'), 'ukai')],
     ['pecheur', SC_CABIN, 750, 395, 280, .05, 0, () => inH(ZYN, 'boat')],
   ];
   // le dessus des matelas (le dormeur ne dépasse pas du lit) et ce qui passe devant (rambarde, coffre), redessinés par-dessus
   const MAT = { big: [[452, 172], [555, 145], [665, 180], [662, 210], [560, 248], [455, 214]], bunkT: [[762, 112], [858, 98], [935, 122], [935, 150], [845, 168], [762, 142]], bunkB: [[762, 214], [858, 200], [935, 224], [935, 252], [845, 270], [762, 244]], low: [[840, 234], [940, 186], [1002, 196], [1002, 216], [880, 274], [840, 264]], cab: [[600, 330], [700, 300], [960, 420], [940, 470], [830, 500], [600, 380]] };
-  const FG = { home: [[[372, 182], [705, 238], [705, 310], [372, 310]], [[926, 40], [1000, 40], [1000, 250], [926, 250]]], ukai: [[[576, 212], [692, 204], [696, 284], [578, 286]], [[870, 120], [940, 120], [940, 232], [870, 232]]] };   // + le montant avant des lits superposés : les jambes passent derrière
+  const FG = { home: [[[372, 204], [425, 201], [545, 241], [612, 192], [705, 238], [705, 310], [372, 310]], [[926, 40], [1000, 40], [1000, 250], [926, 250]]], ukai: [[[576, 212], [692, 204], [696, 284], [578, 286]], [[870, 120], [940, 120], [940, 232], [870, 232]]] };   // + le montant avant des lits superposés : les jambes passent derrière
   const poly = P => { ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); };
   const MK = {};
-  const CL = { frere: [[[690, 0], [1010, 0], [1010, 93], [935, 93], [779, 109], [690, 115]], [[690, 120], [1010, 120], [1010, 167], [935, 167], [779, 178], [690, 184]]], lila: [null, [[690, 100], [1010, 100], [1010, 202], [935, 202], [786, 211], [690, 216]]] };   // les jambes ne dépassent pas de la rambarde avant
+  const BEDIN = [[[418, 199], [440, 150], [515, 110], [628, 165], [626, 200], [552, 248]], [[798, 40], [942, 40], [942, 128], [860, 142], [798, 132]], [[798, 150], [942, 150], [942, 230], [860, 244], [798, 234]]];   // dessus des matelas : là, les dormeurs restent devant le bois
+  const CL = { lila: [null, [[690, 100], [1010, 100], [1010, 202], [935, 202], [786, 211], [690, 216]]] };   // les jambes ne dépassent pas de la rambarde avant
   const QC = {};   // la couette lilas reprend le motif du dessus-de-lit d'origine (ombres gardées), calculé une seule fois
   const QZ = {   // pour chaque dormeur : quels pixels sont sa couverture, et quel morceau du lit sert de motif
-    parents: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [545, 170, 60, 28] }, couple: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [545, 170, 60, 28] },
-    frere: { t: (r, g, b) => b > r + 25 && b > 100, p: [880, 200, 28, 10] }, romi: { t: (r, g, b) => g > r + 15 && b > r + 5, p: [535, 450, 35, 20] },
+    parents: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [455, 195, 30, 10] }, couple: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [545, 170, 60, 28] },
+    frere: { t: (r, g, b) => b > r + 25 && b > 100, p: [855, 222, 24, 8] }, romi: { t: (r, g, b) => g > r + 15 && b > r + 5, p: [535, 450, 35, 20] },
     lila: { t: (r, g, b) => r > g + 45 && r > b + 5 && r + g + b < 600, p: [880, 200, 28, 10] }, pecheur: { t: (r, g, b) => r > 150 && g > 110 && b < 100 && r - b > 90, p: [700, 430, 40, 20] } };
   function quilt(key, k, sc, x, y, w, h, a, m, fl) {
     if (QC[key] !== undefined) return QC[key]; if (!sc.img.complete || !sc.img.naturalWidth) return null;
@@ -5079,6 +5080,7 @@ const sleepNow = () => isEve() && dayT > .72;
       if (k === 'kito') { const f = (n => n < 30 ? n : 58 - n)(Math.floor(time * 6) % 58), im = KZZ[f]; if (im.complete && im.naturalWidth) { const kh = w * .6, kw = kh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (!fl) ctx.scale(-1, 1); ctx.drawImage(im, -kw / 2, -kh / 2, kw, kh); kitoBlanket(kw, kh); ctx.restore(); return; } }   /* Kito dort (GIF), sous une petite couverture */
       if (QZ[k]) { const c = quilt(k + '_' + x + '_' + y, k, sc, x, y, w, h, a, m, fl); if (c) { const cl = CL[k] && CL[k][y < 150 ? 0 : 1]; ctx.save(); if (cl) { poly(cl); ctx.clip(); } ctx.drawImage(c, 0, 0); ctx.restore(); return; } }
       ctx.save(); if (mk) { poly(MAT[mk]); ctx.clip(); } ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (fl) ctx.scale(-1, 1); ctx.drawImage(SLP_IMG, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); ctx.restore(); });
+    if (any && SC === SC_HOME && window.DECO_BEDFR) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, SC.W, SC.H); BEDIN.forEach(P => P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.clip('evenodd'); ctx.drawImage(window.DECO_BEDFR, 0, 0, SC.W, SC.H); ctx.restore(); }   // le bois des lits devant les dormeurs, sauf sur le matelas
     const fg = any && (SC === SC_HOME ? FG.home : SC === SC_UKAI ? FG.ukai : null); if (fg && SC.img.complete) fg.forEach(P => { ctx.save(); poly(P); ctx.clip(); ctx.drawImage(SC.img, 0, 0); ctx.restore(); }); };
   const SLK = ['maman', 'kahn', 'frere', 'kykah', 'poggi', 'kito', 'romi', 'lila'], kOf = n => { const o = n.get ? n.get() : n; return o && (o.npc || o.key); };
   const hn = SC_HOME.npcs, ua = SC_UKAI.all; SC_HOME.npcs = () => sleepNow() ? hn().filter(n => !SLK.includes(kOf(n))) : hn(); SC_UKAI.all = () => sleepNow() ? ua().filter(n => !SLK.includes(kOf(n))) : ua();
