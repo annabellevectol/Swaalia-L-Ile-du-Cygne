@@ -9436,10 +9436,10 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
   const K = 'swaaliaTuto1'; try { if (localStorage.getItem(K)) return; } catch (e) { return; }
   const T = typeof IS_TOUCH !== 'undefined' && IS_TOUCH;
   const C = [
-    ['<img src="assets/ui/lv_balade.png" alt="">', 'Marcher', T ? 'Touche le sol : Myah y va toute seule.' : 'Flèches du clavier (ou touche le sol avec la souris).'],
-    [(() => { let u = ''; try { u = window.charBust ? charBust('maman') : ''; } catch (e) {} return u ? '<img src="' + u + '" alt="">' : '<img src="assets/fam/kobi.webp" alt="">'; })(), 'Parler', T ? 'Touche un habitant pour lui parler.' : 'Va près d\'un habitant et appuie sur Action (Espace).'],
-    ['<img src="assets/spr/ing_citron.png" alt="">', 'Ramasser', 'Fruits, fleurs, coquillages : touche-les pour les mettre dans ton panier.'],
-    ['<i class="tuHalo"></i>', 'Entrer', 'Le petit halo avec une flèche, c\'est une porte. Touche-le pour entrer.'],
+    ['<img src="assets/ui/tuto/marcher.png" alt="">', 'Marcher', T ? 'Touche le sol : Myah y va toute seule.' : 'Flèches du clavier (ou touche le sol avec la souris).'],
+    ['<img src="assets/ui/tuto/parler.png" alt="">', 'Parler', T ? 'Touche un habitant pour lui parler.' : 'Va près d\'un habitant et appuie sur Action (Espace).'],
+    ['<img src="assets/ui/tuto/ramasser.png" alt="">', 'Ramasser', 'Fruits, fleurs, coquillages : touche-les pour les mettre dans ton panier.'],
+    ['<img src="assets/ui/tuto/entrer.png" alt="">', 'Entrer', 'Le petit halo avec une flèche, c\'est une porte. Touche-le pour entrer.'],
     ['<img src="assets/ico_sac.png" alt="">', 'Ton sac', 'En haut à gauche : ton sac et tes missions.'],
   ];
   let i = 0, d = null;
