@@ -1314,7 +1314,7 @@ flowers.splice(12);
 bananas.push({ x: 450, y: 172, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // cocotier côté maison rose, avec Poggi tout près
 bananas.push({ x: 508, y: 173, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // second cocotier, sur la berge nord-est du bassin
 bananas.push({ x: 606, y: 212, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur l'arbre au pied de l'échelle du musée
-bananas.push({ x: 655, y: 207, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur le sol, juste à côté de l'autre manguier (là où Myah l'a indiqué)
+bananas.push({ x: 572, y: 214, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur le sol, juste à côté de l'autre manguier (là où Myah l'a indiqué)
 // pas d'objet sous un PNJ ou un coffre
 [bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
 bananas.push({ x: 276, y: 251, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true, keep: true });
