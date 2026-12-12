@@ -1232,6 +1232,64 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="jeux.js?v=9"></script>
 <script defer src="oie.js?v=8"></script>
 <script defer src="game.js?v=622"></script>
+<script>
+// Mode « jouer depuis le cache » + téléchargements doux.
+// But : jouer à plusieurs sur le même wifi sans déclencher la limite de requêtes
+// par adresse IP de GitHub Pages. Désactivé par défaut : rien ne change pour les autres joueurs.
+(() => {
+  const KEY = 'swaaliaCacheOnly';
+  // Téléchargements doux : les requêtes de mise à jour (no-cache / no-store) partent
+  // 2 par 2 au lieu de 6, avec une pause puis un nouvel essai si le serveur répond
+  // « trop de requêtes » (429) ou est momentanément indisponible (503).
+  const origFetch = window.fetch.bind(window);
+  let active = 0; const queue = [];
+  function runNext() { while (active < 2 && queue.length) { const job = queue.shift(); active++; job().finally(() => { active--; runNext(); }); } }
+  window.fetch = function (input, init) {
+    try {
+      const url = new URL(typeof input === 'string' ? input : input.url, location.href);
+      const method = (init && init.method) || (typeof input !== 'string' && input.method) || 'GET';
+      const cache = (init && init.cache) || '';
+      if (url.origin === location.origin && method === 'GET' && (cache === 'no-cache' || cache === 'no-store')) {
+        return new Promise((resolve, reject) => {
+          queue.push(async () => {
+            try {
+              let delay = 5000;
+              for (let attempt = 0; ; attempt++) {
+                const res = await origFetch(input, init);
+                if ((res.status !== 429 && res.status !== 503) || attempt >= 2) { resolve(res); return; }
+                await new Promise(r => setTimeout(r, delay)); delay *= 3;
+              }
+            } catch (err) { reject(err); }
+          });
+          runNext();
+        });
+      }
+    } catch (e) { /* en cas de doute, comportement normal */ }
+    return origFetch(input, init);
+  };
+  // Interrupteur dans les réglages, à côté du bouton « Jouer hors ligne ».
+  function isOn() { try { return localStorage.getItem(KEY) === '1'; } catch (e) { return false; } }
+  function tellSW(v) {
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then(reg => { const sw = reg.active || navigator.serviceWorker.controller; if (sw) sw.postMessage({ t: 'cacheOnly', v }); }).catch(() => {});
+  }
+  tellSW(isOn());
+  const offBtn = document.getElementById('setOff'); if (!offBtn) return;
+  const btn = document.createElement('button');
+  btn.id = 'setCache'; btn.className = offBtn.className; btn.style.cssText = offBtn.style.cssText;
+  function paint() { btn.textContent = isOn() ? '🧺 Jouer depuis le cache : activé' : '🧺 Jouer depuis le cache : désactivé'; }
+  paint(); offBtn.after(btn);
+  btn.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    const v = !isOn();
+    try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (err) {}
+    tellSW(v); paint();
+    alert(v
+      ? 'Mode cache activé : le jeu utilisera la copie téléchargée sur cet appareil, sans vérifier les mises à jour et sans couper le wifi. Pense à le désactiver le jour où tu veux mettre à jour.'
+      : 'Mode cache désactivé : les mises à jour pourront à nouveau être vérifiées et téléchargées.');
+  });
+})();
+</script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
