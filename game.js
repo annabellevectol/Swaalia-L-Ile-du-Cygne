@@ -9401,27 +9401,28 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
   const getMap = () => { try { return JSON.parse(LS('swaaliaOffMap') || '{}'); } catch (e) { return {}; } };
   async function manifest() { const r = await fetch('offline.json?t=' + Date.now()); if (!r.ok) throw new Error('liste ' + r.status); const j = await r.json(); return Array.isArray(j) ? { v: 'old', files: Object.fromEntries(j.map(f => [f, '?'])) } : j; }
   async function dl(show, M) {
-    if (busy) return; busy = true; show('📥 Préparation…');
+    if (busy) return; busy = true; show('Préparation…');
     try { M = M || await manifest(); const c = await caches.open('swaalia-v1'), old = getMap(), todo = Object.keys(M.files).filter(f => old[f] !== M.files[f]); let n = 0, ko = 0; const done = Object.assign({}, old);
       for (let i = 0; i < todo.length; i += 6) {
         await Promise.all(todo.slice(i, i + 6).map(async f => { try { const r = await fetch(f, { cache: 'no-cache' }); if (r.ok) { await c.put(f, r); done[f] = M.files[f]; } else ko++; } catch (er) { ko++; } n++; }));
-        show('📥 Téléchargement… ' + Math.round(n * 100 / Math.max(1, todo.length)) + ' %');
+        show('Téléchargement… ' + Math.round(n * 100 / Math.max(1, todo.length)) + ' %');
       }
       LSet('swaaliaOffMap', JSON.stringify(done));
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (er) {}
-      if (ko > 20) show('⚠️ ' + ko + ' fichiers manqués : réessaie avec internet', true); else { LSet('swaaliaOff', M.v); show('✅ Prêt à jouer hors ligne !', true); }
+      if (ko > 20) show(ko + ' fichiers manqués : réessaie avec internet', true); else { LSet('swaaliaOff', M.v); show('Prêt à jouer hors ligne !', true); }
     } catch (er) { show('Réessaie avec internet (' + String(er && (er.message || er.name) || er).slice(0, 50) + ')', true); }
     busy = false;
   }
   if (!('caches' in window) || !('serviceWorker' in navigator)) { if (b) b.style.display = 'none'; return; }
   if (b) { if (LS('swaaliaOff')) b.textContent = 'Prêt à jouer hors ligne (mettre à jour)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dl(t => { b.textContent = t; }); }); }
-  function ask(title, txt, btn, M) {
-    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(30,20,40,.55)';
-    d.innerHTML = '<div style="width:min(340px,88vw);background:#fff8e8;border:3px solid #c9a26a;border-radius:20px;padding:18px;text-align:center;color:#4a2c6a;font-family:system-ui,sans-serif"><div style="font-size:34px"></div><div style="font-weight:800;font-size:18px;margin:4px 0">' + title + '</div><div style="font-size:14px;margin-bottom:12px">' + txt + '</div><div id="offBar" style="font-size:14px;min-height:18px;margin-bottom:10px"></div><div id="offBtns" style="display:flex;gap:10px;justify-content:center"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">' + btn + '</button><button data-a="n" style="border:2px solid #c9a26a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">Plus tard</button></div></div>';
+  function ask(title, txt, btn, M) {   // petit bandeau en bas de l'écran : il ne bloque pas le jeu
+    document.getElementById('offBan')?.remove();
+    const d = document.createElement('div'); d.id = 'offBan'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:min(460px,94vw);box-sizing:border-box;background:#fff8e8;border:3px solid #c9a26a;border-radius:18px;padding:10px 40px 10px 14px;color:#4a2c6a;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,20,60,.25)';
+    d.innerHTML = '<button data-a="n" aria-label="Fermer" style="position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;border-radius:50%;background:#f3e2c3;color:#5a3412;font-weight:800;font-size:16px;line-height:1">×</button><div style="font-weight:800;font-size:15px">' + title + '</div><div style="font-size:13px;margin:2px 0 8px">' + txt + '</div><div id="offBar" style="font-size:13px;min-height:0"></div><div id="offBtns"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:7px 16px;font-weight:800;font-size:14px">' + btn + '</button></div>';
     document.body.appendChild(d);
     d.addEventListener('pointerdown', e => { const a = e.target.closest('[data-a]'); if (!a) return; e.preventDefault(); e.stopPropagation();
       if (a.dataset.a !== 'y') { d.remove(); return; }
-      d.querySelector('#offBtns').innerHTML = '<button data-a="ok" style="border:2px solid #c9a26a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:9px 18px;font-weight:800">Continuer à jouer</button>';
+      d.querySelector('#offBtns').innerHTML = '';
       dl((t, end) => { d.querySelector('#offBar').textContent = t; if (b) b.textContent = t; if (end) setTimeout(() => d.remove(), 2500); }, M); });
   }
   if (navigator.onLine) setTimeout(async () => { let M; try { M = await manifest(); } catch (e) { return; }
