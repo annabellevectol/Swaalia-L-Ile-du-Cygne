@@ -1,14 +1,14 @@
-// Jeu de dames (île Koala) : Myah contre Okaï. Version simple pour enfants :
+// Jeu de dames (île Koala) : Myah contre Kobi. Version simple pour enfants :
 // plateau 8×8, 12 pions chacun, on avance en diagonale ; on saute un pion adverse pour le prendre (aussi en arrière),
 // on peut enchaîner les sauts. Un pion qui arrive au bout devient une reine (koala couronné) : elle avance et recule d'une case.
 (function () {
   const COL = [['lilas', '#c9b3e0'], ['rose', '#f2a7b8'], ['bleu', '#a9d2f0'], ['menthe', '#a5dcc0'], ['peche', '#f7bf9f'], ['jaune', '#f5dc8e']];
   const N = 8, GRID = { l: 6.63, t: 6.46, w: 86.5, h: 85.5 };
-  let BU = ['', ''], humans = false, NM = ['Myah', 'Okaï'], B, turn, sel, chain, ov, myC = 0, okC = 3, over, busy, msg, last;
+  let BU = ['', ''], humans = false, NM = ['Myah', 'Kobi'], B, turn, sel, chain, ov, myC = 0, okC = 3, over, busy, msg, last;
   const img = (q, c) => 'assets/dames/' + (q ? 'q_' : 'p_') + COL[c][0] + '.png?v=1';
   const dark = (r, c) => (r + c) % 2 === 1;
   const inB = (r, c) => r >= 0 && r < N && c >= 0 && c < N;
-  // une case : null, ou { p: 0 (Myah, en bas) | 1 (Okaï, en haut), q: reine }
+  // une case : null, ou { p: 0 (Myah, en bas) | 1 (Kobi, en haut), q: reine }
   const dirs = (pc) => pc.q ? [[1, 1], [1, -1], [-1, 1], [-1, -1]] : pc.p === 0 ? [[-1, 1], [-1, -1]] : [[1, 1], [1, -1]];
   const ALL = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
   function jumps(r, c) { const pc = B[r][c], out = []; if (!pc) return out; ALL.forEach(([dr, dc]) => { const mr = r + dr, mc = c + dc, tr = r + 2 * dr, tc = c + 2 * dc; if (inB(tr, tc) && !B[tr][tc] && B[mr][mc] && B[mr][mc].p !== pc.p) out.push([tr, tc, mr, mc]); }); return out; }
@@ -38,18 +38,18 @@
     document.head.appendChild(st);
   }
   let PORT = null;
-  function okaiPortrait(cb) {   // le haut d'Okaï, découpé dans la planche des habitants
-    if (PORT) return cb(PORT); const a = new Image(); a.onload = () => { const c = document.createElement('canvas'); c.width = 156; c.height = 150; c.getContext('2d').drawImage(a, 0, 0, 156, 150, 0, 0, 156, 150); PORT = c.toDataURL(); cb(PORT); }; a.src = 'assets/kob_npcs.png?v=46';
+  function okaiPortrait(cb) {   // le haut d'Kobi, découpé dans la planche des habitants
+    if (PORT) return cb(PORT); const a = new Image(); a.onload = () => { const c = document.createElement('canvas'); c.width = 156; c.height = 150; c.getContext('2d').drawImage(a, 707, 0, 156, 150, 0, 0, 156, 150); PORT = c.toDataURL(); cb(PORT); }; a.src = 'assets/kob_npcs.png?v=46';
   }
 
   function frame(inner) {
     ov.querySelector('.dw').innerHTML = '<button class="x" data-a="close" aria-label="Fermer"><img src="assets/ui/mm/x.png?v=2" alt=""></button>'
-      + '<div class="hd">' + (PORT && !(humans && B) ? '<img src="' + PORT + '" alt="">' : '') + '<b>' + (humans && B ? 'Les dames' : 'Les dames avec Okaï') + '</b></div>' + inner;
+      + '<div class="hd">' + (PORT && !(humans && B) ? '<img src="' + PORT + '" alt="">' : '') + '<b>' + (humans && B ? 'Les dames' : 'Les dames avec Kobi') + '</b></div>' + inner;
   }
-  function pickScreen() { B = null; gameSetup(frame, { max: 2, chars: true, img: c => img(0, c), bot: 'Okaï', what: 'la couleur de tes pions' }, (pl, h) => start(pl, h)); }
+  function pickScreen() { B = null; gameSetup(frame, { max: 2, chars: true, img: c => img(0, c), bot: 'Kobi', what: 'la couleur de tes pions' }, (pl, h) => start(pl, h)); }
   let LAST = null;
   function start(pl, h) { LAST = [pl, h];
-    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : [3, 2, 4, 1, 2, 0][myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Okaï']; BU = humans ? [pl[0].bu, pl[1].bu] : [charBust('myah'), charBust('okai')];
+    humans = h > 1; myC = pl[0].c; okC = humans ? pl[1].c : [3, 2, 4, 1, 2, 0][myC]; NM = humans ? [pl[0].name, pl[1].name] : ['Myah', 'Kobi']; BU = humans ? [pl[0].bu, pl[1].bu] : [charBust('myah'), charBust('tobi')];
     B = []; for (let r = 0; r < N; r++) { B.push([]); for (let k = 0; k < N; k++) B[r].push(dark(r, k) && r < 3 ? { p: 1 } : dark(r, k) && r > 4 ? { p: 0 } : null); }
     turn = 0; sel = null; chain = null; over = false; busy = false; last = null; msg = (humans ? 'À ' + NM[0] + ' ! ' : 'À toi ! ') + 'Touche un de tes pions.'; draw();
   }
@@ -78,17 +78,18 @@
     if (!pieces(0).length || !canMove(0)) return finish(1);
     turn = 1 - turn; sel = null;
     if (humans) { msg = 'À ' + NM[turn] + ' !'; draw(); return; }
-    if (turn === 1) { msg = 'Okaï réfléchit…'; draw(); busy = true; setTimeout(bot, 900); }
+    if (turn === 1) { msg = 'Kobi réfléchit…'; draw(); busy = true; setTimeout(bot, 900); }
     else { msg = 'À toi !'; draw(); }
   }
   function finish(w) {
     over = true; busy = false; sel = null;
     if (humans) { msg = 'Bravo ' + NM[w] + ', tu as gagné !'; draw(); return; }
-    msg = w === 0 ? 'Bravo Myah, tu as gagné ! Okaï te félicite.' : 'Okaï a gagné cette fois. On rejoue ?';
+    if (w === 0 && window.kobiWin) kobiWin();
+    msg = w === 0 ? 'Bravo Myah, tu as gagné ! Kobi te félicite.' : 'Kobi a gagné cette fois. On rejoue ?';
     try { const g = w === 0 ? 5 : 2; inv.shell = (inv.shell | 0) + g; save(); renderHud(); say('Tu gagnes ' + g + ' coquillages !', 3); } catch (e) {}
     draw();
   }
-  // Okaï : prend s'il peut (le plus de pions possible), sinon évite de se faire prendre, sinon avance
+  // Kobi : prend s'il peut (le plus de pions possible), sinon évite de se faire prendre, sinon avance
   function danger(r, c) { const pc = B[r][c]; return ALL.some(([dr, dc]) => { const ar = r + dr, ac = c + dc, br = r - dr, bc = c - dc; return inB(ar, ac) && inB(br, bc) && B[ar][ac] && B[ar][ac].p !== pc.p && !B[br][bc] && (B[ar][ac].q || (B[ar][ac].p === 0 ? dr === 1 : dr === -1)); }); }
   function bot() {
     if (!ov || ov.style.display === 'none' || over) return;
@@ -98,7 +99,7 @@
     const score = ([r, c, m]) => { let s = Math.random(); if (m.length > 2) s += 10; const pc = B[r][c]; const save = B[m[0]][m[1]]; B[r][c] = null; B[m[0]][m[1]] = pc; const cap = m.length > 2 ? B[m[2]][m[3]] : null; if (cap) B[m[2]][m[3]] = null; if (danger(m[0], m[1])) s -= 4; if (!pc.q && m[0] === N - 1) s += 5; if (!pc.q) s += m[0] * .15; B[r][c] = pc; B[m[0]][m[1]] = save; if (cap) B[m[2]][m[3]] = cap; return s; };
     opts.sort((a, b) => score(b) - score(a));
     const [r, c, m] = opts[0]; const res = doMove(r, c, m);
-    msg = res.crowned ? 'Okaï a une reine !' : res.took || m.length > 2 ? 'Okaï prend un de tes pions !' : 'À toi !';
+    msg = res.crowned ? 'Kobi a une reine !' : res.took || m.length > 2 ? 'Kobi prend un de tes pions !' : 'À toi !';
     draw();
     if (res.again) { setTimeout(bot, 800); return; }
     busy = false; setTimeout(endTurn, 300);
