@@ -5042,15 +5042,15 @@ const sleepNow = () => isEve() && dayT > .72;
   const gx = k => EXTRAS.find(e => e.key === k), ZYN = QUESTS.find(q => q.id === 'toto'), NJN = QUESTS.find(q => q.id === 'bleu');
   const inH = (o, h) => o && o._in === h;
   const SL = [   // [image, décor, x, y, largeur, angle, miroir, condition] — chaque dormeur à la taille de son lit, la tête sur l'oreiller
-    ['parents', SC_HOME, 530, 183, 233, -.35, 0, () => true],
-    ['frere', SC_HOME, 840, 98, 100, .3, 0, () => !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 840, 200, 100, .3, 0, () => IN.lie && IN.lie.bed === 'top'],
+    ['parents', SC_HOME, 515, 196, 205, .5, 0, () => true],
+    ['frere', SC_HOME, 840, 104, 100, .3, 0, () => !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 840, 204, 100, .3, 0, () => IN.lie && IN.lie.bed === 'top'],
     ['couple', SC_UKAI, 548, 182, 237, -.35, 0, () => inH(gx('kykah'), 'ukai') || inH(gx('poggi'), 'ukai')],
     ['romi', SC_UKAI, 540, 455, 192, .72, 0, () => inH(gx('romi'), 'ukai')], ['lila', SC_UKAI, 848, 188, 110, .3, 0, () => inH(gx('lila'), 'ukai')], ['kito', SC_UKAI, 905, 252, 50, -.1, 1, () => inH(gx('kito'), 'ukai')],
     ['pecheur', SC_CABIN, 750, 395, 280, .05, 0, () => inH(ZYN, 'boat')],
   ];
   // le dessus des matelas (le dormeur ne dépasse pas du lit) et ce qui passe devant (rambarde, coffre), redessinés par-dessus
   const MAT = { big: [[452, 172], [555, 145], [665, 180], [662, 210], [560, 248], [455, 214]], bunkT: [[762, 112], [858, 98], [935, 122], [935, 150], [845, 168], [762, 142]], bunkB: [[762, 214], [858, 200], [935, 224], [935, 252], [845, 270], [762, 244]], low: [[840, 234], [940, 186], [1002, 196], [1002, 216], [880, 274], [840, 264]], cab: [[600, 330], [700, 300], [960, 420], [940, 470], [830, 500], [600, 380]] };
-  const FG = { home: [[[372, 182], [705, 238], [705, 310], [372, 310]], [[926, 40], [1000, 40], [1000, 250], [926, 250]]], ukai: [[[576, 212], [692, 204], [696, 284], [578, 286]], [[870, 120], [940, 120], [940, 232], [870, 232]]] };   // + le montant avant des lits superposés : les jambes passent derrière
+  const FG = { home: [[[372, 204], [425, 201], [545, 241], [612, 192], [705, 238], [705, 310], [372, 310]], [[926, 40], [1000, 40], [1000, 250], [926, 250]]], ukai: [[[576, 212], [692, 204], [696, 284], [578, 286]], [[870, 120], [940, 120], [940, 232], [870, 232]]] };   // + le montant avant des lits superposés : les jambes passent derrière
   const poly = P => { ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); };
   const MK = {};
   const CL = { frere: [[[690, 0], [1010, 0], [1010, 93], [935, 93], [779, 109], [690, 115]], [[690, 120], [1010, 120], [1010, 167], [935, 167], [779, 178], [690, 184]]], lila: [null, [[690, 100], [1010, 100], [1010, 202], [935, 202], [786, 211], [690, 216]]] };   // les jambes ne dépassent pas de la rambarde avant
