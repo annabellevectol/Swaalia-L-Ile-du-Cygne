@@ -4862,7 +4862,7 @@ function kobTalk() {
     }
   }
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP.concat(KOALA_SHOP), 'La boutique de l\'île');   // Koki vend le lait de coco
-  openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
+  if (n.k === 'tobi' && !after && window.jxPropose) after = () => { player.state = 'free'; jxPropose(); };   /* Kobi propose une partie (Puissance 4, morpion, échelles) quand on lui parle */ openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
 }
 function kobTest() {   // accès direct pour tester l'île Kobhak depuis l'île du Cygne (menu parents)
   if (SC === SC_KOBHAK && IN.on) return;
