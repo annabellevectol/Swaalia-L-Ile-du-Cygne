@@ -7057,7 +7057,7 @@ function renderInterior(vw, vh) {
   const TUB_FRONT = [[854,513],[936,537],[990,534],[1043,512],[1043,526],[1000,550],[985,556],[940,557],[925,554],[854,526]];
   const chairsFront = () => {   // les chaises du fond et le rebord de la douche passent devant Myah quand elle est derrière eux
     const dk = SC === SC_HOME && window.DECO_CV && window.decoFront;   // maison décorée : chaque meuble devant Myah est redessiné par-dessus elle
-    if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit && !IN.shower) decoFront(ctx, IN.x, IN.y, IN.floor);
+    if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit) decoFront(ctx, IN.x, IN.y, IN.floor);   // sous la douche aussi : les vitres repassent devant Myah et ses ailes
     if (dk && npcShown && SC.npc && !SC.npc.sit) decoFront(ctx, SC.npc.x, SC.npc.y, 0);   // Miraaï passe aussi derrière les meubles
     if (dk && npcShown && window.__kitoS && SC_HOME.npcs().includes(window.__kitoS)) drawYur(window.__kitoS);   // Kito et son perroquet restent posés sur le canapé, jamais cachés par lui
     if (SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb) {   // à l'étage : barres et barreaux des rambardes devant Myah, on la voit entre les barreaux
