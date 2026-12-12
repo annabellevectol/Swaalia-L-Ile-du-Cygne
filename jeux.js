@@ -136,10 +136,10 @@
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.g === 'oie') { window.openOie && openOie(); } else if (b.dataset.g) open(b.dataset.g); });
     document.body.appendChild(d);
   };
-  window.jeuxCoffre = function () {   // le coffre à jeux de société de la maison de pierre (île Koala)
+  window.jeuxCoffre = function (home) {   // le coffre à jeux de société de la maison de pierre (île Koala)
     css(); try { player.mvx = player.mvy = 0; setAnim('idle'); } catch (e) {}
     const G5 = [['fam', 'assets/fam/koala0.webp?v=1', 'Les 7 familles', () => window.openFamilles && openFamilles()], ['dam', 'assets/dames/q_lilas.png?v=1', 'Les dames', () => window.openDames && openDames()],
-      ['p4', 'assets/ui/mm/p4.png?v=1', 'Puissance 4', () => open('p4')], ['mo', 'assets/ui/mm/morp.png?v=1', 'Morpion', () => open('mo')], ['oie', 'assets/ui/mm/oie.png?v=2', 'Les échelles', () => window.openOie && openOie()], ['sol', 'assets/ui/mm/sol.png?v=1', 'Le solitaire', () => window.openSolitaire && openSolitaire()]];
+      ['p4', 'assets/ui/mm/p4.png?v=1', 'Puissance 4', () => open('p4')], ['mo', 'assets/ui/mm/morp.png?v=1', 'Morpion', () => open('mo')], ['oie', 'assets/ui/mm/oie.png?v=2', 'Les échelles', () => window.openOie && openOie()], ['sol', 'assets/ui/mm/sol.png?v=1', 'Le solitaire', () => window.openSolitaire && openSolitaire()]].concat(home ? [] : [['mem', 'assets/ui/mm/mem.png?v=1', 'Le memory koala', () => window.mgMemory && mgMemory()]]).filter(g => !(home && g[0] === 'p4'));   // à la maison : pas de Puissance 4 (il reste sur l'île koala)
     const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.45)';
     d.innerHTML = '<div style="position:relative;background:#8fb38a url(assets/fam/mat.jpg?v=1) center/cover;border:4px solid #c9a35a;border-radius:24px;box-shadow:inset 0 0 0 4px #e8d29c;padding:14px 12px 16px;text-align:center;width:min(380px,92vw);font-family:Trebuchet MS,system-ui,sans-serif">'
       + '<button data-g="x" style="position:absolute;right:8px;top:8px;width:42px;height:42px;padding:0;border:0;background:none"><img src="assets/ui/mm/x.png?v=2" style="width:100%;height:100%"></button>'
