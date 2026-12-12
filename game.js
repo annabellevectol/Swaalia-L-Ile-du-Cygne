@@ -9430,3 +9430,28 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
     else if (!have && Date.now() - (+LS('swaaliaOffAsk2') || 0) > 864e5) { LSet('swaaliaOffAsk2', Date.now()); ask('Jouer sans internet ?', 'Je peux télécharger tout le jeu sur cet appareil (environ 170 Mo, mieux en Wi-Fi). Ta partie est déjà sauvegardée dessus.', 'Télécharger', M); }
   }, 2500);
 })();
+
+/* ----- petit tutoriel d'arrivée : 4 cartes, une seule fois par appareil, dès que Myah est libre de bouger ----- */
+(() => {
+  const K = 'swaaliaTuto1'; try { if (localStorage.getItem(K)) return; } catch (e) { return; }
+  const T = typeof IS_TOUCH !== 'undefined' && IS_TOUCH;
+  const C = [
+    ['<img src="assets/ui/lv_balade.png" alt="">', 'Marcher', T ? 'Touche le sol : Myah y va toute seule.' : 'Flèches du clavier (ou touche le sol avec la souris).'],
+    ['<img src="assets/ui/tuto/a-parler.png" alt="">', 'Parler', T ? 'Touche un habitant pour lui parler.' : 'Va près d\'un habitant et appuie sur Action (Espace).'],
+    ['<img src="assets/ui/tuto/a-cueillir.png" alt="">', 'Ramasser', 'Fruits, fleurs, coquillages : touche-les pour les mettre dans ton panier.'],
+    ['<i class="tuHalo"></i>', 'Entrer', 'Le petit halo avec une flèche, c\'est une porte. Touche-le pour entrer.'],
+    ['<img src="assets/ui/sac.png" alt="">', 'Ton sac', 'En haut à gauche : ton sac et tes missions.'],
+  ];
+  let i = 0, d = null;
+  const show = () => {
+    if (!d) { d = document.createElement('div'); d.id = 'tuto'; document.body.appendChild(d);
+      const st = document.createElement('style'); st.textContent = '#tuto{position:fixed;inset:0;z-index:99990;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.45);font-family:"Trebuchet MS",system-ui,sans-serif}#tuto .c{width:min(320px,86vw);background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:22px;padding:16px;text-align:center;color:#4b2a7a}#tuto .ic{height:110px;display:flex;align-items:center;justify-content:center}#tuto .ic img{max-height:110px;max-width:150px}#tuto b{display:block;font-size:20px;margin:6px 0 4px}#tuto p{margin:0 0 12px;font-size:15px}#tuto .dots{margin-bottom:10px}#tuto .dots i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#d9c49a;margin:0 3px}#tuto .dots i.on{background:#7a56a8}#tuto button{border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:9px 22px;font-weight:800;font-size:16px}#tuto .tuHalo{display:block;width:70px;height:70px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,170,.95) 0,rgba(255,215,110,.55) 45%,rgba(255,215,110,0) 70%);position:relative}#tuto .tuHalo::after{content:"";position:absolute;left:50%;top:-26px;transform:translateX(-50%);border:12px solid transparent;border-top:18px solid #f0b840}';
+      document.head.appendChild(st);
+      d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); i++; if (i >= C.length) { d.remove(); try { localStorage.setItem(K, '1'); } catch (er) {} if (player.state === 'talk') player.state = 'free'; } else show(); }); }
+    const c = C[i]; d.innerHTML = '<div class="c"><div class="ic">' + c[0] + '</div><b>' + c[1] + '</b><p>' + c[2] + '</p><div class="dots">' + C.map((_, j) => '<i' + (j === i ? ' class="on"' : '') + '></i>').join('') + '</div><button>' + (i < C.length - 1 ? 'Suivant' : 'C\'est parti !') + '</button></div>';
+  };
+  const t = setInterval(() => { try {
+    const vis = q => { const e = document.querySelector(q); return e && e.offsetParent !== null; }, busy = vis('#dialog') || vis('#levelPick') || vis('#story') || document.querySelector('#famAsk') || player.state !== 'free';
+    if (introSeen && !busy && typeof SC !== 'undefined') { clearInterval(t); setTimeout(() => { if (player.state === 'free') { player.state = 'talk'; show(); } }, 1200); }
+  } catch (e) {} }, 700);
+})();
