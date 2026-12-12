@@ -16,4 +16,9 @@
     R.forEach((r, el) => { if (!seen.has(el)) { r.style.display = 'none'; if (!el.isConnected) { r.remove(); R.delete(el); } } });
   }
   setInterval(scan, 500);
+  // iPhone : plus de loupe ni de menu à l'appui long (sauf dans les champs de texte)
+  const txt = t => t && t.closest && t.closest('input,textarea,select,[contenteditable]');
+  ['selectstart', 'contextmenu', 'gesturestart'].forEach(ev => document.addEventListener(ev, e => { if (!txt(e.target)) e.preventDefault(); }, { passive: false }));
+  document.addEventListener('touchstart', e => { if (e.target && e.target.tagName === 'CANVAS') e.preventDefault(); }, { passive: false });
+  document.addEventListener('selectionchange', () => { const s = window.getSelection && getSelection(); if (s && s.rangeCount && !txt(document.activeElement)) s.removeAllRanges(); });
 })();
