@@ -8627,6 +8627,7 @@ function gardenRender() {
   $('#gHarv').style.display = ready > 1 ? '' : 'none'; $('#gWater').style.display = dry > 1 ? '' : 'none';
   $('#gPick').classList.toggle('on', G.sel >= 0 && gStage(GD()[G.sel]) === -1);
 }
+const SD_GIFT = { mais: 2, csucre: 1, patate: 2, taro: 1, plantain: 2, arachide: 2 };   // ce que demandent le gâteau de maïs, la soupe, le Tipa Iki, la purée violette et l'huile
 const seedKey = j => (GK ? 'sdk_' : 'sd_') + GV()[j].k;
 function gdSeedLbl() { document.querySelectorAll('#gPick .gsn').forEach(e => { e.textContent = '×' + (inv[seedKey(+e.dataset.j)] | 0); }); }
 function openGarden(kob) {
@@ -8638,7 +8639,7 @@ function openGarden(kob) {
   player.state = 'talk'; setAnim('idle'); G.sel = -1; G.busy = 0;
   G.el.classList.add('on'); gardenRender(); sfx.unlock();
   gardenMsg(GD().every(p => p.c < 0) ? 'Touche une case de terre pour planter un légume' : 'Touche une case : plante, arrose ou cueille !');
-  if (!GK && !inv.sd_gift) { inv.sd_gift = 1; VEG.forEach(v => { inv['sd_' + v.k] += 5; }); save(); gdSeedLbl(); setTimeout(() => say('Maman : « Tiens, ma chérie, un sachet de graines de chaque légume. Quand il n\'y en a plus, Kykah en vend à l\'épicerie. »', 7), 300); }   // le premier sachet, offert par Maman
+  if (!GK && !inv.sd_gift) { inv.sd_gift = 1; Object.entries(SD_GIFT).forEach(([k, n]) => { inv['sd_' + k] += n; }); save(); gdSeedLbl(); setTimeout(() => say('Maman : « Tiens, ma chérie, juste les graines qu\'il te faut pour nos recettes. Pour en avoir plus, Kykah en vend à l\'épicerie. »', 7), 300); }   // le premier sachet, offert par Maman
   clearInterval(G.tick); G.tick = setInterval(() => { if (G.el.classList.contains('on')) gardenRender(); }, 400);
 }
 function closeGarden() { clearInput(); if (!G.el) return; G.el.classList.remove('on'); clearInterval(G.tick); G.sel = -1; if (player.state === 'talk') player.state = 'free'; save(); renderHud(); }
