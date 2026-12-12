@@ -117,7 +117,7 @@
     g.save(); g.translate(q.x + o[0], q.y + o[1]); if (q.r) g.rotate(q.r * Math.PI / 180); if (q.k) g.transform(1, Math.tan(q.k * Math.PI / 180), 0, 1, 0, 0); g.scale(fl ? -1 : 1, 1);
     g.drawImage(cv, -w / 2, -h, w, h); g.restore();
   }
-  const DFR = { dchI2: [[[0, .47], [.31, .62], [.31, .8], [0, .66]], [[.51, .62], [1, .45], [1, .73], [.51, .9]]], dchI0: [[[0, .6], [.27, .72], [.27, .87], [0, .76]], [[.74, .72], [1, .6], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
+  const DFR = { dchI2: [[[0, .12], [.31, .3], [.31, .8], [0, .66]], [[.51, .36], [1, .09], [1, .73], [.51, .9]]], dchI0: [[[0, .2], [.27, .3], [.27, .87], [0, .76]], [[.74, .3], [1, .22], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
   function frontOf(cv, m) { const P = DFR[m]; if (!P) return null; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.beginPath(); P.forEach(q => q.forEach(([x, y], i) => i ? g.lineTo(x * c.width, y * c.height) : g.moveTo(x * c.width, y * c.height))); g.fill(); g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0); return c; }
   window.decoSlots = () => S;
   let PLACED = [];
