@@ -61,7 +61,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 #quests .qmain{flex-direction:column;align-items:flex-start!important}
 #quests .qmain:before{content:"";position:absolute;left:-46px;top:50%;width:38px;height:38px;transform:translateY(-50%);background:#fff3d6 url(assets/ui/quest/plume.webp) center/70% no-repeat;border:2px solid #c9a35a;border-radius:50%;box-sizing:border-box}
 #quests .qmain .pl{display:flex;gap:6px;margin-top:3px}#quests .qmain .pl img{height:28px}
-#quests .qchest{width:34px;height:auto}
+#quests .qchest{width:34px;height:auto}#quests .q>span:first-child>img[src*="portraits/"]{border:0!important;background:none!important;object-fit:contain!important;width:44px!important;height:44px!important;left:-49px}
 </style></head><body><div id="chg" role="status" aria-label="Chargement"><div class="bx"><img src="assets/ui/chargement_fixe.webp" alt="" onload="if(!this.dataset.a){this.dataset.a=1;var i=new Image(),s=this;i.onload=function(){s.setAttribute('src','assets/ui/chargement.webp')};i.setAttribute('src','assets/ui/chargement.webp')}"><h2>Swaalia</h2><div class="bar"><i></i></div><p>Le Cygne prépare l'île…</p></div></div>
 <!DOCTYPE html>
 <html lang="fr">
@@ -1250,7 +1250,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="dames.js?v=5"></script>
 <script defer src="jeux.js?v=13"></script>
 <script defer src="oie.js?v=8"></script>
-<script defer src="game.js?v=673"></script>
+<script defer src="game.js?v=674"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
