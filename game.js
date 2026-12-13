@@ -1219,9 +1219,12 @@ function drawLegendSpr(g, o) {
   g.restore();
 }
 function bushShadow(x, y, k) { const g = ctx.createRadialGradient(x, y - 1, 2, x, y - 1, 17 * k); g.addColorStop(0, 'rgba(20,50,20,.35)'); g.addColorStop(1, 'rgba(20,50,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y - 1, 17 * k, 6 * k, 0, 0, TAU); ctx.fill(); }
+const BFLY_A = [0, 1, 2, 3, 4].map(i => Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/spr/bfly/b' + i + '_' + j + '.png?v=1' })));   // papillons animés (planche Gemini), même taille que les anciens
 function drawBfly(b) {
-  const idx = Math.max(0, A.SPECIES.indexOf(b.sp)) % 5, sp = SPR['bfly' + idx], im = img['s_bfly' + idx]; if (!im.complete) return;
-  const sx = .3 + .7 * Math.abs(Math.cos(b.flap)), sz = (b.size || 1.2) * .45;
+  const idx = Math.max(0, A.SPECIES.indexOf(b.sp)) % 5, sp = SPR['bfly' + idx], fa = BFLY_A[idx][((Math.abs(b.flap || 0) / 18 * 10) | 0) % 30];
+  let im = img['s_bfly' + idx], sx;
+  if (fa && fa.complete && fa.naturalWidth) { im = fa; sx = 1; } else { if (!im.complete) return; sx = .3 + .7 * Math.abs(Math.cos(b.flap)); }
+  const sz = (b.size || 1.2) * .45;
   ctx.save(); ctx.translate(b.x, b.y - b.z); ctx.rotate(b.tilt || 0); ctx.scale(sx * sz, sz); ctx.drawImage(im, -sp.w / 2, -sp.h / 2, sp.w, sp.h); ctx.restore();
 }
 function drawPondSwan(s) {
