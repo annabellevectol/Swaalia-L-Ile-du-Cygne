@@ -5237,7 +5237,7 @@ function drawHungFrames() {
 }
 /* ----- trésors posés sur la table basse du salon ----- */
 const TBL_SPOTS = [[452, 612], [488, 624]], TBL_C = [480, 660], TBL_IMG = {};   // places sur le plateau (image de la maison) ; centre pour l'approche
-function tblImg(id) { const c = COLL.find(o => o.id === id); if (!c) return null; if (!TBL_IMG[id]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=3'; TBL_IMG[id] = i; } const i = TBL_IMG[id]; return i.complete && i.naturalWidth ? i : null; }
+function tblImg(id) { const c = COLL.find(o => o.id === id) || (id.startsWith('kz_') && kzObjs().find(o => o.id === id)); if (!c) return null; if (!TBL_IMG[id]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=3'; TBL_IMG[id] = i; } const i = TBL_IMG[id]; return i.complete && i.naturalWidth ? i : null; }
 const DT_C = [886, 598], DT_H = [886, 626], DT_SPOTS = [[846, 646], [926, 646]];   // table ronde de la salle à manger : centre d'approche et places de départ
 const SURF = { 1: { name: 'la table basse', list: () => TRE.tbl, max: 2, spots: TBL_SPOTS, poly: [[422, 609], [465, 591], [526, 622], [492, 646]], view: [476, 620, 200] }, 2: { name: 'la table', list: () => TRE.tb2, max: 2, spots: DT_SPOTS, poly: Array.from({ length: 28 }, (_, i) => [886 + 74 * Math.cos(i / 28 * 6.2832), 633 + 31 * Math.sin(i / 28 * 6.2832)]), view: [886, 632, 260] } };
 const inPoly2 = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; };
@@ -5245,7 +5245,7 @@ function clampPoly(p, x, y) { if (inPoly2(p, x, y)) return [x, y]; let cx = 0, c
 function tblItemPos(which, id, k) { treLoad(); const q = TRE.tp[id]; return q && q.w === which ? [q.x, q.y] : SURF[which].spots[k] || SURF[which].spots[0]; }
 function tblDrawOne(g, id, p, t) {   // un objet (trésor ou bocal) posé en p = le point sur la table
   if (typeof id === 'string' && id.startsWith('jar:')) { const j = jarsL().find(o => o.id === id.slice(4) && (o.at === 'tbl' || o.ed)); if (!j) return; const jh = 34, jw = jh * .8; g.save(); g.fillStyle = 'rgba(40,25,10,.28)'; g.beginPath(); g.ellipse(p[0], p[1], jw * .42, 3.2, 0, 0, 7); g.fill(); g.translate(p[0] - jw / 2, p[1] - jh + 2); jarDraw(g, j, jw, jh, t); g.restore(); return; }
-  if (!coll[id]) return; const im = tblImg(id); if (!im) return; const m = Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * 28 / m, h = im.naturalHeight * 28 / m;
+  if (!coll[id] && !(id.startsWith('kz_') && (inv[id] | 0) > 0)) return; const im = tblImg(id); if (!im) return; const m = Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * 28 / m, h = im.naturalHeight * 28 / m;
   g.save(); g.fillStyle = 'rgba(40,25,10,.28)'; g.beginPath(); g.ellipse(p[0], p[1], w * .42, 3.2, 0, 0, 7); g.fill(); g.drawImage(im, p[0] - w / 2, p[1] - h + 2, w, h); g.restore();
 }
 /* ----- cadeaux posés chez les habitants qui vivent à l'intérieur : table des Ukaï, étage des Ukaï, pont du bateau ----- */
@@ -5258,7 +5258,8 @@ function drawGifts() {
 function drawTblItems(only) { treLoad(); [1, 2].forEach(w => { if (only && only !== w) return; SURF[w].list().forEach((id, k) => tblDrawOne(ctx, id, tblItemPos(w, id, k), time)); }); }
 function tblSync() { treLoad(); jarsL().forEach(j => { if (j.at === 'bag' || j.at === 'tbl') j.at = TRE.tbl.includes('jar:' + j.id) || TRE.tb2.includes('jar:' + j.id) ? 'tbl' : 'bag'; }); }
 function tblRemove(id) { treLoad(); TRE.tbl = TRE.tbl.filter(x => x !== id); TRE.tb2 = TRE.tb2.filter(x => x !== id); delete TRE.tp[id]; }
-const tblObjs = () => COLL.filter(c => (c.cat === 'coquillages' || c.cat === 'tresors' || c.cat === 'cadeaux') && coll[c.id]);   // coquillages récoltés, trésors et cadeaux reçus en défi / quête
+const kzObjs = () => KOALA_SHOP.filter(x => (inv[x.k] | 0) > 0).map(x => ({ id: x.k, img: 'ing_' + x.img, name: x.nm, kz: 1 }));   // objets koala achetés chez Koki : ils se posent aussi sur les tables
+const tblObjs = () => COLL.filter(c => (c.cat === 'coquillages' || c.cat === 'tresors' || c.cat === 'cadeaux') && coll[c.id]).concat(kzObjs());   // coquillages récoltés, trésors et cadeaux reçus en défi / quête
 const nearTbl = () => SC === SC_HOME && IN.on && IN.floor === 0 && dist(IN.x, IN.y, TBL_C[0], TBL_C[1]) < 85 && (tblObjs().length > 0 || jarsBag().length > 0);
 const nearTbl2 = () => SC === SC_HOME && IN.on && IN.floor === 0 && !IN.sit && dist(IN.x, IN.y, DT_C[0], DT_C[1]) < 85 && (tblObjs().length > 0 || jarsBag().length > 0);
 let TE = null;
