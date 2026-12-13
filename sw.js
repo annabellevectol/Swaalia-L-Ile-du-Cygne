@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
 self.addEventListener('message', e => {
   if (!e.data || e.data.t !== 'dl') return; const port = e.ports[0];
   e.waitUntil((async () => {
-    const list = await (await fetch('offline.json', { cache: 'no-store' })).json(), c = await caches.open(C); let n = 0;
+    const j = await (await fetch('offline.json', { cache: 'no-store' })).json(), list = Array.isArray(j) ? j : Object.keys(j.files || {}), c = await caches.open(C); let n = 0;
     for (let i = 0; i < list.length; i += 6) {
       await Promise.all(list.slice(i, i + 6).map(async f => { try { if (!(await c.match(f, { ignoreSearch: true }))) { const res = await fetch(f); if (res.ok) await c.put(f, res); } } catch (er) {} n++; }));
       port.postMessage({ n, tot: list.length });
