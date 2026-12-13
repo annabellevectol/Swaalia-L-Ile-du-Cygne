@@ -1000,7 +1000,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
     if (nf && tool !== 'net' && tool !== 'basket' && !fishNow) { hint('Pour les lucioles ✨, prends le filet [filet] (touche 2)', 'net'); return true; } }
   { let bi = null, bd2 = 40; for (const it of MI.items) { const d = dist(it.x, it.y - 6, p.x, p.y - 12); if (d < bd2 && it.t > .6) { bd2 = d; bi = it; } }
     if (bi && (bi.kind === 'shell' || bi.kind === 'flower') && tool !== 'basket' && !fishNow) { hint(bi.kind === 'shell' ? 'Pour les coquillages, prends le panier [panier] (touche 1)' : 'Pour les fleurs, prends le panier [panier] (touche 1)', 'basket'); return true; }
-    if (bi && !fishNow) { const c = COLL.find(o => o.id === bi.id), isNew = !coll[bi.id]; coll[bi.id] = true; if (bi.id === 'hu') { MI['huGap' + bi.hu] = time + 45; const pe = Math.random() < .5; if (pe) inv.perle = (inv.perle | 0) + 1; renderHud(); save(); setTimeout(() => showTrophy('assets/spr/' + (pe ? 'huitre_open' : 'huitre') + '.png', 'Huître perlière', pe ? 'Une perle ! Elle va dans ton sac.' : 'Pas de perle cette fois, juste de la belle nacre.'), 50); } else if (bi.kind === 'shell') { if (bi.id === 'sh5') inv.perle = (inv.perle | 0) + 1; else inv.shell++; renderHud(); save(); MI.shGap = time + 8; } MI.items = MI.items.filter(o => o !== bi); faceTo(bi.x); burst(bi.x, bi.y - 8, 12, ['#fff', '#ffe9a0', '#cfeaff'], true); blip(760, .1, 'sine', .08); blip(1140, .14, 'sine', .07, .08); say((isNew ? '✨ Nouveau ! ' : 'Déjà dans ta collection : ') + (c ? c.name : 'trouvaille'), 3.2); if (c) showTrophy(trophyImgColl(c.id), c.name, isNew ? 'Nouveau dans ta collection !' : c.desc); save(); return true; }
+    if (bi && !fishNow) { const c = COLL.find(o => o.id === bi.id), isNew = !coll[bi.id]; coll[bi.id] = true; if (bi.id === 'hu') { MI['huGap' + bi.hu] = time + 45; const pe = Math.random() < .5; if (pe) inv.perle = (inv.perle | 0) + 1; renderHud(); save(); setTimeout(() => showTrophy('assets/spr/' + (pe ? 'huitre_open' : 'huitre') + '.png', 'Huître perlière', pe ? 'Une perle ! Elle va dans ton sac.' : 'Pas de perle cette fois, juste de la belle nacre.'), 50); } else if (bi.kind === 'shell') { if (bi.id === 'sh5') inv.perle = (inv.perle | 0) + 1; else { inv.shell++; spAdd('shell', 's' + String(bi.id).replace(/\D/g, '')); } renderHud(); save(); MI.shGap = time + 8; } MI.items = MI.items.filter(o => o !== bi); faceTo(bi.x); burst(bi.x, bi.y - 8, 12, ['#fff', '#ffe9a0', '#cfeaff'], true); blip(760, .1, 'sine', .08); blip(1140, .14, 'sine', .07, .08); say((isNew ? '✨ Nouveau ! ' : 'Déjà dans ta collection : ') + (c ? c.name : 'trouvaille'), 3.2); if (c) showTrophy(trophyImgColl(c.id), c.name, isNew ? 'Nouveau dans ta collection !' : c.desc); save(); return true; }
     if (crabAction()) return true;
     let an = null, bd3 = 34; for (const a of MI.animals) { if (a.hidden) continue; const d = dist(a.x, a.y - a.h / 2, p.x, p.y - 12); if (d < bd3 && !(fishNow && d > 20)) { bd3 = d; an = a; } }
     if (an && an.id === 'singe' && handsFull()) an = null;   // mains occupées : l'action sert à cueillir, pas à parler à Jukii
@@ -1899,13 +1899,29 @@ function bocauxHtml() {
 }
 const dishImg = k => '<img class="dimg" src="assets/cook/' + ({ gbanane: 'd_banane', tipaiki: 'd_tipa', soupe: 'd_soupe', gmiel: 'd_gmiel', barra: 'd_barra', papi: 'd_papi' }[k] || 'd_cake') + '.jpg" alt="">';
 const BAG_TAB = { fruits: ['Fruits', () => ICON.banana], poissons: ['Poissons', () => ICON.fish], coquillages: ['Coquillages', () => ICON.shell], plantes: ['Plantes', () => ICON.flower], insectes: ['Insectes', () => ICON.butterfly], bocaux: ['Bocaux', () => ICON.jar], friand: ['Friandises', () => ICON.treat2], legumes: ['Légumes', () => bagIco('patate')], epicerie: ['Épicerie', () => ICON.farine], plats: ['Repas', () => dishImg('gmangue')] };
+
+/* ----- sac : une poche par espèce (poissons, fleurs, papillons, coquillages), seulement si on en a ----- */
+const SP_ICO = { fish: { fishA0: 'p_perroquet', fishA2: 'p_lotus', fishA3: 'p_lanterne', fish4: 'p_combattant', fish5: 'p_gourami', fish6: 'p_hippocampe' },
+  flower: { flower0: 'f_heliconie', flower1: 'f_frangi_rose', flower2: 'f_orchidee', flower3: 'f_passiflore', flower4: 'f_hibiscus', flower5: 'f_frangi_corail', flower6: 'f_frangi_jaune', flower7: 'f_paradis', flower8: 'f_passiflore2', flower9: 'f_lotus' },
+  butterfly: { b0: 'b_rouge', b1: 'b_jaune', b2: 'b_bleu', b3: 'b_violet', b4: 'b_rose' },
+  shell: { s0: 'c_conque', s1: 'c_stjacques', s2: 'c_etoile', s3: 'c_nautile', s4: 'c_oursin', s6: 'c_verre', s7: 'c_oursin_or', s8: 'c_nautile_lagon' } };
+const SP_DEF = { fish: 'fishA0', flower: 'flower4', butterfly: 'b0', shell: 's1' };
+const ITEM_IMG = new Set(['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre', 'crab', 'perle', 'firefly', 'treat0', 'treat1', 'treat2']);
+function spSync(c) {   // le total par espèce suit toujours inv[c] : ce qui est donné ou utilisé part de l'espèce la plus nombreuse
+  if (!mini.sp) mini.sp = {}; const o = mini.sp[c] || (mini.sp[c] = {}), n = inv[c] | 0; let tot = 0; for (const k in o) tot += o[k] | 0;
+  if (tot < n) o[SP_DEF[c]] = (o[SP_DEF[c]] | 0) + n - tot;
+  else for (let d = tot - n; d > 0;) { const k = Object.keys(o).sort((a, b) => o[b] - o[a])[0]; const t = Math.min(d, o[k]); o[k] -= t; d -= t; if (!o[k]) delete o[k]; }
+  return o;
+}
+function spAdd(c, k) { if (!SP_ICO[c] || !SP_ICO[c][k]) return; if (!mini.sp) mini.sp = {}; const o = mini.sp[c] || (mini.sp[c] = {}); o[k] = (o[k] | 0) + 1; }   // appelé juste après inv[c]++ : le reste (anciennes parties) va à l'espèce par défaut
+function bagExpand(items) { bagExpand.first = {}; const out = []; items.forEach(([k, n]) => { if (!SP_ICO[k]) { out.push([k, n]); return; } const o = spSync(k), ks = Object.keys(SP_ICO[k]).filter(s => o[s] > 0); if (!ks.length) { out.push([k, n]); return; } bagExpand.first[k] = ks[0]; ks.forEach(s => out.push([k, n, s, o[s]])); }); return out; }
 function bagItemsHtml() {
   let h = '<div class="bagT">Mon sac</div><div class="btabs">';
   BAG_CATS.forEach(([id, lbl, items]) => { const n = id === 'friand' ? treatTotal() : id === 'bocaux' ? (inv.jar || 0) + (inv.aqua || 0) + jarsBag().length : items.reduce((a, [k]) => a + (inv[k] || 0), 0); const t = BAG_TAB[id]; h += '<button class="btab' + (bagTab === id ? ' sel' : '') + '" data-bt="' + id + '"><span class="bti">' + t[1]() + '</span><em>' + t[0] + '</em>' + (n ? '<small>' + n + '</small>' : '') + '</button>'; });
   const cat = BAG_CATS.find(c => c[0] === bagTab) || BAG_CATS[0]; { const iv = $('#inv'); if (iv) iv.dataset.sec = cat[0]; if (iv) iv.style.setProperty('--sacbg', 'url(assets/ui/sac2/sac_' + cat[0] + '.webp)'); }
   const bt = BAG_TAB[cat[0]];
   if (cat[0] === 'bocaux') return h + '</div><div class="bitems"><b>Mes petits bocaux</b>' + bocauxHtml() + '</div>';
-  h += '</div><div class="bitems"><b>' + bt[0] + '</b><div class="bgrid">' + cat[2].map(([k, n]) => { const dl = BAG_SUB[k] && inv[k] ? dishList(k) : null, best = dl && dl.length ? Math.max.apply(null, dl) : 0, jk = k === 'firefly' ? 'fly' : k === 'butterfly' ? 'bfly' : k === 'fish' ? 'aqua' : null, jb = jk === 'aqua' ? (inv.fish > 0 && inv.aqua > 0 ? '<button class="jb" data-jk="aqua">En aquarium</button>' : '') : jk && inv[k] > 0 && inv.jar > 0 ? '<button class="jb" data-jk="' + jk + '">En bocal</button>' : ''; return '<div class="bc' + (inv[k] ? '' : ' z') + '"><span class="bcc">' + (inv[k] || 0) + '</span><span class="bci">' + (BAG_SUB[k] ? dishImg(k) : bagIco(k)) + '</span><span class="bcn">' + n + '</span>' + (best ? '<small>' + '★'.repeat(best) + '</small>' : '') + jb + '</div>'; }).join('') + '</div>' + (cat[2].some(([k]) => inv[k]) ? '' : '<small class="jnote">Rien ici pour le moment. Va en chercher !</small>') + '</div>';
+  h += '</div><div class="bitems"><b>' + bt[0] + '</b><div class="bgrid">' + bagExpand(cat[2]).map(([k, n, sk, sc]) => { const dl = BAG_SUB[k] && inv[k] ? dishList(k) : null, best = dl && dl.length ? Math.max.apply(null, dl) : 0, jk = k === 'firefly' ? 'fly' : k === 'butterfly' ? 'bfly' : k === 'fish' ? 'aqua' : null; let jb = jk === 'aqua' ? (inv.fish > 0 && inv.aqua > 0 ? '<button class="jb" data-jk="aqua">En aquarium</button>' : '') : jk && inv[k] > 0 && inv.jar > 0 ? '<button class="jb" data-jk="' + jk + '">En bocal</button>' : ''; const cnt = sk ? sc : (inv[k] || 0); if (sk && jb && sk !== bagExpand.first[k]) jb = ''; return '<div class="bc' + (cnt ? '' : ' z') + '"><span class="bcc">' + cnt + '</span><span class="bci">' + (BAG_SUB[k] ? dishImg(k) : sk ? '<img class="spi" src="assets/ui/items/sp/' + SP_ICO[k][sk] + '.webp" alt="">' : ITEM_IMG.has(k) ? '<img class="spi" src="assets/ui/items/' + k + '.webp" alt="">' : bagIco(k)) + '</span><span class="bcn">' + n + '</span>' + (best ? '<small>' + '★'.repeat(best) + '</small>' : '') + jb + '</div>'; }).join('') + '</div>' + (cat[2].some(([k]) => inv[k]) ? '' : '<small class="jnote">Rien ici pour le moment. Va en chercher !</small>') + '</div>';
   return h;
 }
 let questTab = 'todo', questIsl = null;   // onglet d'île choisi (null = l'île où on est)
@@ -2281,7 +2297,7 @@ function updateFishingFight(dt) {
 function releaseFish(cool = 4) { if (fs.fish && fs.fish.state !== 'gone') { fs.fish.state = 'swim'; fs.fish.cool = cool; if (fs.fish.region !== 'kob') pickTarget(fs.fish); } fs.fish = null; }
 function endFishing() { releaseFish(); player.state = 'free'; fs.phase = ''; fs.fight = null; setAnim('idle'); }
 
-function collect(kind, x, y) { inv[kind]++; save(); renderHud(); flyers.push({ kind, x, y: y - 14, t: 0 }); }
+function collect(kind, x, y, sp) { inv[kind]++; if (sp) spAdd(kind, sp); save(); renderHud(); flyers.push({ kind, x, y: y - 14, t: 0 }); }
 
 /* ----- PNJ ----- */
 // après avoir parlé à un habitant, 20 s sans nouveau message si on a un outil en main (récolter près de lui)
@@ -4545,7 +4561,7 @@ const kobShellNear = () => SC === SC_KOBHAK && IN.floor === 0 ? kobShells().find
 function kobShellDraw() { if (SC !== SC_KOBHAK) return; const nr = tool === 'basket' ? kobShellNear() : null;
   kobShells().forEach(o => { const im = KSHI[o.id]; if (!im.complete || !im.naturalWidth) return; const h = 13, w = h * im.naturalWidth / im.naturalHeight; if (nr === o) drawHalo({ x: o.x, y: o.y + 1, r: 9 }); ctx.save(); ctx.globalAlpha = .9; ctx.drawImage(im, o.x - w / 2, o.y - h + 2, w, h); ctx.restore(); }); }
 function kobShellPick() { const o = kobShellNear(); if (!o) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour ramasser le coquillage ! 🧺', 3); return true; }
-  kobD.shd.got[o.i] = Date.now(); kobD.shd.n[o.i] = (kobD.shd.n[o.i] | 0) + 1; inv.shell = (inv.shell || 0) + 1; sfx.pick(); save(); renderHud(); say('Un coquillage ! Tu en as ' + inv.shell + ' (pour la boutique de Koki)', 3); return true; }
+  kobD.shd.got[o.i] = Date.now(); kobD.shd.n[o.i] = (kobD.shd.n[o.i] | 0) + 1; inv.shell = (inv.shell || 0) + 1; spAdd('shell', 's' + o.i); sfx.pick(); save(); renderHud(); say('Un coquillage ! Tu en as ' + inv.shell + ' (pour la boutique de Koki)', 3); return true; }
 function kobBeachFishDraw() {
   if (SC !== SC_KOBHAK || !KDI.complete || !KDI.naturalWidth) return;
   kobBeachFish.forEach(f => {
@@ -7405,7 +7421,7 @@ function update(dt) {
         if (a.target.tree) { a.target.fruits--; if (a.target.fruits <= 0) { a.target.alive = false; a.target.t = 0; say('Plus de ' + ({ coconut: 'noix de coco', mango: 'mangues' }[a.target.kind] || 'bananes') + ' sur cet arbre : il repousse dans 30 s', 3); } }
         else { a.target.alive = false; a.target.t = 0; }
         const kind = bananas.includes(a.target) ? (a.target.kind || 'banana') : 'flower';
-        collect(kind, a.target.x, a.target.y - (a.target.tree ? 34 : 0)); floatText(p.x + p.face * 14, p.y - 52, '+1 ' + ICON[kind]); sfx.pick(); burst(a.target.x, a.target.y - (a.target.tree ? 34 : 8), 8);
+        collect(kind, a.target.x, a.target.y - (a.target.tree ? 34 : 0), kind === 'flower' && a.target.col != null ? 'flower' + a.target.col : null); floatText(p.x + p.face * 14, p.y - 52, '+1 ' + ICON[kind]); sfx.pick(); burst(a.target.x, a.target.y - (a.target.tree ? 34 : 8), 8);
       }
     } else if (a.kind === 'net') {
       if (!a.done && p.fr >= 12) {
@@ -7413,7 +7429,7 @@ function update(dt) {
         const cx = p.x + p.face * 24, cy = p.y - 8; let got = 0;
         for (const b of butterflies) {
           if (!b.alive) continue;
-          if (dist(b.x, b.y - b.z * .5, cx, cy) < DIFF[level].netR) { b.alive = false; b.respawn = 9; got++; collect('butterfly', b.x, b.y - b.z); burst(b.x, b.y - b.z, 10, ['#ffb347', '#ff8fc4', '#7fd1ff', '#fff']); }
+          if (dist(b.x, b.y - b.z * .5, cx, cy) < DIFF[level].netR) { b.alive = false; b.respawn = 9; got++; collect('butterfly', b.x, b.y - b.z, 'b' + (Math.max(0, A.SPECIES.indexOf(b.sp)) % 5)); burst(b.x, b.y - b.z, 10, ['#ffb347', '#ff8fc4', '#7fd1ff', '#fff']); }
         }
         let gf = 0; for (const f of MI.flies) if (!f.gone && f.life > 1 && dist(f.x, f.y - f.z, cx, cy) < DIFF[level].netR + 6) { catchFirefly(f); gf++; }
         a.got = got > 0 || gf > 0;
@@ -7452,7 +7468,7 @@ function update(dt) {
           if (false) {   // huître perlière remontée du fond
             const pe = Math.random() < .5; coll.hu = true; if (pe) inv.perle = (inv.perle | 0) + 1; save(); renderHud();
             showTrophy('assets/spr/' + (pe ? 'huitre_open' : 'huitre') + '.png', 'Huître perlière', pe ? 'Une perle ! Elle va dans ton sac.' : 'Pas de perle cette fois, juste de la belle nacre.'); f.state = 'gone'; f.t = 10; fs.fish = null; sfx.fish(); floatText(p.x + p.face * 14, p.y - 56, pe ? '+1 perle' : 'huître');
-          } else { { const tf = f, rp = tf && tf.region !== 'pond' && Math.random() < .05 ? COLL.filter(c => /^r\d$/.test(c.id) && !coll[c.id]) : [], rc = rp.length ? rp[Math.floor(Math.random() * rp.length)] : null; if (rc) { coll[rc.id] = true; showTrophy(trophyImgColl(rc.id), rc.name, 'Un poisson rare ! Il rejoint la collection du musée.'); } else if (tf) showTrophy(trophyImgFish(tf), tf.region === 'pond' ? 'Poisson du lac' : 'Poisson de mer', 'Bravo Myah, il frétille encore !'); } { const fb = Array.isArray(mini.fishBag) ? mini.fishBag : (mini.fishBag = []); if (f) fb.push(f.col | 0); if (fb.length > 12) fb.shift(); } collect('fish', fs.tx, fs.ty); sfx.fish(); burst(fs.tx, fs.ty, 14, ['#bfe9ff', '#fff', '#7fd1ff']); floatText(p.x + p.face * 14, p.y - 56, '+1 🐟'); } fs.fish = null;
+          } else { { const tf = f, rp = tf && tf.region !== 'pond' && Math.random() < .05 ? COLL.filter(c => /^r\d$/.test(c.id) && !coll[c.id]) : [], rc = rp.length ? rp[Math.floor(Math.random() * rp.length)] : null; if (rc) { coll[rc.id] = true; showTrophy(trophyImgColl(rc.id), rc.name, 'Un poisson rare ! Il rejoint la collection du musée.'); } else if (tf) showTrophy(trophyImgFish(tf), tf.region === 'pond' ? 'Poisson du lac' : 'Poisson de mer', 'Bravo Myah, il frétille encore !'); } { const fb = Array.isArray(mini.fishBag) ? mini.fishBag : (mini.fishBag = []); if (f) fb.push(f.col | 0); if (fb.length > 12) fb.shift(); } collect('fish', fs.tx, fs.ty, f ? ((f.col | 0) < 4 ? 'fishA' + (f.col | 0) : 'fish' + (f.col | 0)) : null); sfx.fish(); burst(fs.tx, fs.ty, 14, ['#bfe9ff', '#fff', '#7fd1ff']); floatText(p.x + p.face * 14, p.y - 56, '+1 🐟'); } fs.fish = null;
         }
         if (p.fr >= An.n - .01) endFishing();
       }
