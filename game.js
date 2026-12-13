@@ -2177,7 +2177,7 @@ function doAction() {
   for (const q of QUESTS) {
     const dn = dist(q.x, q.y, player.x, player.y), dc = dist(q.cx, q.cy, player.x, player.y) + (qState[q.id] === 'done' && !opened[q.id] ? 0 : 40);
     if (dc < R_CHEST && dc < bd) { bd = dc; target = { kind: 'chest', q }; }
-    if (dn < R_NPC && dn < bd && !talkCool(q)) { bd = dn; target = { kind: 'npc', q }; }
+    if (dn < R_NPC && dn < bd && !talkCool(q) && !isSick(q.npc)) { bd = dn; target = { kind: 'npc', q }; }
   }
   for (const e of EXTRAS) { if (!shopOut(e)) continue; const d = dist(e.x, e.y, player.x, player.y); if (d < R_NPC && d < bd && !talkCool(e)) { bd = d; target = { kind: 'extra', e }; } }
   if (target && handsFull() && (target.kind === 'npc' || target.kind === 'extra')) target = null;   // mains occupées : pas de discussion
@@ -2626,7 +2626,7 @@ function postReward(who) {   // un sticker pour la tenue, et parfois un trésor 
   const parts = []; if (s) parts.push('le sticker « ' + s.n + ' » pour ta tenue (vestiaire)'); if (t) parts.push('un trésor rare : ' + t.name + ' (à accrocher au mur)');
   setTimeout(() => { sfx.star && sfx.star(); say('🎁 ' + (who ? nm1(who) + ' t\'offre ' : 'Tu gagnes ') + (parts.length ? parts.join(' et ') : 'une étoile') + ' !', 6); }, 600);
 }
-function postNewDay() {   // chaque jour, deux habitants ont un petit service à demander
+function postNewDay() { try { sickRoll(); } catch (e) {}   // chaque jour, deux habitants ont un petit service à demander
   const dn = mini.dayNo || 0; if (post.day === dn) return; post.day = dn;
   const ks = Object.keys(POST_REQ).sort(() => Math.random() - .5).slice(0, 2);
   post.reqs = ks.map(k => { const L = POST_REQ[k]; return Object.assign({ k, done: false }, L[Math.floor(Math.random() * L.length)]); }); save();
@@ -2639,7 +2639,49 @@ function postMark(o) {   // petite bulle au-dessus des habitants qui ont une mis
 }
 const musFull = c => COLL.filter(o => o.cat === c).every(o => coll[o.id]);
 const musLeft = c => COLL.filter(o => o.cat === c && !coll[o.id]).length;
+/* ----- habitants malades : tous les 3 jours de jeu, un habitant (jamais le même deux fois de suite) est couché au Poste de Soin ; Lulia dit ce qu'il lui faut ----- */
+const SICK_WHO = { frere: 'Nijan', lila: 'Lila', romi: 'Romi', kito: 'Kito', kykah: 'Kykah', poggi: 'Poggi', pecheur: 'Zyno', juliana: 'Yulia', maima: 'Maïmaï', gardien: 'Yurii' };
+const SICK_ILL = [
+  { ill: 'a très mal au ventre', item: 'gingembre', n: 1, nm: 'du gingembre', why: 'Le gingembre calme le ventre : je vais en faire une tisane bien chaude.' },
+  { ill: 'tousse beaucoup', item: 'citron', n: 2, nm: '2 citrons', why: 'Le jus de citron chaud adoucit la gorge et aide à moins tousser.' },
+  { ill: 'a de la fièvre', item: 'coconut', n: 2, nm: '2 noix de coco', why: 'L\'eau de coco aide le corps à boire beaucoup, ça fait baisser la fièvre.' },
+  { ill: 's\'est coupé au genou', fetch: 'maima', nm: 'un bandage', why: 'Il faut bien protéger la coupure pour qu\'elle guérisse.' },
+  { ill: 'a un gros coup de soleil', fetch: 'kykah', nm: 'un pot d\'aloès', why: 'Le gel d\'aloès rafraîchit la peau brûlée par le soleil.' },
+  { ill: 's\'est tordu la cheville', fetch: 'poggi', nm: 'une bande de tissu', why: 'On serre la cheville pour qu\'elle bouge moins et guérisse.' },
+];
+const sickOn = () => !storyOn() || endingSeen;
+const isSick = k => !!(sickOn() && mini.sick && mini.sick.k === k && !mini.sick.ok);
+const SICK_IMG = {};
+function sickImg(k) { const L = SICK_IMG[k] || (SICK_IMG[k] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/sick/' + k + i + '.png?v=1' }))); return L[0].naturalWidth ? L : null; }
+function sickRoll() {   // appelé chaque nouveau jour de jeu
+  if (!sickOn()) return; const dn = mini.dayNo | 0;
+  if (mini.sick && !mini.sick.ok) return;
+  if (dn - (mini.sickLast == null ? -99 : mini.sickLast) < 3) return;
+  const prev = mini.sick && mini.sick.k, ks = Object.keys(SICK_WHO).filter(k => k !== prev);
+  const k = ks[Math.floor(Math.random() * ks.length)]; let I = SICK_ILL.filter(o => o.fetch !== k); const c = I[Math.floor(Math.random() * I.length)];
+  mini.sick = Object.assign({ k, day: dn, got: false, ok: false }, c); mini.sickLast = dn; save();
+}
+function sickReward(who) {   // un mélange au hasard : coquillages, graines ou trésor rare
+  const r = Math.random();
+  if (r < .25) { const c = typeof rareGiftFor === 'function' && rareGiftFor('sick_' + mini.sick.k); if (c) { coll[c.id] = true; save(); showTrophy(trophyImgColl(c.id), c.name, who + ' t\'offre un trésor rare pour te remercier !', 6); return; } }
+  if (r < .6) { inv.shell = (inv.shell | 0) + 3; say(who + ' t\'offre 3 coquillages pour te remercier !', 3.5); }
+  else { const v = VEG[Math.floor(Math.random() * VEG.length)]; inv['sd_' + v.k] = (inv['sd_' + v.k] | 0) + 5; say(who + ' t\'offre un sachet de graines de ' + v.n + ' !', 3.5); }
+  save(); renderHud();
+}
+function sickLulia(who, por) {   // retourne true si Lulia parle du malade
+  const S = mini.sick; if (!sickOn() || !S || S.ok) return false; const nm = SICK_WHO[S.k], free = () => { player.state = 'free'; };
+  const has = S.fetch ? S.got : (inv[S.item] | 0) >= S.n;
+  if (has) { if (!S.fetch) inv[S.item] -= S.n; S.ok = true; save(); renderHud();
+    openDialog(who, ['Merci, Myah ! C\'est exactement ce qu\'il fallait.', S.why, nm + ' va déjà beaucoup mieux. Il peut rentrer chez lui !'], () => { free(); sickReward(nm); }, por); return true; }
+  openDialog(who, ['Oh, tu tombes bien, Myah ! ' + nm + ' ' + S.ill + '.', S.fetch ? 'Il me manque ' + S.nm + ' : va en demander à ' + (SICK_WHO[S.fetch] || 'Maïmaï') + ', s\'il te plaît.' : 'Il me manque ' + S.nm + ' pour le soigner. Tu peux m\'en rapporter ?'], free, por); return true;
+}
+function sickFetch(k, who, por) {   // l'habitant qui a l'objet demandé par Lulia le donne
+  const S = mini.sick; if (!sickOn() || !S || S.ok || S.got || S.fetch !== k) return false;
+  S.got = true; save(); openDialog(who, ['Lulia a besoin de ' + S.nm + ' pour ' + SICK_WHO[S.k] + ' ? Tiens, le voici. Bon rétablissement !'], () => { player.state = 'free'; say('Tu as ' + S.nm + '. Rapporte-le à Lulia !', 3); }, por); return true;
+}
+const sickClosed = { museum: 'juliana', hall: 'maima', boat: 'pecheur', obs: 'gardien' };
 function postTalk(o) {   // retourne true si une mission prend la discussion
+  { const k0 = pKey(o); if (k0 === 'soigneuse' && sickOn() && mini.sick && !mini.sick.ok) { faceTo(o.x); player.state = 'talk'; setAnim('idle'); if (sickLulia(o.who, o.portrait)) return true; } if (sickOn() && mini.sick && mini.sick.fetch === k0 && !mini.sick.got && !mini.sick.ok) { faceTo(o.x); player.state = 'talk'; setAnim('idle'); return sickFetch(k0, o.who, o.portrait); } }
   if (!postOn()) return false; const k = pKey(o), who = o.who, por = o.portrait, free = () => { player.state = 'free'; };
   faceTo(o.x); player.state = 'talk'; setAnim('idle');
   const r = postReq(o);
@@ -4886,7 +4928,8 @@ function kobTalk() {
 /* ----- le voyage vers l'île Koala se paie : un ticket acheté au Comptoir de Maïmaï (2 fleurs + 2 noix de coco), remis à Zyno ----- */
 const TICKET_IMG = 'assets/spr/ticket_koala.png?v=1';
 function askYN(t, p, yes, no, by, bn) { askQ = { yes, no }; bedAsk = 'quest'; player.mvx = player.mvy = 0; bedBtns(by, bn); $('#bedPickT').textContent = t; $('#bedPickP').textContent = p; $('#bedPick').style.display = 'grid'; }
-function voyGo() {   // avec un ticket : on le donne et on part ; sans ticket : on explique où l'acheter
+function voyGo() {
+  if (isSick('pecheur')) { say('Pas de voyage aujourd\'hui : Zyno est au Poste de Soin, il n\'a pas la forme.', 3.8); return false; }   // avec un ticket : on le donne et on part ; sans ticket : on explique où l'acheter
   if ((inv.ticket | 0) > 0) { inv.ticket--; save(); renderHud(); say('Zyno prend ton ticket. En route pour l\'île Koala !', 3); kobTest(); return true; }
   player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket, Myah.', 'Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
 }
@@ -6125,7 +6168,8 @@ const SC_POI = Object.assign({}, SC_EPI, { img: imgPoi, H: 830,
   shopAt: [620, 640, 140], shopGo: () => kykahShop(null, () => { player.state = 'free'; }, true, FISH_SHOP, 'La poissonnerie de Kahn'),
 });
 const SHOP_HOUSES = [['epicerie', 'La boutique de Kykah', 'kykah', SC_EPI], ['poissonnerie', 'La poissonnerie de Kahn', 'kahn', SC_POI]].map(([id, name, k, scene]) => { const e = EXTRAS.find(x => x.key === k); return { id, name, shop: 1, scene, door: [e.x, e.y - 6], exit: [e.x, e.y + 22], r: 14 }; });   // on entre dans la boutique là où se tenait le stand
-function shopOut(e) {   // Kahn sort parfois chercher le poisson, Kykah se tient rarement devant sa boutique ; sinon ils sont à l'intérieur
+function shopOut(e) {
+  if (isSick(e.key)) return false;   // malade : il est au Poste de Soin   // Kahn sort parfois chercher le poisson, Kykah se tient rarement devant sa boutique ; sinon ils sont à l'intérieur
   if (e.key !== 'kahn' && e.key !== 'kykah') return true;
   const want = nightAmt() > .3;   // horaires d'ouverture : la journée ils restent dans leur boutique, le soir ils rentrent chez eux
   if (want) e.outVis = true; else if (e.outVis) { const vw = innerWidth, vh = innerHeight; const sx = (e.x - cam.x) * cam.z, sy = (e.y - cam.y) * cam.z; if (sx < -60 || sx > vw + 60 || sy < -80 || sy > vh + 60) e.outVis = false; }   // il ne rentre que hors de l'écran
@@ -6578,7 +6622,8 @@ function musGive() {
       openDialog('Yulia', [n > 1 ? 'Merveilleux ! Je les installe tout de suite dans les vitrines.' : 'Merveilleux ! Je l\'installe tout de suite dans sa vitrine.', 'Va voir : ' + (n > 1 ? 'ils sont' : 'il est') + ' déjà exposé' + (n > 1 ? 's' : '') + ' !'], () => { player.state = 'free'; }, JUL.portrait); } };
 }
 function askColl() { bedAsk = 'coll'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Yulia'; $('#bedPickP').textContent = 'Veux-tu voir les objets de la collection ?'; $('#bedPick').style.display = 'grid'; }   // la directrice du musée propose la collection (par catégories)
-function askEnter(h) {   // devant une porte : on demande avant d'entrer ; après « Non », 15 s de tranquillité pour passer devant
+function askEnter(h) {
+  { const sk = sickClosed[h.id]; if (sk && isSick(sk)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say('C\'est fermé : ' + SICK_WHO[sk] + ' est au Poste de Soin, ' + (sk === 'juliana' || sk === 'maima' ? 'elle' : 'il') + ' n\'a pas la forme.', 3.8); } return; } }   // devant une porte : on demande avant d'entrer ; après « Non », 15 s de tranquillité pour passer devant
   if (denyHouseDuringQuest(h)) return;
   if (closedNow(h)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); } return; }
   if (bedPickOpen() || IN.busy || (h.askUntil && time < h.askUntil)) return;
@@ -7177,6 +7222,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_UKAI && IN.floor === 0) { const ct = MI.animals.find(a => a.id === 'chat'); const zi = CHAT_Z[(n => n < 30 ? n : 58 - n)(Math.floor(time * 8) % 58)], im = zi && zi.naturalWidth ? zi : MIM.an_chat; if (ct && isEve() && im && im.complete && im.naturalWidth) { const zz0 = im !== MIM.an_chat, h = zz0 ? 24 : 36, w = h * im.naturalWidth / im.naturalHeight, cx = 466, cy = 542; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(cx, cy, w * .45, 3, 0, 0, TAU); ctx.fill(); ctx.translate(cx, cy); if (zz0) ctx.drawImage(im, -w / 2, -h + 2, w, h); else { ctx.rotate(1.3); ctx.scale(1, 1 + Math.sin(time * 1.6) * .03); ctx.drawImage(im, -w / 2, -h + 4, w, h); } ctx.restore();   /* Sukah dort roulé en boule (GIF) */ ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = 'rgba(60,40,20,.8)'; ctx.lineWidth = .8; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; const zz = (time * .7) % 1; ctx.globalAlpha = 1 - zz; ctx.strokeText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.fillText('z', cx + 10 + zz * 4, cy - 22 - zz * 8); ctx.restore(); } }
   kobBeachFishDraw(); kobShellDraw(); feteDrawKob(); kobDrawPlants();
   if (SC === SC_KOBHAK && IN.floor === 0) { const b = KOB_BEDS.filter(b => dist(IN.x, IN.y, b.x, b.y) < 70).sort((u, v) => dist(IN.x, IN.y, u.x, u.y) - dist(IN.x, IN.y, v.x, v.y))[0]; if (b) { const E = { patate: '🍠', citronnelle: '🌿', arachide: '🥜' }; drawBubble((E[b.k] || '🌱') + ' ' + b.n + (kobGrown({ k: b.ck }) ? '' : ' (en train de pousser)'), b.x, b.y - 22 + Math.sin(time * 2.4) * 2); } }   // bulle : ce que donne la jardinière vetDraw(); deskDraw(); careDraw(); mgDraw(); kobDefiDraw(); kobAmbDraw(); wmDraw(); kobFxDraw();
+  if (SC === SC_CARE && mini.sick && !mini.sick.ok && sickOn()) { const L = sickImg(mini.sick.k); if (L) { const im = L[Math.floor(time * 10) % 30]; if (im.naturalWidth) { const h = 120, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, 685 - w / 2, 690 - h, w, h); } } }   // l'habitant malade, couché dans le lit du Poste de Soin
   { const NL = (kobScene() ? kobList() : !npcShown ? [] : SC.npcs ? SC.npcs() : [SC.npc]).slice().sort((p, q) => p.y - q.y), DN = kobScene() ? drawKobN : drawYur;
     const seq = NL.filter(n => IN.y >= n.y).map(n => ({ x: n.x, y: n.y, d: () => DN(n) })).concat([{ x: IN.x, y: IN.y, d: drawMyR, me: IN.floor === 0 }], NL.filter(n => IN.y < n.y).map(n => ({ x: n.x, y: n.y, d: () => DN(n) })));
     const OC = SC.occ && SC.occ.length && SC.img.complete && SC.img.naturalWidth ? SC.occ.map(q => { const xs = q.poly.map(a => a[0]); return { q, x0: Math.min(...xs) - 70, x1: Math.max(...xs) + 70, behind: false, done: false }; }) : [];
@@ -8188,7 +8234,7 @@ function render() {
           ctx.save(); ctx.globalAlpha = a; ctx.translate(x, y); ctx.scale(2 + a * 1.4, 2 + a * 1.4); ctx.fillStyle = i % 2 ? '#fff' : '#ffe27a'; ctx.beginPath(); ctx.moveTo(0, -1.4); ctx.lineTo(.35, -.35); ctx.lineTo(1.4, 0); ctx.lineTo(.35, .35); ctx.lineTo(0, 1.4); ctx.lineTo(-.35, .35); ctx.lineTo(-1.4, 0); ctx.lineTo(-.35, -.35); ctx.closePath(); ctx.fill(); ctx.restore(); }
       }
     } });
-    items.push({ y: q.y, draw() {
+    if (!isSick(q.npc)) items.push({ y: q.y, draw() {
       shadow(q.x, q.y, q.h * .26);
       ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(q), q.x, q.y, time, false); ctx.restore(); postMark(q);
       const st = qState[q.id]; if (level === 'balade' || !unlocked(q) || (st === 'done')) return;
