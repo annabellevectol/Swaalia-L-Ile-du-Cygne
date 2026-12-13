@@ -220,7 +220,7 @@ const sfx = {
 /* ================= histoire et quêtes ================= */
 const SAVE_KEY = 'ile-du-cygne-myah-v3';
 const VEG = [{ k: 'patate', n: 'Patate douce', e: '🍠' }, { k: 'gingembre', n: 'Gingembre', e: '🫚' }, { k: 'arachide', n: 'Cacahuètes', e: '🥜' }, { k: 'taro', n: 'Igname', e: '🥔' }, { k: 'mais', n: 'Maïs', e: '🌽' }, { k: 'plantain', n: 'Banane plantain', e: '🍌' }, { k: 'csucre', n: 'Canne à sucre', e: '🎋' }];   // les 6 légumes du potager (ordre = lignes des planches)
-const inv = { perle: 0, banana: 0, flower: 0, butterfly: 0, firefly: 0, jar: 0, aqua: 0, treat0: 0, treat1: 0, treat2: 0, fish: 0, coconut: 0, mango: 0, patate: 0, gingembre: 0, arachide: 0, taro: 0, mais: 0, csucre: 0, farine: 0, sucre: 0, oeuf: 0, epices: 0, citron: 0, plantain: 0, shell: 0, crab: 0, tukai: 0, katouka: 0, gmangue: 0, gbanane: 0, tipaiki: 0, soupe: 0, gmiel: 0, barra: 0, papi: 0, laitcoco: 0, citronnelle: 0, riz: 0 };
+const inv = { perle: 0, banana: 0, flower: 0, butterfly: 0, firefly: 0, jar: 0, aqua: 0, treat0: 0, treat1: 0, treat2: 0, fish: 0, coconut: 0, mango: 0, patate: 0, gingembre: 0, arachide: 0, taro: 0, mais: 0, csucre: 0, farine: 0, sucre: 0, oeuf: 0, epices: 0, citron: 0, plantain: 0, shell: 0, crab: 0, tukai: 0, katouka: 0, gmangue: 0, gbanane: 0, tipaiki: 0, soupe: 0, gmiel: 0, barra: 0, papi: 0, laitcoco: 0, citronnelle: 0, riz: 0, ticket: 0 };
 VEG.forEach(v => { inv['sd_' + v.k] = 0; }); inv.sdk_patate = 0; inv.sdk_citronnelle = 0; inv.sd_gift = 0;   // graines du potager (5 par sachet) ; sdk_ = graines de l'île Koala
 const gdEmpty = () => Array.from({ length: 9 }, () => ({ c: -1, w: 0, e: 0, v: 0 })); let gd = gdEmpty();   // potager : 9 cases { c: légume (-1 = vide), w: moment de l'arrosage, v: variante }
 const ICO_TXT = { panier: 'panier', filet: 'filet', canne: 'canne', coffre: 'coffre', 'a-tresor': 'Ouvrir', 'a-parler': 'Parler', 'a-prendre': 'Prendre', 'a-cueillir': 'Cueillir', 'a-donner': 'Donner', 'a-attraper': 'Attraper', 'a-pecher': 'Pêcher' };
@@ -2269,6 +2269,7 @@ function collect(kind, x, y) { inv[kind]++; save(); renderHud(); flyers.push({ k
 const talkCool = o => tool !== 'none' && time - (o.lastTalk === undefined ? -99 : o.lastTalk) < 20;
 function talkTo(q) {   // si Myah a des cadeaux : un petit menu à onglets (quête / offrir)
   if (q.id === 'rose' && (!storyOn() || qState.rose === 'done')) return mamaOptions(q);
+  if (q.id === 'toto' && kobhakOpen() && (!storyOn() || qState.toto === 'done')) return zynoOptions(q);   // le vieux pêcheur emmène sur l'île Koala (avec un ticket)
   const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête';
   if (giftTotal()) { player.state = 'talk'; setAnim('idle'); return offerVeg(q.who, q.portrait, () => { player.state = 'free'; }, () => talkTo0(q), lab); }
   return talkTo0(q);
@@ -4882,6 +4883,19 @@ function kobTalk() {
   if (n.k === 'okai' && SC === SC_MK1 && !after && window.damPropose) after = () => { player.state = 'free'; damPropose(); };   /* chez lui, Okaï propose une partie de dames */
   if (n.k === 'tobi' && !after && window.jxPropose) after = () => { player.state = 'free'; jxPropose(); };   /* Kobi propose une partie (Puissance 4, morpion) quand on lui parle */ openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
 }
+/* ----- le voyage vers l'île Koala se paie : un ticket acheté au Comptoir de Maïmaï (2 fleurs + 2 noix de coco), remis à Zyno ----- */
+const TICKET_IMG = 'assets/spr/ticket_koala.png?v=1';
+function askYN(t, p, yes, no, by, bn) { askQ = { yes, no }; bedAsk = 'quest'; player.mvx = player.mvy = 0; bedBtns(by, bn); $('#bedPickT').textContent = t; $('#bedPickP').textContent = p; $('#bedPick').style.display = 'grid'; }
+function voyGo() {   // avec un ticket : on le donne et on part ; sans ticket : on explique où l'acheter
+  if ((inv.ticket | 0) > 0) { inv.ticket--; save(); renderHud(); say('Zyno prend ton ticket. En route pour l\'île Koala !', 3); kobTest(); return true; }
+  player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket, Myah.', 'Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
+}
+function zynoOptions(q) { player.state = 'talk'; setAnim('idle'); askYN('Zyno, le vieux pêcheur', 'Tu veux voyager vers l\'île Koala, ou discuter ?', () => { bedBtns(); player.state = 'free'; voyGo(); }, () => { bedBtns(); talkTo0(q); }, 'Voyager', 'Discuter'); }
+function maiTicket(o) { player.state = 'talk'; setAnim('idle');
+  askYN('Maïmaï', 'Tu veux un ticket pour l\'île Koala ? Il coûte 2 fleurs et 2 noix de coco.', () => { bedBtns();
+    if ((inv.flower | 0) >= 2 && (inv.coconut | 0) >= 2) { inv.flower -= 2; inv.coconut -= 2; inv.ticket = (inv.ticket | 0) + 1; save(); renderHud(); try { sfx.chest && sfx.chest(); } catch (e) {} showTrophy(Object.assign(new Image(), { src: TICKET_IMG }), 'Ticket pour l\'île Koala', 'Donne-le à Zyno, le vieux pêcheur, au ponton.', 6); player.state = 'free'; }
+    else openDialog(o.who, ['Il te faut 2 fleurs et 2 noix de coco pour un ticket, ma petite.', 'Reviens quand tu les as cueillies !'], () => { player.state = 'free'; }); },
+    () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, 'Acheter un ticket', 'Discuter'); }
 function kobTest() {   // accès direct pour tester l'île Kobhak depuis l'île du Cygne (menu parents)
   if (SC === SC_KOBHAK && IN.on) return;
   if (!IN.on) { enterHouse(HOUSES.find(h => h.id === 'boat')); let n = 0; const iv = setInterval(() => { if (SC === SC_BOAT && IN.on && !IN.busy) { clearInterval(iv); voyage(SC_KOBHAK); } else if (++n > 40) clearInterval(iv); }, 300); }
@@ -6778,7 +6792,7 @@ function updateInterior(dt) {
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
-    else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70)) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
@@ -8427,7 +8441,7 @@ press($('#bedYes'), () => {
   if (bedAsk === 'crab') { $('#bedPick').style.display = 'none'; bedBtns(); inv.crab = (inv.crab || 0) + 1; renderHud(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Crabe gardé dans ton sac', 3.2); crabChoiceNew = false; save(); return; }
   if (bedAsk === 'swanwait') { $('#bedPick').style.display = 'none'; swanWaitHere(); return; }
   if (bedAsk === 'swan') { $('#bedPick').style.display = 'none'; if (swanLake() && !swanWait && GKTO[0].naturalWidth) { gkTake = { t0: time }; player.state = 'talk'; player.mvx = player.mvy = 0; sfx.splash && sfx.splash(); return; } summon(); return; }
-  if (bedAsk === 'boat') { $('#bedPick').style.display = 'none'; bedBtns(); if (kobhakOpen()) kobTest(); else enterHouse(HOUSES.find(h => h.id === 'boat')); return; }
+  if (bedAsk === 'boat') { $('#bedPick').style.display = 'none'; bedBtns(); if (kobhakOpen()) voyGo(); else enterHouse(HOUSES.find(h => h.id === 'boat')); return; }
   if (bedAsk === 'kobbed') { $('#bedPick').style.display = 'none'; goToBedKob(); return; }
   if (bedAsk === 'walkman') { $('#bedPick').style.display = 'none'; if (wmNear()) wmStart(); return; }
   if (bedAsk === 'quest') { $('#bedPick').style.display = 'none'; const a = askQ; askQ = null; a && a.yes(); return; }
@@ -8436,7 +8450,7 @@ press($('#bedYes'), () => {
   else if (bedAsk === 'paint') { $('#bedPick').style.display = 'none'; IN.askP = IN.t + 15; openMiniMenu(); }
   else if (bedAsk === 'trunk') { $('#bedPick').style.display = 'none'; IN.askK = IN.t + 15; openMiniMenu(); }
   else if (bedAsk === 'cabin') { $('#bedPick').style.display = 'none'; goScene(SC_CABIN, 660, 640); }
-  else if (bedAsk === 'voyage') { $('#bedPick').style.display = 'none'; voyage(SC_KOBHAK); }
+  else if (bedAsk === 'voyage') { $('#bedPick').style.display = 'none'; voyGo(); }
   else if (bedAsk === 'disp') { $('#bedPick').style.display = 'none'; goScene(KOB_CUR.sc, KOB_CUR.inP[0], KOB_CUR.inP[1]); }
   else if (bedAsk === 'up' || bedAsk === 'down') { $('#bedPick').style.display = 'none'; climb(IN.floor === 0 ? 1 : 0); }
   else if (bedAsk === 'bunk') { $('#bedPick').style.display = 'none'; bunkClimb(); }
