@@ -1150,13 +1150,15 @@ const sprBanana = makeSpr(60, 54, 30, 40, g => { halo(g, -8, 24); A.drawBananaBu
 const drawSpr = (s, x, y, k = 1) => ctx.drawImage(s.c, x - s.ox * k, y - s.oy * k, s.w * k, s.h * k);
 
 function sprDraw(name, x, y, k = 1, flip = false, alpha = 1) {
-  const sp = SPR[name], im = img['s_' + name]; if (!im.complete) return;
+  const sp = SPR[name]; let im = img['s_' + name]; const fa = name.startsWith('fish') && typeof FISH_ANIM !== 'undefined' ? fishAnimIm(name, x * .01) : null; if (fa) im = fa; if (!im.complete) return;
   ctx.save(); if (alpha !== 1) ctx.globalAlpha = alpha; ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
   ctx.drawImage(im, -sp.ax * k, -sp.ay * k, sp.w * k, sp.h * k); ctx.restore();
 }
+const FISH_ANIM = {}; ['fish4', 'fish5', 'fish6', 'fishA0', 'fishA2', 'fishA3', 'fishR0', 'fishR1', 'fishR2', 'fishR3', 'fishR4', 'fishR5', 'fishR6', 'fishR7', 'fishrb'].forEach(k => { FISH_ANIM[k] = Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/spr/fishanim/' + k + '_' + j + '.png?v=1' })); });   // poissons qui nagent sur place (animations Gemini), même cadre que les anciens
+const fishAnimIm = (nm, ph) => { const a = FISH_ANIM[nm.replace(/^fishB/, 'fishA')]; if (!a) return null; const f = a[((time * 10 + (ph || 0) * 7) | 0) % 30]; return f && f.complete && f.naturalWidth ? f : null; };
 function drawFishSpr(f, time) {
-  const c = f.col | 0, nm = c < 4 ? 'fish' + (((time * 6 + f.ph) | 0) % 2 ? 'B' : 'A') + c : 'fish' + c;
-  const sp = SPR[nm], im = img['s_' + nm]; if (!sp || !im.complete) return;
+  const c = f.col | 0, nm = c < 4 ? (FISH_ANIM['fishA' + c] ? 'fishA' + c : 'fish' + (((time * 6 + f.ph) | 0) % 2 ? 'B' : 'A') + c) : 'fish' + c;
+  const sp = SPR[nm]; let im = img['s_' + nm]; const fa = fishAnimIm(nm, f.ph); if (fa) im = fa; if (!sp || !im.complete) return;
   const ang = f.ang || 0, dir = Math.cos(ang) >= 0 ? 1 : -1, k = f.size || 1;
   ctx.save(); ctx.translate(f.x, f.y); ctx.scale(dir, 1); ctx.rotate(dir > 0 ? ang : Math.PI - ang);
   ctx.globalAlpha = f.alpha === undefined ? .95 : f.alpha;
@@ -1218,9 +1220,12 @@ function drawLegendSpr(g, o) {
   g.restore();
 }
 function bushShadow(x, y, k) { const g = ctx.createRadialGradient(x, y - 1, 2, x, y - 1, 17 * k); g.addColorStop(0, 'rgba(20,50,20,.35)'); g.addColorStop(1, 'rgba(20,50,20,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, y - 1, 17 * k, 6 * k, 0, 0, TAU); ctx.fill(); }
+const BFLY_A = [0, 1, 2, 3, 4].map(i => Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/spr/bfly/b' + i + '_' + j + '.png?v=1' })));   // papillons animés (planche Gemini), même taille que les anciens
 function drawBfly(b) {
-  const idx = Math.max(0, A.SPECIES.indexOf(b.sp)) % 5, sp = SPR['bfly' + idx], im = img['s_bfly' + idx]; if (!im.complete) return;
-  const sx = .3 + .7 * Math.abs(Math.cos(b.flap)), sz = (b.size || 1.2) * .45;
+  const idx = Math.max(0, A.SPECIES.indexOf(b.sp)) % 5, sp = SPR['bfly' + idx], fa = BFLY_A[idx][((Math.abs(b.flap || 0) / 18 * 10) | 0) % 30];
+  let im = img['s_bfly' + idx], sx;
+  if (fa && fa.complete && fa.naturalWidth) { im = fa; sx = 1; } else { if (!im.complete) return; sx = .3 + .7 * Math.abs(Math.cos(b.flap)); }
+  const sz = (b.size || 1.2) * .45;
   ctx.save(); ctx.translate(b.x, b.y - b.z); ctx.rotate(b.tilt || 0); ctx.scale(sx * sz, sz); ctx.drawImage(im, -sp.w / 2, -sp.h / 2, sp.w, sp.h); ctx.restore();
 }
 function drawPondSwan(s) {
@@ -1806,6 +1811,7 @@ const BAG_CATS = [['fruits', '🍌 Fruits', [['banana', 'Bananes'], ['mango', 'M
   ['legumes', '🥕 Légumes', VEG.map(v => [v.k, v.n])],
   ['epicerie', '🧺 Épicerie', [['farine', 'Farine de maïs'], ['sucre', 'Sucre de canne'], ['oeuf', 'Œufs'], ['epices', 'Épices'], ['citron', 'Citrons verts'], ['riz', 'Riz blanc']]],
   ['plats', '🍲 Repas', [['gmangue', 'Maïmaïa'], ['gbanane', 'Maïbuï'], ['tipaiki', 'Tipa Iki'], ['soupe', 'Uja-Jiji']]]];
+{ const L = BAG_CATS.findIndex(c => c[0] === 'legumes'), F = BAG_CATS.find(c => c[0] === 'fruits'); if (L >= 0 && F) { F[2] = F[2].concat(BAG_CATS[L][2]); BAG_CATS.splice(L, 1); } }   // fruits et légumes : un seul intercalaire
 const BAG_SUB = { gmangue: 'dessert · gâteau de maïs mangue', gbanane: 'dessert · gâteau de maïs banane', tipaiki: 'plat chaud · plantain et poisson grillé', soupe: 'plat chaud · soupe de crabe, patate douce et igname', gmiel: 'dessert · gâteau doré au miel', barra: 'plat chaud · barramundi grillé et purée violette', papi: 'plat chaud · papillote de poisson coco-citron vert' };
 function bagIco(k) { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<i class="gv" style="background-position:0 -' + (i * 20) + 'px"></i>' : (ICON[k] || '•'); }
 /* ----- petits bocaux : lucioles (4 max) ou papillons (2 max), à poser sur la table basse ou à offrir ----- */
@@ -1896,7 +1902,7 @@ const BAG_TAB = { fruits: ['Fruits', () => ICON.banana], poissons: ['Poissons', 
 function bagItemsHtml() {
   let h = '<div class="bagT">Mon sac</div><div class="btabs">';
   BAG_CATS.forEach(([id, lbl, items]) => { const n = id === 'friand' ? treatTotal() : id === 'bocaux' ? (inv.jar || 0) + (inv.aqua || 0) + jarsBag().length : items.reduce((a, [k]) => a + (inv[k] || 0), 0); const t = BAG_TAB[id]; h += '<button class="btab' + (bagTab === id ? ' sel' : '') + '" data-bt="' + id + '"><span class="bti">' + t[1]() + '</span><em>' + t[0] + '</em>' + (n ? '<small>' + n + '</small>' : '') + '</button>'; });
-  const cat = BAG_CATS.find(c => c[0] === bagTab) || BAG_CATS[0];
+  const cat = BAG_CATS.find(c => c[0] === bagTab) || BAG_CATS[0]; { const iv = $('#inv'); if (iv) iv.dataset.sec = cat[0]; if (iv) iv.style.setProperty('--sacbg', 'url(assets/ui/sac2/sac_' + cat[0] + '.webp)'); }
   const bt = BAG_TAB[cat[0]];
   if (cat[0] === 'bocaux') return h + '</div><div class="bitems"><b>Mes petits bocaux</b>' + bocauxHtml() + '</div>';
   h += '</div><div class="bitems"><b>' + bt[0] + '</b><div class="bgrid">' + cat[2].map(([k, n]) => { const dl = BAG_SUB[k] && inv[k] ? dishList(k) : null, best = dl && dl.length ? Math.max.apply(null, dl) : 0, jk = k === 'firefly' ? 'fly' : k === 'butterfly' ? 'bfly' : k === 'fish' ? 'aqua' : null, jb = jk === 'aqua' ? (inv.fish > 0 && inv.aqua > 0 ? '<button class="jb" data-jk="aqua">En aquarium</button>' : '') : jk && inv[k] > 0 && inv.jar > 0 ? '<button class="jb" data-jk="' + jk + '">En bocal</button>' : ''; return '<div class="bc' + (inv[k] ? '' : ' z') + '"><span class="bcc">' + (inv[k] || 0) + '</span><span class="bci">' + (BAG_SUB[k] ? dishImg(k) : bagIco(k)) + '</span><span class="bcn">' + n + '</span>' + (best ? '<small>' + '★'.repeat(best) + '</small>' : '') + jb + '</div>'; }).join('') + '</div>' + (cat[2].some(([k]) => inv[k]) ? '' : '<small class="jnote">Rien ici pour le moment. Va en chercher !</small>') + '</div>';
@@ -2033,7 +2039,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     const KS = ['Parler au docteur Tarah', 'Cueillir toutes les plantes de l\'île', 'Retourner voir le docteur Tarah', 'Préparer la tisane au poste de soin', 'Soigner la famille koala', 'Retourner voir le docteur Tarah', 'Soigner les animaux malades de l\'île', 'Retourner voir le docteur Tarah'];
     t += KS.map((s, i) => i < kobQ ? '' : i === kobQ ? '<div class="q qred"><span>' + s + '</span><span class="cnt">!</span></div>' : '').join('');
     if (kobQ >= KS.length) t += '<div class="q"><span>Tous les animaux de l\'île sont soignés Retrouve tes souvenirs dans ton journal </span></div>';
-    $('#quests').innerHTML = emoFix(shopLine() + t);
+    $('#quests').innerHTML = emoFix(ntabsHtml('q') + '<div class="nbC">' + t + '</div>');
   } else {
   const seen = QUESTS.filter(q => qState[q.id] !== 'new');
   const line = q => {
@@ -2062,19 +2068,25 @@ function renderHud() { try { shopBtn(); } catch (e) {}
   else { if (!seen.length) t += '<div class="q"><span>' + (storyOn() ? 'Va parler aux habitants de l\'île : chacun a besoin d\'un coup de main !' : 'Promène-toi à ton rythme : si un habitant a besoin d\'aide, tu peux l\'aider quand tu veux.') + '</span></div>'; todoQ.forEach(q => { t += line(q); }); }
   const sw = phase === 'quests' || phase === 'reveal';
   if (storyOn() && !sw) t += `<div class="q ${phase === 'returned' ? 'done' : ''}"><span> Rendre les plumes au Cygne</span><span class="cnt">${phase === 'returned' ? '✔' : '! lac'}</span></div>`;
-  $('#quests').innerHTML = emoFix(shopLine() + t);
+  $('#quests').innerHTML = emoFix(ntabsHtml('q') + '<div class="nbC">' + t + '</div>');
   }
   $('#bSwan').classList.toggle('on', mountUnlocked || level === 'balade');
   $('#bFly').classList.toggle('on', wingsOk()); $('#bFly').classList.toggle('kob', IN.on && SC === SC_KOBHAK && IN.floor === 0);
   const act = QUESTS.filter(q => qState[q.id] === 'active').length + QUESTS.filter(q => qState[q.id] === 'done' && !opened[q.id]).length;
   { const sn = $('#scrN'); sn.textContent = act || '!'; sn.classList.toggle('show', act > 0); }
 }
+const ntabsHtml = a => '<button class="nbT" data-nt="c" style="top:10.5%;height:18%" aria-label="Courses"></button><button class="nbT" data-nt="q" style="top:29%;height:19%" aria-label="Quêtes"></button><button class="nbX" aria-label="Fermer"></button>';
+let skipShop = false;
+document.addEventListener('pointerdown', e => { const x = e.target.closest && e.target.closest('.nbX'); if (x) { e.preventDefault(); e.stopPropagation(); const o = $('#shopOv'); if (o) o.remove(); $('#quests').classList.remove('open'); $('#scrB').classList.remove('on'); return; } const b = e.target.closest && e.target.closest('.nbT'); if (!b || (b.dataset.nt === 'c' ? $('#shopOv') : $('#quests').classList.contains('open'))) return; e.preventDefault(); e.stopPropagation(); audio();
+  if (b.dataset.nt === 'c') { $('#quests').classList.remove('open'); $('#scrB').classList.remove('on'); shopOpen(true); }
+  else { const o = $('#shopOv'); if (o) o.remove(); skipShop = true; hudToggle('scr'); skipShop = false; } }, true);
 function hudToggle(which) {   // un seul panneau ouvert à la fois
   if (which === 'scr' && !$('#quests').classList.contains('open')) try {   // une mission en cours demande un plat : sa liste de courses passe en premier
     let isl = IN.on && kobScene() ? 'kob' : 'swan';
     if (isl === 'swan') for (const q of QUESTS) { if (qState[q.id] !== 'active') continue; const k = Object.keys(q.need).find(k => RECIPES[k] && (inv[k] | 0) < (q.need[k] | 0 || 1)); if (!k) continue;
       if (kobD.shop && kobD.shop.k === k) break; const old = kobD.shop; kobD.shop = { k, t: 'dish' }; const S = shopItems(); if (!S || S.it.every(i => i.have >= i.n)) { if (old) kobD.shop = old; else delete kobD.shop; } else save(); break; }
     renderHud();
+    if (!skipShop) { const S = shopItems(); if (S && !S.it.every(i => i.have >= i.n)) { $('#inv').classList.remove('open'); $('#bagB').classList.remove('on'); return shopOpen(); } }
   } catch (e) {}
   const map = { bag: ['#inv', '#bagB'], scr: ['#quests', '#scrB'] };
   for (const k in map) { const on = k === which && !$(map[k][0]).classList.contains('open'); $(map[k][0]).classList.toggle('open', on); $(map[k][1]).classList.toggle('on', on); }
@@ -2624,7 +2636,7 @@ const POST_REQ = {
   lila: [{ need: { crab: 2 }, txt: 'Pour mon carnet de sciences, tu m\'attrapes 2 crabes ? Je les observe à la loupe et je les relâche !' }],
   romi: [{ need: { fish: 2 }, txt: 'Yo Myah ! Tu me pêches 2 poissons ? On fait un barbecue sur la plage ce soir.' }],
 };
-const POST_STK = [{ id: 'swfly0', k: 'swfly0', n: 'Gaïkin en vol' }, { id: 'bfly1', k: 'bfly1', n: 'Papillon vert' }, { id: 'bfly3', k: 'bfly3', n: 'Papillon violet' }, { id: 'fishA1', k: 'fishA1', n: 'Poisson jaune' }, { id: 'fish4', k: 'fish4', n: 'Poisson-clown' }, { id: 'flower2', k: 'flower2', trim: .2, n: 'Orchidée' }, { id: 'flower7', k: 'flower7', trim: .2, n: 'Fleur dorée' }, { id: 'swan1', k: 'swan1', trim: .2, n: 'Petit cygne' }];
+const POST_STK = [{ id: 'swfly0', k: 'swfly0', n: 'Gaïkin en vol' }, { id: 'bfly1', k: 'bfly1', n: 'Papillon vert' }, { id: 'bfly3', k: 'bfly3', n: 'Papillon violet' }, { id: 'fishA1', k: 'fishR1', n: 'Poisson-coffre jaune' }, { id: 'fish4', k: 'fish4', n: 'Poisson-clown' }, { id: 'flower2', k: 'flower2', trim: .2, n: 'Orchidée' }, { id: 'flower7', k: 'flower7', trim: .2, n: 'Fleur dorée' }, { id: 'swan1', k: 'swan1', trim: .2, n: 'Petit cygne' }];
 const RINGS = [[210, 160], [420, 115], [640, 95], [790, 250], [560, 385]], FEATHERS = [[770, 70], [140, 300], [880, 430]];
 const MUS_CAT = [['fleurs', 'fleurs'], ['coquillages', 'coquillages'], ['poissons', 'poissons'], ['nuit', 'créatures de la nuit']];
 function postReward(who) {   // un sticker pour la tenue, et parfois un trésor rare pour décorer les murs
@@ -8882,21 +8894,17 @@ function shopSet(k, t) {
 }
 function shopBtn() { const S = shopItems(), b = $('#scrB'); if (b) b.classList.remove('ready');
   if (S && S.it.every(i => i.have >= i.n)) { delete kobD.shop; save(); setTimeout(() => { try { say('Tu as tous les ingrédients nécessaires ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va préparer : ' + S.title + ',').replace(/ 🏠$/, ''), 5); renderHud(); } catch (e) {} }, 0); } }   // la liste s'efface d'elle-même quand tout est dans le sac   // la liste est rangée dans les missions 📜 (parchemin entouré de vert quand tout est prêt)
-function shopLine() { const S = shopItems(); if (!S) return ''; { const L = kobD.shop, kob = L.t === 'rem' || (RECIPES[L.k] && RECIPES[L.k].nuna), here = IN.on && kobScene(); if (!!kob !== !!here) return ''; } const ok = S.it.filter(i => i.have >= i.n).length; return '<div class="q qshop" style="cursor:pointer;background:' + (ok === S.it.length ? '#dff3d6' : '#fff3d6') + '"><span> Liste de courses : <b>' + S.title.replace(/^\S+ /, '') + '</b><br><small>Touche pour voir ce qu\'il manque et où le trouver</small></span><span class="cnt">' + ok + '/' + S.it.length + '</span></div>'; }
-function shopOpen() {
-  const S = shopItems(); if (!S) return; let o = $('#shopOv'); if (o) o.remove();
+function shopLine() { const S = shopItems(); if (!S) return ''; { const L = kobD.shop, kob = L.t === 'rem' || (RECIPES[L.k] && RECIPES[L.k].nuna), here = IN.on && kobScene(); if (!!kob !== !!here) return ''; } const ok = S.it.filter(i => i.have >= i.n).length; return '<div class="q qshop' + (ok === S.it.length ? ' qred' : '') + '" style="cursor:pointer"><span>Liste de courses : <b>' + S.title.replace(/^\S+ /, '') + '</b><br><small>Touche pour voir ce qu\'il manque</small></span><span class="cnt">' + ok + '/' + S.it.length + '</span></div>'; }
+function shopOpen(force) {
+  const S = shopItems() || (force ? { title: '', where: '', it: [], none: 1 } : null); if (!S) return; let o = $('#shopOv'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'shopOv'; o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.5);font-family:"Trebuchet MS",system-ui,sans-serif';
   const all = S.it.every(i => i.have >= i.n);
-  o.innerHTML = '<div style="position:relative;width:min(400px,90vw);max-height:86vh;overflow-y:auto;background:url(assets/ui/ticket.png) center/100% 100% no-repeat;padding:9% 25% 40% 9%;box-sizing:border-box;color:#5a3412;filter:drop-shadow(0 6px 8px rgba(0,0,0,.3))">' +
-    '<button id="shopX" aria-label="Fermer" style="position:absolute;top:7%;right:20%;width:38px;height:38px;border-radius:50%;border:2px solid #7a4c14;background:#e8a33a;color:#fff;font:900 20px/1 sans-serif">✕</button>' +
-    '<div style="font:700 21px \'Chalkboard SE\',\'Comic Sans MS\',cursive;text-align:center;margin:2px 30px 2px"> Liste de courses</div><div style="text-align:center;font-weight:700;font-size:17px;margin-bottom:2px">' + S.title + '</div>' +
-    '<div style="text-align:center;font-size:13px;opacity:.85;margin-bottom:10px">' + S.where + '</div>' +
-    S.it.map(i => { const ok = i.have >= i.n; return '<div style="display:flex;gap:10px;align-items:flex-start;padding:7px 4px;margin:0;background:none;border-bottom:2px dotted #d4b98c;' + (ok ? 'color:#4a8a3c;' : '') + '"><div style="font-size:22px;line-height:1">' + (ok ? '✅' : '⬜') + '</div><div style="flex:1"><div style="font-weight:700;font-size:15px">' + i.nm + ' <span style="font-weight:400;opacity:.8">(' + Math.min(i.have, i.n) + ' / ' + i.n + ')</span></div>' + (ok ? '' : '<div style="font-size:13px;margin-top:2px"> ' + (SHOP_SRC[i.k] || '') + '</div>') + '</div></div>'; }).join('') +
-    (all ? '<div style="text-align:center;font-weight:700;color:#2e7d32;margin-top:8px">Tout est prêt ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va le préparer') + '</div>' : '') +
-    '</div>';
+  o.innerHTML = '<div class="nbk nbk-c">' + ntabsHtml('c') + '<div class="shN nbC"><div class="shT">Liste de courses</div>' + (S.none ? '<div class="shW">Rien à acheter pour l\'instant.<br>Quand un habitant te demande un plat, sa liste apparaît ici.</div>' : '<div class="shD">' + S.title.replace(/^\S+ /, '') + '</div><div class="shW">' + S.where + '</div>') +
+    S.it.map(i => { const ok = i.have >= i.n; return '<div class="shR' + (ok ? ' ok' : '') + '"><span class="shC"></span><span class="shP">' + (ICON[i.k] || (MINI_B64[i.k] ? '<span class="emi e-' + i.k + '"></span>' : '')) + '</span><div class="shI"><b>' + i.nm + '</b><span class="shN2">' + Math.min(i.have, i.n) + ' / ' + i.n + '</span>' + (SHOP_SRC[i.k] ? '<small>Où le trouver : ' + SHOP_SRC[i.k] + '</small>' : '') + '</div></div>'; }).join('') +
+    (all && !S.none ? '<div class="shOk">Tout est prêt ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va le préparer') + '</div>' : '') + '</div></div>';
+  if (!$('#shopCss')) { const st = document.createElement('style'); st.id = 'shopCss'; st.textContent = '#shopOv .shN{position:relative;width:min(360px,88vw);max-height:86vh;overflow-y:auto;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:70px 28px 38px 54px;border-image:url(assets/ui/bloc/page.webp) 150 60 80 115 fill / 70px 28px 38px 54px;padding:0 6px 4px 6px;color:#4b3a2a;font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS",cursive}#shopOv #shopX{position:absolute;top:0;right:0;width:32px;height:32px;border-radius:50%;border:2px solid #c9a35a;background:#fff8ec;font:900 0/0 a;z-index:2}#shopOv #shopX:before,#shopOv #shopX:after{content:"";position:absolute;left:7px;right:7px;top:13.5px;height:3px;border-radius:2px;background:#8a5a2a;transform:rotate(45deg)}#shopOv #shopX:after{transform:rotate(-45deg)}#shopOv .shT{font:700 27px/38px "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#5a3a1e;text-align:center;margin:4px 0 2px}#shopOv .shD{display:table;margin:2px auto 4px;padding:0 14px;border-radius:9px;background:#e2d6f8;font:800 17px/30px "Trebuchet MS",system-ui,sans-serif;color:#4a3427}#shopOv .shW{text-align:center;font:italic 14px/19px "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#4a3427;margin:4px 8px 10px}#shopOv .shR{display:flex;gap:8px;align-items:flex-start;min-height:70px;padding:8px 0 6px;box-sizing:border-box;font-family:"Trebuchet MS",system-ui,sans-serif}#shopOv .shC{flex:none;width:24px;height:24px;margin:6px 0 0 -2px;background:url(assets/ui/bloc/case.webp) center/contain no-repeat}#shopOv .shR.ok .shC{background-image:url(assets/ui/bloc/case_ok.webp)}#shopOv .shP{flex:none;width:44px;height:40px;display:flex;align-items:center;justify-content:center;margin-left:0}#shopOv .shP img{height:40px!important;width:auto!important;max-width:44px;vertical-align:0!important}#shopOv .shP .emi{width:36px!important;height:36px!important;margin:0;vertical-align:0}#shopOv .shI{flex:1;min-width:0;line-height:18px}#shopOv .shI b{font-size:17px;color:#4a3427}#shopOv .shN2{float:right;font-weight:800;font-size:16px;color:#4a3427}#shopOv .shR.ok .shI b,#shopOv .shR.ok .shN2{text-decoration:line-through;text-decoration-thickness:2px}#shopOv .shI small{display:block;font-size:13px;margin-top:4px;color:#7a6d60}#shopOv .shOk{font-weight:700;color:#3d7a2e;margin-top:10px;line-height:17.5px}'; document.head.appendChild(st); }
   document.body.appendChild(o);
   const close = () => o.remove(); o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
-  o.querySelector('#shopX').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); close(); });
 
 }
 /* ----- Myah tend le légume (planche Myah + légumes) ----- */
