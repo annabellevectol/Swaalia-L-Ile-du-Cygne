@@ -1642,7 +1642,10 @@ $('#inv').addEventListener('pointerdown', e => { const jb = e.target.closest('.j
   const jo = e.target.closest('.jo'); if (jo) { e.preventDefault(); e.stopPropagation(); audio(); makeJarObj(jo.dataset.jo); return; } const b = e.target.closest('.btab'); if (!b) return; e.preventDefault(); e.stopPropagation(); audio(); bagTab = b.dataset.bt; renderHud(); });
 $('#quests').addEventListener('pointerdown', e => { const b = e.target.closest('.qtab'); if (!b) return; e.preventDefault(); e.stopPropagation(); audio(); if (b.dataset.qi) { questIsl = b.dataset.qi; renderHud(); return; } questTab = b.dataset.qt; renderHud(); });
 const setLevelTxt = () => { tileSet('#setLevel', '<img src="assets/ui/lv_' + level + '.png" alt="" style="height:34px;width:auto">', LEVEL_NAME[level].replace(/^\S+\s/, '')); };
-document.querySelectorAll('#lvBtns button').forEach(b => b.addEventListener('click', () => { audio(); $('#lvSel').value = b.dataset.v; document.querySelectorAll('#lvBtns button').forEach(x => x.classList.toggle('sel', x === b)); }));
+{ const LVI = { balade: 'On se promène librement : cueillir, pêcher, cultiver, décorer, sans histoire ni défi.', aventure: 'L\'histoire de l\'île avec Gaïkin, des missions et quelques petits défis.' };   // explication du mode, et le dernier choix est gardé
+  const pickLv = (v, keep) => { if (!LVI[v]) return; $('#lvSel').value = v; document.querySelectorAll('#lvBtns button').forEach(x => x.classList.toggle('sel', x.dataset.v === v)); const i = $('#lvInfo'); if (i) i.textContent = LVI[v]; if (keep) try { localStorage.setItem('swaaliaLv', v); } catch (e) {} };
+  document.querySelectorAll('#lvBtns button').forEach(b => b.addEventListener('click', () => { audio(); pickLv(b.dataset.v, true); }));
+  let v0 = 'aventure'; try { v0 = localStorage.getItem('swaaliaLv') || v0; } catch (e) {} pickLv(v0); }
 press($('#setLevel'), () => { setLevel(LEVELS[(LEVELS.indexOf(level) + 1) % LEVELS.length]); setLevelTxt(); save(); renderHud(); $('#setMsg').textContent = level === 'balade' ? 'Balade : la pêche est toute douce' : level === 'aventure' ? 'Aventure : un petit défi' : 'Défi : pour les pros de la canne'; });
 autoSv = true; setTimeout(() => { const b = document.getElementById('setAuto'); if (b) b.style.display = 'none'; }, 0);   // la sauvegarde est toujours automatique (choix retiré)
 const setAutoTxt = () => { $('#setAuto').textContent = autoSv ? '💾 Sauvegarde : automatique' : '✋ Sauvegarde : manuelle'; };
@@ -2095,7 +2098,7 @@ const say = (txt, t = 2.6) => {
 function setAnim(name) { if (player.anim !== name) { player.anim = name; player.fr = 0; } }
 function faceTo(x) { if (Math.abs(x - player.x) > 5) player.face = x > player.x ? 1 : -1; }
 function nearestItem(list, x, y, maxD) { let best = null, bd = maxD; for (const o of list) { if (!o.alive) continue; const d = dist(o.x, o.y, x, y); if (d < bd) { bd = d; best = o; } } return best; }
-const R_PICK = 30, R_NPC = 42, R_CHEST = 36, R_SWAN = 86;
+const R_PICK = 42, R_NPC = 42, R_CHEST = 36, R_SWAN = 86;
 
 function perchVisible() { return level === 'balade' || phase === 'appeared' || phase === 'returned' || (phase === 'reveal' && cine && cine.t > .8); }
 const swanLake = () => (phase === 'returned' || level === 'balade') && !cine;
@@ -9485,3 +9488,6 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
     if (introSeen && !busy && typeof SC !== 'undefined') { clearInterval(t); setTimeout(() => { if (player.state === 'free') { player.state = 'talk'; show(); } }, 1200); }
   } catch (e) {} }, 700);
 })();
+
+/* petits libellés sous les boutons du HUD */
+{ const L = { bagB: 'Sac', scrB: 'Missions', tipsB: 'Astuces', memB: 'Memory', kobB: 'Plantes' }; Object.entries(L).forEach(([id, t]) => { const b = document.getElementById(id); if (b) b.dataset.l = t; }); }
