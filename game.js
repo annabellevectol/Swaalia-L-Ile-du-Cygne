@@ -4567,7 +4567,7 @@ function kobBeachFishDraw() {
   if (SC !== SC_KOBHAK || !KDI.complete || !KDI.naturalWidth) return;
   kobBeachFish.forEach(f => {
     if (f.state === 'gone') return;
-    const kfa = KOB_FA[f.k] && KOB_FA[f.k][((time * 10 + f.ph * 7) | 0) % 30], nim = kfa && kfa.complete && kfa.naturalWidth ? kfa : f.k < 4 && KFI['f' + f.k].naturalWidth ? KFI['f' + f.k] : null, m = nim ? [0, 0, nim.naturalWidth, nim.naturalHeight] : KD_M['fish' + f.k], w = 24, h = w * m[3] / m[2], x = f.x, y = f.y, dir = f.dir;
+    const kfa = KOB_FA[f.k] && KOB_FA[f.k][((time * 10 + f.ph * 7) | 0) % 30], nim = kfa && kfa.complete && kfa.naturalWidth ? kfa : f.k < 4 && KFI['f' + f.k].naturalWidth ? KFI['f' + f.k] : null, m = nim ? [0, 0, nim.naturalWidth, nim.naturalHeight] : KD_M['fish' + f.k], w = 16, h = w * m[3] / m[2], x = f.x, y = f.y, dir = f.dir;
     const sw = Math.sin(time * 9 + f.ph * 3);   // le poisson ondule : il nage sous l'eau, il ne flotte pas
     ctx.save(); ctx.globalAlpha = .55; ctx.translate(x, y + Math.sin(time * 1.6 + f.ph) * 1.2); ctx.scale(dir, 1); ctx.rotate(sw * .07); ctx.transform(1, 0, sw * .12, 1, 0, 0);
     ctx.filter = 'saturate(.8) brightness(.92)'; ctx.drawImage(nim || KDI, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); ctx.restore();
