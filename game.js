@@ -1901,9 +1901,9 @@ const dishImg = k => '<img class="dimg" src="assets/cook/' + ({ gbanane: 'd_bana
 const BAG_TAB = { fruits: ['Fruits', () => ICON.banana], poissons: ['Poissons', () => ICON.fish], coquillages: ['Coquillages', () => ICON.shell], plantes: ['Plantes', () => ICON.flower], insectes: ['Insectes', () => ICON.butterfly], bocaux: ['Bocaux', () => ICON.jar], friand: ['Friandises', () => ICON.treat2], legumes: ['Légumes', () => bagIco('patate')], epicerie: ['Épicerie', () => ICON.farine], plats: ['Repas', () => dishImg('gmangue')] };
 
 /* ----- sac : une poche par espèce (poissons, fleurs, papillons, coquillages), seulement si on en a ----- */
-const SP_ICO = { fish: { fishA0: 'p_perroquet', fishA2: 'p_lotus', fishA3: 'p_lanterne', fish4: 'p_combattant', fish5: 'p_gourami', fish6: 'p_hippocampe' },
+const SP_ICO = { fish: { k0: 'k_f0', k1: 'k_f1', k2: 'k_f2', k3: 'k_f3', k4: 'k_f4', k5: 'k_f5', fishA0: 'p_perroquet', fishA2: 'p_lotus', fishA3: 'p_lanterne', fish4: 'p_combattant', fish5: 'p_gourami', fish6: 'p_hippocampe' },
   flower: { flower0: 'f_heliconie', flower1: 'f_frangi_rose', flower2: 'f_orchidee', flower3: 'f_passiflore', flower4: 'f_hibiscus', flower5: 'f_frangi_corail', flower6: 'f_frangi_jaune', flower7: 'f_paradis', flower8: 'f_passiflore2', flower9: 'f_lotus' },
-  butterfly: { b0: 'b_rouge', b1: 'b_jaune', b2: 'b_bleu', b3: 'b_violet', b4: 'b_rose' },
+  butterfly: { kb0: 'k_b0', kb1: 'k_b1', kb2: 'k_b2', kb3: 'k_b3', b0: 'b_rouge', b1: 'b_jaune', b2: 'b_bleu', b3: 'b_violet', b4: 'b_rose' },
   shell: { s0: 'c_conque', s1: 'c_stjacques', s2: 'c_etoile', s3: 'c_nautile', s4: 'c_oursin', s6: 'c_verre', s7: 'c_oursin_or', s8: 'c_nautile_lagon' } };
 const SP_DEF = { fish: 'fishA0', flower: 'flower4', butterfly: 'b0', shell: 's1' };
 const ITEM_IMG = new Set(['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre', 'crab', 'perle', 'firefly', 'treat0', 'treat1', 'treat2']);
@@ -4475,6 +4475,7 @@ function mgDraw(top) {
 /* ----- Kobhak : papillons le jour, lucioles le soir (même principe que l'île du Cygne, autres couleurs) ----- */
 const KAMB = (() => { const L = [];const pts = [[300, 520], [520, 560], [700, 520], [820, 440], [450, 400], [250, 330], [620, 330], [950, 300], [1080, 470], [380, 620], [880, 600], [160, 300]]; pts.forEach((p, i) => L.push({ x: p[0], y: p[1], rx: 50 + (i * 17) % 60, ry: 26 + (i * 11) % 30, sp: .22 + (i % 5) * .05, ph: i * 1.7, z: 14 + (i * 7) % 26, i })); return L; })();
 const KBF_TINT = ['rgba(40,210,200,.62)', 'rgba(255,120,190,.55)', 'rgba(150,120,255,.5)', 'rgba(120,230,150,.55)', 'rgba(255,170,90,.5)'], KBF_C = {};
+const KOB_FA = [0, 1, 2, 3, 4, 5].map(i => Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/kob3/anim/f' + i + '_' + j + '.png?v=1' }))), KOB_BA = [0, 1, 2, 3].map(i => Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/kob3/anim/b' + i + '_' + j + '.png?v=1' })));   // île du Koala : poissons et papillons animés (GIF Gemini)
 function kobBflyImg(idx) {
   { const b = KFI['b' + (idx % 4)]; if (b && b.naturalWidth) return b; }
   const im = img['s_bfly' + idx]; if (!im || !im.complete || !im.naturalWidth) return null;
@@ -4488,7 +4489,7 @@ let kobAmbGone = {};
 function kobAmbDraw() {
   if (SC !== SC_KOBHAK || !IN.on) return;
   const ns = nightAmt(), dayA = 1 - Math.min(1, ns * 1.6);
-  if (dayA > .05) kobBflyList().forEach(({ a, p, gone }) => { if (gone) return; const bi = kobBflyImg(a.i % 5), sp = SPR['bfly' + (a.i % 5)]; if (!bi || !sp) return; const flap = time * 14 + a.ph * 3, sx = .3 + .7 * Math.abs(Math.cos(flap)), sz = 1;
+  if (dayA > .05) kobBflyList().forEach(({ a, p, gone }) => { if (gone) return; const flap = time * 14 + a.ph * 3, kba = KOB_BA[(a.i % 5) % 4][((time * 10 + a.ph * 7) | 0) % 30], anim = kba && kba.complete && kba.naturalWidth, bi = anim ? kba : kobBflyImg(a.i % 5), sp = SPR['bfly' + (a.i % 5)]; if (!bi || !sp) return; const sx = anim ? 1 : .3 + .7 * Math.abs(Math.cos(flap)), sz = 1;
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.14)'; ctx.beginPath(); ctx.ellipse(p.x, p.y + 4, 4, 1.5, 0, 0, TAU); ctx.fill(); ctx.globalAlpha = .88 * dayA; ctx.translate(p.x, p.y - p.z); ctx.rotate(Math.sin(flap * .5) * .15); ctx.scale(sx * sz, sz); ctx.globalAlpha *= .8; { const bw = sp.w * .8, bh = bw * bi.height / bi.width; ctx.drawImage(bi, -bw / 2, -bh / 2, bw, bh); } ctx.restore(); });
   if (ns > .05) kobFlyList().forEach(({ a, p, gone }) => { if (gone) return; const tw = .45 + .55 * Math.max(0, Math.sin(time * 2.6 + a.ph * 3)), al = Math.min(1, ns * tw * 1.15), y = p.y - p.z + Math.sin(time * 1.7 + a.ph) * 3, c = a.i % 2 ? '120,235,255' : '255,160,225';
     if (al < .03) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(p.x, y, 0, p.x, y, 17); g.addColorStop(0, 'rgba(' + c + ',' + al + ')'); g.addColorStop(.35, 'rgba(' + c + ',' + al * .4 + ')'); g.addColorStop(1, 'rgba(' + c + ',0)'); ctx.fillStyle = g; ctx.fillRect(p.x - 17, y - 17, 34, 34); ctx.fillStyle = 'rgba(255,255,240,' + al + ')'; ctx.beginPath(); ctx.arc(p.x, y, 1.7, 0, TAU); ctx.fill(); ctx.restore(); });
@@ -4507,7 +4508,7 @@ function kobSwingResolve() {
   sw.got = true; sfx.catchb && sfx.catchb();
   L.forEach(o => {
     const bx = o.p.x, by = o.p.y - o.p.z; kobAmbGone[(night ? 'f' : '') + o.a.i] = time + 25;
-    if (night) { mini.fire++; inv.firefly = (inv.firefly || 0) + 1; } else inv.butterfly = (inv.butterfly || 0) + 1;
+    if (night) { mini.fire++; inv.firefly = (inv.firefly || 0) + 1; } else { inv.butterfly = (inv.butterfly || 0) + 1; spAdd('butterfly', 'kb' + ((o.a.i % 5) % 4)); }
     for (let i = 0; i < 12; i++) { const a = Math.random() * TAU, sp = 30 + Math.random() * 90; kobFx.parts.push({ x: bx, y: by, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 40, t0: time, life: .6 + Math.random() * .4, c: night ? ['#9ff', '#ffb3ec', '#fff'][i % 3] : ['#ffb347', '#ff8fc4', '#7fd1ff', '#fff'][i % 4] }); }
     kobFx.fly.push({ x: bx, y: by, t0: time, night });
   });
@@ -4566,7 +4567,7 @@ function kobBeachFishDraw() {
   if (SC !== SC_KOBHAK || !KDI.complete || !KDI.naturalWidth) return;
   kobBeachFish.forEach(f => {
     if (f.state === 'gone') return;
-    const nim = f.k < 4 && KFI['f' + f.k].naturalWidth ? KFI['f' + f.k] : null, m = nim ? [0, 0, nim.naturalWidth, nim.naturalHeight] : KD_M['fish' + f.k], w = 24, h = w * m[3] / m[2], x = f.x, y = f.y, dir = f.dir;
+    const kfa = KOB_FA[f.k] && KOB_FA[f.k][((time * 10 + f.ph * 7) | 0) % 30], nim = kfa && kfa.complete && kfa.naturalWidth ? kfa : f.k < 4 && KFI['f' + f.k].naturalWidth ? KFI['f' + f.k] : null, m = nim ? [0, 0, nim.naturalWidth, nim.naturalHeight] : KD_M['fish' + f.k], w = 24, h = w * m[3] / m[2], x = f.x, y = f.y, dir = f.dir;
     const sw = Math.sin(time * 9 + f.ph * 3);   // le poisson ondule : il nage sous l'eau, il ne flotte pas
     ctx.save(); ctx.globalAlpha = .55; ctx.translate(x, y + Math.sin(time * 1.6 + f.ph) * 1.2); ctx.scale(dir, 1); ctx.rotate(sw * .07); ctx.transform(1, 0, sw * .12, 1, 0, 0);
     ctx.filter = 'saturate(.8) brightness(.92)'; ctx.drawImage(nim || KDI, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); ctx.restore();
@@ -4661,7 +4662,7 @@ function updateKobFishing(dt) {
       if (f) {
         f.state = 'gone'; f.t = 10;
         const fresh = !kobD.fi[f.k]; kobD.fi[f.k] = (kobD.fi[f.k] | 0) + 1;
-        inv.fish++; save(); renderHud();
+        inv.fish++; spAdd('fish', 'k' + f.k); save(); renderHud();
         showTrophy(kobFishTrophy(f.k), KFISH[f.k][0], (fresh ? 'Nouveau poisson ! · ' : '') + 'Poissons différents : ' + nFish() + ' / 6');
       }
       sfx.fish(); fs.fish = null;
