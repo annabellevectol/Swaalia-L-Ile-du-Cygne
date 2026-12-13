@@ -59,7 +59,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 #quests .stars b,#quests .stars i{display:inline-block;width:15px;height:15px;font-size:0;background:url(assets/ui/quest/etoile.webp) center/contain no-repeat;opacity:1!important;text-shadow:none}
 #quests .stars i{background-image:url(assets/ui/quest/etoile_vide.webp)}
 #quests .qmain{flex-direction:column;align-items:flex-start!important}
-#quests .qmain:before{content:"";position:absolute;left:-46px;top:50%;width:38px;height:38px;transform:translateY(-50%);background:#fff3d6 url(assets/ui/quest/plume.webp) center/70% no-repeat;border:2px solid #c9a35a;border-radius:50%;box-sizing:border-box}
+#quests .qmain:before{content:"";position:absolute;left:-46px;top:50%;width:38px;height:38px;transform:translateY(-50%);background:#fff3d6 url(assets/ui/quest/plume.webp?v=2) center/70% no-repeat;border:2px solid #c9a35a;border-radius:50%;box-sizing:border-box}
 #quests .qmain .pl{display:flex;gap:6px;margin-top:3px}#quests .qmain .pl img{height:28px}
 #quests .qchest{width:34px;height:auto}#quests .q>span:first-child>img[src*="portraits/"]{border:0!important;background:none!important;object-fit:contain!important;width:44px!important;height:44px!important;left:-49px}
 </style><style>.lvRow>label{display:block;text-align:center;margin-bottom:14px!important}#lvBtns{display:flex!important;width:100%!important;justify-content:center!important;gap:28px!important;grid-template-columns:none!important}#lvBtns button{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;min-width:0!important;width:auto!important}#lvBtns button img,#lvBtns button[data-v=balade] img{width:84px!important;height:84px!important;max-width:none!important;border-radius:50%;box-shadow:0 0 0 3px #e6d3a8,0 3px 8px rgba(80,50,20,.2);transition:box-shadow .2s}#lvBtns button.sel img{box-shadow:0 0 0 5px #8a63d2,0 3px 10px rgba(110,70,170,.45)!important}#lvBtns button span{margin-top:6px}</style><style>/* sac à dos (dessin Gemini complet : chaque zone posée sur le dessin) */
@@ -1268,7 +1268,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="dames.js?v=5"></script>
 <script defer src="jeux.js?v=13"></script>
 <script defer src="oie.js?v=8"></script>
-<script defer src="game.js?v=679"></script>
+<script defer src="game.js?v=680"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
