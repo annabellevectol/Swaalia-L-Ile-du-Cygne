@@ -18,8 +18,8 @@ const img = {};
 const MY = window.MYAH;
 MY.wm = { file: 'assets/myah/wm.png', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
 const SPR = window.SPR, TR = window.TREES;
-const TALT = { coconut: { file: 'assets/coco.png', k: .2, s: {"sapling": [35, 154, 52, 96], "bare": [150, 67, 187, 186], "bud": [358, 15, 214, 246], "full": [586, 0, 223, 264], "bunch": [828, 33, 190, 208]} },
-  mango: { file: 'assets/mango.png', k: .2, s: {"sapling": [25, 191, 47, 53], "bare": [151, 83, 138, 164], "bud": [334, 22, 223, 230], "full": [583, 3, 232, 261], "bunch": [851, 66, 170, 123]} } };
+const TALT = { coconut: { file: 'assets/coco2.png?v=1', k: .1, s: {"sapling": [0, 336, 106, 192], "bare": [110, 156, 376, 372], "bud": [490, 36, 431, 492], "full": [925, 0, 449, 528], "bunch": [1378, 112, 380, 416]} },
+  mango: { file: 'assets/mango2.png?v=1', k: .1, s: {"sapling": [0, 416, 97, 106], "bare": [101, 194, 281, 328], "bud": [386, 62, 449, 460], "full": [839, 0, 470, 522], "bunch": [1313, 276, 346, 246]} } };   // arbres redessinés (style peint, planches Gemini) : images 2× plus grandes, k divisé par 2
 const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].concat(Object.keys(MY).map(k => 'm_' + k), Object.keys(SPR).map(k => 's_' + k), ['t_trees', 't_coconut', 't_mango']);
 const LATE = n => n.startsWith('mapx_') || (n[0] === 'm' && n[1] === '_' && n !== 'm_walk');   // cartes d'autres moments de la journée, tenues d'outils : chargées après le démarrage
 const crit = names.filter(n => !LATE(n)); let loaded = 0, critLeft = crit.length, lateStarted = false;
@@ -1307,9 +1307,9 @@ function drawTree(tr) {
   ctx.save(); ctx.globalAlpha = .84; drawTree0(tr); ctx.restore();
 }
 function drawTree0(tr) {
-  const stage = 'full', alt = TALT[tr.kind], s = (alt || TR).s[stage], k = alt ? alt.k : .27;
+  const stage = 'full', alt = TALT[tr.kind], s = (alt || TR).s[stage], k = alt ? alt.k : (TR.k || .27);
   let im = alt ? img['t_' + tr.kind] : img.t_trees; if (!im.complete) return;
-  if (alt) im = TT[tr.kind] || (TT[tr.kind] = tintTree(im));   // feuillage et tronc fondus dans les teintes de la carte
+  // (plus de teinte forcée : les nouveaux arbres sont déjà peints dans le style de la carte)   // feuillage et tronc fondus dans les teintes de la carte
   // ombre douce au sol
   const g = ctx.createRadialGradient(tr.x, tr.y, 1, tr.x, tr.y, 22); g.addColorStop(0, 'rgba(15,45,15,.32)'); g.addColorStop(1, 'rgba(15,45,15,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(tr.x, tr.y, 22, 7, 0, 0, TAU); ctx.fill();
   const sway = Math.sin(time * 1.3 + tr.x) * .6;
@@ -8358,7 +8358,7 @@ function render() {
   for (const f of flyers) {
     const k = f.t / .7, ex = p.x, ey = p.y - 40 - p.alt, x = f.x + (ex - f.x) * k, y = f.y + (ey - f.y) * k - Math.sin(k * Math.PI) * 26;
     ctx.save(); ctx.globalAlpha = 1 - k * .5; ctx.translate(x, y); ctx.scale(.8 - k * .3, .8 - k * .3);
-    if (f.kind === 'coconut' || f.kind === 'mango') { const al = TALT[f.kind], s = al.s.bunch, kk = .085; ctx.drawImage(img['t_' + f.kind], s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'banana') { const s = TR.s.bunch, kk = .09; ctx.drawImage(img.t_trees, s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'flower') sprDraw('flower1', 0, 10, 1);
+    if (f.kind === 'coconut' || f.kind === 'mango') { const al = TALT[f.kind], s = al.s.bunch, kk = .0425; ctx.drawImage(img['t_' + f.kind], s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'banana') { const s = TR.s.bunch, kk = .045; ctx.drawImage(img.t_trees, s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'flower') sprDraw('flower1', 0, 10, 1);
     else if (f.kind === 'butterfly') drawBfly({ sp: 'monarch', x: 0, y: 0, z: 0, flap: time * 18, tilt: 0, size: 1.1 });
     else drawFishSpr({ x: 0, y: 0, ang: -.4, col: 2, size: 1.2, ph: 0, alpha: 1 }, time);
     ctx.restore();
