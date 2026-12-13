@@ -1304,7 +1304,7 @@ function tintTree(im) {   // cocotiers et manguiers : feuillage / tronc / contou
   return c;
 }
 function drawTree(tr) {
-  ctx.save(); ctx.globalAlpha = .84; drawTree0(tr); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 1; drawTree0(tr); ctx.restore();
 }
 function drawTree0(tr) {
   const stage = 'full', alt = TALT[tr.kind], s = (alt || TR).s[stage], k = alt ? alt.k : (TR.k || .27);
@@ -8278,7 +8278,7 @@ function render() {
       const idx = opened[q.id] ? [0, 1, 2, 1, 2][QUESTS.indexOf(q)] : q.found ? 4 : ready ? 3 : [0, 1, 2, 1, 2][QUESTS.indexOf(q)];
       const pop = q.found && q.reveal < 1 ? 1 + Math.sin(ease(q.reveal) * Math.PI) * .16 : 1, shk = q.opening ? Math.sin(time * 42) * 1.3 : sh;
       bushShadow(q.cx + shk, q.cy + 3, pop * (q.bsc + .07));
-      ctx.save(); ctx.filter = 'saturate(.82) brightness(.78) contrast(1.06)'; sprDraw('bush' + idx, q.cx + shk, q.cy + 3, pop * q.bsc, false, .86); ctx.restore();   // teinte un peu plus sombre pour se fondre dans le décor
+      ctx.save(); { const na = Math.min(1, Math.max(0, nightAmt())); ctx.filter = 'saturate(' + (.82 - .3 * na).toFixed(2) + ') brightness(' + (.78 - .4 * na).toFixed(2) + ') contrast(1.06)'; } sprDraw('bush' + idx, q.cx + shk, q.cy + 3, pop * q.bsc, false, .86); ctx.restore();   // teinte un peu plus sombre pour se fondre dans le décor
       if (q.opening) {   // la plume s'envole du coffre
         const t = q.chestOpen; ctx.save(); ctx.globalAlpha = Math.min(1, t * 3) * (1 - Math.max(0, t - .8) * 5);
         if (storyOn()) drawBouquet(q.cx, q.cy - 10 - t * 30, 26 + t * 6, Math.sin(time * 9) * .08); ctx.restore();
