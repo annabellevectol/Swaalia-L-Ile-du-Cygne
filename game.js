@@ -5992,7 +5992,7 @@ const SCB = {}; ['bat', 'owl', 'par', 'blue', 'tou', 'hum', 'sun', 'ara', 'fla',
 const SCB_W = { bat: 105, owl: 150, par: 175, blue: 58, tou: 185, hum: 80, sun: 92, ara: 150, fla: 190, mor: 70, per: 92, rou: 110, luc: 52 }, SCB_FPS = { bat: 14, owl: 9, par: 11, blue: 14, tou: 9, hum: 16, sun: 12, ara: 24, fla: 16, mor: 22, per: 30, rou: 20, luc: 14 };
 function drawGifSc(g, b, t) {
   const L = SCB[b.gk], im = L[(Math.floor(t * SCB_FPS[b.gk] + b.ph * 30)) % 30]; if (!im || !im.complete || !im.naturalWidth) return;
-  const w = SCB_W[b.gk] * b.s, h = w * im.naturalHeight / im.naturalWidth; g.save(); g.translate(b.x, b.y + Math.sin(t * 2.5 + b.ph * 6) * 4 * b.s); if (b.gk === 'luc') { const gl = .35 + .25 * Math.sin(t * 3 + b.ph * 9), rg = g.createRadialGradient(0, w * .15, 0, 0, w * .15, w * .9); rg.addColorStop(0, 'rgba(255,230,120,' + gl + ')'); rg.addColorStop(1, 'rgba(255,230,120,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, w * .15, w * .9, 0, TAU); g.fill(); }   // la luciole brille dans la nuit g.scale(b.dir, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+  const w = SCB_W[b.gk] * b.s, h = w * im.naturalHeight / im.naturalWidth; g.save(); g.translate(b.x, b.y + Math.sin(t * 2.5 + b.ph * 6) * 4 * b.s); if (b.gk === 'luc') { const gl = .35 + .25 * Math.sin(t * 3 + b.ph * 9), rg = g.createRadialGradient(0, w * .15, 0, 0, w * .15, w * .9); rg.addColorStop(0, 'rgba(255,230,120,' + gl + ')'); rg.addColorStop(1, 'rgba(255,230,120,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, w * .15, w * .9, 0, TAU); g.fill(); } g.scale(b.dir, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();   // (la luciole brille dans la nuit) — ce commentaire masquait le dessin : aucun oiseau ne s'affichait
 }
 function drawSwanSc(g, b, t) {
   const fi = ((Math.floor((t * 3.2 + b.ph) % 1 * 5)) + 5) % 5, nm = 'swfly' + fi, sp = SPR[nm], im = img['s_' + nm]; if (!sp || !im || !im.complete) return;
@@ -6042,7 +6042,7 @@ function drawNightSc(g, b, t) {   // le soir : chauve-souris et chouette (dessin
 }
 // oiseaux de la longue-vue : ils vivent dans tout le paysage (pas seulement dans la lentille) ; ils volent tout droit, dans les deux sens,
 // et continuent leur route quand on tourne la longue-vue : on voit ceux qui passent et ceux qui arrivent
-const SCW = () => SCP.which ? [120, 750] : [0, 1375];
+const SCW = () => [0, 1375];   // les deux longues-vues regardent l'horizon (avant, celle de droite montrait l'observatoire lui-même)
 function scopeGroup(seed) {
   const night = isEve(), [lo, hi] = SCW(), W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1;
   const DL = ['par', 'blue', 'tou', 'hum', 'sun', 'blue', 'par', 'sun'].concat(dayT < .42 ? ['ara', 'ara'] : [], dayT > .36 && dayT < .66 ? ['fla', 'mor', 'mor'] : [], dayT > .55 ? ['per', 'per'] : []), NL = ['owl', 'bat', 'bat', 'rou', 'rou', 'luc', 'luc'];   // le matin l'ara, l'après-midi flamants et morphos, au coucher les perruches ; la nuit roussettes et lucioles
@@ -6076,10 +6076,10 @@ function scopeFrame(now) {
   const F = Math.floor(Math.min(w, h) * .98), fOk = imgScopeFrame.complete && imgScopeFrame.naturalWidth, D = Math.floor(fOk ? F * .70 : Math.min(w, h) * .9), R = D / 2, cx = w / 2, cy = h / 2; SCP.D = D;
   if (((keys.ArrowLeft || keys.KeyA) || SCP.btn === 'l') && !SCP.drag) SCP.vel = -.35; else if (((keys.ArrowRight || keys.KeyD) || SCP.btn === 'r') && !SCP.drag) SCP.vel = .35; else SCP.vel *= .85;
   if (((keys.ArrowUp || keys.KeyW) || SCP.btn === 'u') && !SCP.drag) SCP.vy = -.35; else if (((keys.ArrowDown || keys.KeyS) || SCP.btn === 'd') && !SCP.drag) SCP.vy = .35; else SCP.vy *= .85;
-  SCP.pan = Math.max(0, Math.min(1, SCP.pan + SCP.vel * dt * (SCP.which || SCP.sky ? 1 : .32))); SCP.py = Math.max(0, Math.min(1, SCP.py + SCP.vy * dt));
+  SCP.pan = Math.max(0, Math.min(1, SCP.pan + SCP.vel * dt * (SCP.sky ? 1 : .32))); SCP.py = Math.max(0, Math.min(1, SCP.py + SCP.vy * dt));
   if (SCP.seed && SCP.D && !SCP.sky && phase !== 'watch') { SCP.seed = false; scopeFill(true); }
   SCP.next -= dt; if (SCP.next <= 0) { spawnScope(); SCP.next = 2.5 + Math.random() * 3; }
-  { const span = SCP.which ? 330 : 1075, mxN = SCP.pan * span, dm = SCP.lastMx === undefined ? 0 : mxN - SCP.lastMx; SCP.lastMx = mxN; if (Math.abs(dm) > .05) { SCP.rot = dm > 0 ? 1 : -1; SCP.rotT = SCP.t; } }   // sens de rotation de la longue-vue : les oiseaux passent de préférence dans ce sens (image en miroir)
+  { const span = 1075, mxN = SCP.pan * span, dm = SCP.lastMx === undefined ? 0 : mxN - SCP.lastMx; SCP.lastMx = mxN; if (Math.abs(dm) > .05) { SCP.rot = dm > 0 ? 1 : -1; SCP.rotT = SCP.t; } }   // sens de rotation de la longue-vue : les oiseaux passent de préférence dans ce sens (image en miroir)
   if (phase === 'watch' && SCP.watchT != null && SCP.t - SCP.watchT > 5.5 && !SCP.sky) { SCP.watchT = null; setTimeout(watchSeen, 50); }
   { const [lo, hi] = SCW(); for (const b of SCP.birds) { if (b.w) b.wx += b.dir * b.vw * dt; else b.x += b.dir * b.v * dt; }
     SCP.birds = SCP.birds.filter(b => b.w ? (b.dir > 0 ? b.wx < hi + 80 : b.wx > lo - 80) : (b.dir > 0 ? b.x < D + 160 : b.x > -160)); }
@@ -6089,7 +6089,7 @@ function scopeFrame(now) {
   const sh = Math.sin(SCP.t * .9) * 2, sv = Math.cos(SCP.t * .7) * 2;   // la main tremble un peu
   if (SCP.sky) drawSkyLens(g, D, R, dt);
   else {
-  const zm = SCP.zoom || 1, crop = 300 / zm, mx = (SCP.which ? 120 + SCP.pan * 330 : SCP.pan * 1075) + (300 - crop) / 2, my = Math.max(0, Math.min(768 - crop, (SCP.which ? 450 : 18) + Math.sin(SCP.t * .3) * 6 + (SCP.py - .5) * 150 + (300 - crop) / 2));
+  const zm = SCP.zoom || 1, crop = 300 / zm, mx = SCP.pan * 1075 + (300 - crop) / 2, my = Math.max(0, Math.min(768 - crop, 18 + Math.sin(SCP.t * .3) * 6 + (SCP.py - .5) * 150 + (300 - crop) / 2));
   const draw1 = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / 1375; g.globalAlpha = al; g.drawImage(im, (mx + sh * .3) * k, my * k, crop * k, crop * k, 0, 0, D, D); g.globalAlpha = 1; return true; };
   g.fillStyle = '#6fb7d4'; g.fillRect(0, 0, D, D);
   if (!draw1(ds.A.n, 1)) draw1('map', 1); if (ds.B !== ds.A && ds.u > .002) draw1(ds.B.n, ds.u);
