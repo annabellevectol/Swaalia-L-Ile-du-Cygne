@@ -1904,7 +1904,7 @@ const BAG_TAB = { fruits: ['Fruits', () => ICON.banana], poissons: ['Poissons', 
 const SP_ICO = { fish: { k0: 'k_f0', k1: 'k_f1', k2: 'k_f2', k3: 'k_f3', k4: 'k_f4', k5: 'k_f5', fishA0: 'p_perroquet', fishA2: 'p_lotus', fishA3: 'p_lanterne', fish4: 'p_combattant', fish5: 'p_gourami', fish6: 'p_hippocampe' },
   flower: { flower0: 'f_heliconie', flower1: 'f_frangi_rose', flower2: 'f_orchidee', flower3: 'f_passiflore', flower4: 'f_hibiscus', flower5: 'f_frangi_corail', flower6: 'f_frangi_jaune', flower7: 'f_paradis', flower8: 'f_passiflore2', flower9: 'f_lotus' },
   butterfly: { kb0: 'k_b0', kb1: 'k_b1', kb2: 'k_b2', kb3: 'k_b3', b0: 'b_rouge', b1: 'b_jaune', b2: 'b_bleu', b3: 'b_violet', b4: 'b_rose' },
-  shell: { ks0: 'k_s1', ks2: 'k_s0', s0: 'c_conque', s1: 'c_stjacques', s2: 'c_etoile', s3: 'c_nautile', s4: 'c_oursin', s6: 'c_verre', s7: 'c_oursin_or', s8: 'c_nautile_lagon' } };
+  shell: { ks0: 'k_s1', ks1: 'k_s4', ks2: 'k_s0', ks3: 'k_s5', ks4: 'k_s6', ks5: 'k_s7', s0: 'c_conque', s1: 'c_stjacques', s2: 'c_etoile', s3: 'c_nautile', s4: 'c_oursin', s6: 'c_verre', s7: 'c_oursin_or', s8: 'c_nautile_lagon' } };
 const SP_DEF = { fish: 'fishA0', flower: 'flower4', butterfly: 'b0', shell: 's1' };
 const ITEM_IMG = new Set(['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre', 'crab', 'perle', 'firefly', 'treat0', 'treat1', 'treat2', 'farine', 'sucre', 'oeuf', 'epices', 'citron', 'riz']);
 function spSync(c) {   // le total par espèce suit toujours inv[c] : ce qui est donné ou utilisé part de l'espèce la plus nombreuse
