@@ -2169,10 +2169,11 @@ function doAction() {
 
   if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
   if (crabAction()) return;   // le crabe passe avant les interactions alentours
-  if (owlHere() && !handsFull() && dist(STAND_H.x, STAND_H.y - 8, player.x, player.y) < R_NPC + 6 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); if (window.telOpen) telOpen('trouvetout'); return; }   // toucher le stand : le catalogue du hibou
+  if (owlHere() && !handsFull() && dist(STAND_H.x, STAND_H.y - 8, player.x, player.y) < R_NPC + 6 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); askYN('Le stand du hibou', 'Veux-tu faire des achats ?', () => { if (window.telOpen) telOpen('trouvetout'); }, () => {}, 'Oui', 'Non'); return; }   // toucher le stand : le catalogue du hibou
   if (owlHere() && !handsFull() && dist(HIB.x, HIB.y, player.x, player.y) < R_NPC) {   // Monsieur Trouvetout sur la plage
-    faceTo(HIB.x); player.state = 'talk'; setAnim('idle');
-    openDialog('Monsieur Trouvetout', ['Hou hou ! Bonsoir, Myah ! Ce soir, j\'ai déballé mes trouvailles sur la plage.', 'Viens voir mon catalogue !'], () => { player.state = 'free'; if (window.telOpen) telOpen('trouvetout'); });
+    faceTo(HIB.x); setAnim('idle');
+    const OWL_TALK = [['Hou hou ! Bonsoir, Myah !', 'La nuit, je fouille les vieilles caisses de l\'île. On y trouve des merveilles.'], ['Hou hou ! Tu savais que je vois très bien dans le noir ?', 'C\'est pratique pour repérer les jolis objets sur le sable.'], ['Hou hou ! Ce soir, la mer est calme.', 'J\'aime écouter les vagues en rangeant mon stand.']];
+    askYN('Monsieur Trouvetout', 'Hou hou ! Que veux-tu faire ?', () => { if (window.telOpen) telOpen('trouvetout'); }, () => { player.state = 'talk'; openDialog('Monsieur Trouvetout', OWL_TALK[Math.floor(Math.random() * OWL_TALK.length)], () => { player.state = 'free'; }); }, 'Faire des achats', 'Discuter');
     return;
   }
   // cibles proches : coffre, PNJ, cygne
