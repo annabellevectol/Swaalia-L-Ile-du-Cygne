@@ -5950,11 +5950,11 @@ const imgScopeFrame = new Image(); imgScopeFrame.src = 'assets/cadre_longuevue.p
 const imgScopeVid = new Image(); imgScopeVid.src = 'assets/longuevue_lever.jpg';   // 30 images (6×5) tirées de l'animation Gemini, lever / coucher
 const SCP = { t: 0, pan: .5, vel: 0, drag: null, birds: [], next: 1.2, kind: 0, raf: 0, last: 0, bc: document.createElement('canvas'), shoot: null };
 // oiseaux de la longue-vue en GIF (dessins de l'île) : tournés vers la droite, retournés en miroir quand ils volent vers la gauche
-const SCB = {}; ['bat', 'owl', 'par', 'blue', 'tou', 'hum', 'sun'].forEach(k => { SCB[k] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/scope/' + k + i + '.png?v=1' })); });
-const SCB_W = { bat: 105, owl: 150, par: 175, blue: 58, tou: 185, hum: 80, sun: 92 }, SCB_FPS = { bat: 14, owl: 9, par: 11, blue: 14, tou: 9, hum: 16, sun: 12 };
+const SCB = {}; ['bat', 'owl', 'par', 'blue', 'tou', 'hum', 'sun', 'ara', 'fla', 'mor', 'per', 'rou', 'luc'].forEach(k => { SCB[k] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/scope/' + k + i + '.png?v=1' })); });
+const SCB_W = { bat: 105, owl: 150, par: 175, blue: 58, tou: 185, hum: 80, sun: 92, ara: 150, fla: 190, mor: 70, per: 92, rou: 110, luc: 52 }, SCB_FPS = { bat: 14, owl: 9, par: 11, blue: 14, tou: 9, hum: 16, sun: 12, ara: 24, fla: 16, mor: 22, per: 30, rou: 20, luc: 14 };
 function drawGifSc(g, b, t) {
   const L = SCB[b.gk], im = L[(Math.floor(t * SCB_FPS[b.gk] + b.ph * 30)) % 30]; if (!im || !im.complete || !im.naturalWidth) return;
-  const w = SCB_W[b.gk] * b.s, h = w * im.naturalHeight / im.naturalWidth; g.save(); g.translate(b.x, b.y + Math.sin(t * 2.5 + b.ph * 6) * 4 * b.s); g.scale(b.dir, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
+  const w = SCB_W[b.gk] * b.s, h = w * im.naturalHeight / im.naturalWidth; g.save(); g.translate(b.x, b.y + Math.sin(t * 2.5 + b.ph * 6) * 4 * b.s); if (b.gk === 'luc') { const gl = .35 + .25 * Math.sin(t * 3 + b.ph * 9), rg = g.createRadialGradient(0, w * .15, 0, 0, w * .15, w * .9); rg.addColorStop(0, 'rgba(255,230,120,' + gl + ')'); rg.addColorStop(1, 'rgba(255,230,120,0)'); g.fillStyle = rg; g.beginPath(); g.arc(0, w * .15, w * .9, 0, TAU); g.fill(); }   // la luciole brille dans la nuit g.scale(b.dir, 1); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
 }
 function drawSwanSc(g, b, t) {
   const fi = ((Math.floor((t * 3.2 + b.ph) % 1 * 5)) + 5) % 5, nm = 'swfly' + fi, sp = SPR[nm], im = img['s_' + nm]; if (!sp || !im || !im.complete) return;
@@ -6007,9 +6007,10 @@ function drawNightSc(g, b, t) {   // le soir : chauve-souris et chouette (dessin
 const SCW = () => SCP.which ? [120, 750] : [0, 1375];
 function scopeGroup(seed) {
   const night = isEve(), [lo, hi] = SCW(), W = SCP.D || 500, dir = Math.random() < .5 ? 1 : -1;
-  const pick = night ? (Math.random() < .3 ? 'owl' : 'bat') : ['par', 'blue', 'tou', 'hum', 'sun', 'blue', 'par', 'sun'][Math.floor(Math.random() * 8)];
-  const cnt = { par: 1, blue: 2 + Math.floor(Math.random() * 3), tou: 1, hum: 1 + (Math.random() < .4 ? 1 : 0), sun: 1 + (Math.random() < .5 ? 1 : 0), bat: 1 + Math.floor(Math.random() * 3), owl: 1 }[pick];
-  const spd = { par: 70, blue: 82, tou: 58, hum: 72, sun: 76, bat: 84, owl: 50 }[pick], y = .14 + Math.random() * .42;
+  const DL = ['par', 'blue', 'tou', 'hum', 'sun', 'blue', 'par', 'sun'].concat(dayT < .42 ? ['ara', 'ara'] : [], dayT > .36 && dayT < .66 ? ['fla', 'mor', 'mor'] : [], dayT > .55 ? ['per', 'per'] : []), NL = ['owl', 'bat', 'bat', 'rou', 'rou', 'luc', 'luc'];   // le matin l'ara, l'après-midi flamants et morphos, au coucher les perruches ; la nuit roussettes et lucioles
+  const pick = night ? NL[Math.floor(Math.random() * NL.length)] : DL[Math.floor(Math.random() * DL.length)];
+  const cnt = { par: 1, blue: 2 + Math.floor(Math.random() * 3), tou: 1, hum: 1 + (Math.random() < .4 ? 1 : 0), sun: 1 + (Math.random() < .5 ? 1 : 0), bat: 1 + Math.floor(Math.random() * 3), owl: 1, ara: 1 + (Math.random() < .3 ? 1 : 0), fla: 2 + Math.floor(Math.random() * 2), mor: 1, per: 2 + Math.floor(Math.random() * 3), rou: 1, luc: 3 + Math.floor(Math.random() * 3) }[pick];
+  const spd = { par: 70, blue: 82, tou: 58, hum: 72, sun: 76, bat: 84, owl: 50, ara: 66, fla: 55, mor: 34, per: 80, rou: 68, luc: 24 }[pick], y = .14 + Math.random() * .42;
   const x0 = seed ? lo + Math.random() * (hi - lo) : (dir > 0 ? lo - 60 : hi + 60);
   for (let i = 0; i < cnt; i++) SCP.birds.push({ gk: pick, w: true, night, owl: pick === 'owl', dir, wx: x0 - dir * (i * 22 + Math.random() * 10), fy: y + i * .045 + (Math.random() - .5) * .05, k: .85 + Math.random() * .3, vw: spd * (.9 + Math.random() * .2), ph: Math.random(), x: -999, y: 0, s: 1, v: 0 });
 }
