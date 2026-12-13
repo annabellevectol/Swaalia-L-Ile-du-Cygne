@@ -6210,8 +6210,8 @@ let towelUntil = 0;   // après la douche : Myah reste en serviette quelques sec
 function bathDraw(n, x, y, h, flip) { const i = BATH[n]; if (!i || !i.complete || !i.naturalWidth) return false; const w = i.naturalWidth * h / i.naturalHeight; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(i, -w / 2, -h, w, h); ctx.restore(); return true; }
 function showerOff() { if (!IN.shower) return; towelUntil = time + 7; IN.shower = null; waterStop(); setActLabel(''); }
 const TRUNK_SPOT = [699, 236];   // le coffre à jeux, au pied du grand lit
-const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 82 / (IN.zs || 1);   // la bulle « Changer de tenue » et Action marchent même depuis le haut de l'escalier
-const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30 / (IN.zs || 1);   // la question qui s'ouvre toute seule : tout près du coffre
+const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 60;   // zone fixe autour de la malle (plus de zone agrandie par le zoom, qui allait jusqu'au lit superposé)   // la bulle « Changer de tenue » et Action marchent même depuis le haut de l'escalier
+const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30;   // la question qui s'ouvre toute seule : tout près du coffre
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
 const SEATS = [
   { id: 'sofa', off: true, line: [[462, 592], [545, 606], [605, 645], [668, 594]], ap: [612, 668], pos: [590, 596], dir: 'down', cut: 2, drop: 53, fg: null, legs: true, spr: { n: 'sit34', f: true, at: [574, 578] } },
@@ -6783,7 +6783,7 @@ function tapSpots() {
   if (SC === SC_CABIN && IN.floor === 0 && !handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70)
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
   if (SC === SC_HOME) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
-  if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk() || dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 150 / z) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
+  if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk()) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
     // le chevalet est dans le coffre à jeux : plus d'auréole ici
     return L; }
   if (kobBedNear() || (SC === SC_MK2 && IN.floor === 1 && !IN.lie && dist(IN.x, IN.y, KOB_BED.spot[0], KOB_BED.spot[1]) < 90)) L.push({ id: 'kobbed', big: 1, x: KOB_BED.halo[0], y: KOB_BED.halo[1], go: () => { actQueued = false; if (!kobBedAct()) 0; } });   // le lit superposé : on peut y dormir
