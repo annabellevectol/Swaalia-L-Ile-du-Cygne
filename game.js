@@ -18,8 +18,8 @@ const img = {};
 const MY = window.MYAH;
 MY.wm = { file: 'assets/myah/wm.png', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
 const SPR = window.SPR, TR = window.TREES;
-const TALT = { coconut: { file: 'assets/coco2.png?v=1', k: .1, s: {"sapling": [0, 336, 106, 192], "bare": [110, 156, 376, 372], "bud": [490, 36, 431, 492], "full": [925, 0, 449, 528], "bunch": [1378, 112, 380, 416]} },
-  mango: { file: 'assets/mango2.png?v=1', k: .1, s: {"sapling": [0, 416, 97, 106], "bare": [101, 194, 281, 328], "bud": [386, 62, 449, 460], "full": [839, 0, 470, 522], "bunch": [1313, 276, 346, 246]} } };   // arbres redessinés (style peint, planches Gemini) : images 2× plus grandes, k divisé par 2
+const TALT = { coconut: { file: 'assets/coco2.png?v=1', k: .134, s: {"sapling": [0, 336, 106, 192], "bare": [110, 156, 376, 372], "bud": [490, 36, 431, 492], "full": [925, 0, 449, 528], "bunch": [1378, 112, 380, 416]} },
+  mango: { file: 'assets/mango2.png?v=1', k: .123, s: {"sapling": [0, 416, 97, 106], "bare": [101, 194, 281, 328], "bud": [386, 62, 449, 460], "full": [839, 0, 470, 522], "bunch": [1313, 276, 346, 246]} } };   // arbres redessinés (style peint, planches Gemini) : images 2× plus grandes, k divisé par 2
 const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].concat(Object.keys(MY).map(k => 'm_' + k), Object.keys(SPR).map(k => 's_' + k), ['t_trees', 't_coconut', 't_mango']);
 const LATE = n => n.startsWith('mapx_') || (n[0] === 'm' && n[1] === '_' && n !== 'm_walk');   // cartes d'autres moments de la journée, tenues d'outils : chargées après le démarrage
 const crit = names.filter(n => !LATE(n)); let loaded = 0, critLeft = crit.length, lateStarted = false;
@@ -1273,7 +1273,7 @@ const spreadTrees = (n, margin) => {   // bananiers : en terrain dégagé (ne bo
   return out;
 };
 const TREE_KINDS = ['banana', 'coconut', 'banana', 'coconut'];
-const bananas = spreadTrees(4, 36).map((p, i) => ({ x: p[0], y: p[1], alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: TREE_KINDS[i % TREE_KINDS.length] }));   // arbres fruitiers : bananiers, cocotiers, manguiers
+const bananas = [["banana", 650, 386], ["banana", 675, 392], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 665, 310], ["mango", 590, 204], ["coconut", 282, 252], ["coconut", 293, 256], ["banana", 108, 222], ["mango", 242, 127]].map(([kind, x, y]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
 const TT = {}, tcv = document.createElement('canvas');
 function drawTinted(im, s, dx, dy, dw, dh) {   // les arbres prennent la teinte de l'heure (soir, nuit) comme la carte
   const tn = dayState().tint, a = Math.min(.72, (tn[3] || 0) * 1.7);
