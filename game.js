@@ -2043,7 +2043,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     const nst = (st === 'done' ? 1 : 0) + (opened[q.id] ? 1 : 0) + (st === 'done' && bonusStar[q.id] ? 1 : 0);   // étoiles de mission (jusqu'à 3)
     const ic = [0, 1, 2].map(i => i < nst ? '<b>★</b>' : '<i>★</i>').join('');
     const stars = lock ? '' : `<span class="stars" title="${nst} étoile${nst > 1 ? 's' : ''} sur 3">${ic}</span>`;
-    let pt = ''; if (!lock) try { const u = q.portrait; if (u) pt = '<img src="' + u + '" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:6px;vertical-align:middle">'; } catch (e) {}   // le visage de l'habitant qui demande
+    let pt = ''; if (!lock) try { const u = ['maman', 'frere', 'maima', 'soigneuse', 'juliana', 'gardien', 'pecheur', 'kykah', 'poggi', 'kahn', 'lila', 'romi', 'kito'].includes(q.npc) ? 'assets/ui/portraits/' + q.npc + '.webp' : q.portrait; if (u) pt = '<img src="' + u + '" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:6px;vertical-align:middle">'; } catch (e) {}   // le visage de l'habitant qui demande
     if (st === 'done' && !opened[q.id]) cnt = '<img class="qchest" src="assets/ui/quest/coffre.webp" alt="coffre à ouvrir">';
     return `<div class="q ${st === 'active' && !lock ? 'qred' : ''} ${st === 'done' && !opened[q.id] ? 'qgreen' : ''} ${lock ? 'locked' : ''}"><span style="display:flex;align-items:center">${pt}<span>${txt}${stars}</span></span><span class="cnt">${cnt}</span></div>`;
   };
