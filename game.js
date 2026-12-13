@@ -2034,7 +2034,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     const KS = ['Parler au docteur Tarah', 'Cueillir toutes les plantes de l\'île', 'Retourner voir le docteur Tarah', 'Préparer la tisane au poste de soin', 'Soigner la famille koala', 'Retourner voir le docteur Tarah', 'Soigner les animaux malades de l\'île', 'Retourner voir le docteur Tarah'];
     t += KS.map((s, i) => i < kobQ ? '' : i === kobQ ? '<div class="q qred"><span>' + s + '</span><span class="cnt">!</span></div>' : '').join('');
     if (kobQ >= KS.length) t += '<div class="q"><span>Tous les animaux de l\'île sont soignés Retrouve tes souvenirs dans ton journal </span></div>';
-    $('#quests').innerHTML = emoFix(shopLine() + t);
+    $('#quests').innerHTML = emoFix(ntabsHtml('q') + t);
   } else {
   const seen = QUESTS.filter(q => qState[q.id] !== 'new');
   const line = q => {
@@ -2063,19 +2063,25 @@ function renderHud() { try { shopBtn(); } catch (e) {}
   else { if (!seen.length) t += '<div class="q"><span>' + (storyOn() ? 'Va parler aux habitants de l\'île : chacun a besoin d\'un coup de main !' : 'Promène-toi à ton rythme : si un habitant a besoin d\'aide, tu peux l\'aider quand tu veux.') + '</span></div>'; todoQ.forEach(q => { t += line(q); }); }
   const sw = phase === 'quests' || phase === 'reveal';
   if (storyOn() && !sw) t += `<div class="q ${phase === 'returned' ? 'done' : ''}"><span> Rendre les plumes au Cygne</span><span class="cnt">${phase === 'returned' ? '✔' : '! lac'}</span></div>`;
-  $('#quests').innerHTML = emoFix(shopLine() + t);
+  $('#quests').innerHTML = emoFix(ntabsHtml('q') + t);
   }
   $('#bSwan').classList.toggle('on', mountUnlocked || level === 'balade');
   $('#bFly').classList.toggle('on', wingsOk()); $('#bFly').classList.toggle('kob', IN.on && SC === SC_KOBHAK && IN.floor === 0);
   const act = QUESTS.filter(q => qState[q.id] === 'active').length + QUESTS.filter(q => qState[q.id] === 'done' && !opened[q.id]).length;
   { const sn = $('#scrN'); sn.textContent = act || '!'; sn.classList.toggle('show', act > 0); }
 }
+const ntabsHtml = a => '<div class="ntabs"><button class="ntab' + (a === 'c' ? ' on' : '') + '" data-nt="c" aria-label="Courses"><img src="assets/ui/bloc/tab_courses_' + (a === 'c' ? 'on' : 'off') + '.webp" alt=""></button><button class="ntab' + (a === 'q' ? ' on' : '') + '" data-nt="q" aria-label="Quêtes"><img src="assets/ui/bloc/tab_quetes_' + (a === 'q' ? 'on' : 'off') + '.webp" alt=""></button></div>';
+let skipShop = false;
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('.ntab'); if (!b || b.classList.contains('on')) return; e.preventDefault(); e.stopPropagation(); audio();
+  if (b.dataset.nt === 'c') { $('#quests').classList.remove('open'); $('#scrB').classList.remove('on'); shopOpen(true); }
+  else { const o = $('#shopOv'); if (o) o.remove(); skipShop = true; hudToggle('scr'); skipShop = false; } }, true);
 function hudToggle(which) {   // un seul panneau ouvert à la fois
   if (which === 'scr' && !$('#quests').classList.contains('open')) try {   // une mission en cours demande un plat : sa liste de courses passe en premier
     let isl = IN.on && kobScene() ? 'kob' : 'swan';
     if (isl === 'swan') for (const q of QUESTS) { if (qState[q.id] !== 'active') continue; const k = Object.keys(q.need).find(k => RECIPES[k] && (inv[k] | 0) < (q.need[k] | 0 || 1)); if (!k) continue;
       if (kobD.shop && kobD.shop.k === k) break; const old = kobD.shop; kobD.shop = { k, t: 'dish' }; const S = shopItems(); if (!S || S.it.every(i => i.have >= i.n)) { if (old) kobD.shop = old; else delete kobD.shop; } else save(); break; }
     renderHud();
+    if (!skipShop) { const S = shopItems(); if (S && !S.it.every(i => i.have >= i.n)) { $('#inv').classList.remove('open'); $('#bagB').classList.remove('on'); return shopOpen(); } }
   } catch (e) {}
   const map = { bag: ['#inv', '#bagB'], scr: ['#quests', '#scrB'] };
   for (const k in map) { const on = k === which && !$(map[k][0]).classList.contains('open'); $(map[k][0]).classList.toggle('open', on); $(map[k][1]).classList.toggle('on', on); }
@@ -8884,13 +8890,13 @@ function shopSet(k, t) {
 function shopBtn() { const S = shopItems(), b = $('#scrB'); if (b) b.classList.remove('ready');
   if (S && S.it.every(i => i.have >= i.n)) { delete kobD.shop; save(); setTimeout(() => { try { say('Tu as tous les ingrédients nécessaires ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va préparer : ' + S.title + ',').replace(/ 🏠$/, ''), 5); renderHud(); } catch (e) {} }, 0); } }   // la liste s'efface d'elle-même quand tout est dans le sac   // la liste est rangée dans les missions 📜 (parchemin entouré de vert quand tout est prêt)
 function shopLine() { const S = shopItems(); if (!S) return ''; { const L = kobD.shop, kob = L.t === 'rem' || (RECIPES[L.k] && RECIPES[L.k].nuna), here = IN.on && kobScene(); if (!!kob !== !!here) return ''; } const ok = S.it.filter(i => i.have >= i.n).length; return '<div class="q qshop' + (ok === S.it.length ? ' qred' : '') + '" style="cursor:pointer"><span>Liste de courses : <b>' + S.title.replace(/^\S+ /, '') + '</b><br><small>Touche pour voir ce qu\'il manque</small></span><span class="cnt">' + ok + '/' + S.it.length + '</span></div>'; }
-function shopOpen() {
-  const S = shopItems(); if (!S) return; let o = $('#shopOv'); if (o) o.remove();
+function shopOpen(force) {
+  const S = shopItems() || (force ? { title: '', where: '', it: [], none: 1 } : null); if (!S) return; let o = $('#shopOv'); if (o) o.remove();
   o = document.createElement('div'); o.id = 'shopOv'; o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.5);font-family:"Trebuchet MS",system-ui,sans-serif';
   const all = S.it.every(i => i.have >= i.n);
-  o.innerHTML = '<div class="shN"><button id="shopX" aria-label="Fermer"></button><div class="shT">Liste de courses</div><div class="shD">' + S.title.replace(/^\S+ /, '') + '</div><div class="shW">' + S.where + '</div>' +
+  o.innerHTML = '<div class="shN"><button id="shopX" aria-label="Fermer"></button>' + ntabsHtml('c') + '<div class="shT">Liste de courses</div>' + (S.none ? '<div class="shW">Rien à acheter pour l\'instant.<br>Quand un habitant te demande un plat, sa liste apparaît ici.</div>' : '<div class="shD">' + S.title.replace(/^\S+ /, '') + '</div><div class="shW">' + S.where + '</div>') +
     S.it.map(i => { const ok = i.have >= i.n; return '<div class="shR' + (ok ? ' ok' : '') + '"><span class="shC"></span><span class="shP">' + (ICON[i.k] || (MINI_B64[i.k] ? '<span class="emi e-' + i.k + '"></span>' : '')) + '</span><div class="shI"><b>' + i.nm + '</b><span class="shN2">' + Math.min(i.have, i.n) + ' / ' + i.n + '</span>' + (SHOP_SRC[i.k] ? '<small>Où le trouver : ' + SHOP_SRC[i.k] + '</small>' : '') + '</div></div>'; }).join('') +
-    (all ? '<div class="shOk">Tout est prêt ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va le préparer') + '</div>' : '') + '</div>';
+    (all && !S.none ? '<div class="shOk">Tout est prêt ! ' + S.where.replace(/^Cuisine-le|^Prépare-le/, 'Va le préparer') + '</div>' : '') + '</div>';
   if (!$('#shopCss')) { const st = document.createElement('style'); st.id = 'shopCss'; st.textContent = '#shopOv .shN{position:relative;width:min(360px,88vw);max-height:86vh;overflow-y:auto;box-sizing:border-box;border-style:solid;border-color:transparent;border-width:70px 28px 38px 54px;border-image:url(assets/ui/bloc/page.webp) 150 60 80 115 fill / 70px 28px 38px 54px;padding:0 6px 4px 6px;color:#4b3a2a;font-family:"Chalkboard SE","Comic Sans MS","Trebuchet MS",cursive}#shopOv #shopX{position:absolute;top:0;right:0;width:32px;height:32px;border-radius:50%;border:2px solid #c9a35a;background:#fff8ec;font:900 0/0 a;z-index:2}#shopOv #shopX:before,#shopOv #shopX:after{content:"";position:absolute;left:7px;right:7px;top:13.5px;height:3px;border-radius:2px;background:#8a5a2a;transform:rotate(45deg)}#shopOv #shopX:after{transform:rotate(-45deg)}#shopOv .shT{font:700 27px/38px "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#5a3a1e;text-align:center;margin:4px 0 2px}#shopOv .shD{display:table;margin:2px auto 4px;padding:0 14px;border-radius:9px;background:#e2d6f8;font:800 17px/30px "Trebuchet MS",system-ui,sans-serif;color:#4a3427}#shopOv .shW{text-align:center;font:italic 14px/19px "Segoe Print","Bradley Hand","Chalkboard SE","Comic Sans MS",cursive;color:#4a3427;margin:4px 8px 10px}#shopOv .shR{display:flex;gap:8px;align-items:flex-start;min-height:70px;padding:8px 0 6px;box-sizing:border-box;font-family:"Trebuchet MS",system-ui,sans-serif}#shopOv .shC{flex:none;width:24px;height:24px;margin:6px 0 0 -2px;background:url(assets/ui/bloc/case.webp) center/contain no-repeat}#shopOv .shR.ok .shC{background-image:url(assets/ui/bloc/case_ok.webp)}#shopOv .shP{flex:none;width:44px;height:40px;display:flex;align-items:center;justify-content:center;margin-left:0}#shopOv .shP img{height:40px!important;width:auto!important;max-width:44px;vertical-align:0!important}#shopOv .shP .emi{width:36px!important;height:36px!important;margin:0;vertical-align:0}#shopOv .shI{flex:1;min-width:0;line-height:18px}#shopOv .shI b{font-size:17px;color:#4a3427}#shopOv .shN2{float:right;font-weight:800;font-size:16px;color:#4a3427}#shopOv .shR.ok .shI b,#shopOv .shR.ok .shN2{text-decoration:line-through;text-decoration-thickness:2px}#shopOv .shI small{display:block;font-size:13px;margin-top:4px;color:#7a6d60}#shopOv .shOk{font-weight:700;color:#3d7a2e;margin-top:10px;line-height:17.5px}'; document.head.appendChild(st); }
   document.body.appendChild(o);
   const close = () => o.remove(); o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
