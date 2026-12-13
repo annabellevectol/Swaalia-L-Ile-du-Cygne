@@ -858,7 +858,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
   .hudb .hudIco{width:34px;height:34px;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px rgba(80,50,20,.35))}
   #tipsBody .tico{display:inline-block;width:38px;height:38px;vertical-align:middle;margin:2px 10px 2px 0;border-radius:10px;overflow:hidden;position:relative;background:#fffaf0;border:2px solid #c9a35a}
   #tipsBody .tico .ico{position:absolute;inset:0;background-repeat:no-repeat}
-/* barres de défilement jolies (ordinateur) */*{scrollbar-width:thin;scrollbar-color:#c9a26b transparent}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent;margin:18px}::-webkit-scrollbar-thumb{background:linear-gradient(#e2c28f,#c9a26b);border-radius:10px;border:2px solid #f6ead6}::-webkit-scrollbar-thumb:hover{background:#b8894f}
+/* défilement au doigt partout, barres invisibles */.hudp{max-height:calc(100dvh - max(10px,env(safe-area-inset-top)) - 70px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}*{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}div[style*="position: fixed"][style*="inset"]>div{max-height:94dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 </style>
 <style>#setSound .tl{display:none!important}#setSound{border-radius:50%!important;width:56px!important;height:56px;padding:0!important}</style>
 </head>
@@ -897,7 +897,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <p>Dans les <b>Réglages</b>, tu peux changer le niveau : Balade, Aventure ou Défi. À la pêche, maintiens <b>Action</b> pour garder le poisson dans la zone verte !</p>
 <p>Rends les plumes à <b>Gaïkin</b>, le grand Cygne, pour sauver le lac et voler avec lui !</p>
 <h3>Nouveautés</h3>
-<p><img loading="lazy" class="hico" alt="" src="assets/ui/deco/decorer.png"> <b>Décorer la maison</b> : dans ta maison, touche le bouton Décorer, puis touche un meuble, un mur ou un sol. Choisis son modèle, sa texture et ses couleurs.</p>
+<p><img loading="lazy" class="hico" alt="" src="assets/ui/deco/decorer.png?v=2"> <b>Décorer la maison</b> : dans ta maison, touche le bouton Décorer, puis touche un meuble, un mur ou un sol. Choisis son modèle, sa texture et ses couleurs.</p>
 <p><img loading="lazy" class="hico" alt="" src="assets/tel/ico_tel.webp"> <b>Le téléphone</b> est dans ton sac. Appelle <b>Monsieur Trouvetout</b> pour commander de nouveaux meubles (3 par jour), papote avec les habitants. Les colis arrivent par bateau : touche-les pour les ouvrir. La nuit, tout le monde dort !</p>
 <p><b>Le Tama</b> : achète-le chez <b>Kykah</b>, il se range dans ton sac. Réchauffe l'œuf, puis nourris, lave et joue avec ton bébé cygne pour qu'il grandisse.</p>
 <p><b>Les cadeaux</b> : après 3 cadeaux, un habitant peut t'offrir un objet rare (un par jour).</p>
@@ -928,7 +928,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <div id="hint" class="panel"></div>
 <div id="fightBar"><div class="fbL">🐟 Maintiens <b>Action</b> pour garder le poisson dans la zone verte !</div><div class="fbT"><div id="fbZone">🐟</div><div id="fbHook"></div></div><div class="fbP"><div id="fbProg"></div></div></div>
 
-<button id="decoBtn" style="display:none;position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 76px);z-index:9;width:58px;height:58px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))" aria-label="Décorer la maison"><img loading="lazy" src="assets/ui/deco/decorer.png" alt="" style="width:100%;height:100%"></button>
+<button id="decoBtn" style="display:none;position:fixed;left:calc(env(safe-area-inset-left) + 12px);top:calc(env(safe-area-inset-top) + 76px);z-index:9;width:58px;height:58px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))" aria-label="Décorer la maison"><img loading="lazy" src="assets/ui/deco/decorer.png?v=2" alt="" style="width:100%;height:100%"></button>
 <div id="tools">
   <button class="tool panel" data-tool="basket"><span class="ico"></span><span class="lbl">Panier</span></button>
   <button class="tool panel" data-tool="net"><span class="ico"></span><span class="lbl">Filet</span></button>
@@ -1222,7 +1222,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="beauty.js?v=45"></script>
 <script defer src="solit.js?v=5"></script>
 <script>addEventListener("error",function(e){if(/deco|frigo/.test(e.filename||""))window.__decoLoadErr=(e.message||"")+" (ligne "+e.lineno+")"});</script>
-<script defer src="deco.js?v=25"></script>
+<script defer src="deco.js?v=27"></script>
 <script defer src="frigo.js?v=1"></script>
 <script defer src="tel.js?v=7"></script>
 <script defer src="sbar.js?v=4"></script>
@@ -1231,7 +1231,7 @@ window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimati
 <script defer src="dames.js?v=5"></script>
 <script defer src="jeux.js?v=13"></script>
 <script defer src="oie.js?v=8"></script>
-<script defer src="game.js?v=635"></script>
+<script defer src="game.js?v=636"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
