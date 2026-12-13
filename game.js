@@ -2198,6 +2198,7 @@ function doAction() {
   }
 
   if (!handsFull() && doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
+  if (tool !== 'basket' && !handsFull() && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, prends le panier [panier] (touche 1)', 'basket');   // près des fleurs, sans panier : on le dit, au lieu de proposer d'entrer
   if (!handsFull() && doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
   if (gardenNear()) { faceTo(GX); return openGarden(); }
   if (miniAction()) return;
