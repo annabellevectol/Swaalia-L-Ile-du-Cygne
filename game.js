@@ -2098,7 +2098,7 @@ const say = (txt, t = 2.6) => {
 function setAnim(name) { if (player.anim !== name) { player.anim = name; player.fr = 0; } }
 function faceTo(x) { if (Math.abs(x - player.x) > 5) player.face = x > player.x ? 1 : -1; }
 function nearestItem(list, x, y, maxD) { let best = null, bd = maxD; for (const o of list) { if (!o.alive) continue; const d = dist(o.x, o.y, x, y); if (d < bd) { bd = d; best = o; } } return best; }
-const R_PICK = 30, R_NPC = 42, R_CHEST = 36, R_SWAN = 86;
+const R_PICK = 42, R_NPC = 42, R_CHEST = 36, R_SWAN = 86;
 
 function perchVisible() { return level === 'balade' || phase === 'appeared' || phase === 'returned' || (phase === 'reveal' && cine && cine.t > .8); }
 const swanLake = () => (phase === 'returned' || level === 'balade') && !cine;
