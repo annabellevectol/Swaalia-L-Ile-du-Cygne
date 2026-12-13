@@ -8399,10 +8399,10 @@ try { const old = localStorage.getItem(SAVE_KEY); if (old && !localStorage.getIt
 /* ================= noms des lieux (écran d'accueil, bulle de lieu, future carte interactive) ================= */
 const PLACES = [   // [id, nom, « où est Myah », x0, y0, x1, y1] en pixels de la carte : le premier qui correspond gagne
   ['boutique', 'La boutique de Kykah', 'À la boutique de Kykah', 396, 322, 505, 372],
-  ['ukai', 'La maison Ukaï', 'À la maison Ukaï', 500, 240, 625, 312],
+  ['ukai', 'La maison Ukaï', 'Devant la maison Ukaï', 500, 240, 625, 312],
   ['cabanon', 'Le cabanon de l\'est', 'Au cabanon de l\'est', 696, 326, 760, 380],
   ['marche', 'Le marché aux coquillages', 'Au marché aux coquillages', 240, 288, 345, 335],
-  ['maison', 'La maison de Myah', 'À la maison', 95, 150, 255, 245],
+  ['maison', 'La maison de Myah', 'Devant la maison', 95, 150, 255, 245],
   ['soin', 'Le Poste de Soin', 'Au Poste de Soin', 270, 170, 380, 262],
   ['comptoir', 'Le Comptoir de Maïmaï', 'Au Comptoir de Maïmaï', 340, 100, 460, 205],
   ['musee', 'Le Musée Kaïkiti', 'Au Musée', 565, 60, 690, 135],
@@ -8457,7 +8457,7 @@ function refreshTitle() {
   for (let n = 1; n <= NSLOTS; n++) {
     const sv = readSlot(n); if (!sv) { if (!free) free = n; continue; }
     const el = document.createElement('div'); el.className = 'slot';
-    el.innerHTML = '<div class="sl-n">' + n + '</div><div class="sl-b"><div class="sl-t">' + (sv.name ? esc(sv.name) + ' · ' : '') + 'Partie ' + n + '</div><div class="sl-i">' + slotSummary(sv) + '</div></div><button class="sl-d" aria-label="Effacer" data-n="' + n + '"></button><div class="sl-go">▶</div>';
+    el.innerHTML = '<div class="sl-n">' + n + '</div><div class="sl-b"><div class="sl-t">' + (sv.name ? esc(sv.name) + ' · ' : '') + 'Partie ' + n + '</div><div class="sl-i">' + slotSummary(sv) + '</div></div><button class="sl-d" aria-label="Effacer" data-n="' + n + '"></button><div class="sl-go">Jouer</div>';
     el.addEventListener('click', e => { if (e.target.closest('.sl-d')) return; audio(); slot = n; load(n); startGame(false); });
     const wr = document.createElement('div'); wr.className = 'sl-wrap';
     const bk = document.createElement('button'); bk.className = 'sl-back'; bk.textContent = 'Supprimer';
