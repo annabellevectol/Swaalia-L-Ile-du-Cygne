@@ -1135,6 +1135,7 @@ QUESTS.forEach(q => {   // buisson plus petit quand le passage est étroit
   q.bsc = clamp(.34 + free / 40, .5, .65);
 });
 const MAN = QUESTS.find(q => q.id === 'rose'); MAN.x = MAN.y = -999;   // Miraaï reste dans la cuisine de la maison
+const JUL_DESK = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/npc3/juliana_desk' + i + '.png?v=1' })), julDesk = () => (time % 60) < 42;   // au musée, Yulia est assise à son bureau la plupart du temps, debout un moment de temps en temps
 const JUL = QUESTS.find(q => q.id === 'plume'); JUL.x = JUL.y = -999; JUL.where = 'au pied de l\'observatoire';   // Yulia dirige le musée (à l\'intérieur)
 const LUL = QUESTS.find(q => q.id === 'soleil'); LUL.x = LUL.y = -999;   // Lulia travaille à l'intérieur du poste de soin
 const animBlocked = (x, y) => (typeof MI !== 'undefined' && MI.animals || []).some(a => !a.hidden && dist(a.x, a.y, x, y) < 8 && dist(a.x, a.y, x, y) < dist(a.x, a.y, player.x, player.y) + .01);
@@ -6928,7 +6929,9 @@ function renderInterior(vw, vh) {
   if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); }
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
-  const drawYur0 = (n0) => { const n = n0 || SC.npc; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
+  const drawYur0 = (n0) => { const n = n0 || SC.npc;
+    if (SC === SC_MUS && n === SC_MUS.npc && julDesk()) { const im = JUL_DESK[Math.floor(time * 10) % 30]; if (im.complete && im.naturalWidth) { const h = 50, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, n.x - w / 2, n.y + 4 - h, w, h); } return; }   // Yulia assise à son bureau : on ne voit que son buste
+    ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
     ctx.save(); ctx.globalAlpha = 1; ctx.translate(n.x, n.y - (n.walk ? Math.abs(Math.sin(time * 8)) * 1.6 : 0)); ctx.scale(IN_K, IN_K); { const o = n.get(); let sp = o.sprite, fl = !!n.fl;
       if (n.walk && o.sprD) {
         const tx = n.follow ? n.follow.to.x + n.follow.dx : n.go ? n.go[0] : n.x, ty = n.follow ? n.follow.to.y + n.follow.dy : n.go ? n.go[1] : n.y, dx = tx - n.x, dy = ty - n.y;
