@@ -5236,10 +5236,10 @@ function drawHungFrames() {
   for (const id in PNT.hang) hangDraw(ctx, PNT.hang[id]);
 }
 /* ----- trésors posés sur la table basse du salon ----- */
-const TBL_SPOTS = [[452, 612], [488, 624]], TBL_C = [480, 660], TBL_IMG = {};   // places sur le plateau (image de la maison) ; centre pour l'approche
+const TBL_SPOTS = [[558, 726], [594, 733]], TBL_C = [574, 745], TBL_IMG = {};   // places sur le plateau (image de la maison) ; centre pour l'approche
 function tblImg(id) { const c = COLL.find(o => o.id === id) || (id.startsWith('kz_') && kzObjs().find(o => o.id === id)); if (!c) return null; if (!TBL_IMG[id]) { const i = new Image(); i.src = 'assets/spr/' + c.img + '.png?v=3'; TBL_IMG[id] = i; } const i = TBL_IMG[id]; return i.complete && i.naturalWidth ? i : null; }
-const DT_C = [886, 598], DT_H = [886, 626], DT_SPOTS = [[846, 646], [926, 646]];   // table ronde de la salle à manger : centre d'approche et places de départ
-const SURF = { 1: { name: 'la table basse', list: () => TRE.tbl, max: 2, spots: TBL_SPOTS, poly: [[422, 609], [465, 591], [526, 622], [492, 646]], view: [476, 620, 200] }, 2: { name: 'la table', list: () => TRE.tb2, max: 2, spots: DT_SPOTS, poly: Array.from({ length: 28 }, (_, i) => [886 + 74 * Math.cos(i / 28 * 6.2832), 633 + 31 * Math.sin(i / 28 * 6.2832)]), view: [886, 632, 260] } };
+const DT_C = [408, 645], DT_H = [408, 585], DT_SPOTS = [[388, 603], [428, 605]];   // table ronde de la salle à manger : centre d'approche et places de départ
+const SURF = { 1: { name: 'la table basse', list: () => TRE.tbl, max: 2, spots: TBL_SPOTS, poly: [[500, 718], [552, 700], [648, 738], [596, 756]], view: [574, 728, 200] }, 2: { name: 'la table', list: () => TRE.tb2, max: 2, spots: DT_SPOTS, poly: Array.from({ length: 28 }, (_, i) => [408 + 48 * Math.cos(i / 28 * 6.2832), 603 + 22 * Math.sin(i / 28 * 6.2832)]), view: [408, 610, 260] } };
 const inPoly2 = (p, x, y) => { let c = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) { if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) c = !c; } return c; };
 function clampPoly(p, x, y) { if (inPoly2(p, x, y)) return [x, y]; let cx = 0, cy = 0; p.forEach(q => { cx += q[0]; cy += q[1]; }); cx /= p.length; cy /= p.length; let lo = 0, hi = 1; for (let i = 0; i < 14; i++) { const m = (lo + hi) / 2; if (inPoly2(p, cx + (x - cx) * m, cy + (y - cy) * m)) lo = m; else hi = m; } return [cx + (x - cx) * lo, cy + (y - cy) * lo]; }
 function tblItemPos(which, id, k) { treLoad(); const q = TRE.tp[id]; return q && q.w === which ? [q.x, q.y] : SURF[which].spots[k] || SURF[which].spots[0]; }
