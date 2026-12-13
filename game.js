@@ -41,8 +41,7 @@ const startLate = () => {
   if (lateStarted) return;
   lateStarted = true;
   const load = () => names.filter(LATE).forEach(n => loadImageWithRetry(img[n], srcOf(n), ok => { if (!ok) console.warn('image manquante', n); }));
-  if (window.requestIdleCallback) window.requestIdleCallback(load, { timeout: 1500 });
-  else setTimeout(load, 250);
+  load(); // pendant l'écran de chargement : tout le décor est prêt avant d'entrer en jeu
 };
 names.forEach(n => { const i = new Image(); const done = ok => { loaded++; if (!LATE(n) && --critLeft === 0) startLate(); if (!ok) console.warn('image manquante', n); }; img[n] = i; if (!LATE(n)) loadImageWithRetry(i, srcOf(n), done); });
 const ready = () => critLeft <= 0;
