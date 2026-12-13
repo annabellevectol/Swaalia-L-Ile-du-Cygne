@@ -3563,6 +3563,9 @@ const SC_CABIN = Object.assign({}, SC_CARE, {   // la cabine du bateau : chambre
   ],
   blocks: [
     [[737, 392], [806, 392], [806, 480], [737, 480]],   // les tabourets et la petite table
+    [[432, 511], [640, 440], [618, 345], [517, 295], [333, 390], [424, 505]],   // le lit et le coffre
+    [[739, 345], [735, 271], [864, 275], [822, 365], [755, 349]],   // la cuisine
+    [[989, 557], [860, 491], [921, 266], [1131, 273], [991, 537]],   // la salle de bain
   ],
   exit: [678, 598], ladder: [[-999, -999], [-999, -999]], holes: [], sky: [0, 0, 1, 1, 0, 0, 1, 1], uw: null,
 });
