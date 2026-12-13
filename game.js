@@ -6930,7 +6930,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
   const drawYur0 = (n0) => { const n = n0 || SC.npc;
-    if (SC === SC_MUS && n === SC_MUS.npc && julDesk()) { const im = JUL_DESK[Math.floor(time * 10) % 30]; if (im.complete && im.naturalWidth) { const h = 50, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, n.x - w / 2, n.y + 4 - h, w, h); } return; }   // Yulia assise à son bureau : on ne voit que son buste
+    if (SC === SC_MUS && n === SC_MUS.npc && julDesk()) { const im = JUL_DESK[Math.floor(time * 10) % 30]; if (im.complete && im.naturalWidth) { const h = 100, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, n.x - w / 2, n.y + 8 - h, w, h); } return; }   // Yulia assise à son bureau : on ne voit que son buste
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
     ctx.save(); ctx.globalAlpha = 1; ctx.translate(n.x, n.y - (n.walk ? Math.abs(Math.sin(time * 8)) * 1.6 : 0)); ctx.scale(IN_K, IN_K); { const o = n.get(); let sp = o.sprite, fl = !!n.fl;
       if (n.walk && o.sprD) {
