@@ -156,7 +156,7 @@
   const price = t => '<i class="pr">' + ic('coco') + PRICE[t][0] + ' ' + ic('coquillage') + PRICE[t][1] + '</i>';
   function css() {
     const s = document.createElement('style');
-    s.textContent = '#dcOv{position:fixed;inset:0;z-index:61;display:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;flex-direction:column;background:#f6ecdb;font-family:"Trebuchet MS",system-ui,sans-serif;color:#4b2a7a;touch-action:manipulation}'
+    s.textContent = '#dcOv .pv.zm{overflow:auto!important;justify-content:flex-start!important;align-items:flex-start!important}#dcOv .pv.zm canvas{height:auto!important;width:260%!important;max-width:none!important;max-height:none!important;flex:none;transition:width .3s}@media (orientation:portrait){#dcOv .pv.zm canvas{width:auto!important;height:210%!important}}#dcOv .bb{width:40px!important;height:40px!important;margin:-40px 0 0 -20px!important;padding:5px!important}@media (orientation:portrait){#dcOv .pv{overflow-x:auto!important;justify-content:flex-start!important;height:46vh!important}#dcOv .pv canvas{height:100%!important;max-width:none!important;max-height:none!important;flex:none}#dcOv .pv .ok,#dcOv .pv .bal,#dcOv .pv .bt{position:fixed!important}}#dcOv .lct{display:flex;gap:6px;overflow-x:auto;padding:8px;position:sticky;top:0;background:#f6ecdb;z-index:2}#dcOv .lct button{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px;padding:6px;border:3px solid #e6d3a8;border-radius:16px;background:#fffaf0;color:#4b2a7a;font:800 12px \"Trebuchet MS\",sans-serif}#dcOv .lct button img{width:34px;height:34px}#dcOv .lct button.on{border-color:#a982d6;background:#efe6fb}#dcOv .lcc{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:8px 10px}#dcOv .lcc button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;border:3px solid #e6d3a8;border-radius:18px;background:#fffaf0;color:#4b2a7a;font:800 13px \"Trebuchet MS\",sans-serif;min-height:110px}#dcOv .lcc button img{width:72px;height:72px;object-fit:contain}#dcOv .rw.big button{min-width:60px!important;min-height:60px!important}#dcOv .rw .sw{width:44px!important;height:44px!important}#dcOv{position:fixed;inset:0;z-index:61;display:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);box-sizing:border-box;flex-direction:column;background:#f6ecdb;font-family:"Trebuchet MS",system-ui,sans-serif;color:#4b2a7a;touch-action:manipulation}'
       + '#dcOv .pv{flex:none;position:relative;background:#1c1a22;height:44vh;display:flex;justify-content:center;align-items:center;overflow:hidden}#dcOv .pv canvas{position:static !important;inset:auto !important;width:auto !important;height:auto !important;max-width:100%;max-height:100%;z-index:auto !important}'
       + '@media (orientation:landscape){#dcOv{flex-direction:row}#dcOv .pv{height:auto;flex:1;min-width:0}#dcOv .body{flex:1;min-width:0}#dcOv .rw button{width:48px;height:48px}#dcOv .rw.big button{width:58px;height:58px}#dcOv .rw.cats button{width:44px;height:44px}#dcOv .rw.pgt button{width:64px!important;height:30px!important;border-radius:15px;border:3px solid #fff}#dcOv .rw.pgt button.on{border-color:#4b2a7a}#dcOv .rw .sw{width:34px;height:34px}}'
       + '#dcOv .ok{position:absolute;right:8px;top:8px;width:54px;height:54px;border:0;background:none;padding:0}#dcOv .ok img,#dcOv .cl img{width:100%}'
@@ -203,7 +203,12 @@
     ui.querySelector('.bal').innerHTML = free() ? '' : ic('coco') + (inv.coconut | 0) + ' ' + ic('coquillage') + (inv.shell | 0);
     ui.querySelector('.bal').style.display = free() ? 'none' : '';
     bubbles();
-    if (!sel) { B.innerHTML = '<div class="hint">' + ic('decorer') + '</div>'; return; }
+    if (!sel) {   // liste par catégorie : de grandes cartes faciles à toucher, sans viser les bulles
+      const NM = { lit: 'Chambre', canape: 'Salon', table: 'Tables', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lumières', mur: 'Murs', sol: 'Sols' };
+      h = '<div class="lct">' + CATS.map(k => '<button data-lc="' + k + '" class="' + (k === lc ? 'on' : '') + '">' + ic(k) + '<span>' + NM[k] + '</span></button>').join('') + '</div><div class="lcc">';
+      if (lc === 'mur' || lc === 'sol') { for (const r of [1, 2, 3]) if (CEN && (lc === 'mur' ? CEN.w[r] : CEN.f[r])) h += '<button data-ps="' + lc + '" data-pr="' + r + '">' + ic(lc) + '<span>' + NM[lc] + ' ' + r + '</span></button>'; }
+      else S.filter(q => q.cat === lc && !(q.fix && q.cat !== 'lit')).forEach((q, i) => { const c = st.slots[q.id] || {}, m = c.m || (q.opt ? null : q.ms[0]); h += '<button data-pk="' + q.id + '">' + (m ? th(m) : ic(lc)) + '<span>' + NM[lc] + ' ' + (i + 1) + '</span></button>'; });
+      B.innerHTML = h + '</div>'; return; }
     if (cat === 'mur' || cat === 'sol') {
       const R = st.rooms[room] || (st.rooms[room] = {}), tk = cat === 'mur' ? 'mur' : 'sol', ck = cat === 'mur' ? 'mc' : 'sc';
       h += '<div class="rw"><span class="tag">' + ic(tk) + '</span></div>';
@@ -229,8 +234,8 @@
     }
     B.innerHTML = h;
   }
-  let sel = false;
-  function pvMap() { const c = ui.querySelector('.pv canvas'), pv = ui.querySelector('.pv'); const r = c.getBoundingClientRect(), p = pv.getBoundingClientRect(); return { k: r.width / BW, ox: r.left - p.left, oy: r.top - p.top, r }; }
+  let sel = false, lc = 'lit';
+  function pvMap() { const c = ui.querySelector('.pv canvas'), pv = ui.querySelector('.pv'); const r = c.getBoundingClientRect(), p = pv.getBoundingClientRect(); return { k: r.width / BW, ox: r.left - p.left + pv.scrollLeft, oy: r.top - p.top + pv.scrollTop, r }; }
   function bubbles() {
     const L = ui.querySelector('.bub'); if (!L) return; if (sel) { L.innerHTML = ''; ui.querySelector('.bt').style.display = ''; return; }
     ui.querySelector('.bt').style.display = 'none';
@@ -239,7 +244,7 @@
     for (const q of S) { const c = st.slots[q.id] || {}; if (q.fix && q.cat !== 'lit') continue; const o = PLACED.find(p => p.q === q);
       if (o && q.cat === 'lampe' && !['lampeArc', 'lampeTb', 'appl0', 'sus0'].includes(q.id)) continue; if (o) put(q.x, q.y - o.h - 8, q.cat, 'data-pk="' + q.id + '"'); else if (q.opt && q.cat !== 'lampe') put(q.x, q.y - 40, q.cat, 'data-pk="' + q.id + '" data-empty="1"'); }
     if (CEN) for (const r of [1, 2, 3]) { if (CEN.w[r]) put(CEN.w[r][0], CEN.w[r][1] - 30, 'mur', 'data-ps="mur" data-pr="' + r + '"'); if (CEN.f[r]) put(CEN.f[r][0] + 40, CEN.f[r][1], 'sol', 'data-ps="sol" data-pr="' + r + '"'); }
-    for (let it = 0; it < 40; it++) for (let i = 0; i < BB.length; i++) for (let j = i + 1; j < BB.length; j++) { const A = BB[i], C = BB[j], dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy) || 1; if (d < 34) { const p = (34 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * p; A.y -= uy * p; C.x += ux * p; C.y += uy * p; } }
+    for (let it = 0; it < 40; it++) for (let i = 0; i < BB.length; i++) for (let j = i + 1; j < BB.length; j++) { const A = BB[i], C = BB[j], dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy) || 1; if (d < 44) { const p = (44 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * p; A.y -= uy * p; C.x += ux * p; C.y += uy * p; } }
     for (const b of BB) h += '<button class="bb" ' + b.a + ' style="left:' + b.x + 'px;top:' + b.y + 'px">' + ic(b.n) + '</button>';
     L.innerHTML = h;
   }
@@ -249,15 +254,18 @@
     if (best) { choose(best.id); return true; }
     const i = (y | 0) * BW + (x | 0); if (floorR && floorR[i]) { chooseS('sol', floorR[i]); return true; } if (wallR && wallR[i]) { chooseS('mur', wallR[i]); return true; } return false;
   }
-  function choose(id) { slot = S.find(q => q.id === id); cat = slot.cat; zone = null; sel = true; }
-  function chooseS(k, r) { cat = k; room = r; sel = true; slot = null; }
+  function choose(id) { slot = S.find(q => q.id === id); cat = slot.cat; zone = null; sel = true; zoomTo(slot.x, slot.y - 40); }
+  function zoomTo(x, y) { try { const pv = ui.querySelector('.pv'), c = pv.querySelector('canvas'); pv.classList.add('zm'); const k = c.getBoundingClientRect().width / BW; pv.scrollTo({ left: Math.max(0, x * k - pv.clientWidth / 2), top: Math.max(0, y * k - pv.clientHeight / 2), behavior: 'smooth' }); } catch (e) {} }   // zoom sur le meuble choisi
+  function unzoom() { try { const pv = ui.querySelector('.pv'); pv.classList.remove('zm'); pv.scrollTo({ top: 0 }); } catch (e) {} }   // la vue se centre sur le meuble choisi
+  function chooseS(k, r) { cat = k; room = r; sel = true; slot = null; const p = CEN && (k === 'mur' ? CEN.w[r] : CEN.f[r]); if (p) zoomTo(p[0], p[1]); }
   function onTap(e) {
     if (e.target.closest('.pv') && !e.target.closest('button')) { if (pickAt(e)) { draw(); drawPrev(); } return; }
-    { const b0 = e.target.closest('button'); if (b0 && b0.classList.contains('bt')) { sel = false; slot = null; draw(); drawPrev(); return; }
+    { const b0 = e.target.closest('button'); if (b0 && b0.classList.contains('bt')) { sel = false; slot = null; unzoom(); draw(); drawPrev(); return; }
       if (b0 && b0.dataset.pk) { choose(b0.dataset.pk); draw(); drawPrev(); return; } if (b0 && b0.dataset.ps) { chooseS(b0.dataset.ps, +b0.dataset.pr); draw(); drawPrev(); return; } }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (b.classList.contains('cl')) { close(); return; }
     if (d.th) { ui.querySelector('.tHint').style.display = 'none'; if (d.th === 'call') { close(); window.telOpen && window.telOpen('trouvetout'); } return; }
+    if (d.lc) { lc = d.lc; return draw(); }
     if (d.pg) { pg = d.pg; } else if (d.cat) { cat = d.cat; slot = null; zone = null; }
     else if (d.room) room = +d.room;
     else if (d.slot) { slot = S.find(q => q.id === d.slot); zone = null; }
@@ -282,7 +290,7 @@
     }
     draw();
   }
-  function close() { ui.style.display = 'none'; try { save(); } catch (e) {} }
+  function close() { unzoom(); ui.style.display = 'none'; try { save(); } catch (e) {} }
   window.openDeco = function () {
     if (!st) st = fresh();
     try { player.mvx = player.mvy = 0; } catch (e) {}
