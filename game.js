@@ -2637,7 +2637,7 @@ const POST_REQ = {
   lila: [{ need: { crab: 2 }, txt: 'Pour mon carnet de sciences, tu m\'attrapes 2 crabes ? Je les observe à la loupe et je les relâche !' }],
   romi: [{ need: { fish: 2 }, txt: 'Yo Myah ! Tu me pêches 2 poissons ? On fait un barbecue sur la plage ce soir.' }],
 };
-const POST_STK = [{ id: 'swfly0', k: 'swfly0', n: 'Gaïkin en vol' }, { id: 'bfly1', k: 'bfly1', n: 'Papillon vert' }, { id: 'bfly3', k: 'bfly3', n: 'Papillon violet' }, { id: 'fishA1', k: 'fishA1', n: 'Poisson jaune' }, { id: 'fish4', k: 'fish4', n: 'Poisson-clown' }, { id: 'flower2', k: 'flower2', trim: .2, n: 'Orchidée' }, { id: 'flower7', k: 'flower7', trim: .2, n: 'Fleur dorée' }, { id: 'swan1', k: 'swan1', trim: .2, n: 'Petit cygne' }];
+const POST_STK = [{ id: 'swfly0', k: 'swfly0', n: 'Gaïkin en vol' }, { id: 'bfly1', k: 'bfly1', n: 'Papillon vert' }, { id: 'bfly3', k: 'bfly3', n: 'Papillon violet' }, { id: 'fishA1', k: 'fishR1', n: 'Poisson-coffre jaune' }, { id: 'fish4', k: 'fish4', n: 'Poisson-clown' }, { id: 'flower2', k: 'flower2', trim: .2, n: 'Orchidée' }, { id: 'flower7', k: 'flower7', trim: .2, n: 'Fleur dorée' }, { id: 'swan1', k: 'swan1', trim: .2, n: 'Petit cygne' }];
 const RINGS = [[210, 160], [420, 115], [640, 95], [790, 250], [560, 385]], FEATHERS = [[770, 70], [140, 300], [880, 430]];
 const MUS_CAT = [['fleurs', 'fleurs'], ['coquillages', 'coquillages'], ['poissons', 'poissons'], ['nuit', 'créatures de la nuit']];
 function postReward(who) {   // un sticker pour la tenue, et parfois un trésor rare pour décorer les murs
