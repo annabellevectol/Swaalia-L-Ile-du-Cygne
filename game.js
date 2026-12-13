@@ -9488,3 +9488,6 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
     if (introSeen && !busy && typeof SC !== 'undefined') { clearInterval(t); setTimeout(() => { if (player.state === 'free') { player.state = 'talk'; show(); } }, 1200); }
   } catch (e) {} }, 700);
 })();
+
+/* petits libellés sous les boutons du HUD */
+{ const L = { bagB: 'Sac', scrB: 'Missions', tipsB: 'Astuces', memB: 'Memory', kobB: 'Plantes' }; Object.entries(L).forEach(([id, t]) => { const b = document.getElementById(id); if (b) b.dataset.l = t; }); }
