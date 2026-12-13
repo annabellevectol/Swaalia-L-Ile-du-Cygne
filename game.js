@@ -4936,15 +4936,15 @@ const MUS_SLOTS = (() => {   // chaque objet a sa place : poissons dans l'aquari
   S.forEach(s => { const p = MUS_POS[s.id]; if (!p) return; let best = null, bd = 1e9; V.forEach(o => { const cx = Math.max(o.R[0], Math.min(p[0], o.R[2])), cy = Math.max(o.R[1], Math.min(p[1], o.R[3])), d = Math.hypot(p[0] - cx, p[1] - cy); if (d < bd) { bd = d; best = o; } }); s.v = best.v; s.p = p; s.cell = best.R; });
   return S.sort((a, b) => ((a.p && a.p[3]) | 0) - ((b.p && b.p[3]) | 0));
 })();
-const MUS3 = {"soc": [[500.4, 478.0], [625.6, 482.8], [564.9, 492.0], [653.8, 499.4], [627.6, 519.2], [488.0, 543.4], [303.1, 546.1], [516.4, 549.3], [276.0, 552.2], [554.2, 559.1], [239.1, 565.0], [580.7, 569.9], [215.8, 575.4], [498.0, 577.2], [292.0, 580.4], [625.3, 593.9], [173.6, 597.8], [566.4, 596.4], [227.6, 604.6], [628.7, 630.4], [500.0, 452.4], [550.2, 456.9], [576.9, 465.8], [668.9, 520.0], [668.9, 553.3], [640.9, 609.8], [146.7, 620.0], [168.9, 638.7], [133.3, 673.3]], "nuit": [[696.9, 720.0], [686.4, 742.8], [671.6, 767.0]], "cush": [[171.1, 828.9], [202.2, 842.2], [235.6, 857.8], [546.7, 853.3], [582.2, 842.2], [615.6, 831.1], [95.6, 720.0], [115.6, 777.8]], "aqua": [110, 468, 226, 538]};   // nouvelles vitrines : dessus des socles, coussinets, socles étoilés, aquarium
+const MUS3 = {"soc": [[499.5, 447.0], [550.5, 457.0], [577.5, 465.5], [502.0, 480.0], [626.5, 485.0], [565.5, 494.0], [670.0, 519.5], [628.5, 521.5], [489.5, 545.0], [304.0, 547.5], [517.5, 551.5], [668.5, 553.5], [277.0, 554.5], [555.5, 561.5], [240.0, 566.5], [581.5, 572.0], [217.0, 577.0], [498.5, 579.0], [292.5, 582.0], [626.5, 596.5], [567.5, 598.5], [174.5, 599.5], [228.5, 606.0], [642.0, 612.0], [629.5, 632.5], [172.5, 638.0]], "nuit": [[700.5, 722.0], [688.0, 745.0], [673.0, 769.5]], "cush": [[90.5, 728.5], [101.5, 749.0], [114.0, 775.5], [605.5, 820.0], [182.5, 819.5], [618.5, 832.0], [172.0, 834.0], [577.5, 834.5], [214.5, 835.0], [204.0, 847.5], [587.0, 847.5], [551.5, 845.0], [231.5, 861.5], [538.0, 860.0], [560.0, 861.5], [253.5, 863.5]], "aqua": [110, 468, 226, 538]};   // nouvelles vitrines : dessus des socles, coussinets, socles étoilés, aquarium
 let MUS3_L = null;
 function mus3Layout() {   // chaque objet a sa place fixe : fleurs, coquillages et trésors sur les socles, cadeaux sur les coussinets, créatures de nuit dans la vitrine étoilée, poissons dans l'aquarium
   if (MUS3_L) return MUS3_L; const L = [], by = c => COLL.filter(o => o.cat === c);
   const soc = MUS3.soc.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]), cush = [];
-  MUS3.cush.forEach(q => [-11, 0, 11].forEach(dx => cush.push([q[0] + dx, q[1] - 1])));
+  MUS3.cush.forEach(q => cush.push([q[0], q[1] + 2])); MUS3.cush.forEach(q => cush.push([q[0] + 7, q[1] + 1]));
   const onSoc = by('fleurs').concat(by('coquillages'), by('tresors')), onCush = by('cadeaux');
-  onSoc.forEach((c, i) => { if (i < soc.length) L.push({ id: c.id, x: soc[i][0], y: soc[i][1], b: 20 }); else onCush.unshift(c); });
-  onCush.forEach((c, i) => { const q = cush[i % cush.length]; L.push({ id: c.id, x: q[0], y: q[1], b: 13 }); });
+  onSoc.forEach((c, i) => { if (i < soc.length) L.push({ id: c.id, x: soc[i][0], y: soc[i][1] + 1, b: 20 }); else onCush.unshift(c); });
+  onCush.forEach((c, i) => { const q = cush[i % cush.length]; L.push({ id: c.id, x: q[0], y: q[1], b: 14 }); });
   by('nuit').forEach((c, i) => { const q = MUS3.nuit[i % MUS3.nuit.length]; L.push({ id: c.id, x: q[0] + (i >= MUS3.nuit.length ? 9 : 0), y: q[1], b: 18 }); });
   const F = by('poissons'), A = MUS3.aqua, cols = 5, rows = Math.ceil(F.length / cols), cw = (A[2] - A[0]) / cols, rh = (A[3] - A[1]) / rows;
   F.forEach((c, i) => { const r = i / cols | 0; L.push({ id: c.id, x: A[0] + cw * (i % cols + .5) + (r % 2 ? cw * .22 : -cw * .1), y: A[1] + rh * (r + .5), b: Math.min(cw, rh) * .78, aq: 1 }); });
