@@ -5,7 +5,7 @@
   const st = () => (window.decoTel && decoTel()) || null;
   const night = () => { try { return nightAmt() > .3; } catch (e) { return false; } };
   const now = () => Date.now() / 1000;
-  const TROUVE = { id: 'trouvetout', name: 'Monsieur Trouvetout', img: T + 'trouvetout_r.webp' };
+  const TROUVE = { id: 'trouvetout', name: 'Monsieur Trouvetout', img: T + 'trouvetout_r.webp?v=2' };
   const LINES = {
     trouvetout: ['Bonjour Myah ! Ici Monsieur Trouvetout. Je trouve tout, partout, pour tout le monde !', 'Hou hou ! Mes poches débordent de trésors. Regarde mon catalogue !', 'Un meuble ? Une lampe ? Je te l\'envoie par le bateau du matin !'],
     any: ['Coucou Myah ! Je pensais à toi. Tu passes me voir bientôt ?', 'Myah ! Tu as vu le ciel aujourd\'hui ? Il est magnifique.', 'Je voulais juste te dire bonjour ! Bonne journée ma grande.', 'Tu as trouvé de jolis coquillages aujourd\'hui ?', 'Allô Myah ? J\'ai entendu dire que ta maison est toute belle !'],
