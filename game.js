@@ -492,6 +492,11 @@ const questText = (q, part) => level === 'balade' ? FREE_QUEST_TEXT[q.id][part] 
 const questTitle = q => level === 'balade' ? FREE_QUEST_TEXT[q.id].title : q.title;
 
 /* ================= collection du musée ================= */
+function rareGiftFor(who) {   // habitant dont le cadeau a été retiré : il offre un trésor rare de la collection du musée que Myah n'a pas encore (toujours le même tant qu'elle ne l'a pas)
+  mini.rg = mini.rg || {}; const cur = mini.rg[who] && COLL.find(o => o.id === mini.rg[who]); if (cur && !coll[cur.id]) return cur;
+  const L = COLL.filter(o => o.cat === 'tresors' && !coll[o.id] && !Object.values(mini.rg).includes(o.id)); if (!L.length) return null;
+  const c = L[Math.floor(Math.random() * L.length)]; mini.rg[who] = c.id; return c;
+}
 const COLL = [
   { id: 'f0', cat: 'fleurs', img: 'flower0', name: 'Héliconie flamboyante', desc: 'Ses bractées rouges et orange ressemblent à des becs de homard.' },
   { id: 'f1', cat: 'fleurs', img: 'flower1', name: 'Frangipanier rose', desc: 'Ses fleurs parfumées servent de colliers de bienvenue.' },
@@ -526,23 +531,11 @@ const COLL = [
   { id: 'sh7', cat: 'coquillages', img: 'shell7', rare: true, name: 'Oursin doré', desc: 'Un oursin couleur de soleil, très très rare.' },
   { id: 'kbt_okai', cat: 'cadeaux', img: 'kbt_okai', rare: true, name: 'Boussole d\'Okaï', desc: 'Sa vieille boussole de cuivre, qui l\'a guidé partout sur l\'île.' },
   { id: 'kbt_koki', cat: 'cadeaux', img: 'kbt_koki', rare: true, name: 'Feuille d\'eucalyptus dorée', desc: 'Koki l\'a trouvée au pied du grand eucalyptus, brillante comme de l\'or.' },
-  { id: 'kbt_maia', cat: 'cadeaux', img: 'kbt_maia', rare: true, name: 'Petit stéthoscope en bois', desc: 'Le tout premier stéthoscope du docteur Tarah, quand elle était petite.' },
-  { id: 'kbt_bimba', cat: 'cadeaux', img: 'kbt_bimba', rare: true, name: 'Doudou koala', desc: 'Le doudou de Bimba, tout doux, recousu avec amour.' },
-  { id: 'kbt_tobi', cat: 'cadeaux', img: 'kbt_tobi', rare: true, name: 'Bocal à papillon', desc: 'Le bocal de Kobi, avec des trous pour laisser respirer les papillons.' },
   { id: 'kbt_tomba', cat: 'cadeaux', img: 'kbt_tomba', rare: true, name: 'Graine géante', desc: 'Une graine énorme du potager de Tomba. Que va-t-il en pousser ?' },
-  { id: 'kbt_nuna', cat: 'cadeaux', img: 'kbt_nuna', rare: true, name: 'Mini-lanterne', desc: 'Une petite lanterne étoilée, comme celle de Nuna.' },
-  { id: 'kbt_kev', cat: 'cadeaux', img: 'kbt_kev', rare: true, name: 'Cahier de dessins', desc: 'Le cahier de Mako, plein de plantes dessinées au crayon.' },
-  { id: 'cyt_miraai', cat: 'cadeaux', img: 'cyt_miraai', rare: true, name: 'Peigne en nacre', desc: 'Le peigne de Maman, qui brille de toutes les couleurs.' },
-  { id: 'cyt_nijan', cat: 'cadeaux', img: 'cyt_nijan', rare: true, name: 'Toupie peinte', desc: 'La toupie préférée de Nijan, qui tourne, tourne, tourne.' },
   { id: 'cyt_kahn', cat: 'cadeaux', img: 'cyt_kahn', rare: true, name: 'Bateau en bouteille', desc: 'Un tout petit voilier, construit par Kahn au fond d\'une bouteille.' },
-  { id: 'cyt_kykah', cat: 'cadeaux', img: 'cyt_kykah', rare: true, name: 'Boîte à bijoux en coquillages', desc: 'Une boîte couverte de coquillages, faite par Kykah.' },
   { id: 'cyt_poggi', cat: 'cadeaux', img: 'cyt_poggi', rare: true, name: 'Plume arc-en-ciel', desc: 'Une plume de perroquet que Poggi a trouvée dans la forêt.' },
-  { id: 'cyt_yulia', cat: 'cadeaux', img: 'cyt_yulia', rare: true, name: 'Confiture de goyave', desc: 'Un pot de confiture de goyave fait maison par Yulia.' },
-  { id: 'cyt_lila', cat: 'cadeaux', img: 'cyt_lila', rare: true, name: 'Carillon en bambou', desc: 'Un petit carillon qui chante au moindre souffle de vent.' },
   { id: 'cyt_romi', cat: 'cadeaux', img: 'cyt_romi', rare: true, name: 'Étoile de mer dorée', desc: 'Une étoile de mer dorée, ramassée par Romi à marée basse.' },
-  { id: 'g0', cat: 'cadeaux', img: 'gift0', rare: true, name: 'Corbeille de fruits exotiques', desc: 'Pitaya, mangoustan et carambole : un cadeau d\'un habitant de l\'île.' },
   { id: 'g1', cat: 'cadeaux', img: 'gift1', rare: true, name: 'Nautile enveloppé', desc: 'Un coquillage nacré, noué dans une feuille avec de la raphia.' },
-  { id: 'g2', cat: 'cadeaux', img: 'gift2', rare: true, name: 'Cœur doré', desc: 'Un cœur d\'or dans son écrin de noix de coco : le signe d\'une vraie amitié.' },
   { id: 'crabe', cat: 'coquillages', img: 'an_crabe', name: 'Crabe rouge', desc: 'Il pince fort, mais il est très gentil quand on est doux.' },
   { id: 'sh8', cat: 'coquillages', img: 'shell8', rare: true, name: 'Nautile des lagons', desc: 'Sa spirale turquoise vient des eaux les plus claires.' },
   { id: 'sh6', cat: 'coquillages', img: 'shell6', rare: true, name: 'Verre de mer turquoise', desc: 'Un vieux morceau de verre poli par les vagues.' },
@@ -827,7 +820,7 @@ MI.props = []; MI.deliv = null; MI.mailT = 25; MI.mailUp = false;
 const nm1 = s => String(s || '').split(',')[0].trim();
 function miniPropsInit() { MI.props = []; }
 function questGift(q) {   // chaque quête terminée offre un cadeau rare à la collection (3 cadeaux : g0, g1, g2)
-  const n = QUESTS.filter(o => qState[o.id] === 'done').length, add = ['g0', 'g1', 'g2'].slice(0, n).filter(id => !coll[id]);
+  const n = QUESTS.filter(o => qState[o.id] === 'done').length, add = ['g1'].slice(0, n).filter(id => !coll[id]);   // cadeaux de quête gardés pour le musée (corbeille de fruits et cœur doré retirés)
   if (!add.length) return; add.forEach(id => { coll[id] = true; }); save();
   const c = COLL.find(o => o.id === add[add.length - 1]);
   setTimeout(() => { try { sfx.star(); } catch (e) { } say('🎁 ' + nm1(q.who) + ' te fait un cadeau rare : ' + c.name + ' ! (voir la collection)', 5); }, 4300);
@@ -862,7 +855,7 @@ function miniPropAction() {
   if (best.id === 'mail') {
     const wk = Math.floor((mini.dayNo || 0) / 7);
     if (mini.giftWk !== wk) {   // 1 cadeau rare par semaine de jeu (7 jours)
-      const L = DELIV_TO(), from = nm1(L[Math.floor(Math.random() * L.length)].name), left = ['g0', 'g1', 'g2'].filter(id => !coll[id]);
+      const L = DELIV_TO(), from = nm1(L[Math.floor(Math.random() * L.length)].name), left = ['g1'].filter(id => !coll[id]);
       mini.giftWk = wk; blip(660, .1, 'sine', .08); blip(990, .12, 'sine', .07, .09); blip(1320, .16, 'sine', .06, .2); burst(best.x, best.y - 20, 14, ['#ffd84d', '#ff8fc4', '#fff'], true);
       if (left.length) { const id = left[Math.floor(Math.random() * left.length)], c = COLL.find(o => o.id === id); coll[id] = true; say('🎁 ' + from + ' t\'a laissé un cadeau rare : ' + c.name + ' ! (voir la collection)', 5); }
       else say('💌 ' + from + ' t\'a laissé un petit mot gentil. Tu as déjà tous les cadeaux rares !', 4.5);
@@ -3326,8 +3319,8 @@ const sdbNear = () => {
   else if (IN.sdbOn) { if (!IN.sdbOff) IN.sdbOff = IN.t + 20; if (IN.t >= IN.sdbOff) { IN.sdbOn = false; IN.sdbOff = 0; } }   // on sort : le passage reste ouvert encore 20 s avant de se refermer
   return IN.sdbOn;
 };
-const imgMus = new Image(); imgMus.src = 'assets/musee_v2.jpg';   // le nouveau musée : vitrines courbes et bureau en demi-cercle
-const imgMusFg = new Image(); imgMusFg.src = 'assets/musee2/fg.png';
+const imgMus = new Image(); imgMus.src = 'assets/musee_v3.jpg';   // le nouveau musée : vitrines courbes et bureau en demi-cercle
+const imgMusFg = new Image(); imgMusFg.src = 'assets/musee2/fg3.png'; const imgMusFr = new Image(); imgMusFr.src = 'assets/musee2/fr3.png';
 const imgMusEau = new Image(); imgMusEau.src = 'assets/musee2/eau.png';   // l'eau de l'aquarium   // les vitrines et le bureau seuls, pour les redessiner devant Myah
 const MUS2 = {"cells":[[470,432,525,464],[531,440,586,482],[470,467,526,498],[532,476,586,515],[601,499,642,545],[104,502,233,562],[647,530,677,578],[466,532,526,566],[267,533,326,570],[533,545,591,590],[208,549,261,595],[466,564,527,599],[267,566,326,605],[600,572,644,628],[166,578,195,622],[533,578,591,624],[208,583,261,631],[151,602,162,637],[601,608,644,663],[649,613,662,648],[166,614,195,659],[134,617,147,656],[151,639,162,673],[665,639,674,671],[123,641,131,674],[454,649,468,670],[648,649,662,685],[134,655,147,694],[665,674,673,702],[121,680,131,717],[64,716,93,784],[522,786,641,847],[148,787,268,847]],"aqua":[104,500,232,568],"night":[652,690,720,789],"strips":[[462,483,474,593],[474,484,486,594],[486,486,498,596],[498,489,510,599],[510,493,522,603],[522,496,534,606],[534,500,546,610],[546,504,558,614],[558,509,570,619],[570,515,582,625],[582,521,594,631],[594,528,606,638],[606,536,618,646],[618,546,630,656],[630,557,642,667],[642,680,654,790],[654,682,666,792],[666,685,678,795],[678,687,690,797],[690,688,702,798],[702,674,714,784],[714,655,726,765],[726,627,731,737],[62,658,74,768],[74,679,86,789],[86,695,98,805],[98,694,110,804],[110,689,122,799],[122,686,134,796],[134,684,146,794],[146,577,158,687],[158,564,170,674],[170,553,182,663],[182,544,194,654],[194,535,206,645],[206,528,218,638],[218,522,230,632],[230,516,242,626],[242,523,254,620],[254,520,266,615],[266,517,278,610],[278,514,290,606],[290,512,302,602],[302,509,314,599],[314,510,326,596],[326,520,331,594],[369,613,381,639],[381,612,393,633],[393,612,405,638],[405,613,414,639],[281,667,293,737],[293,678,305,748],[305,685,317,755],[317,690,329,760],[329,694,341,764],[341,697,353,767],[353,699,365,769],[365,701,377,771],[377,701,389,771],[389,701,401,771],[401,701,413,771],[413,699,425,769],[425,697,437,767],[437,694,449,764],[449,689,461,759],[461,684,473,754],[473,676,485,746],[485,665,495,735],[508,821,520,905],[520,817,532,914],[532,812,544,912],[544,807,556,909],[556,802,568,905],[568,797,580,901],[580,792,592,896],[592,786,604,891],[604,781,616,886],[616,782,628,880],[628,789,640,873],[640,796,652,866],[652,830,656,856],[132,798,144,863],[144,791,156,871],[156,785,168,878],[168,782,180,884],[180,784,192,890],[192,790,204,895],[204,795,216,899],[216,800,228,903],[228,806,240,907],[240,810,252,911],[252,815,264,914],[264,820,276,911],[276,851,280,897]]};
 
@@ -4875,7 +4868,7 @@ function kobTalk() {
     after = () => { if ((inv.shell | 0) >= 2) { inv.shell -= 2; mini.apiOwn = 1; mini.api = 1; save(); renderHud(); sfx.chest && sfx.chest(); say('Tenue d\'apicultrice achetée ! Tu la retrouves au vestiaire', 4.5); } else say('Il te faut 2 coquillages pour la tenue.', 4); }; }
   if (!n.ko && n.k !== 'maia' && !after) { const df = kobDefiTalk(n); if (df) { lines = df.lines; after = df.after || null; } }
   if (!n.ko && !after && kobQ >= 5 && KOB_REQ[n.k]) {   // les habitants demandent un plat, en échange d'un trésor pour la table de Myah
-    const dsh = KOB_REQ[n.k], r = recOf(dsh), tid = 'kbt_' + n.k, tc = COLL.find(o => o.id === tid);
+    const dsh = KOB_REQ[n.k], r = recOf(dsh), tc = COLL.find(o => o.id === 'kbt_' + n.k) || rareGiftFor('kob_' + n.k), tid = tc && tc.id;
     if (r && tc && !coll[tid]) {
       if ((inv[dsh] | 0) > 0) { lines = ['Oh ! Tu m\'apportes ' + r.name + ' ? Merci, Myah, ça sent si bon !', 'Tiens, en échange : ' + tc.name + '. Tu pourras le poser sur la table, chez toi.']; after = () => { inv[dsh]--; coll[tid] = true; save(); renderHud(); sfx.chest && sfx.chest(); showTrophy(Object.assign(new Image(), { src: 'assets/spr/' + tc.img + '.png?v=3' }), tc.name, 'Pose-le sur la table de ta maison, sur l\'île du Cygne.', 6); }; }
       else if (!(kobD.req || {})[n.k]) { lines = lines.concat(['Dis, Myah… J\'ai très envie de ' + r.name + '. Si tu m\'en cuisines, je te donnerai un trésor !']); kobD.req = Object.assign(kobD.req || {}, { [n.k]: 1 }); save(); }
@@ -4950,7 +4943,29 @@ const MUS_SLOTS = (() => {   // chaque objet a sa place : poissons dans l'aquari
   S.forEach(s => { const p = MUS_POS[s.id]; if (!p) return; let best = null, bd = 1e9; V.forEach(o => { const cx = Math.max(o.R[0], Math.min(p[0], o.R[2])), cy = Math.max(o.R[1], Math.min(p[1], o.R[3])), d = Math.hypot(p[0] - cx, p[1] - cy); if (d < bd) { bd = d; best = o; } }); s.v = best.v; s.p = p; s.cell = best.R; });
   return S.sort((a, b) => ((a.p && a.p[3]) | 0) - ((b.p && b.p[3]) | 0));
 })();
+const MUS3 = {"soc": [[499.5, 447.0], [550.5, 457.0], [577.5, 465.5], [502.0, 480.0], [626.5, 485.0], [565.5, 494.0], [670.0, 519.5], [628.5, 521.5], [489.5, 545.0], [304.0, 547.5], [517.5, 551.5], [668.5, 553.5], [277.0, 554.5], [555.5, 561.5], [240.0, 566.5], [581.5, 572.0], [217.0, 577.0], [498.5, 579.0], [292.5, 582.0], [626.5, 596.5], [567.5, 598.5], [174.5, 599.5], [228.5, 606.0], [642.0, 612.0], [629.5, 632.5], [172.5, 638.0]], "nuit": [[700.5, 722.0], [688.0, 745.0], [673.0, 769.5]], "cush": [[90.5, 728.5], [101.5, 749.0], [114.0, 775.5], [605.5, 820.0], [182.5, 819.5], [618.5, 832.0], [172.0, 834.0], [577.5, 834.5], [214.5, 835.0], [204.0, 847.5], [587.0, 847.5], [551.5, 845.0], [231.5, 861.5], [538.0, 860.0], [560.0, 861.5], [253.5, 863.5]], "aqua": [110, 468, 226, 538]};   // nouvelles vitrines : dessus des socles, coussinets, socles étoilés, aquarium
+let MUS3_L = null;
+function mus3Layout() {   // chaque objet a sa place fixe : fleurs, coquillages et trésors sur les socles, cadeaux sur les coussinets, créatures de nuit dans la vitrine étoilée, poissons dans l'aquarium
+  if (MUS3_L) return MUS3_L; const L = [], by = c => COLL.filter(o => o.cat === c);
+  const soc = MUS3.soc.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]), cush = [];
+  MUS3.cush.forEach(q => cush.push([q[0], q[1] + 2])); MUS3.cush.forEach(q => cush.push([q[0] + 7, q[1] + 1]));
+  const onSoc = by('fleurs').concat(by('coquillages'), by('tresors')), onCush = by('cadeaux');
+  onSoc.forEach((c, i) => { if (i < soc.length) L.push({ id: c.id, x: soc[i][0], y: soc[i][1] + 1, b: 20 }); else onCush.unshift(c); });
+  onCush.forEach((c, i) => { const q = cush[i % cush.length]; L.push({ id: c.id, x: q[0], y: q[1], b: 14 }); });
+  by('nuit').forEach((c, i) => { const q = MUS3.nuit[i % MUS3.nuit.length]; L.push({ id: c.id, x: q[0] + (i >= MUS3.nuit.length ? 9 : 0), y: q[1], b: 18 }); });
+  const F = by('poissons'), A = MUS3.aqua, cols = 5, rows = Math.ceil(F.length / cols), cw = (A[2] - A[0]) / cols, rh = (A[3] - A[1]) / rows;
+  F.forEach((c, i) => { const r = i / cols | 0; L.push({ id: c.id, x: A[0] + cw * (i % cols + .5) + (r % 2 ? cw * .22 : -cw * .1), y: A[1] + rh * (r + .5), b: Math.min(cw, rh) * .78, aq: 1 }); });
+  return (MUS3_L = L);
+}
 function drawMusItems() {
+  mus3Layout().forEach(o => { if (!coll[o.id] || !musShownMap()[o.id]) return; const im = trophyImgColl(o.id); if (!im || !im.complete || !im.naturalWidth) return;
+    const k = o.b / Math.max(im.naturalWidth, im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k;
+    if (o.aq) { ctx.save(); ctx.globalAlpha = .92; ctx.drawImage(im, o.x - w / 2, o.y - h / 2 + Math.sin(time * 1.4 + o.x) * 1.2, w, h); ctx.restore(); return; }
+    ctx.save(); ctx.fillStyle = 'rgba(40,25,10,.22)'; ctx.beginPath(); ctx.ellipse(o.x, o.y, w * .36, 1.6, 0, 0, 7); ctx.fill(); ctx.drawImage(im, o.x - w / 2, o.y - h + 1, w, h); ctx.restore(); });
+  if (imgMusFg.complete && imgMusFg.naturalWidth) { ctx.save(); ctx.globalAlpha = .16; ctx.drawImage(imgMusFg, 0, 0); ctx.restore(); }   // reflet de la vitre par-dessus les objets
+  if (imgMusFr.complete && imgMusFr.naturalWidth) ctx.drawImage(imgMusFr, 0, 0);   // le bois et les contours des vitrines repassent devant les objets
+}
+function drawMusItemsOld() {
   if (imgMusEau.complete && imgMusEau.naturalWidth) { ctx.save(); ctx.globalAlpha = .85 + .1 * Math.sin(time * 1.3); ctx.drawImage(imgMusEau, 96, 454 + Math.sin(time * 1.1) * .6); ctx.restore(); }
   MUS_SLOTS.forEach(s => { if (!coll[s.id] || !musShownMap()[s.id]) return; const im = trophyImgColl(s.id); if (!im || !im.complete || !im.naturalWidth) return;
     if (s.p) { const [px, py, pw, , gl, fl] = s.p, ph = pw * im.naturalHeight / im.naturalWidth, R = s.cell; ctx.save(); ctx.beginPath(); ctx.rect(R[0], R[1] - 6, R[2] - R[0], R[3] - R[1] + 8); ctx.clip(); if (gl) ctx.globalAlpha = .88; ctx.translate(px, py); if (fl) ctx.scale(-1, 1); ctx.drawImage(im, -pw / 2, -ph / 2, pw, ph); ctx.restore(); return; }
@@ -8937,7 +8952,7 @@ function placeJar(j, who, portrait, after) {   // le bocal offert est posé chez
 }
 const CY_RARE = [['Miraa','miraai'],['Nijan','nijan'],['Kahn','kahn'],['Kykah','kykah'],['Poggi','poggi'],['Yulia','yulia'],['Lila','lila'],['Romi','romi']];   // objet rare offert par chaque habitant de l'île du Cygne, après 3 cadeaux (un seul par jour de jeu)
 function cyRare(who) {
-  const h = CY_RARE.find(([n]) => String(who).indexOf(n) >= 0); if (!h) return false; const id = 'cyt_' + h[1], c = COLL.find(o => o.id === id); if (!c || coll[id]) return false;
+  const h = CY_RARE.find(([n]) => String(who).indexOf(n) >= 0); if (!h) return false; const c = COLL.find(o => o.id === 'cyt_' + h[1]) || rareGiftFor('cy_' + h[1]), id = c && c.id; if (!c || coll[id]) return false;
   mini.cyG = mini.cyG || {}; mini.cyG[h[1]] = (mini.cyG[h[1]] | 0) + 1; save();
   if (mini.cyG[h[1]] < 3 || mini.cyD === (mini.dayNo | 0)) return false;
   coll[id] = true; mini.cyD = mini.dayNo | 0; save(); renderHud(); sfx.chest && sfx.chest();
@@ -9425,7 +9440,7 @@ function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const M = Math.max(r, 
 function hsl2rgb(h, s, l) { h /= 360; const f = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; if (!s) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255]; }
 
 gardenBuild();   // prépare tout de suite le style (icônes de légumes du sac)
-window.__game = { kobFx, kobBflyList, kobGather, waterNear, fs, doAction, mgOpen, chalStart, CHAL_CATALOG, butterflies, MI, save, doorNear, boatTapNear, dbg: { WALK, GW, GH, C, W, H, player: () => player, walkable }, kobX: { kobTalkDbg: () => { const k = KOB_S[0]; IN.x = k.x; IN.y = k.y + 10; return kobTalk(); }, goSc: (i, x, y) => goScene([SC_DISP, SC_MK2, SC_MK3, SC_MK4, SC_MK5, SC_MK1][i < 0 ? 0 : i === 0 ? 5 : i], x, y), goDisp: (x, y) => goScene(SC_DISP, x, y), goScOld: (i, x, y) => goScene([SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5][i], x, y), mgAct, MGP, mgSeqDbg: () => mgSeq, kD: () => kobD, setDay: t => { dayT = t; dayAuto = true; }, set vetAll(v) { vetShowAll = v; }, vetFeedAct, vetFeedNear, VET, vetS: () => vetS, vetFiche, vetCare, koalaV, kobRem, deskMenu, get rx() { return kobRx; }, vetNext, get d() { return kobD; }, walk: (x, y) => { const poly = IN_FLOORS[0], bl = SC.blocks || []; return inPoly(poly, x, y) && !bl.some(b => inPoly(b, x, y)); }, KFRU, FISH_SPOT, RA, RB, kobAsk, kobFishing, kobRace, kobDefiTalk, nearFruit: kobFruitNear, vetCured, get q() { return kobQ; }, set q(v) { kobQ = v; }, pick: () => kobPick, KOB_PLT, kobGather, kobBkOpenNow, kobHud, kobTalk }, SC_MK5, SC_MK4, SC_MK3, SC_MK2, SC_MK1, SC_DISP, SC_BOAT, SC_KOBHAK, voyage, goScene, miniAnimalsInit, sitDown, drawGifts, tblEdOpen, TRE, nearTbl2, drawTblItems, talkTo, setLv(v) { level = v; }, dlg, nearUkWc, ukWc, nearWash, washOn, giveTreat, treatTotal, dayVeg, VEG, mini, jarsL, makeJar, makeAqua, makeJarObj, jarDraw, coll, kykahShop, placeJar, jarsExpire, renderHud, kykahTalk, showTrophy, trophyImgColl, trophyImgFish, get bubble() { return bubble; }, fishes, SEAF, allHome, routeFind, bookShow, finishChest,
+window.__game = { mus3Layout, trophyImgColl, kobFx, kobBflyList, kobGather, waterNear, fs, doAction, mgOpen, chalStart, CHAL_CATALOG, butterflies, MI, save, doorNear, boatTapNear, dbg: { WALK, GW, GH, C, W, H, player: () => player, walkable }, kobX: { kobTalkDbg: () => { const k = KOB_S[0]; IN.x = k.x; IN.y = k.y + 10; return kobTalk(); }, goSc: (i, x, y) => goScene([SC_DISP, SC_MK2, SC_MK3, SC_MK4, SC_MK5, SC_MK1][i < 0 ? 0 : i === 0 ? 5 : i], x, y), goDisp: (x, y) => goScene(SC_DISP, x, y), goScOld: (i, x, y) => goScene([SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5][i], x, y), mgAct, MGP, mgSeqDbg: () => mgSeq, kD: () => kobD, setDay: t => { dayT = t; dayAuto = true; }, set vetAll(v) { vetShowAll = v; }, vetFeedAct, vetFeedNear, VET, vetS: () => vetS, vetFiche, vetCare, koalaV, kobRem, deskMenu, get rx() { return kobRx; }, vetNext, get d() { return kobD; }, walk: (x, y) => { const poly = IN_FLOORS[0], bl = SC.blocks || []; return inPoly(poly, x, y) && !bl.some(b => inPoly(b, x, y)); }, KFRU, FISH_SPOT, RA, RB, kobAsk, kobFishing, kobRace, kobDefiTalk, nearFruit: kobFruitNear, vetCured, get q() { return kobQ; }, set q(v) { kobQ = v; }, pick: () => kobPick, KOB_PLT, kobGather, kobBkOpenNow, kobHud, kobTalk }, SC_MK5, SC_MK4, SC_MK3, SC_MK2, SC_MK1, SC_DISP, SC_BOAT, SC_KOBHAK, voyage, goScene, miniAnimalsInit, sitDown, drawGifts, tblEdOpen, TRE, nearTbl2, drawTblItems, talkTo, setLv(v) { level = v; }, dlg, nearUkWc, ukWc, nearWash, washOn, giveTreat, treatTotal, dayVeg, VEG, mini, jarsL, makeJar, makeAqua, makeJarObj, jarDraw, coll, kykahShop, placeJar, jarsExpire, renderHud, kykahTalk, showTrophy, trophyImgColl, trophyImgFish, get bubble() { return bubble; }, fishes, SEAF, allHome, routeFind, bookShow, finishChest,
   openCook, CK, RECIPES, COOK_SPOT,
   kykahTalk, mini, wdIdx, NB, renderFrameOutfit, MY, myIdx,
   giveAnim, wdPatUi,
