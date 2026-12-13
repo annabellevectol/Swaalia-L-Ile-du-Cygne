@@ -94,7 +94,7 @@ function nearestWalk(x, y, R = 120) {
 }
 
 /* ================= son (synthé minuscule) ================= */
-let dayT = .05, dayAuto = true;   // moment de la journée (0 à 1) et cycle jour / nuit activé
+let dayT = .05, dayAuto = true, lastDayT = NaN;   // moment de la journée (0 à 1) et cycle jour / nuit activé
 let actx = null, muted = (() => { try { return localStorage.getItem('sw_muted') === '1'; } catch (e) { return false; } })(), master = null, vol = .05, musVol = .2, musMaster = null, bright = 1;
 let autoSv = true, skipTitle = false, calm = false, txtSz = 0, sleepSkip = true;   // sleepSkip : en dormant la nuit, le temps passe vite jusqu'au matin
 const PREF_KEY = 'ile-du-cygne-myah-prefs';
@@ -104,7 +104,7 @@ function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ vol
 function masterOut() { if (!master) { master = actx.createGain(); master.gain.value = vol; master.connect(actx.destination); } return master; }
 function musicOut() { audio(); if (actx && !musMaster) { musMaster = actx.createGain(); musMaster.gain.value = musVol; musMaster.connect(actx.destination); } return musMaster; }   // futur : la musique se branchera ici (source.connect(musicOut()))
 /* ================= cycle jour / nuit ================= */
-const DAY_LEN = 1440;   // 24 min réelles = 24 h de jeu (1 min = 1 h)
+const DAY_LEN = 2160;   // 36 min réelles = 24 h de jeu
 const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) pour les personnages et objets
   { n: 'map', a: 0, b: .24, c: [0, 0, 0, 0] },
   { n: 'mapx_apm', a: .32, b: .40, c: [255, 170, 60, .12] },
@@ -628,7 +628,7 @@ function resetState() {
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
   try { if (window.decoLoad) decoLoad(s.deco); else window.__decoSave = s.deco || null; } catch (e) {}
-  if (isFinite(s.dayT)) dayT = s.dayT; Object.assign(inv, s.inv); Object.assign(qState, s.qState); Object.assign(opened, s.opened || {}); Object.assign(bonusStar, s.bonusStar || {}); setLevel(s.level || 'aventure'); Object.assign(coll, s.coll || {});
+  if (isFinite(s.dayT)) dayT = lastDayT = s.dayT; Object.assign(inv, s.inv); Object.assign(qState, s.qState); Object.assign(opened, s.opened || {}); Object.assign(bonusStar, s.bonusStar || {}); setLevel(s.level || 'aventure'); Object.assign(coll, s.coll || {});
   phase = s.phase === 'reveal' ? 'appeared' : (s.phase || 'quests'); mountUnlocked = !!s.mountUnlocked; introSeen = !!s.introSeen; endingSeen = !!s.endingSeen; rideT = 0;
   if (s.post) post = Object.assign({ day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }, s.post); else post = { day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }; lastPos = s.pos || null; saveTs = s.ts || 0; playerName = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; setOutfit(s.outfit); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0 }, s.mini || {});
   post.egg = 9;   // les bébés cygnes vivent maintenant dans le Tama (plus d'œuf ni de nid sur la plage)
@@ -8380,7 +8380,7 @@ function startGame(fresh) {
   swanAlt = 0; swanSparkle = phase === 'returned' ? .3 : (phase === 'appeared' ? .55 : 0); swanFeathers = 0;
   cine = null; player.mount = null; player.alt = 0; player.altT = 0; player.dismounting = false;
   $('#title').style.display = 'none'; $('#win').style.display = 'none'; $('#veil').classList.remove('on');
-  if (dayAuto) dayT = realDayT();   // on démarre au moment de la vraie journée
+  if (dayAuto && (fresh || !isFinite(lastDayT))) dayT = realDayT(); else if (dayAuto) dayT = lastDayT;   // nouvelle partie : l'heure réelle ; partie reprise : l'heure où on l'avait laissée
   started = true; mgIdle(); setTool('none'); renderHud();
   const rp = !fresh && introSeen && lastPos ? lastPos : null;
   const sp = rp ? (rp.inside ? [rp.x, rp.y] : nearestWalk(rp.x, rp.y)) : nearestWalk(D.start[0], D.start[1]);
