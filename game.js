@@ -2043,15 +2043,15 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     const nst = (st === 'done' ? 1 : 0) + (opened[q.id] ? 1 : 0) + (st === 'done' && bonusStar[q.id] ? 1 : 0);   // étoiles de mission (jusqu'à 3)
     const ic = [0, 1, 2].map(i => i < nst ? '<b>★</b>' : '<i>★</i>').join('');
     const stars = lock ? '' : `<span class="stars" title="${nst} étoile${nst > 1 ? 's' : ''} sur 3">${ic}</span>`;
-    let pt = ''; if (!lock) try { const u = q.portrait; if (u) pt = '<img src="' + u + '" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:6px;vertical-align:middle">'; } catch (e) {}   // le visage de l'habitant qui demande
-    if (st === 'done' && !opened[q.id]) cnt = '<span class="qok">✔</span>';
+    let pt = ''; if (!lock) try { const u = ['maman', 'frere', 'maima', 'soigneuse', 'juliana', 'gardien', 'pecheur', 'kykah', 'poggi', 'kahn', 'lila', 'romi', 'kito'].includes(q.npc) ? 'assets/ui/portraits/' + q.npc + '.webp?v=2' : q.portrait; if (u) pt = '<img src="' + u + '" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:6px;vertical-align:middle">'; } catch (e) {}   // le visage de l'habitant qui demande
+    if (st === 'done' && !opened[q.id]) cnt = '<img class="qchest" src="assets/ui/quest/coffre.webp" alt="coffre à ouvrir">';
     return `<div class="q ${st === 'active' && !lock ? 'qred' : ''} ${st === 'done' && !opened[q.id] ? 'qgreen' : ''} ${lock ? 'locked' : ''}"><span style="display:flex;align-items:center">${pt}<span>${txt}${stars}</span></span><span class="cnt">${cnt}</span></div>`;
   };
   const doneQ = seen.filter(q => qState[q.id] === 'done' && opened[q.id]), todoQ = seen.filter(q => !(qState[q.id] === 'done' && opened[q.id]));
   const tabB = (id, lbl) => `<button class="qtab ${questTab === id ? 'sel' : ''}" data-qt="${id}">${lbl}</button>`;
   questTab = 'todo';   // plus d'onglets : les missions passées sont dans le journal (sac à dos)
   { const g = nextTarget(); if (g) t += '<div class="q guide"><span>Prochaine étape : ' + g.txt + '</span></div>'; }
-  if (storyOn() && phase !== 'returned') { const nf = QUESTS.filter(o => !o.final && opened[o.id]).length; t += '<div class="q ' + (nf >= 4 ? 'qgreen' : 'qred') + '"><span>Retrouver les quatre plumes du Cygne</span><span class="cnt">' + Math.min(nf, 4) + '/4</span></div>'; }   // la grande mission, toujours visible
+  if (storyOn() && phase !== 'returned') { const nf = QUESTS.filter(o => !o.final && opened[o.id]).length; t += '<div class="q qmain"><span>Retrouver les quatre plumes du Cygne</span><span class="pl">' + [0, 1, 2, 3].map(i => '<img src="assets/ui/quest/plume' + (i < nf ? '' : '_vide') + '.webp" alt="' + (i < nf ? 'plume trouvée' : 'plume à trouver') + '">').join('') + '</span></div>'; }   // la grande mission, toujours visible
   if (questTab === 'sci') {   // le carnet de science de Myah : une observation par plume, et une à la fin
     const nf = QUESTS.filter(o => !o.final && opened[o.id]).length, L = SCI.slice(0, nf).concat(phase === 'returned' ? [SCI[4]] : []);
     t += L.length ? L.map(x => '<div class="q"><span>' + x + '</span></div>').join('') : '<div class="q"><span>Ton carnet est encore vide. Chaque plume trouvée t\'apprendra quelque chose sur le lac </span></div>';
