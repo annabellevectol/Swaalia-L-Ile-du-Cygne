@@ -221,6 +221,7 @@ const sfx = {
 const SAVE_KEY = 'ile-du-cygne-myah-v3';
 const VEG = [{ k: 'patate', n: 'Patate douce', e: '🍠' }, { k: 'gingembre', n: 'Gingembre', e: '🫚' }, { k: 'arachide', n: 'Cacahuètes', e: '🥜' }, { k: 'taro', n: 'Igname', e: '🥔' }, { k: 'mais', n: 'Maïs', e: '🌽' }, { k: 'plantain', n: 'Banane plantain', e: '🍌' }, { k: 'csucre', n: 'Canne à sucre', e: '🎋' }];   // les 6 légumes du potager (ordre = lignes des planches)
 const inv = { perle: 0, banana: 0, flower: 0, butterfly: 0, firefly: 0, jar: 0, aqua: 0, treat0: 0, treat1: 0, treat2: 0, fish: 0, coconut: 0, mango: 0, patate: 0, gingembre: 0, arachide: 0, taro: 0, mais: 0, csucre: 0, farine: 0, sucre: 0, oeuf: 0, epices: 0, citron: 0, plantain: 0, shell: 0, crab: 0, tukai: 0, katouka: 0, gmangue: 0, gbanane: 0, tipaiki: 0, soupe: 0, gmiel: 0, barra: 0, papi: 0, laitcoco: 0, citronnelle: 0, riz: 0 };
+VEG.forEach(v => { inv['sd_' + v.k] = 0; }); inv.sdk_patate = 0; inv.sdk_citronnelle = 0; inv.sd_gift = 0;   // graines du potager (5 par sachet) ; sdk_ = graines de l'île Koala
 const gdEmpty = () => Array.from({ length: 9 }, () => ({ c: -1, w: 0, e: 0, v: 0 })); let gd = gdEmpty();   // potager : 9 cases { c: légume (-1 = vide), w: moment de l'arrosage, v: variante }
 const ICO_TXT = { panier: 'panier', filet: 'filet', canne: 'canne', coffre: 'coffre', 'a-tresor': 'Ouvrir', 'a-parler': 'Parler', 'a-prendre': 'Prendre', 'a-cueillir': 'Cueillir', 'a-donner': 'Donner', 'a-attraper': 'Attraper', 'a-pecher': 'Pêcher' };
 /* ----- pas d'emojis dans les textes : les objets à récolter sont remplacés par leur miniature, le reste est retiré ----- */
@@ -4862,6 +4863,10 @@ function kobTalk() {
     }
   }
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP.concat(KOALA_SHOP), 'La boutique de l\'île');   // Koki vend le lait de coco
+  if (n.k === 'tomba' && !after) {   // Tomba : graines de l'île pour sa jardinière, et échange contre des graines pour la maison
+    if (!(inv.sdk_patate > 0) && !(inv.sdk_citronnelle > 0)) { lines = lines.concat(['Tiens, voici des graines de l\'île pour ma jardinière : patate violette et citronnelle. Cinq de chaque !']); after = () => { inv.sdk_patate += 5; inv.sdk_citronnelle += 5; save(); renderHud(); player.state = 'free'; }; }
+    else if ((inv.citronnelle | 0) >= 2) { const v = VEG[Math.floor(Math.random() * VEG.length)]; lines = ['Oh, de la citronnelle ! Tu m\'en donnes deux ? En échange, je te donne un sachet de graines de ' + v.n + ' pour ton potager.']; after = () => { inv.citronnelle -= 2; inv['sd_' + v.k] += 5; save(); renderHud(); sfx.chest && sfx.chest(); say('+5 graines de ' + v.n, 3); player.state = 'free'; }; }
+  }
   if (n.k === 'okai' && SC === SC_MK1 && !after && window.damPropose) after = () => { player.state = 'free'; damPropose(); };   /* chez lui, Okaï propose une partie de dames */
   if (n.k === 'tobi' && !after && window.jxPropose) after = () => { player.state = 'free'; jxPropose(); };   /* Kobi propose une partie (Puissance 4, morpion) quand on lui parle */ openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
 }
@@ -7057,7 +7062,7 @@ function renderInterior(vw, vh) {
   const TUB_FRONT = [[854,513],[936,537],[990,534],[1043,512],[1043,526],[1000,550],[985,556],[940,557],[925,554],[854,526]];
   const chairsFront = () => {   // les chaises du fond et le rebord de la douche passent devant Myah quand elle est derrière eux
     const dk = SC === SC_HOME && window.DECO_CV && window.decoFront;   // maison décorée : chaque meuble devant Myah est redessiné par-dessus elle
-    if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit && !IN.shower) decoFront(ctx, IN.x, IN.y, IN.floor);
+    if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit) decoFront(ctx, IN.x, IN.y, IN.floor);   // sous la douche aussi : les vitres repassent devant Myah et ses ailes
     if (dk && npcShown && SC.npc && !SC.npc.sit) decoFront(ctx, SC.npc.x, SC.npc.y, 0);   // Miraaï passe aussi derrière les meubles
     if (dk && npcShown && window.__kitoS && SC_HOME.npcs().includes(window.__kitoS)) drawYur(window.__kitoS);   // Kito et son perroquet restent posés sur le canapé, jamais cachés par lui
     if (SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb) {   // à l'étage : barres et barreaux des rambardes devant Myah, on la voit entre les barreaux
@@ -8622,15 +8627,19 @@ function gardenRender() {
   $('#gHarv').style.display = ready > 1 ? '' : 'none'; $('#gWater').style.display = dry > 1 ? '' : 'none';
   $('#gPick').classList.toggle('on', G.sel >= 0 && gStage(GD()[G.sel]) === -1);
 }
+const SD_GIFT = { mais: 2, csucre: 1, patate: 2, taro: 1, plantain: 2, arachide: 2 };   // ce que demandent le gâteau de maïs, la soupe, le Tipa Iki, la purée violette et l'huile
+const seedKey = j => (GK ? 'sdk_' : 'sd_') + GV()[j].k;
+function gdSeedLbl() { document.querySelectorAll('#gPick .gsn').forEach(e => { e.textContent = '×' + (inv[seedKey(+e.dataset.j)] | 0); }); }
 function openGarden(kob) {
   clearInput();
   if (!G.el) gardenBuild(); GK = !!kob; gardenFit();
   { const bed = $('#gBed'); bed.style.backgroundImage = GK ? 'url(assets/garden/bed_kob.jpg?v=2)' : ''; bed.querySelectorAll('.gp').forEach((d, i) => { d.style.left = GP()[i][0] + '%'; d.style.top = GP()[i][1] + '%'; delete d.dataset.st; });
-    const pk = $('#gPick'); pk.innerHTML = ''; GV().forEach((v, j) => { const b = document.createElement('button'); b.innerHTML = GK ? '<img src="assets/spr/' + (v.img === 'pv' ? 'ing_patviol' : 'ing_citronnelle') + '.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px">' + v.n : '<i style="background-position:0 calc(var(--ip) * -' + j + ')"></i>' + v.n; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); gardenPlant(j); }); pk.appendChild(b); });
+    const pk = $('#gPick'); pk.innerHTML = ''; GV().forEach((v, j) => { const b = document.createElement('button'); b.innerHTML = GK ? '<img src="assets/spr/' + (v.img === 'pv' ? 'ing_patviol' : 'ing_citronnelle') + '.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px">' + v.n : '<i style="background-position:0 calc(var(--ip) * -' + j + ')"></i>' + v.n + ' <b class="gsn" data-j="' + j + '"></b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); gardenPlant(j); }); pk.appendChild(b); }); gdSeedLbl();
     const tt = G.el.querySelector('.gtit'); if (tt) tt.textContent = GK ? '🌱 La jardinière de Tomba' : '🌱 Le potager'; }
   player.state = 'talk'; setAnim('idle'); G.sel = -1; G.busy = 0;
   G.el.classList.add('on'); gardenRender(); sfx.unlock();
   gardenMsg(GD().every(p => p.c < 0) ? 'Touche une case de terre pour planter un légume' : 'Touche une case : plante, arrose ou cueille !');
+  if (!GK && !inv.sd_gift) { inv.sd_gift = 1; Object.entries(SD_GIFT).forEach(([k, n]) => { inv['sd_' + k] += n; }); save(); gdSeedLbl(); setTimeout(() => say('Maman : « Tiens, ma chérie, juste les graines qu\'il te faut pour nos recettes. Pour en avoir plus, Kykah en vend à l\'épicerie. »', 7), 300); }   // le premier sachet, offert par Maman
   clearInterval(G.tick); G.tick = setInterval(() => { if (G.el.classList.contains('on')) gardenRender(); }, 400);
 }
 function closeGarden() { clearInput(); if (!G.el) return; G.el.classList.remove('on'); clearInterval(G.tick); G.sel = -1; if (player.state === 'talk') player.state = 'free'; save(); renderHud(); }
@@ -8647,6 +8656,8 @@ function gardenTap(i) {
 }
 function gardenPlant(j) {
   const i = G.sel; if (i < 0 || gStage(GD()[i]) !== -1) return;
+  const sk = seedKey(j); if (!(inv[sk] > 0)) { sfx.no && sfx.no(); gardenMsg('Plus de graines de ' + GV()[j].n + '. ' + (GK ? 'Demande à Tomba !' : 'Kykah en vend à l\'épicerie.')); return; }
+  inv[sk]--; setTimeout(gdSeedLbl, 0);
   GD()[i] = { c: j, w: 0, e: 0, v: (i + j * 2) & 3 }; G.sel = -1; save(); gardenRender(); sfx.pick(); gardenFly(i, GV()[j].e);
   gardenMsg(GV()[j].n + ' planté ! Arrose la terre en touchant la case.');
 }
@@ -8772,8 +8783,10 @@ const EPI = [   // l'épicerie de Kykah : les ingrédients du gâteau de maïs (
   { k: 'epices', img: 'epices', nm: 'Pot d\'épices', pay: 'shell', payN: 'coquillages', n: 2, get: 2 },
   { k: 'citron', img: 'citron', nm: 'Citron vert', pay: 'shell', payN: 'coquillage', n: 1, get: 1 },   // pour l'Alloco-poisson
   { k: 'patate', img: 'patate', nm: 'Patates douces', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'taro', img: 'igname', nm: 'Igname', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'plantain', img: 'plantain', nm: 'Bananes plantain', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }];   // les légumes du potager, pour cuisiner sans jardiner
+VEG.forEach(v => EPI.push({ k: 'sd_' + v.k, img: 'sd_' + v.k, nm: 'Graines : ' + v.n + ' (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 }));   // sachets de graines du potager
 const KOALA_SHOP = [{ k: 'kz_cadre1', img: 'kz_cadre1', nm: 'Cadre koala blanc', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre2', img: 'kz_cadre2', nm: 'Cadre koala bambou', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre3', img: 'kz_cadre3', nm: 'Cadre koala aux feuilles', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre4', img: 'kz_cadre4', nm: 'Cadre koala doré', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre5', img: 'kz_cadre5', nm: 'Cadre koala vert', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_totem', img: 'kz_totem', nm: 'Totem en bois sculpté', pay: 'shell', payN: 'coquillages', n: 8, get: 1 }, { k: 'kz_reve1', img: 'kz_reve1', nm: 'Attrape-rêves koala', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_reve2', img: 'kz_reve2', nm: 'Attrape-rêves trois koalas', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_reve3', img: 'kz_reve3', nm: 'Attrape-rêves petit koala', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_stickers', img: 'kz_stickers', nm: 'Planche de stickers koala', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'kz_porteclef', img: 'kz_porteclef', nm: 'Porte-clés koala', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'kz_peluche', img: 'kz_peluche', nm: 'Grande peluche koala', pay: 'shell', payN: 'coquillages', n: 8, get: 1 }, { k: 'kz_peluche2', img: 'kz_peluche2', nm: 'Petite peluche koala', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_plaid', img: 'kz_plaid', nm: 'Plaid koala', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_casq1', img: 'kz_casq1', nm: 'Casquette koala crème', pay: 'shell', payN: 'coquillages', n: 4, get: 1 }, { k: 'kz_casq2', img: 'kz_casq2', nm: 'Casquette koala verte', pay: 'shell', payN: 'coquillages', n: 4, get: 1 }, { k: 'kz_mug1', img: 'kz_mug1', nm: 'Tasse koala', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_mug2', img: 'kz_mug2', nm: 'Tasse koala et bébé', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_mug3', img: 'kz_mug3', nm: 'Tasse koala rieur', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_mug4', img: 'kz_mug4', nm: 'Tasse koala clin d\'œil', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre1', img: 'kz_livre1', nm: 'Livre de koalas', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre2', img: 'kz_livre2', nm: 'Livre « Koala dans les arbres »', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre3', img: 'kz_livre3', nm: 'Livre « Puzzles koala »', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre4', img: 'kz_livre4', nm: 'Livre « Koala à la plage »', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_sculpt', img: 'kz_sculpt', nm: 'Koala sculpté dans le bois', pay: 'shell', payN: 'coquillages', n: 8, get: 1 }, { k: 'kz_plateau', img: 'kz_plateau', nm: 'Plateau de bijoux koala', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_dessous', img: 'kz_dessous', nm: 'Dessous de verre koala', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }];   // les objets koala de la boutique de Koki (pour décorer la maison)
 const KOKI_SHOP = [{ k: 'riz', img: 'riz', nm: 'Sac de riz blanc', pay: 'shell', payN: 'coquillage', n: 1, get: 1 }, { k: 'laitcoco', img: 'laitcoco', nm: 'Bouteille de lait de coco', pay: 'shell', payN: 'coquillage', n: 1, get: 1 }, { k: 'citron', img: 'citron', nm: 'Citron vert', pay: 'shell', payN: 'coquillage', n: 1, get: 1 }, { k: 'citronnelle', img: 'citronnelle', nm: 'Botte de citronnelle', pay: 'shell', payN: 'coquillage', n: 1, get: 2 }];   // la boutique de l'île (Koki)
+KOKI_SHOP.push({ k: 'sdk_patate', img: 'patviol', nm: 'Graines : patate violette (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 }, { k: 'sdk_citronnelle', img: 'citronnelle', nm: 'Graines : citronnelle (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 });   // graines de l'île pour la jardinière de Tomba
 function kykahShop(e, free, epOnly, list, title) {
   const EPL = list || EPI;
   clearInput(); player.state = 'talk';
@@ -9401,27 +9414,28 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
   const getMap = () => { try { return JSON.parse(LS('swaaliaOffMap') || '{}'); } catch (e) { return {}; } };
   async function manifest() { const r = await fetch('offline.json?t=' + Date.now()); if (!r.ok) throw new Error('liste ' + r.status); const j = await r.json(); return Array.isArray(j) ? { v: 'old', files: Object.fromEntries(j.map(f => [f, '?'])) } : j; }
   async function dl(show, M) {
-    if (busy) return; busy = true; show('📥 Préparation…');
+    if (busy) return; busy = true; show('Préparation…');
     try { M = M || await manifest(); const c = await caches.open('swaalia-v1'), old = getMap(), todo = Object.keys(M.files).filter(f => old[f] !== M.files[f]); let n = 0, ko = 0; const done = Object.assign({}, old);
       for (let i = 0; i < todo.length; i += 6) {
         await Promise.all(todo.slice(i, i + 6).map(async f => { try { const r = await fetch(f, { cache: 'no-cache' }); if (r.ok) { await c.put(f, r); done[f] = M.files[f]; } else ko++; } catch (er) { ko++; } n++; }));
-        show('📥 Téléchargement… ' + Math.round(n * 100 / Math.max(1, todo.length)) + ' %');
+        show('Téléchargement… ' + Math.round(n * 100 / Math.max(1, todo.length)) + ' %');
       }
       LSet('swaaliaOffMap', JSON.stringify(done));
       try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (er) {}
-      if (ko > 20) show('⚠️ ' + ko + ' fichiers manqués : réessaie avec internet', true); else { LSet('swaaliaOff', M.v); show('✅ Prêt à jouer hors ligne !', true); }
+      if (ko > 20) show(ko + ' fichiers manqués : réessaie avec internet', true); else { LSet('swaaliaOff', M.v); show('Prêt à jouer hors ligne !', true); }
     } catch (er) { show('Réessaie avec internet (' + String(er && (er.message || er.name) || er).slice(0, 50) + ')', true); }
     busy = false;
   }
   if (!('caches' in window) || !('serviceWorker' in navigator)) { if (b) b.style.display = 'none'; return; }
   if (b) { if (LS('swaaliaOff')) b.textContent = 'Prêt à jouer hors ligne (mettre à jour)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dl(t => { b.textContent = t; }); }); }
-  function ask(title, txt, btn, M) {
-    const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(30,20,40,.55)';
-    d.innerHTML = '<div style="width:min(340px,88vw);background:#fff8e8;border:3px solid #c9a26a;border-radius:20px;padding:18px;text-align:center;color:#4a2c6a;font-family:system-ui,sans-serif"><div style="font-size:34px"></div><div style="font-weight:800;font-size:18px;margin:4px 0">' + title + '</div><div style="font-size:14px;margin-bottom:12px">' + txt + '</div><div id="offBar" style="font-size:14px;min-height:18px;margin-bottom:10px"></div><div id="offBtns" style="display:flex;gap:10px;justify-content:center"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">' + btn + '</button><button data-a="n" style="border:2px solid #c9a26a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:9px 18px;font-weight:800;font-size:15px">Plus tard</button></div></div>';
+  function ask(title, txt, btn, M) {   // petit bandeau en bas de l'écran : il ne bloque pas le jeu
+    document.getElementById('offBan')?.remove();
+    const d = document.createElement('div'); d.id = 'offBan'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:min(460px,94vw);box-sizing:border-box;background:#fff8e8;border:3px solid #c9a26a;border-radius:18px;padding:10px 40px 10px 14px;color:#4a2c6a;font-family:system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,20,60,.25)';
+    d.innerHTML = '<button data-a="n" aria-label="Fermer" style="position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;border-radius:50%;background:#f3e2c3;color:#5a3412;font-weight:800;font-size:16px;line-height:1">×</button><div style="font-weight:800;font-size:15px">' + title + '</div><div style="font-size:13px;margin:2px 0 8px">' + txt + '</div><div id="offBar" style="font-size:13px;min-height:0"></div><div id="offBtns"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:7px 16px;font-weight:800;font-size:14px">' + btn + '</button></div>';
     document.body.appendChild(d);
     d.addEventListener('pointerdown', e => { const a = e.target.closest('[data-a]'); if (!a) return; e.preventDefault(); e.stopPropagation();
       if (a.dataset.a !== 'y') { d.remove(); return; }
-      d.querySelector('#offBtns').innerHTML = '<button data-a="ok" style="border:2px solid #c9a26a;background:#f3e2c3;color:#5a3412;border-radius:99px;padding:9px 18px;font-weight:800">Continuer à jouer</button>';
+      d.querySelector('#offBtns').innerHTML = '';
       dl((t, end) => { d.querySelector('#offBar').textContent = t; if (b) b.textContent = t; if (end) setTimeout(() => d.remove(), 2500); }, M); });
   }
   if (navigator.onLine) setTimeout(async () => { let M; try { M = await manifest(); } catch (e) { return; }
