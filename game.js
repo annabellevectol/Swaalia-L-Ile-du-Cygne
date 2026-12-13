@@ -1807,6 +1807,7 @@ const BAG_CATS = [['fruits', '🍌 Fruits', [['banana', 'Bananes'], ['mango', 'M
   ['legumes', '🥕 Légumes', VEG.map(v => [v.k, v.n])],
   ['epicerie', '🧺 Épicerie', [['farine', 'Farine de maïs'], ['sucre', 'Sucre de canne'], ['oeuf', 'Œufs'], ['epices', 'Épices'], ['citron', 'Citrons verts'], ['riz', 'Riz blanc']]],
   ['plats', '🍲 Repas', [['gmangue', 'Maïmaïa'], ['gbanane', 'Maïbuï'], ['tipaiki', 'Tipa Iki'], ['soupe', 'Uja-Jiji']]]];
+{ const L = BAG_CATS.findIndex(c => c[0] === 'legumes'), F = BAG_CATS.find(c => c[0] === 'fruits'); if (L >= 0 && F) { F[2] = F[2].concat(BAG_CATS[L][2]); BAG_CATS.splice(L, 1); } }   // fruits et légumes : un seul intercalaire
 const BAG_SUB = { gmangue: 'dessert · gâteau de maïs mangue', gbanane: 'dessert · gâteau de maïs banane', tipaiki: 'plat chaud · plantain et poisson grillé', soupe: 'plat chaud · soupe de crabe, patate douce et igname', gmiel: 'dessert · gâteau doré au miel', barra: 'plat chaud · barramundi grillé et purée violette', papi: 'plat chaud · papillote de poisson coco-citron vert' };
 function bagIco(k) { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<i class="gv" style="background-position:0 -' + (i * 20) + 'px"></i>' : (ICON[k] || '•'); }
 /* ----- petits bocaux : lucioles (4 max) ou papillons (2 max), à poser sur la table basse ou à offrir ----- */
@@ -1897,7 +1898,7 @@ const BAG_TAB = { fruits: ['Fruits', () => ICON.banana], poissons: ['Poissons', 
 function bagItemsHtml() {
   let h = '<div class="bagT">Mon sac</div><div class="btabs">';
   BAG_CATS.forEach(([id, lbl, items]) => { const n = id === 'friand' ? treatTotal() : id === 'bocaux' ? (inv.jar || 0) + (inv.aqua || 0) + jarsBag().length : items.reduce((a, [k]) => a + (inv[k] || 0), 0); const t = BAG_TAB[id]; h += '<button class="btab' + (bagTab === id ? ' sel' : '') + '" data-bt="' + id + '"><span class="bti">' + t[1]() + '</span><em>' + t[0] + '</em>' + (n ? '<small>' + n + '</small>' : '') + '</button>'; });
-  const cat = BAG_CATS.find(c => c[0] === bagTab) || BAG_CATS[0];
+  const cat = BAG_CATS.find(c => c[0] === bagTab) || BAG_CATS[0]; { const iv = $('#inv'); if (iv) iv.style.setProperty('--sacbg', 'url(assets/ui/sac2/sac_' + cat[0] + '.webp)'); }
   const bt = BAG_TAB[cat[0]];
   if (cat[0] === 'bocaux') return h + '</div><div class="bitems"><b>Mes petits bocaux</b>' + bocauxHtml() + '</div>';
   h += '</div><div class="bitems"><b>' + bt[0] + '</b><div class="bgrid">' + cat[2].map(([k, n]) => { const dl = BAG_SUB[k] && inv[k] ? dishList(k) : null, best = dl && dl.length ? Math.max.apply(null, dl) : 0, jk = k === 'firefly' ? 'fly' : k === 'butterfly' ? 'bfly' : k === 'fish' ? 'aqua' : null, jb = jk === 'aqua' ? (inv.fish > 0 && inv.aqua > 0 ? '<button class="jb" data-jk="aqua">En aquarium</button>' : '') : jk && inv[k] > 0 && inv.jar > 0 ? '<button class="jb" data-jk="' + jk + '">En bocal</button>' : ''; return '<div class="bc' + (inv[k] ? '' : ' z') + '"><span class="bcc">' + (inv[k] || 0) + '</span><span class="bci">' + (BAG_SUB[k] ? dishImg(k) : bagIco(k)) + '</span><span class="bcn">' + n + '</span>' + (best ? '<small>' + '★'.repeat(best) + '</small>' : '') + jb + '</div>'; }).join('') + '</div>' + (cat[2].some(([k]) => inv[k]) ? '' : '<small class="jnote">Rien ici pour le moment. Va en chercher !</small>') + '</div>';
