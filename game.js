@@ -526,23 +526,11 @@ const COLL = [
   { id: 'sh7', cat: 'coquillages', img: 'shell7', rare: true, name: 'Oursin doré', desc: 'Un oursin couleur de soleil, très très rare.' },
   { id: 'kbt_okai', cat: 'cadeaux', img: 'kbt_okai', rare: true, name: 'Boussole d\'Okaï', desc: 'Sa vieille boussole de cuivre, qui l\'a guidé partout sur l\'île.' },
   { id: 'kbt_koki', cat: 'cadeaux', img: 'kbt_koki', rare: true, name: 'Feuille d\'eucalyptus dorée', desc: 'Koki l\'a trouvée au pied du grand eucalyptus, brillante comme de l\'or.' },
-  { id: 'kbt_maia', cat: 'cadeaux', img: 'kbt_maia', rare: true, name: 'Petit stéthoscope en bois', desc: 'Le tout premier stéthoscope du docteur Tarah, quand elle était petite.' },
-  { id: 'kbt_bimba', cat: 'cadeaux', img: 'kbt_bimba', rare: true, name: 'Doudou koala', desc: 'Le doudou de Bimba, tout doux, recousu avec amour.' },
-  { id: 'kbt_tobi', cat: 'cadeaux', img: 'kbt_tobi', rare: true, name: 'Bocal à papillon', desc: 'Le bocal de Kobi, avec des trous pour laisser respirer les papillons.' },
   { id: 'kbt_tomba', cat: 'cadeaux', img: 'kbt_tomba', rare: true, name: 'Graine géante', desc: 'Une graine énorme du potager de Tomba. Que va-t-il en pousser ?' },
-  { id: 'kbt_nuna', cat: 'cadeaux', img: 'kbt_nuna', rare: true, name: 'Mini-lanterne', desc: 'Une petite lanterne étoilée, comme celle de Nuna.' },
-  { id: 'kbt_kev', cat: 'cadeaux', img: 'kbt_kev', rare: true, name: 'Cahier de dessins', desc: 'Le cahier de Mako, plein de plantes dessinées au crayon.' },
-  { id: 'cyt_miraai', cat: 'cadeaux', img: 'cyt_miraai', rare: true, name: 'Peigne en nacre', desc: 'Le peigne de Maman, qui brille de toutes les couleurs.' },
-  { id: 'cyt_nijan', cat: 'cadeaux', img: 'cyt_nijan', rare: true, name: 'Toupie peinte', desc: 'La toupie préférée de Nijan, qui tourne, tourne, tourne.' },
   { id: 'cyt_kahn', cat: 'cadeaux', img: 'cyt_kahn', rare: true, name: 'Bateau en bouteille', desc: 'Un tout petit voilier, construit par Kahn au fond d\'une bouteille.' },
-  { id: 'cyt_kykah', cat: 'cadeaux', img: 'cyt_kykah', rare: true, name: 'Boîte à bijoux en coquillages', desc: 'Une boîte couverte de coquillages, faite par Kykah.' },
   { id: 'cyt_poggi', cat: 'cadeaux', img: 'cyt_poggi', rare: true, name: 'Plume arc-en-ciel', desc: 'Une plume de perroquet que Poggi a trouvée dans la forêt.' },
-  { id: 'cyt_yulia', cat: 'cadeaux', img: 'cyt_yulia', rare: true, name: 'Confiture de goyave', desc: 'Un pot de confiture de goyave fait maison par Yulia.' },
-  { id: 'cyt_lila', cat: 'cadeaux', img: 'cyt_lila', rare: true, name: 'Carillon en bambou', desc: 'Un petit carillon qui chante au moindre souffle de vent.' },
   { id: 'cyt_romi', cat: 'cadeaux', img: 'cyt_romi', rare: true, name: 'Étoile de mer dorée', desc: 'Une étoile de mer dorée, ramassée par Romi à marée basse.' },
-  { id: 'g0', cat: 'cadeaux', img: 'gift0', rare: true, name: 'Corbeille de fruits exotiques', desc: 'Pitaya, mangoustan et carambole : un cadeau d\'un habitant de l\'île.' },
   { id: 'g1', cat: 'cadeaux', img: 'gift1', rare: true, name: 'Nautile enveloppé', desc: 'Un coquillage nacré, noué dans une feuille avec de la raphia.' },
-  { id: 'g2', cat: 'cadeaux', img: 'gift2', rare: true, name: 'Cœur doré', desc: 'Un cœur d\'or dans son écrin de noix de coco : le signe d\'une vraie amitié.' },
   { id: 'crabe', cat: 'coquillages', img: 'an_crabe', name: 'Crabe rouge', desc: 'Il pince fort, mais il est très gentil quand on est doux.' },
   { id: 'sh8', cat: 'coquillages', img: 'shell8', rare: true, name: 'Nautile des lagons', desc: 'Sa spirale turquoise vient des eaux les plus claires.' },
   { id: 'sh6', cat: 'coquillages', img: 'shell6', rare: true, name: 'Verre de mer turquoise', desc: 'Un vieux morceau de verre poli par les vagues.' },
@@ -827,7 +815,7 @@ MI.props = []; MI.deliv = null; MI.mailT = 25; MI.mailUp = false;
 const nm1 = s => String(s || '').split(',')[0].trim();
 function miniPropsInit() { MI.props = []; }
 function questGift(q) {   // chaque quête terminée offre un cadeau rare à la collection (3 cadeaux : g0, g1, g2)
-  const n = QUESTS.filter(o => qState[o.id] === 'done').length, add = ['g0', 'g1', 'g2'].slice(0, n).filter(id => !coll[id]);
+  const n = QUESTS.filter(o => qState[o.id] === 'done').length, add = ['g1'].slice(0, n).filter(id => !coll[id]);   // cadeaux de quête gardés pour le musée (corbeille de fruits et cœur doré retirés)
   if (!add.length) return; add.forEach(id => { coll[id] = true; }); save();
   const c = COLL.find(o => o.id === add[add.length - 1]);
   setTimeout(() => { try { sfx.star(); } catch (e) { } say('🎁 ' + nm1(q.who) + ' te fait un cadeau rare : ' + c.name + ' ! (voir la collection)', 5); }, 4300);
@@ -862,7 +850,7 @@ function miniPropAction() {
   if (best.id === 'mail') {
     const wk = Math.floor((mini.dayNo || 0) / 7);
     if (mini.giftWk !== wk) {   // 1 cadeau rare par semaine de jeu (7 jours)
-      const L = DELIV_TO(), from = nm1(L[Math.floor(Math.random() * L.length)].name), left = ['g0', 'g1', 'g2'].filter(id => !coll[id]);
+      const L = DELIV_TO(), from = nm1(L[Math.floor(Math.random() * L.length)].name), left = ['g1'].filter(id => !coll[id]);
       mini.giftWk = wk; blip(660, .1, 'sine', .08); blip(990, .12, 'sine', .07, .09); blip(1320, .16, 'sine', .06, .2); burst(best.x, best.y - 20, 14, ['#ffd84d', '#ff8fc4', '#fff'], true);
       if (left.length) { const id = left[Math.floor(Math.random() * left.length)], c = COLL.find(o => o.id === id); coll[id] = true; say('🎁 ' + from + ' t\'a laissé un cadeau rare : ' + c.name + ' ! (voir la collection)', 5); }
       else say('💌 ' + from + ' t\'a laissé un petit mot gentil. Tu as déjà tous les cadeaux rares !', 4.5);
