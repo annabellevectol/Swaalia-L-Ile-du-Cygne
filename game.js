@@ -492,6 +492,11 @@ const questText = (q, part) => level === 'balade' ? FREE_QUEST_TEXT[q.id][part] 
 const questTitle = q => level === 'balade' ? FREE_QUEST_TEXT[q.id].title : q.title;
 
 /* ================= collection du musée ================= */
+function rareGiftFor(who) {   // habitant dont le cadeau a été retiré : il offre un trésor rare de la collection du musée que Myah n'a pas encore (toujours le même tant qu'elle ne l'a pas)
+  mini.rg = mini.rg || {}; const cur = mini.rg[who] && COLL.find(o => o.id === mini.rg[who]); if (cur && !coll[cur.id]) return cur;
+  const L = COLL.filter(o => o.cat === 'tresors' && !coll[o.id] && !Object.values(mini.rg).includes(o.id)); if (!L.length) return null;
+  const c = L[Math.floor(Math.random() * L.length)]; mini.rg[who] = c.id; return c;
+}
 const COLL = [
   { id: 'f0', cat: 'fleurs', img: 'flower0', name: 'Héliconie flamboyante', desc: 'Ses bractées rouges et orange ressemblent à des becs de homard.' },
   { id: 'f1', cat: 'fleurs', img: 'flower1', name: 'Frangipanier rose', desc: 'Ses fleurs parfumées servent de colliers de bienvenue.' },
@@ -4862,7 +4867,7 @@ function kobTalk() {
     after = () => { if ((inv.shell | 0) >= 2) { inv.shell -= 2; mini.apiOwn = 1; mini.api = 1; save(); renderHud(); sfx.chest && sfx.chest(); say('Tenue d\'apicultrice achetée ! Tu la retrouves au vestiaire', 4.5); } else say('Il te faut 2 coquillages pour la tenue.', 4); }; }
   if (!n.ko && n.k !== 'maia' && !after) { const df = kobDefiTalk(n); if (df) { lines = df.lines; after = df.after || null; } }
   if (!n.ko && !after && kobQ >= 5 && KOB_REQ[n.k]) {   // les habitants demandent un plat, en échange d'un trésor pour la table de Myah
-    const dsh = KOB_REQ[n.k], r = recOf(dsh), tid = 'kbt_' + n.k, tc = COLL.find(o => o.id === tid);
+    const dsh = KOB_REQ[n.k], r = recOf(dsh), tc = COLL.find(o => o.id === 'kbt_' + n.k) || rareGiftFor('kob_' + n.k), tid = tc && tc.id;
     if (r && tc && !coll[tid]) {
       if ((inv[dsh] | 0) > 0) { lines = ['Oh ! Tu m\'apportes ' + r.name + ' ? Merci, Myah, ça sent si bon !', 'Tiens, en échange : ' + tc.name + '. Tu pourras le poser sur la table, chez toi.']; after = () => { inv[dsh]--; coll[tid] = true; save(); renderHud(); sfx.chest && sfx.chest(); showTrophy(Object.assign(new Image(), { src: 'assets/spr/' + tc.img + '.png?v=3' }), tc.name, 'Pose-le sur la table de ta maison, sur l\'île du Cygne.', 6); }; }
       else if (!(kobD.req || {})[n.k]) { lines = lines.concat(['Dis, Myah… J\'ai très envie de ' + r.name + '. Si tu m\'en cuisines, je te donnerai un trésor !']); kobD.req = Object.assign(kobD.req || {}, { [n.k]: 1 }); save(); }
@@ -8933,7 +8938,7 @@ function placeJar(j, who, portrait, after) {   // le bocal offert est posé chez
 }
 const CY_RARE = [['Miraa','miraai'],['Nijan','nijan'],['Kahn','kahn'],['Kykah','kykah'],['Poggi','poggi'],['Yulia','yulia'],['Lila','lila'],['Romi','romi']];   // objet rare offert par chaque habitant de l'île du Cygne, après 3 cadeaux (un seul par jour de jeu)
 function cyRare(who) {
-  const h = CY_RARE.find(([n]) => String(who).indexOf(n) >= 0); if (!h) return false; const id = 'cyt_' + h[1], c = COLL.find(o => o.id === id); if (!c || coll[id]) return false;
+  const h = CY_RARE.find(([n]) => String(who).indexOf(n) >= 0); if (!h) return false; const c = COLL.find(o => o.id === 'cyt_' + h[1]) || rareGiftFor('cy_' + h[1]), id = c && c.id; if (!c || coll[id]) return false;
   mini.cyG = mini.cyG || {}; mini.cyG[h[1]] = (mini.cyG[h[1]] | 0) + 1; save();
   if (mini.cyG[h[1]] < 3 || mini.cyD === (mini.dayNo | 0)) return false;
   coll[id] = true; mini.cyD = mini.dayNo | 0; save(); renderHud(); sfx.chest && sfx.chest();
