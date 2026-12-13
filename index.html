@@ -80,7 +80,19 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 #inv.open .mapOpen{left:16%;top:71.4%;width:68.4%;height:8.6%;background:none!important;border:0!important;box-shadow:none!important;padding:0 0 0 18%!important;font-size:1.1em!important;color:#4b2a7a}
 #inv.open .icoRow{left:34.6%;top:87.8%;width:31%;height:7.5%;display:flex!important;justify-content:space-between}
 #inv.open .icoRow .icoB{width:43%!important;height:100%!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:50%!important;padding:0!important}#inv.open .icoRow .icoB img{visibility:hidden}
-</style><style>#scrB{background:url(assets/ui/ico_missions.webp) center/108% no-repeat!important;border:0!important;box-shadow:0 3px 6px rgba(80,50,20,.3)!important;color:transparent!important;font-size:0!important}#scrB>*:not(#scrN){display:none!important}#scrB #scrN{font-size:12px}</style><style>/* carnet à intercalaires Courses / Quêtes (dessin Gemini) */
+</style><style>/* sac à dos v2 : intercalaires dessinés sur le bord droit */
+#inv.open{aspect-ratio:717/1063!important;width:min(82vw,50vh)!important;transform:translate(-53%,-50%)!important;background:var(--sacbg,url(assets/ui/sac2/sac_fruits.webp)) center/100% 100% no-repeat!important}
+#inv.open .bagT{display:none!important}
+#inv.open .btabs{left:0!important;top:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none}
+#inv.open .btab{position:absolute!important;left:83%!important;width:12.5%!important;height:5.6%!important;pointer-events:auto;background:none!important;box-shadow:none!important;border-radius:6px!important}
+#inv.open .btab.sel{box-shadow:none!important;background:none!important}
+#inv.open .btab>*{visibility:hidden}
+#inv.open .btab>small{visibility:visible;position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#fff8ec;border:1.5px solid #c9a35a;font:800 10px/14px system-ui;color:#5a3a1e;text-align:center}
+#inv.open .bitems{left:14.5%!important;top:22%!important;width:59.5%!important;height:46%!important}
+#inv.open .mapOpen{left:13.1%!important;top:70.8%!important;width:62.4%!important;height:9.9%!important;color:transparent!important;padding:0!important}
+#inv.open .icoRow{left:30.5%!important;top:82%!important;width:27.5%!important;height:6.5%!important}
+#inv.open .icoRow .icoB{width:45%!important}#inv.open .bgrid{gap:5px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}#inv.open .bc{min-width:0!important;font-size:.8em!important}
+#inv.open .btab[data-bt=fruits]{top:21.16%!important}#inv.open .btab[data-bt=poissons]{top:27.74%!important}#inv.open .btab[data-bt=coquillages]{top:34.32%!important}#inv.open .btab[data-bt=plantes]{top:40.90%!important}#inv.open .btab[data-bt=insectes]{top:47.48%!important}#inv.open .btab[data-bt=bocaux]{top:54.07%!important}#inv.open .btab[data-bt=friand]{top:60.65%!important}#inv.open .btab[data-bt=epicerie]{top:67.23%!important}#inv.open .btab[data-bt=plats]{top:73.81%!important}</style><style>#scrB{background:url(assets/ui/ico_missions.webp) center/108% no-repeat!important;border:0!important;box-shadow:0 3px 6px rgba(80,50,20,.3)!important;color:transparent!important;font-size:0!important}#scrB>*:not(#scrN){display:none!important}#scrB #scrN{font-size:12px}</style><style>/* carnet à intercalaires Courses / Quêtes (dessin Gemini) */
 .nbk,#quests.open{position:fixed!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(94vw,58vh)!important;max-width:none!important;max-height:none!important;height:auto!important;aspect-ratio:797/1047;background:url(assets/ui/bloc/carnet_c.webp) center/100% 100% no-repeat!important;border:0!important;border-image:none!important;box-shadow:none!important;padding:0!important;overflow:visible!important;display:block!important;z-index:72}
 #quests.open{background-image:url(assets/ui/bloc/carnet_q.webp)!important}
 .nbk .nbC,#quests.open .nbC{position:absolute!important;left:14.5%;right:13%;top:14.5%;bottom:9%;overflow-y:auto;margin:0;padding:0 2px!important;border:0!important;border-image:none!important;background:none!important;width:auto!important;max-height:none!important;box-sizing:border-box}
@@ -1275,7 +1287,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="dames.js?v=5"></script>
 <script defer src="jeux.js?v=13"></script>
 <script defer src="oie.js?v=8"></script>
-<script defer src="game.js?v=685"></script>
+<script defer src="game.js?v=686"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
