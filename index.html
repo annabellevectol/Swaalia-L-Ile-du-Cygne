@@ -26,7 +26,7 @@
 
   /* écran de chargement : apparaît seulement si l'écran noir dure un peu */
   #ldScr{position:absolute;inset:0;opacity:0;transition:opacity .2s;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;font-family:"Trebuchet MS",system-ui,sans-serif}
-  #fade.on #ldScr{opacity:1;transition:opacity .4s .7s}
+  #fade.on #ldScr{opacity:1;transition:opacity .4s .7s}#fade:not(.on) #ldScr{visibility:hidden;transition:opacity .2s,visibility 0s .2s}
   #ldScr .ldBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   #ldSw{position:relative;width:min(46vw,220px);height:min(30vw,140px);object-fit:contain;animation:ldFly 3s ease-in-out infinite}
   @keyframes ldFly{0%,100%{transform:translate(-14px,0)}50%{transform:translate(14px,-12px)}}
@@ -791,7 +791,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   #title .slot:active{transform:none;background:#f1e6ff}
   #title .sl-n{background:#e4d6fa;border:2px solid #b79de8;color:#4b2a7a}
   #title .slot.empty .sl-n{background:#eee3fb;border-color:#cdbbf0}
-  #title .sl-t{color:#4b2a7a}#title .sl-i{color:#7a6a58}#title .sl-go{color:#8a63d2}
+  #title .sl-t{color:#4b2a7a}#title .sl-i{color:#7a6a58}#title .sl-go{color:#fff;background:linear-gradient(#a982d6,#8a63d2);border-radius:99px;padding:6px 16px;font-size:16px!important;box-shadow:0 2px 0 #6a49ad}
   #title .go,#title .go.alt{background:#e4d6fa;border:2px solid var(--gold);border-radius:999px;box-shadow:none;color:#4b2a7a;text-shadow:none;filter:none}
   #title .help{color:#4a3b2a}
   #title[style*="grid"]~#settings #setQuit{display:none}
@@ -934,7 +934,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <div id="hint" class="panel"></div>
 <div id="fightBar"><div class="fbL">🐟 Maintiens <b>Action</b> pour garder le poisson dans la zone verte !</div><div class="fbT"><div id="fbZone">🐟</div><div id="fbHook"></div></div><div class="fbP"><div id="fbProg"></div></div></div>
 
-<button id="decoBtn" style="display:none;position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 104px);z-index:9;width:46px;height:46px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))" aria-label="Décorer la maison"><img loading="lazy" src="assets/ui/deco/decorer.png?v=2" alt="" style="width:100%;height:100%"></button>
+<button id="decoBtn" style="display:none;position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 104px);z-index:9;width:46px;height:46px;padding:0;border:0;background:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))" aria-label="Décorer la maison" title="Décorer la maison : changer les meubles" aria-label="Décorer la maison"><img loading="lazy" src="assets/ui/deco/decorer.png?v=2" alt="" style="width:100%;height:100%"></button>
 <div id="tools">
   <button class="tool panel" data-tool="basket"><span class="ico"></span><span class="lbl">Panier</span></button>
   <button class="tool panel" data-tool="net"><span class="ico"></span><span class="lbl">Filet</span></button>
@@ -1237,7 +1237,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="dames.js?v=5"></script>
 <script defer src="jeux.js?v=13"></script>
 <script defer src="oie.js?v=8"></script>
-<script defer src="game.js?v=661"></script>
+<script defer src="game.js?v=662"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
