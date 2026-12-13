@@ -68,6 +68,7 @@ function erode(m, n) {
   return a;
 }
 const WIDE = D.wide ? unpack(D.wide) : null, WALK = unpack(D.walk), POND = unpack(D.pond), SEA = unpack(D.sea), SEAF = unpack(D.seaFish), ISL = unpack(D.isl);
+{ const SKY_Y = 70; for (let cy = 0; cy * C < SKY_Y; cy++) for (let cx = 0; cx < GW; cx++) SEAF[cy * GW + cx] = 0; }   // pas de poissons ni de créatures de nuit au large, près de l'horizon : là, ça ressemble au ciel
 for (let cy = 0; cy < Math.ceil(85 / C); cy++) for (let cx = 0; cx < GW; cx++) SEAF[cy * GW + cx] = 0;   // pas de poissons dans la zone « ciel » tout en haut
 const beachSea = (x, y) => y > 395 && x > 60 && x < 760;   // poissons et créatures de mer : seulement côté plage
 for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) if (!beachSea(cx * C + C / 2, cy * C + C / 2)) SEAF[cy * GW + cx] = 0;
