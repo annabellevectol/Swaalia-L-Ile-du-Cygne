@@ -3554,19 +3554,20 @@ const SC_BOAT = Object.assign({}, SC_CARE, {   // le pont du bateau amarré au p
   ],
   exit: [470, 748], ladder: [[-999, -999], [-999, -999]], holes: [], sky: [0, 0, 1, 1, 0, 0, 1, 1],
 });
-const imgCabin = new Image(); imgCabin.src = 'assets/cabine.jpg';
-const SC_CABIN = Object.assign({}, SC_CARE, {   // la cabine du bateau
-  img: imgCabin, W: 1198, H: 896, K: 6.6, spd: .95, chroma: true, ckG: 110, ckLo: 38, ckSpan: 45, npc: null,
+const imgCabin = new Image(); imgCabin.src = 'assets/cabine2.jpg';
+const SC_CABIN = Object.assign({}, SC_CARE, {   // la cabine du bateau : chambre, cuisine et salle de bain
+  img: imgCabin, W: 1375, H: 773, K: 3.6, spd: .95, chroma: false, npc: null,
   floors: [
-    [[215, 705], [300, 632], [440, 548], [560, 525], [640, 565], [740, 620], [880, 668], [900, 725], [800, 792], [640, 846], [430, 822], [300, 770]],
+    [[420, 560], [640, 440], [700, 395], [740, 385], [812, 420], [812, 545], [930, 545], [900, 585], [800, 632], [690, 660], [560, 636], [470, 600]],
     [[0, 0], [1, 0], [1, 1]],
   ],
   blocks: [
-    [[160, 520], [300, 490], [395, 480], [430, 490], [430, 600], [290, 692], [168, 642]],   // bureau et caisse
-    [[395, 500], [458, 492], [458, 590], [400, 590]],                                          // tonneau
+    [[737, 392], [806, 392], [806, 480], [737, 480]],   // les tabourets et la petite table
+    [[432, 511], [640, 440], [618, 345], [517, 295], [333, 390], [424, 505]],   // le lit et le coffre
+    [[739, 345], [735, 271], [864, 275], [822, 365], [755, 349]],   // la cuisine
+    [[989, 557], [860, 491], [921, 266], [1131, 273], [991, 537]],   // la salle de bain
   ],
-  exit: [660, 705], ladder: [[-999, -999], [-999, -999]], holes: [], sky: [0, 0, 1, 1, 0, 0, 1, 1],
-  uw: [[385, 250, 25, 35, .28], [548, 189, 21, 30, .25]],   // hublots de la cale : la mer vue d'en dessous
+  exit: [678, 598], ladder: [[-999, -999], [-999, -999]], holes: [], sky: [0, 0, 1, 1, 0, 0, 1, 1], uw: null,
 });
 const HATCH_SPOT = [800, 492];
 /* ----- L'île Kobhak (île du koala) : voyage en bateau après le retour de Gaïkin. Île PROVISOIRE dessinée par le jeu, à remplacer par la carte fournie (assets/kobhak.jpg) ----- */
@@ -5145,20 +5146,20 @@ const sleepNow = () => isEve() && dayT > .72;
     ['frere', SC_HOME, 862, 120, 100, -0.297, 0, () => !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 852, 199, 100, -0.105, 0, () => IN.lie && IN.lie.bed === 'top'],
     ['couple', SC_UKAI, 548, 182, 210, -0.279, 0, () => inH(gx('kykah'), 'ukai') || inH(gx('poggi'), 'ukai')],
     ['romi', SC_UKAI, 562, 432, 137, 0.262, 0, () => inH(gx('romi'), 'ukai')], ['lila', SC_UKAI, 853, 178, 125, -0.035, 0, () => inH(gx('lila'), 'ukai')], ['kito', SC_UKAI, 932, 237, 59, -0.105, 1, () => inH(gx('kito'), 'ukai')],
-    ['pecheur', SC_CABIN, 728, 394, 206, -0.314, 0, () => inH(ZYN, 'boat')],
+    ['pecheur', SC_CABIN, 480, 385, 210, -0.42, 1, () => inH(ZYN, 'boat')],
   ];
   // le dessus des matelas (le dormeur ne dépasse pas du lit) et ce qui passe devant (rambarde, coffre), redessinés par-dessus
   const MAT = { big: [[452, 172], [555, 145], [665, 180], [662, 210], [560, 248], [455, 214]], bunkT: [[762, 112], [858, 98], [935, 122], [935, 150], [845, 168], [762, 142]], bunkB: [[762, 214], [858, 200], [935, 224], [935, 252], [845, 270], [762, 244]], low: [[840, 234], [940, 186], [1002, 196], [1002, 216], [880, 274], [840, 264]], cab: [[600, 330], [700, 300], [960, 420], [940, 470], [830, 500], [600, 380]] };
   const FG = { home: [[[372, 204], [425, 201], [545, 241], [612, 192], [705, 238], [705, 310], [372, 310]], [[926, 40], [1000, 40], [1000, 250], [926, 250]]], ukai: [[[576, 212], [692, 204], [696, 284], [578, 286]], [[870, 120], [940, 120], [940, 232], [870, 232]]] };   // + le montant avant des lits superposés : les jambes passent derrière
   const poly = P => { ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); };
-  const MK = {}; const LIT_M = { home: { x: 370, y: 30 }, ukai: { x: 420, y: 90 }, cabin: { x: 560, y: 280 } }; for (const k in LIT_M) { LIT_M[k].im = new Image(); LIT_M[k].im.src = 'assets/lits_' + k + '.png?v=1'; }
+  const MK = {}; const LIT_M = { home: { x: 370, y: 30 }, ukai: { x: 420, y: 90 } }; for (const k in LIT_M) { LIT_M[k].im = new Image(); LIT_M[k].im.src = 'assets/lits_' + k + '.png?v=1'; }
   const BEDIN = [[[418, 199], [440, 150], [515, 110], [628, 165], [626, 200], [552, 248]], [[798, 40], [942, 40], [942, 128], [860, 142], [798, 132]], [[798, 150], [942, 150], [942, 230], [860, 244], [798, 234]]];   // dessus des matelas : là, les dormeurs restent devant le bois
   const CL = { lila: [null, [[690, 100], [1010, 100], [1010, 202], [935, 202], [786, 211], [690, 216]]] };   // les jambes ne dépassent pas de la rambarde avant
   const QC = {};   // la couette lilas reprend le motif du dessus-de-lit d'origine (ombres gardées), calculé une seule fois
   const QZ = {   // pour chaque dormeur : quels pixels sont sa couverture, et quel morceau du lit sert de motif
     parents: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [455, 195, 30, 10] }, couple: { t: (r, g, b) => b > g + 25 && r > g + 5 && b > 110, p: [545, 170, 60, 28] },
     frere: { t: (r, g, b) => b > r + 25 && b > 100, p: [855, 222, 24, 8] }, romi: { t: (r, g, b) => g > r + 15 && b > r + 5, p: [535, 450, 35, 20] },
-    lila: { t: (r, g, b) => r > g + 45 && r > b + 5 && r + g + b < 600, p: [880, 200, 28, 10] }, pecheur: { t: (r, g, b) => r > 150 && g > 110 && b < 100 && r - b > 90, p: [700, 430, 40, 20] } };
+    lila: { t: (r, g, b) => r > g + 45 && r > b + 5 && r + g + b < 600, p: [880, 200, 28, 10] }, pecheur: { t: (r, g, b) => r > 150 && g > 110 && b < 100 && r - b > 90, p: [380, 385, 40, 12] } };
   function quilt(key, k, sc, x, y, w, h, a, m, fl) {
     if (QC[key] !== undefined) return QC[key]; if (!sc.img.complete || !sc.img.naturalWidth) return null;
     try {
@@ -6306,7 +6307,7 @@ const SEATS = [
   { id: 'boatA', sc: SC_BOAT, ap: [656, 691], pos: [668, 700], dir: 'left', cut: 2, drop: 0, fg: null, spr: { n: 'sit34', f: true, at: [668, 702] } },
   { id: 'boatB', sc: SC_BOAT, ap: [776, 585], pos: [782, 612], dir: 'left', cut: 2, drop: 0, fg: null, spr: { n: 'sit34', f: true, at: [782, 614] } },
   { id: 'ukBench', sc: SC_UKAI, line: [[722, 757], [775, 731], [828, 704]], ap: [850, 728], pos: [752, 690], hl: [752, 628], dir: 'up', cut: 2, drop: 0, fg: 'ukbench', label: 'S\'asseoir sur le banc', spr: { n: 'sit34', f: true, at: [752, 700] } },   // le banc de la maison Ukaï, en face de la table
-  { id: 'cabBed', sc: SC_CABIN, ap: [700, 606], pos: [760, 458], dir: 'left', cut: 2, drop: 0, fg: null, label: 'S\'asseoir sur le lit', spr: { n: 'sit34', f: true, at: [762, 462] } },   // le lit de la cale du bateau
+  { id: 'cabBed', sc: SC_CABIN, ap: [560, 520], pos: [560, 455], dir: 'left', cut: 2, drop: 0, fg: null, label: 'S\'asseoir sur le lit', spr: { n: 'sit34', f: true, at: [762, 462] } },   // le lit de la cale du bateau
   { id: 'wc', ap: [1150, 628], pos: [1203, 549], hl: [1205, 495], dir: 'down', cut: 22, drop: 50, fg: null, cloud: true, label: 'Aller aux toilettes' },   // les toilettes : un petit nuage cache Myah
 ];
 const TABLE_FG = [[800, 585], [830, 570], [900, 566], [965, 580], [972, 612], [940, 648], [880, 660], [820, 650], [795, 625]];   // le plateau de la table : il passe devant Myah assise
@@ -8511,7 +8512,7 @@ press($('#bedYes'), () => {
   if (bedAsk === 'enter') { $('#bedPick').style.display = 'none'; const h = askHouse; askHouse = null; if (h) enterHouse(h); }
   else if (bedAsk === 'paint') { $('#bedPick').style.display = 'none'; IN.askP = IN.t + 15; openMiniMenu(); }
   else if (bedAsk === 'trunk') { $('#bedPick').style.display = 'none'; IN.askK = IN.t + 15; openMiniMenu(); }
-  else if (bedAsk === 'cabin') { $('#bedPick').style.display = 'none'; goScene(SC_CABIN, 660, 640); }
+  else if (bedAsk === 'cabin') { $('#bedPick').style.display = 'none'; goScene(SC_CABIN, 590, 520); }
   else if (bedAsk === 'voyage') { $('#bedPick').style.display = 'none'; voyGo(); }
   else if (bedAsk === 'disp') { $('#bedPick').style.display = 'none'; goScene(KOB_CUR.sc, KOB_CUR.inP[0], KOB_CUR.inP[1]); }
   else if (bedAsk === 'up' || bedAsk === 'down') { $('#bedPick').style.display = 'none'; climb(IN.floor === 0 ? 1 : 0); }
