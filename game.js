@@ -2198,6 +2198,7 @@ function doAction() {
   }
 
   if (!handsFull() && doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
+  if (tool !== 'basket' && !handsFull() && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, prends le panier [panier] (touche 1)', 'basket');   // près des fleurs, sans panier : on le dit, au lieu de proposer d'entrer
   if (!handsFull() && doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
   if (gardenNear()) { faceTo(GX); return openGarden(); }
   if (miniAction()) return;
@@ -9585,14 +9586,14 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
 
 /* ----- petit tutoriel d'arrivée : 4 cartes, une seule fois par appareil, dès que Myah est libre de bouger ----- */
 (() => {
-  const K = 'swaaliaTuto1'; try { if (localStorage.getItem(K)) return; } catch (e) { return; }
+  const K = 'swaaliaTuto2'; try { if (localStorage.getItem(K)) return; } catch (e) { return; }
   const T = typeof IS_TOUCH !== 'undefined' && IS_TOUCH;
   const C = [
-    ['<img src="assets/ui/tuto/marcher.png" alt="">', 'Marcher', T ? 'Touche le sol : Myah y va toute seule.' : 'Flèches du clavier (ou touche le sol avec la souris).'],
-    ['<img src="assets/ui/tuto/parler.png" alt="">', 'Parler', T ? 'Touche un habitant pour lui parler.' : 'Va près d\'un habitant et appuie sur Action (Espace).'],
-    ['<img src="assets/ui/tuto/ramasser.png" alt="">', 'Ramasser', 'Fruits, fleurs, coquillages : touche-les pour les mettre dans ton panier.'],
-    ['<img src="assets/ui/tuto/entrer.png" alt="">', 'Entrer', 'Le petit halo avec une flèche, c\'est une porte. Touche-le pour entrer.'],
-    ['<img src="assets/ico_sac.png" alt="">', 'Ton sac', 'En haut à gauche : ton sac et tes missions.'],
+    ['<img src="assets/ui/tuto/marcher.png" alt="">', 'Marcher', T ? 'Glisse le doigt sur l\'écran, ou touche le sol : Myah y va toute seule.' : 'Flèches du clavier ou Z Q S D. Tu peux aussi cliquer sur le sol.'],
+    ['<img src="assets/ui/tuto/parler.png" alt="">', 'Parler', T ? 'Touche un habitant pour lui parler.' : 'Va près d\'un habitant et appuie sur E ou Espace. Tu peux aussi cliquer sur lui.'],
+    ['<img src="assets/ui/tuto/ramasser.png" alt="">', 'Prendre un outil', T ? 'En bas de l\'écran : le panier pour cueillir, le filet pour les papillons, la canne pour pêcher.' : 'Touches 1, 2 et 3 : le panier pour cueillir, le filet pour les papillons, la canne pour pêcher. Puis E près de ce que tu veux attraper.'],
+    ['<img src="assets/ui/tuto/entrer.png" alt="">', 'Entrer et sortir', 'Le petit halo avec une flèche, c\'est une porte. Marche dessus pour entrer ou pour sortir.'],
+    ['<img src="assets/ico_sac.png" alt="">', 'Ton sac', 'En haut à gauche : ton sac et tes missions. Pour commencer, va voir ta maman Miraaï !'],
   ];
   let i = 0, d = null;
   const show = () => {
