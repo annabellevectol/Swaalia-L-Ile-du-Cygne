@@ -9589,7 +9589,7 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
   const K = 'swaaliaTuto2'; try { if (localStorage.getItem(K)) return; } catch (e) { return; }
   const T = typeof IS_TOUCH !== 'undefined' && IS_TOUCH;
   const C = [
-    ['<img src="assets/ui/tuto/marcher.png" alt="">', 'Marcher', T ? 'Glisse le doigt sur l\'écran, ou touche le sol : Myah y va toute seule.' : 'Flèches du clavier ou Z Q S D. Tu peux aussi cliquer sur le sol.'],
+    ['<img src="assets/ui/tuto/marcher.png" alt="">', 'Marcher', T ? 'Pose le doigt sur le rond en bas à gauche et glisse-le dans la direction voulue.' : 'Flèches du clavier ou Z Q S D. Tu peux aussi cliquer sur le sol.'],
     ['<img src="assets/ui/tuto/parler.png" alt="">', 'Parler', T ? 'Touche un habitant pour lui parler.' : 'Va près d\'un habitant et appuie sur E ou Espace. Tu peux aussi cliquer sur lui.'],
     ['<img src="assets/ui/tuto/ramasser.png" alt="">', 'Prendre un outil', T ? 'En bas de l\'écran : le panier pour cueillir, le filet pour les papillons, la canne pour pêcher.' : 'Touches 1, 2 et 3 : le panier pour cueillir, le filet pour les papillons, la canne pour pêcher. Puis E près de ce que tu veux attraper.'],
     ['<img src="assets/ui/tuto/entrer.png" alt="">', 'Entrer et sortir', 'Le petit halo avec une flèche, c\'est une porte. Marche dessus pour entrer ou pour sortir.'],
