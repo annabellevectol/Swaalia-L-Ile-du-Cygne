@@ -1151,13 +1151,15 @@ const sprBanana = makeSpr(60, 54, 30, 40, g => { halo(g, -8, 24); A.drawBananaBu
 const drawSpr = (s, x, y, k = 1) => ctx.drawImage(s.c, x - s.ox * k, y - s.oy * k, s.w * k, s.h * k);
 
 function sprDraw(name, x, y, k = 1, flip = false, alpha = 1) {
-  const sp = SPR[name], im = img['s_' + name]; if (!im.complete) return;
+  const sp = SPR[name]; let im = img['s_' + name]; const fa = name.startsWith('fish') && typeof FISH_ANIM !== 'undefined' ? fishAnimIm(name, x * .01) : null; if (fa) im = fa; if (!im.complete) return;
   ctx.save(); if (alpha !== 1) ctx.globalAlpha = alpha; ctx.translate(x, y); if (flip) ctx.scale(-1, 1);
   ctx.drawImage(im, -sp.ax * k, -sp.ay * k, sp.w * k, sp.h * k); ctx.restore();
 }
+const FISH_ANIM = {}; ['fish4', 'fish5', 'fish6', 'fishA0', 'fishA2', 'fishA3', 'fishR0', 'fishR1', 'fishR2', 'fishR3', 'fishR4', 'fishR5', 'fishR6', 'fishR7', 'fishrb'].forEach(k => { FISH_ANIM[k] = Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/spr/fishanim/' + k + '_' + j + '.png?v=1' })); });   // poissons qui nagent sur place (animations Gemini), même cadre que les anciens
+const fishAnimIm = (nm, ph) => { const a = FISH_ANIM[nm.replace(/^fishB/, 'fishA')]; if (!a) return null; const f = a[((time * 10 + (ph || 0) * 7) | 0) % 30]; return f && f.complete && f.naturalWidth ? f : null; };
 function drawFishSpr(f, time) {
-  const c = f.col | 0, nm = c < 4 ? 'fish' + (((time * 6 + f.ph) | 0) % 2 ? 'B' : 'A') + c : 'fish' + c;
-  const sp = SPR[nm], im = img['s_' + nm]; if (!sp || !im.complete) return;
+  const c = f.col | 0, nm = c < 4 ? (FISH_ANIM['fishA' + c] ? 'fishA' + c : 'fish' + (((time * 6 + f.ph) | 0) % 2 ? 'B' : 'A') + c) : 'fish' + c;
+  const sp = SPR[nm]; let im = img['s_' + nm]; const fa = fishAnimIm(nm, f.ph); if (fa) im = fa; if (!sp || !im.complete) return;
   const ang = f.ang || 0, dir = Math.cos(ang) >= 0 ? 1 : -1, k = f.size || 1;
   ctx.save(); ctx.translate(f.x, f.y); ctx.scale(dir, 1); ctx.rotate(dir > 0 ? ang : Math.PI - ang);
   ctx.globalAlpha = f.alpha === undefined ? .95 : f.alpha;
