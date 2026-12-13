@@ -94,7 +94,7 @@ function nearestWalk(x, y, R = 120) {
 }
 
 /* ================= son (synthé minuscule) ================= */
-let dayT = .05, dayAuto = true;   // moment de la journée (0 à 1) et cycle jour / nuit activé
+let dayT = .05, dayAuto = true, lastDayT = NaN;   // moment de la journée (0 à 1) et cycle jour / nuit activé
 let actx = null, muted = (() => { try { return localStorage.getItem('sw_muted') === '1'; } catch (e) { return false; } })(), master = null, vol = .05, musVol = .2, musMaster = null, bright = 1;
 let autoSv = true, skipTitle = false, calm = false, txtSz = 0, sleepSkip = true;   // sleepSkip : en dormant la nuit, le temps passe vite jusqu'au matin
 const PREF_KEY = 'ile-du-cygne-myah-prefs';
@@ -104,7 +104,7 @@ function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ vol
 function masterOut() { if (!master) { master = actx.createGain(); master.gain.value = vol; master.connect(actx.destination); } return master; }
 function musicOut() { audio(); if (actx && !musMaster) { musMaster = actx.createGain(); musMaster.gain.value = musVol; musMaster.connect(actx.destination); } return musMaster; }   // futur : la musique se branchera ici (source.connect(musicOut()))
 /* ================= cycle jour / nuit ================= */
-const DAY_LEN = 1440;   // 24 min réelles = 24 h de jeu (1 min = 1 h)
+const DAY_LEN = 2160;   // 36 min réelles = 24 h de jeu
 const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) pour les personnages et objets
   { n: 'map', a: 0, b: .24, c: [0, 0, 0, 0] },
   { n: 'mapx_apm', a: .32, b: .40, c: [255, 170, 60, .12] },
@@ -628,7 +628,7 @@ function resetState() {
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
   try { if (window.decoLoad) decoLoad(s.deco); else window.__decoSave = s.deco || null; } catch (e) {}
-  if (isFinite(s.dayT)) dayT = s.dayT; Object.assign(inv, s.inv); Object.assign(qState, s.qState); Object.assign(opened, s.opened || {}); Object.assign(bonusStar, s.bonusStar || {}); setLevel(s.level || 'aventure'); Object.assign(coll, s.coll || {});
+  if (isFinite(s.dayT)) dayT = lastDayT = s.dayT; Object.assign(inv, s.inv); Object.assign(qState, s.qState); Object.assign(opened, s.opened || {}); Object.assign(bonusStar, s.bonusStar || {}); setLevel(s.level || 'aventure'); Object.assign(coll, s.coll || {});
   phase = s.phase === 'reveal' ? 'appeared' : (s.phase || 'quests'); mountUnlocked = !!s.mountUnlocked; introSeen = !!s.introSeen; endingSeen = !!s.endingSeen; rideT = 0;
   if (s.post) post = Object.assign({ day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }, s.post); else post = { day: -1, reqs: [], nd: 0, ring: null, fea: null, mus: {}, egg: 0, eggDay: 0, stk: [] }; lastPos = s.pos || null; saveTs = s.ts || 0; playerName = typeof s.name === 'string' ? s.name.slice(0, 16) : ''; setOutfit(s.outfit); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0 }, s.mini || {});
   post.egg = 9;   // les bébés cygnes vivent maintenant dans le Tama (plus d'œuf ni de nid sur la plage)
@@ -2023,7 +2023,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
   } else h += `<div class="row pl"><span>Collection du musée : ${collected}/${COLL.length}</span></div>`;
   h += '<button class="mapOpen" id="mapOpen"> Carte de l\'île</button><div class="icoRow"><button class="icoB" id="telOpenB" aria-label="Mon téléphone"><img src="assets/tel/ico_tel.webp?v=2" alt=""></button><button class="icoB" id="jrnOpen" aria-label="Mon journal"><img src="assets/journal/diary.png" alt=""></button></div>' + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
   $('#inv').innerHTML = emoFix(h);
-  { const bn = $('#bagN'), count = storyOn() ? no + '/5' : collected + '/' + COLL.length; bn.textContent = count; bn.classList.toggle('show', storyOn() ? no > 0 : collected > 0); }
+  { const bn = $('#bagN'), count = storyOn() ? no + '/5' : collected + '/' + COLL.length; bn.textContent = count; bn.title = storyOn() ? 'Perles d\'éveil trouvées' : 'Trésors de la collection'; bn.setAttribute('aria-label', bn.title + ' : ' + count); bn.classList.toggle('show', storyOn() ? no > 0 : collected > 0); }
   let t = '<h3> Mes quêtes</h3>';
   let kq = 0, isl = 'swan'; try { kq = kobQ; isl = IN.on && kobScene() ? 'kob' : 'swan'; } catch (e) {}   // chaque île a ses propres missions : on voit celles de l'île où l'on est
   if (kq >= 1 && isl === 'kob') {
@@ -6841,7 +6841,7 @@ function updateInterior(dt) {
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
-    else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70))) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
@@ -6941,6 +6941,13 @@ cv.addEventListener('pointerdown', e => {
   let best = null, bd = 1e9; L.forEach(o => { const d = dist(wx, wy, o.x, o.y); if (d < rad && d < bd) { bd = d; best = o; } });
   if (best) { lastSpotPtr = e.pointerId; tapArm(e, () => best.go()); }
 });
+cv.addEventListener('pointerdown', e => {   // toucher un habitant pour lui parler (comme la touche E)
+  if (!started || !IN.on || !IN.view || IN.floor !== 0 || dlg.open || IN.busy || IN.lie || bedPickOpen() || wardOpen()) return;
+  const L = (SC.npcs ? SC.npcs() : SC.npc ? [SC.npc] : []).filter(Boolean); if (!L.length) return;
+  const r = cv.getBoundingClientRect(), v = IN.view, wx = (e.clientX - r.left - v.ox) / v.s, wy = (e.clientY - r.top - v.oy) / v.s, h = 52 * IN_K;
+  const n = L.find(n => Math.abs(wx - n.x) < h * .4 && wy < n.y + 10 && wy > n.y - h); if (!n || dist(IN.x, IN.y, n.x, n.y) > 260) return;
+  if (SC.npc !== n) return; IN.tapNpc = n; actQueued = true; e.stopPropagation();
+}, true);
 function steamPuffs(cx0, fy, st) {   // nuage de vapeur autour de (cx0, fy)
   ctx.save();
   for (let i = 0; i < 22; i++) {
@@ -8373,7 +8380,7 @@ function startGame(fresh) {
   swanAlt = 0; swanSparkle = phase === 'returned' ? .3 : (phase === 'appeared' ? .55 : 0); swanFeathers = 0;
   cine = null; player.mount = null; player.alt = 0; player.altT = 0; player.dismounting = false;
   $('#title').style.display = 'none'; $('#win').style.display = 'none'; $('#veil').classList.remove('on');
-  if (dayAuto) dayT = realDayT();   // on démarre au moment de la vraie journée
+  if (dayAuto && (fresh || !isFinite(lastDayT))) dayT = realDayT(); else if (dayAuto) dayT = lastDayT;   // nouvelle partie : l'heure réelle ; partie reprise : l'heure où on l'avait laissée
   started = true; mgIdle(); setTool('none'); renderHud();
   const rp = !fresh && introSeen && lastPos ? lastPos : null;
   const sp = rp ? (rp.inside ? [rp.x, rp.y] : nearestWalk(rp.x, rp.y)) : nearestWalk(D.start[0], D.start[1]);
@@ -8392,10 +8399,10 @@ try { const old = localStorage.getItem(SAVE_KEY); if (old && !localStorage.getIt
 /* ================= noms des lieux (écran d'accueil, bulle de lieu, future carte interactive) ================= */
 const PLACES = [   // [id, nom, « où est Myah », x0, y0, x1, y1] en pixels de la carte : le premier qui correspond gagne
   ['boutique', 'La boutique de Kykah', 'À la boutique de Kykah', 396, 322, 505, 372],
-  ['ukai', 'La maison Ukaï', 'À la maison Ukaï', 500, 240, 625, 312],
+  ['ukai', 'La maison Ukaï', 'Devant la maison Ukaï', 500, 240, 625, 312],
   ['cabanon', 'Le cabanon de l\'est', 'Au cabanon de l\'est', 696, 326, 760, 380],
   ['marche', 'Le marché aux coquillages', 'Au marché aux coquillages', 240, 288, 345, 335],
-  ['maison', 'La maison de Myah', 'À la maison', 95, 150, 255, 245],
+  ['maison', 'La maison de Myah', 'Devant la maison', 95, 150, 255, 245],
   ['soin', 'Le Poste de Soin', 'Au Poste de Soin', 270, 170, 380, 262],
   ['comptoir', 'Le Comptoir de Maïmaï', 'Au Comptoir de Maïmaï', 340, 100, 460, 205],
   ['musee', 'Le Musée Kaïkiti', 'Au Musée', 565, 60, 690, 135],
@@ -8450,7 +8457,7 @@ function refreshTitle() {
   for (let n = 1; n <= NSLOTS; n++) {
     const sv = readSlot(n); if (!sv) { if (!free) free = n; continue; }
     const el = document.createElement('div'); el.className = 'slot';
-    el.innerHTML = '<div class="sl-n">' + n + '</div><div class="sl-b"><div class="sl-t">' + (sv.name ? esc(sv.name) + ' · ' : '') + 'Partie ' + n + '</div><div class="sl-i">' + slotSummary(sv) + '</div></div><button class="sl-d" aria-label="Effacer" data-n="' + n + '"></button><div class="sl-go">▶</div>';
+    el.innerHTML = '<div class="sl-n">' + n + '</div><div class="sl-b"><div class="sl-t">' + (sv.name ? esc(sv.name) + ' · ' : '') + 'Partie ' + n + '</div><div class="sl-i">' + slotSummary(sv) + '</div></div><button class="sl-d" aria-label="Effacer" data-n="' + n + '"></button><div class="sl-go">Jouer</div>';
     el.addEventListener('click', e => { if (e.target.closest('.sl-d')) return; audio(); slot = n; load(n); startGame(false); });
     const wr = document.createElement('div'); wr.className = 'sl-wrap';
     const bk = document.createElement('button'); bk.className = 'sl-back'; bk.textContent = 'Supprimer';
