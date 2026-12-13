@@ -649,6 +649,8 @@ function wipe() { deleteSlot(slot); }
 /* ================= petites interactions : ricochets, lucioles, vœux ================= */
 const mini = { fire: 0, wish: 0, rico: 0 };   // lucioles attrapées, vœux faits, record de ricochets
 const MI = { flies: [], pebble: null, ripples: [], star: null, nextStar: 14, wishT: 0 };
+const HIB = { x: 470, y: 455, h: 54 }, HIB_F = [];   // Monsieur Trouvetout, le hibou vendeur : sur la grande plage le soir, 2 jours par semaine (mardi et vendredi)
+const owlHere = () => { const d = (mini.dayNo | 0) % 7; if (!(d === 1 || d === 4) || IN.on || !isEve()) return false; if (!HIB_F.length) for (let i = 0; i < 30; i++) HIB_F.push(Object.assign(new Image(), { src: 'assets/kobg/hibou_f' + i + '.png?v=1' })); return true; };
 const isEve = () => { const t = dayAuto ? dayT : .1; return t >= .55 && t < .92; };   // le soir et la nuit : certains habitants rentrent, des bâtiments ferment
 const nightAmt = () => Math.max(0, Math.min(1, (dayState().tint[3] - .12) / .22));
 
@@ -2159,6 +2161,11 @@ function doAction() {
 
   if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
   if (crabAction()) return;   // le crabe passe avant les interactions alentours
+  if (owlHere() && !handsFull() && dist(HIB.x, HIB.y, player.x, player.y) < R_NPC) {   // Monsieur Trouvetout sur la plage
+    faceTo(HIB.x); player.state = 'talk'; setAnim('idle');
+    openDialog('Monsieur Trouvetout', ['Hou hou ! Bonsoir, Myah ! Ce soir, j\'ai déballé mes trouvailles sur la plage.', 'Viens voir mon catalogue !'], () => { player.state = 'free'; if (window.telOpen) telOpen('trouvetout'); });
+    return;
+  }
   // cibles proches : coffre, PNJ, cygne
   let target = null, bd = 1e9;
   for (const q of QUESTS) {
@@ -8115,6 +8122,7 @@ function render() {
       marker(q.x, q.y - q.h - 10, ready ? '✔' : (st === 'new' ? '!' : '…'), ready ? '#47b84a' : '#ffc83d');
     } });
   });
+  if (owlHere() && inV(HIB.x, HIB.y)) items.push({ y: HIB.y, draw() { const im = HIB_F[Math.floor(time * 10) % 30]; shadow(HIB.x, HIB.y, HIB.h * .26); if (im.complete && im.naturalWidth) { const h = HIB.h, w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, HIB.x - w / 2, HIB.y - h, w, h); } } });   // Monsieur Trouvetout, le soir sur la plage
   EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && items.push({ y: e.y, draw() { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(e), e.x, e.y, time, false); ctx.restore(); postMark(e); if (e.key === 'kahn' && e.y < 373) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
   if (!IN.on && inV(GX, GY - 40) && gd.some(p => p.c >= 0) && gd.every(p => p.c < 0 || gStage(p) === 4)) items.push({ y: GY + 400, draw() { const bob = Math.sin(time * 3) * 2.2, cx = GX + 3, cy = GY - 32 + bob; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.fillStyle = '#3fbf5a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 4.5, cy + .4); ctx.lineTo(cx - 1.2, cy + 3.8); ctx.lineTo(cx + 5, cy - 3.3); ctx.stroke(); ctx.restore(); } });
   for (const j of jarsL()) { if (j.at === 'bag' || j.at === 'tbl') continue; const n = ALLNPC().find(o => npcKeyOf(o) === j.at); if (!n || !(n.hx > 0) || !inV(n.hx + 16, n.hy)) continue; items.push({ y: n.hy + 3, draw() { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(n.hx + 16, n.hy + 2, 6, 2.2, 0, 0, 7); ctx.fill(); ctx.translate(n.hx + 16 - 9, n.hy + 2 - 22); jarDraw(ctx, j, 18, 22, time); ctx.restore(); } }); }
