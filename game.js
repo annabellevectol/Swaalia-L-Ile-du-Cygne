@@ -6841,7 +6841,7 @@ function updateInterior(dt) {
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
-    else if (SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70))) { p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
@@ -6941,6 +6941,13 @@ cv.addEventListener('pointerdown', e => {
   let best = null, bd = 1e9; L.forEach(o => { const d = dist(wx, wy, o.x, o.y); if (d < rad && d < bd) { bd = d; best = o; } });
   if (best) { lastSpotPtr = e.pointerId; tapArm(e, () => best.go()); }
 });
+cv.addEventListener('pointerdown', e => {   // toucher un habitant pour lui parler (comme la touche E)
+  if (!started || !IN.on || !IN.view || IN.floor !== 0 || dlg.open || IN.busy || IN.lie || bedPickOpen() || wardOpen()) return;
+  const L = (SC.npcs ? SC.npcs() : SC.npc ? [SC.npc] : []).filter(Boolean); if (!L.length) return;
+  const r = cv.getBoundingClientRect(), v = IN.view, wx = (e.clientX - r.left - v.ox) / v.s, wy = (e.clientY - r.top - v.oy) / v.s, h = 52 * IN_K;
+  const n = L.find(n => Math.abs(wx - n.x) < h * .4 && wy < n.y + 10 && wy > n.y - h); if (!n || dist(IN.x, IN.y, n.x, n.y) > 260) return;
+  if (SC.npc !== n) return; IN.tapNpc = n; actQueued = true; e.stopPropagation();
+}, true);
 function steamPuffs(cx0, fy, st) {   // nuage de vapeur autour de (cx0, fy)
   ctx.save();
   for (let i = 0; i < 22; i++) {
