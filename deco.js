@@ -188,7 +188,7 @@
   window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));
   function hint(first) {   // bulle d'aide : on commande les meubles chez Monsieur Trouvetout
     let h = ui.querySelector('.tHint'); if (!h) { h = document.createElement('div'); h.className = 'tHint'; ui.appendChild(h); }
-    h.innerHTML = '<img src="assets/tel/trouvetout_r.webp" alt=""><div>' + (first ? '<b>Décore ta maison !</b> Touche un meuble, un mur ou un sol, puis choisis son modèle, sa texture et ses couleurs. ' : '') + 'Ce meuble, tu peux le commander à <b>Monsieur Trouvetout</b> avec le téléphone de ton sac !</div><span><button data-th="call"><img src="assets/tel/n_appel.webp" alt=""> Appeler</button><button data-th="ok">Plus tard</button></span>';
+    h.innerHTML = '<img src="assets/tel/trouvetout_r.webp?v=2" alt=""><div>' + (first ? '<b>Décore ta maison !</b> Touche un meuble, un mur ou un sol, puis choisis son modèle, sa texture et ses couleurs. ' : '') + 'Ce meuble, tu peux le commander à <b>Monsieur Trouvetout</b> avec le téléphone de ton sac !</div><span><button data-th="call"><img src="assets/tel/n_appel.webp" alt=""> Appeler</button><button data-th="ok">Plus tard</button></span>';
     h.style.display = 'flex';
   }
   function buy(key, t) {
