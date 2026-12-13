@@ -41,7 +41,7 @@
   const palRow = (attr, cur, none) => '<div class="rw pgt">' + ['cl', 'pa', 'vi'].map(k => '<button data-pg="' + k + '" class="' + (k === pg ? 'on' : '') + '" style="background:linear-gradient(90deg,' + PAL[PG[k][3]] + ' 33%,' + PAL[PG[k][8]] + ' 33% 66%,' + PAL[PG[k][PG[k].length - 4]] + ' 66%)"></button>').join('') + '</div><div class="rw">' + (none ? '<button data-' + attr + '="-1" class="sw no' + (none === 2 ? ' on' : '') + '">○</button>' : '') + PG[pg].map(i => '<button data-' + attr + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '</div>';
   const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol'];
   const ROOM_IC = { 1: 'lit', 2: 'canape', 3: 'douche' };
-  const PRICE = { m: [3, 4], t: [2, 3] };   // [noix de coco, coquillages]
+  const PRICE = { m: [3, 4], t: [2, 3] }, PRICE_CAT = { lampe: [1, 2], table: [2, 3], cuisine: [3, 4], douche: [3, 4], lit: [4, 5], canape: [4, 6] };   // le prix dépend du meuble   // [noix de coco, coquillages]
   let st = null, ready = false, busy = false, again = false;
   const IM = {}, ZD = {};
   const load = src => IM[src] || (IM[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
@@ -182,8 +182,8 @@
     if (ui.querySelector('.bub')) bubbles(); }
   function zonesOf(m) { if (KZ[m]) return KZ[m]; if (/^(cuis|frigo|range)/.test(m)) return ZONED.includes(m) ? [4] : [1]; return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
   const ZI = { 1: m => m.startsWith('lit') ? 'drap' : m.startsWith('canap') || m.startsWith('table') ? 'coussin' : 'couleur', 2: () => 'coussin', 3: () => 'rideau', 4: () => 'bois' };
-  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=3', price: PRICE.m, wait: st.wait && st.wait[k] }); })); return L; };   // ce que Monsieur Trouvetout peut livrer
-  window.decoOrder = (key, half) => { const p = half ? PRICE.m.map(v => Math.ceil(v / 2)) : PRICE.m; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
+  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=3', price: PRICE_CAT[q.cat] || PRICE.m, wait: st.wait && st.wait[k] }); })); return L; };   // ce que Monsieur Trouvetout peut livrer
+  window.decoOrder = (key, half) => { const it = window.decoCatalog().find(x => x.key === key), p0 = (it && it.price) || PRICE.m, p = half ? p0.map(v => Math.ceil(v / 2)) : p0; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
   window.decoGrant = key => { st.own[key] = 1; if (st.wait) delete st.wait[key]; try { save(); } catch (e) {} if (ui && ui.style.display === 'flex') draw(); };
   window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));
   function hint(first) {   // bulle d'aide : on commande les meubles chez Monsieur Trouvetout
