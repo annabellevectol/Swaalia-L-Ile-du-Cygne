@@ -1,7 +1,7 @@
 // Le téléphone de Myah : commandes chez Monsieur Trouvetout, appels et messages des habitants
 (function () {
   const T = 'assets/tel/', LIV = 90;   // délai de livraison d'un colis (secondes de jeu réel)
-  const ic = (n, c) => '<img src="' + T + n + '.webp" alt=""' + (c ? ' class="' + c + '"' : '') + '>';
+  const ic = (n, c) => '<img src="' + T + n + '.webp' + (n === 'ico_tel' ? '?v=3' : '') + '" alt=""' + (c ? ' class="' + c + '"' : '') + '>';
   const st = () => (window.decoTel && decoTel()) || null;
   const night = () => { try { return nightAmt() > .3; } catch (e) { return false; } };
   const now = () => Date.now() / 1000;
