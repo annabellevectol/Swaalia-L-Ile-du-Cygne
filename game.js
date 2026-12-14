@@ -2105,14 +2105,17 @@ function recOwned(id) {
   if (level === 'balade') return true; if (!mini.recs) mini.recs = {}; if (mini.recs[id]) return true;
   if (id === 'gmiel') return true;   // l'île du Koala : le gâteau au miel est connu dès l'arrivée
   if (id === 'gmangue') return !!(qState.rose && qState.rose !== 'new');   // Maman donne sa recette quand elle demande le Maïmaïa
-  const nC = QUESTS.filter(q => qState[q.id] === 'done').length, nK = Object.keys((kobD && kobD.done) || {}).length;
-  const i = REC_CY.indexOf(id); if (i > 0) return nC >= i;   // une recette de plus pour chaque mission réussie sur l'île du Cygne
-  const j = REC_KO.indexOf(id); if (j > 0) return nK >= j;   // … et pour chaque mission réussie sur l'île du Koala
-  return true;
+  return !REC_CY.includes(id) && !REC_KO.includes(id);
 }
+function recPending(ko) {   // recettes gagnées (une par mission réussie) mais pas encore données : Maman (île du Cygne) ou Nuna (île du Koala) les donne
+  if (level === 'balade') return null; const L = ko ? REC_KO : REC_CY, n = ko ? Object.keys((kobD && kobD.done) || {}).length : QUESTS.filter(q => qState[q.id] === 'done').length;
+  for (let i = 1; i < L.length && i <= n; i++) if (!recOwned(L[i])) return L[i]; return null;
+}
+function recGive(id, who, portrait, then) { mini.recs[id] = 1; save(); const r = RECIPES[id];
+  openDialog(who, [who === 'Nuna' ? 'Tu aides beaucoup les habitants de l\'île, Myah. Tiens, je te confie une de mes recettes.' : 'Ma chérie, tu as tellement aidé les habitants ! Tiens, voici une nouvelle recette pour toi.', 'La recette du ' + r.name + ' ! Tu la retrouves dans ton carnet, onglet Recettes.'], () => { sfx.star && sfx.star(); then && then(); }, portrait); }
 function recPage() {
   const it = id => { const r = RECIPES[id]; if (!r) return ''; const own = recOwned(id);
-    return '<div class="rcp' + (own ? '' : ' lk') + '"><span class="rci">' + (own ? '<img src="' + CK_IMG(r.card || r.ok) + '" alt="">' : '') + '</span><div><b>' + (own ? r.name : 'À découvrir') + '</b>' + (own ? '<small>' + Object.entries(r.need || {}).map(([k, n]) => n + ' ' + (SHOP_NM[k] || k).toLowerCase()).join(', ') + '</small>' : '<small>Aide les habitants pour la gagner</small>') + '</div></div>'; };
+    return '<div class="rcp' + (own ? '' : ' lk') + '"><span class="rci">' + (own ? '<img src="' + CK_IMG(r.card || r.ok) + '" alt="">' : '') + '</span><div><b>' + (own ? r.name : 'À découvrir') + '</b>' + (own ? '<small>' + Object.entries(r.need || {}).map(([k, n]) => n + ' ' + (SHOP_NM[k] || k).toLowerCase()).join(', ') + '</small>' : '<small>' + (REC_KO.includes(id) ? 'Réussis une mission, puis va voir Nuna' : 'Réussis une mission, puis va voir Maman') + '</small>') + '</div></div>'; };
   return '<div class="shT">Mes recettes</div><div class="rcs">Île du Cygne</div>' + REC_CY.map(it).join('') + '<div class="rcs">Île du Koala</div>' + REC_KO.map(it).join('');
 }
 function recOpen() { const o0 = $('#shopOv'); if (o0) o0.remove(); $('#quests').classList.remove('open'); const o = document.createElement('div'); o.id = 'shopOv'; o.className = 'recOv'; o.innerHTML = '<div class="nbk nbk-r">' + ntabsHtml('r') + '<div class="shN nbC">' + recPage() + '</div></div>'; document.body.appendChild(o); }
@@ -2327,6 +2330,7 @@ function collect(kind, x, y, sp) { inv[kind]++; if (sp) spAdd(kind, sp); save();
 // après avoir parlé à un habitant, 20 s sans nouveau message si on a un outil en main (récolter près de lui)
 const talkCool = o => tool !== 'none' && time - (o.lastTalk === undefined ? -99 : o.lastTalk) < 20;
 function talkTo(q) {   // si Myah a des cadeaux : un petit menu à onglets (quête / offrir)
+  if (q.npc === 'maman') { const pr = recPending(0); if (pr) { player.state = 'talk'; setAnim('idle'); return recGive(pr, q.who, q.portrait, () => { player.state = 'free'; }); } }
   if (q.id === 'rose' && (!storyOn() || qState.rose === 'done')) return mamaOptions(q);
   if (q.id === 'toto' && kobhakOpen() && (!storyOn() || qState.toto === 'done')) return zynoOptions(q);   // le vieux pêcheur emmène sur l'île Koala (avec un ticket)
   const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête';
@@ -4945,6 +4949,7 @@ function drawKobN(n) {
 function kobTalk() {
   if (SC !== SC_KOBHAK && IN.floor !== 0) return false; if (kobHF()) return false; const n = kobList().filter(q => dist(IN.x, IN.y, q.x, q.y) < 58 && !(SC === SC_DISP && q.coolUntil && IN.t < q.coolUntil)).sort((a, b) => dist(IN.x, IN.y, a.x, a.y) - dist(IN.x, IN.y, b.x, b.y))[0]; if (!n) return false;
   if (mgBouquetGive(n.k)) return true;
+  if (n.k === 'nuna') { const pr = recPending(1); if (pr) { n.walk = false; n.wait = 6; player.state = 'talk'; recGive(pr, 'Nuna', '', () => { player.state = 'free'; }); return true; } }
   if (SC === SC_DISP) IN.lastKobN = n; const T = KOB_TALK[n.k]; const first = !kobSeen[n.k]; kobSeen[n.k] = true; n.walk = false; n.wait = 6;
   let lines = first ? T.first : T.again, after = null;
   if (n.ko && kobQ === 4 && !kobKoa[n.k]) { careStart(koalaV(n.k), { x: n.x, y: n.y }); return true; }
