@@ -7302,7 +7302,8 @@ function renderInterior(vw, vh) {
       return;
     }
     if (SC !== SC_HOME || IN.floor !== 0 || IN.lie || IN.sit) return;
-    if (dk) { const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
+    const sdbFront = IN.y < 562 + (IN.x - 799) * 141 / 302 + 2;   // Myah est derrière le mur de la salle de bain (au-dessus de sa base) : seulement là, le mur passe devant elle
+    if (dk) { const a = sdbFront ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
     const polys = [];
     if (IN.y <= 612 && IN.y >= 440 && IN.x >= 700 && IN.x <= 1060) polys.push(...CH_BACK);
     if (IN.y <= 640 && IN.y >= 540 && IN.x >= 395 && IN.x <= 560) polys.push(COFFEE_TABLE);
@@ -7313,7 +7314,7 @@ function renderInterior(vw, vh) {
     if (!polys.length) return;
     ctx.save(); ctx.beginPath(); polys.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip();
     ctx.drawImage(imgIn, 0, 0); if (polys.includes(COFFEE_TABLE)) drawTblItems(1);
-    const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }
+    const a = sdbFront ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }
     ctx.restore();
   };
   const ichest = icHere(), drawIC = () => {
