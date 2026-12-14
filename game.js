@@ -7302,7 +7302,8 @@ function renderInterior(vw, vh) {
       return;
     }
     if (SC !== SC_HOME || IN.floor !== 0 || IN.lie || IN.sit) return;
-    if (dk) { const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
+    const sdbFront = IN.y < 562 + (IN.x - 799) * 141 / 302 + 2;   // Myah est derrière le mur de la salle de bain (au-dessus de sa base) : seulement là, le mur passe devant elle
+    if (dk) { const a = sdbFront ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
     const polys = [];
     if (IN.y <= 612 && IN.y >= 440 && IN.x >= 700 && IN.x <= 1060) polys.push(...CH_BACK);
     if (IN.y <= 640 && IN.y >= 540 && IN.x >= 395 && IN.x <= 560) polys.push(COFFEE_TABLE);
@@ -7313,7 +7314,7 @@ function renderInterior(vw, vh) {
     if (!polys.length) return;
     ctx.save(); ctx.beginPath(); polys.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip();
     ctx.drawImage(imgIn, 0, 0); if (polys.includes(COFFEE_TABLE)) drawTblItems(1);
-    const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }
+    const a = sdbFront ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }
     ctx.restore();
   };
   const ichest = icHere(), drawIC = () => {
@@ -8067,7 +8068,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   if (!mv) bwPh = 0;
   const ph = Math.floor(bwPh) % N;
   if (!stair && mv && !inn && onStairs(x, y)) stair = true;
-  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && sg[2] && (player.mvy || 0) <= .05) v = 'up'; else if (sg && (sg[3] || Math.abs(sg[0]) >= Math.abs(sg[1]) * .5)) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 1.5) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 3) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
+  if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && sg[2] && (player.mvy || 0) <= .05) v = 'up'; else if (sg && (sg[3] || Math.abs(sg[0]) >= Math.abs(sg[1]) * .5)) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 3) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 6) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
   const tk = tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
   if (false && sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
   const idl = IDLE_FR[sheet] ? IDLE_FR[sheet][dir === 'left' ? 'right' : dir === 'dl' ? 'dr' : dir] : 0;   // à l'arrêt avec un objet : une image de la nouvelle planche (les anciennes étaient plus ternes)
