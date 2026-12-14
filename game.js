@@ -3406,7 +3406,7 @@ const MUS_LOFT = [[238, 306], [278, 297], [318, 290], [358, 286], [398, 285], [4
 const MUS_LIT = [[-300, -500], [1100, -500], [1100, 379], [740, 379], [740, 379], [700, 358], [660, 340], [620, 325], [580, 311], [562, 306], [558, 392], [525, 414], [465, 430], [397, 436], [330, 430], [270, 414], [242, 392], [238, 306], [200, 318], [160, 332], [120, 349], [80, 369], [40, 391], [30, 397], [-300, 397]];   // tout ce qui reste éclairé à l'étage (le toit et le balcon)
 const DK_UP = .72;   // à l'étage le bas est assombri (pas tout noir)
 const DARK_LOW = [[0,342],[367,262],[594,334],[690,303],[755,301],[850,354],[1022,283],[1275,358],[1375,358],[1375,768],[0,768]];   // tout ce qui est sous l'étage, échelle comprise : assombri quand Myah est en haut, s'éclaircit quand elle descend
-const SDB_TRIG = [752, 588, 42];   // point de déclenchement : en bas de l'échelle, tout contre la chaise (rayon ≈ 0,5 cm)
+const SDB_TRIG = [890, 603, 75];   // point de déclenchement : en bas de l'échelle, tout contre la chaise (rayon ≈ 0,5 cm)
 const imgUkSdb = new Image(); imgUkSdb.src = 'assets/ukai_sdb_ferme.png'; const UK_SDB_BOX = [767, 324], UK_SDB_TRIG = [915, 600, 50];   // maison Ukaï : murs de la salle de bain, qui s'effacent quand Myah s'approche
 const sdbNear = () => {
   if (SC === SC_UKAI && IN.floor === 0) {
@@ -3420,7 +3420,7 @@ const sdbNear = () => {
   const inGate = IN.x > 735 && IN.x < 870 && IN.y > 548 && IN.y < 612;                 // le passage entre la chaise et l'entrée
   const inBath = IN.x >= 782 && IN.x < 1290 && IN.y < sdbLine(IN.x) + 4;                // dans la salle de bain
   const inCorner = IN.x > 1040 && IN.x < 1290 && IN.y > sdbLine(IN.x) - 90 && IN.y < sdbLine(IN.x) + 90;   // l'angle avant-droit de la salle de bain (près du poteau) : elle reste ouverte pour que Myah ne soit jamais coincée
-  const want = nearP || inGate || inCorner || (!!IN.sdbOn && inBath);   // on s'approche du passage : la salle de bain s'ouvre toujours
+  const want = nearP || (!!IN.sdbOn && (inBath || inGate || inCorner));   // elle ne s'ouvre qu'au point choisi par Annabelle ; une fois ouverte, elle le reste tant que Myah est dedans ou dans le passage   // on s'approche du passage : la salle de bain s'ouvre toujours
   if (want) { IN.sdbOn = true; IN.sdbOff = 0; }
   else if (IN.sdbOn) { if (!IN.sdbOff) IN.sdbOff = IN.t + 20; if (IN.t >= IN.sdbOff) { IN.sdbOn = false; IN.sdbOff = 0; } }   // on sort : le passage reste ouvert encore 20 s avant de se refermer
   return IN.sdbOn;
