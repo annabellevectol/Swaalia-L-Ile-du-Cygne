@@ -33,7 +33,7 @@
   const BYE = ['À bientôt Myah !', 'Passe une bonne journée !', 'Bisous, à tout à l\'heure !', 'Je te laisse, à bientôt !'];
   const nm2 = n => { const w = n.split(' '); return w.length > 1 ? '<small>' + w[0] + '</small>' + w.slice(1).join(' ') : n; };
   const BUB = ['maman', 'frere', 'maima', 'soigneuse', 'juliana', 'gardien', 'pecheur', 'kykah', 'poggi', 'kahn', 'lila', 'romi', 'kito', 'trouvetout'];   // les portraits en bulle (dessins Gemini)
-  const face = p => { const k = p.id === 'trouvetout' ? 'trouvetout' : p.ref && (p.ref.npc || p.ref.key); if (BUB.includes(k)) return 'assets/ui/portraits/' + k + '.webp?v=3'; if (p.id === 'trouvetout') return TROUVE.img; try { return npcPortrait(p.ref.sprite) || ''; } catch (e) { return ''; } };
+  const face = p => { const k = p.id === 'trouvetout' ? 'trouvetout' : p.ref && (p.ref.npc || p.ref.key); if (BUB.includes(k)) return 'assets/ui/portraits/' + k + '.webp?v=3'; if (p.ref && p.ref.kob && window.KOB_BUB && KOB_BUB[p.ref.k]) return 'assets/ui/portraits/' + KOB_BUB[p.ref.k] + '.webp?v=2'; if (p.id === 'trouvetout') return TROUVE.img; try { return npcPortrait(p.ref.sprite) || ''; } catch (e) { return ''; } };
   const nearby = p => { try { if (IN.on) return false; return Math.hypot(p.ref.x - player.x, p.ref.y - player.y) < 260; } catch (e) { return false; } };
   const pick = a => a[Math.random() * a.length | 0]; const lineOf = p => pick(CALL[p.k] || LINES.any);
 
