@@ -9158,17 +9158,17 @@ function dishGive(q, r, next, soft) {
 }
 
 const RECIPES = {
-  gmangue: { name: 'Maïmaïa', sub: 'gâteau de maïs mangue', emoji: '🍰', dessert: 1, need: { mango: 2, farine: 1, sucre: 1, oeuf: 3, epices: 1 }, ok: 'd_cake', ko: 'd_burnt',
-    steps: [['Épluche la mangue', '', 'reveal', { strip: 'peel_m', n: 5, ar: '820/736', t: 18, fx: 'peel', tool: 'hand_peel_b', tool2: 'hand_peel_f', tw: 30, tr: 'translate(-95%,-50%)' }],
-      ['Coupe la mangue', '', 'reveal', { strip: 'cut_m', n: 3, ar: '820/736', t: 14, fx: 'cubes2', tool: 'hand_knife', tw: 24, tr: 'translate(-92%,-6%)' }],
-      ['La farine de maïs', '', 'pour', { strip: 'cup_f', n: 5, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser la farine', ar: '396/400', fx: ['spice'] }],
-      ['Le sucre de canne', '', 'pour', { strip: 'cup_s', n: 5, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser le sucre', ar: '396/400', fx: ['spice'] }],
-      ['Les épices', '', 'reveal', { strip: 'bowl', n: 2, k: 6, from: 2, ar: '417/420', t: 12, fx: 'spice', tool: 'hand_pinch', tw: 24, tr: 'translate(-80%,-40%)', msgs: ['La levure, la cannelle, la muscade et le zeste de citron vert'] }],
-      ['Les trois œufs', '', 'eggs', { ar: '417/420', t: 16 }],
-      ['Les morceaux de mangue', '', 'reveal', { strip: 'bowl', n: 2, k: 6, from: 4, ar: '417/420', t: 10, fx: 'cubes2' }],
-      ['Mélange la pâte', '', 'reveal', { strip: 'mix_m', n: 3, k: 4, bad: 3, ar: '628/420', t: 14, fx: 'milk', tool: 'hand_whisk', tw: 48, tr: 'translate(-12%,-72%)' }],
-      ['Verse la pâte dans le plat', '', 'pour', { strip: 'pour', n: 6, ar: '418/277', fx: ['milk'] }],
-      ['Cuis le gâteau', '', 'oven', { strip: 'oven', n: 6, ar: '456/252', t: 8, fx: ['steam'] }]] },
+  gmangue: { name: 'Maïmaïa', sub: 'gâteau de maïs mangue', emoji: '🍰', dessert: 1, need: { mango: 2, farine: 1, sucre: 1, oeuf: 3, epices: 1 }, ok: 'd_cake', card: 'd_mm', ko: 'd_burnt',
+    steps: [['Épluche la mangue', '', 'gif', { strip: 'g/mm1', n: 15, ar: '16/9', t: 16, fx: 'peel' }],
+      ['Coupe la mangue en cubes', '', 'gif', { strip: 'g/mm2', n: 15, ar: '16/9', t: 14, fx: 'cubes2' }],
+      ['La farine de maïs', '', 'pour', { strip: 'g/mm3', n: 15, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser la farine', ar: '16/9', fx: ['spice'] }],
+      ['Le sucre de canne', '', 'pour', { strip: 'g/mm4', n: 15, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser le sucre', ar: '16/9', fx: ['spice'] }],
+      ['Les épices', '', 'gif', { strip: 'g/mm5', n: 15, ar: '16/9', t: 12, fx: 'spice', msgs: ['La levure, la cannelle, la muscade et le zeste de citron vert'] }],
+      ['Les trois œufs', '', 'gif', { strip: 'g/mm6', n: 15, ar: '16/9', t: 16, taps: 3 }],
+      ['Les morceaux de mangue', '', 'gif', { strip: 'g/mm7', n: 15, ar: '16/9', t: 12, fx: 'cubes2' }],
+      ['Mélange la pâte', '', 'gif', { strip: 'g/mm8', n: 15, ar: '16/9', t: 14, fx: 'milk', circle: 1 }],
+      ['Verse la pâte dans le plat', '', 'pour', { strip: 'g/mm9', n: 15, ar: '16/9', fx: ['milk'] }],
+      ['Cuis le gâteau', '', 'oven', { strip: 'g/mm10', burn: 'g/mm10b', n: 15, ar: '16/9', t: 8, fx: ['steam'] }]] },
   gbanane: { name: 'Maïbuï', sub: 'gâteau de maïs banane', emoji: '🧁', deco: 1, need: { banana: 3, farine: 1, sucre: 1, oeuf: 3, epices: 1 }, ok: 'd_banane', ko: 'd_burnt_b', base: 'gz_g0',
     steps: [['Épluche la banane', '', 'reveal', { strip: 'peel_b', n: 5, ar: '820/736', t: 18, fx: 'peel' }],
       ['Tape pour couper la banane en rondelles', '', 'tap', { strip: 'cut_b', frames: 5, n: 10, ar: '820/736', t: 10, fx: 'rounds' }],
@@ -9301,7 +9301,7 @@ function cookMenu() {
 }
 function cookStart(id) {
   const r = RECIPES[id]; Object.entries(r.need).forEach(([k, n]) => { inv[k] -= n; }); Object.entries(r.kneed || {}).forEach(([k, n]) => { kobHS()[k] -= n; }); save(); renderHud();
-  CK.id = id; CK.r = r; CK.step = 0; CK.scores = []; cookStep();
+  CK.id = id; CK.r = r; CK.step = 0; CK.scores = []; r.steps.forEach(st => { const p = st[3] || {}; [p.strip, p.burn].forEach(f => { if (f && f.startsWith('g/')) new Image().src = CK_IMG(f); }); }); cookStep();
 }
 function cookFrame(imgName, ar) { return '<div class="cs' + (ar ? ' fit' : '') + '" id="ckS" style="background:#8a5a2b' + (imgName ? ' url(' + CK_IMG(imgName) + ') center/cover' : '') + (ar ? ';aspect-ratio:' + ar : '') + '"></div>'; }
 function cookStep() {
@@ -9315,7 +9315,7 @@ function cookStep() {
   const S = CK.box.querySelector('#ckS'); let done = false;
   const fin = sc => { if (done) return; done = true; cookStop(); if (calm) sc = Math.max(sc, .9); sc = lvP().fl + (1 - lvP().fl) * Math.max(0, Math.min(1, sc)); CK.scores.push(sc); const f = document.createElement('div'); f.className = 'fb'; f.textContent = sc > .8 ? '⭐ Super !' : sc > .5 ? '👍 Bien' : '😬 Aïe'; S.appendChild(f); fxAt(S, sc > .5 ? 'stars' : 'smoke', 50, 50, { w: sc > .5 ? 30 : 40, ms: 1200 }); sfx.star && sfx.star(); setTimeout(() => { CK.step++; cookStep(); }, 900); };
   CK.fin = fin;
-  if (type === 'reveal') cookReveal(S, p, fin); else if (type === 'pour') cookPour(S, p, fin); else if (type === 'oven') cookOven(S, p, fin); else if (type === 'eggs') cookEggs(S, p, fin); else if (type === 'timing') cookTiming(S, p, fin); else if (type === 'tap') cookTap(S, p, fin); else if (type === 'stir') cookStir(S, p, fin); else cookHeat(S, p, fin);
+  if (type === 'gif') cookGif(S, p, fin); else if (type === 'reveal') cookReveal(S, p, fin); else if (type === 'pour') cookPour(S, p, fin); else if (type === 'oven') cookOven(S, p, fin); else if (type === 'eggs') cookEggs(S, p, fin); else if (type === 'timing') cookTiming(S, p, fin); else if (type === 'tap') cookTap(S, p, fin); else if (type === 'stir') cookStir(S, p, fin); else cookHeat(S, p, fin);
 }
 function cookTiming(S, p, fin) {
   S.insertAdjacentHTML('beforeend', '<div class="bar"><div class="bi"><div class="z"></div><div class="m"></div></div></div><div class="tm">0/' + p.n + '</div>');
@@ -9351,6 +9351,26 @@ function cookStir(S, p, fin) {
   const sw = document.createElement('img'); sw.src = FXI('swirl'); sw.className = 'fx sw keep'; sw.style.cssText = 'width:26%;left:50%;top:52%;opacity:0'; S.appendChild(sw); let stT = 0;
   S.addEventListener('pointerdown', e => { e.preventDefault(); run = true; prev = null; sw.style.opacity = .55; try { S.setPointerCapture(e.pointerId); } catch (x) {} audio(); mv(e); });
   S.addEventListener('pointermove', mv); S.addEventListener('pointerup', () => { run = false; sw.style.opacity = 0; }); S.addEventListener('pointercancel', () => { run = false; sw.style.opacity = 0; });
+}
+function cookGif(S, p, fin) {   // étape animée (GIF de Gemini) : on frotte / on tourne / on tape pour faire avancer l'animation
+  const L = lvP(), tmax = (p.t + L.tm) * (L.defi ? .65 : 1), N = p.n; let prog = 0, t0 = 0, ended = false, down = false, lx = 0, ly = 0, fxT = 0, fr = -1, taps = 0, anim = 0;
+  cookStripBg(S, p, 0); S.insertAdjacentHTML('beforeend', '<div class="pg"><div class="bi"><i></i></div></div><div class="tm"></div>'); const pg = S.querySelector('.pg i'), tm = S.querySelector('.tm');
+  cookHint(S, p.taps ? 'tap' : p.circle ? 'circle' : 'swipe', 50, 52);
+  const show = () => { const i = Math.min(N - 1, Math.floor(prog * (N - 1) + .001)); if (i !== fr) { fr = i; cookStripBg(S, p, i); } pg.style.width = (prog * 100) + '%'; };
+  const finish = () => { if (ended) return; ended = true; prog = 1; show(); const el = (performance.now() - t0) / 1000; sfx.star && sfx.star(); setTimeout(() => fin(el <= tmax * .6 ? 1 : Math.max(.45, 1 - (el - tmax * .6) / (tmax * .8))), 350); };
+  if (p.taps) {   // chaque tape joue un morceau de l'animation (un œuf de plus)
+    const hit = e => { e.preventDefault(); if (ended || anim) return; audio(); if (!t0) t0 = performance.now(); sfx.blip && sfx.blip(); taps++; const from = prog, to = taps / p.taps, a0 = performance.now();
+      tm.textContent = taps + ' / ' + p.taps; const step = t => { const k = Math.min(1, (t - a0) / 550); prog = from + (to - from) * k; show(); if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; if (p.fx) fxAt(S, p.fx, 50, 50, { w: 22, ms: 800 }); if (taps >= p.taps) finish(); } }; anim = requestAnimationFrame(step); };
+    S.addEventListener('pointerdown', hit); CK.kd = () => hit({ preventDefault() {} }); CK.cleanup = () => { ended = true; cancelAnimationFrame(anim); }; return;
+  }
+  const need = (p.circle ? 9 : 6) * (L.easy ? .7 : 1);   // longueur de geste (en largeurs d'image) pour finir l'étape
+  const pos = e => { const r = S.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
+  S.addEventListener('pointerdown', e => { e.preventDefault(); if (ended) return; down = true; audio(); if (!t0) t0 = performance.now(); try { S.setPointerCapture(e.pointerId); } catch (x) {} const q = pos(e); lx = q[0]; ly = q[1]; });
+  S.addEventListener('pointermove', e => { if (!down || ended) return; const [x, y] = pos(e), d = Math.hypot(x - lx, (y - ly) * 9 / 16); lx = x; ly = y; prog = Math.min(1, prog + d / need); show();
+    const now = performance.now(); if (p.fx && now - fxT > 160) { fxT = now; fxAt(S, p.fx, x * 100, y * 100, { w: 12, ms: 700 }); }
+    if (p.msgs && prog > .5 && CK.box.querySelector('.ct')) CK.box.querySelector('.ct').textContent = p.msgs[0]; if (prog >= 1) finish(); });
+  const up = () => { down = false; }; S.addEventListener('pointerup', up); S.addEventListener('pointercancel', up);
+  CK.kd = () => { if (!t0) t0 = performance.now(); prog = Math.min(1, prog + .08); show(); if (prog >= 1) finish(); }; CK.cleanup = () => { ended = true; };
 }
 function cookReveal(S, p, fin) {   // « ticket à gratter » : le doigt révèle l'état suivant du fruit (épluché, coupé…)
   const L = lvP(), tmax = (p.t + L.tm) * (L.defi ? .65 : 1), N = p.n, F = p.from || 0, E = F + N - 1, thr = L.easy ? .55 : .7;
@@ -9439,11 +9459,11 @@ function cookOven(S, p, fin) {   // le gâteau cuit dans le four : on garde la c
   const up = () => { on = false; }, dn = e => { e.preventDefault(); e.stopPropagation(); audio(); on = true; try { hb.setPointerCapture(e.pointerId); } catch (x) {} };
   hb.addEventListener('pointerdown', dn); hb.addEventListener('pointerup', up); hb.addEventListener('pointercancel', up); hb.addEventListener('pointerleave', up);
   CK.kd = () => dn({ preventDefault() {}, stopPropagation() {}, pointerId: 0 }); CK.ku = up;
-  const frame = () => { const c = good / (p.t * .7); let i = c < .15 ? (h > .25 || on ? 1 : 0) : c < .6 ? 2 : 3; if (burn > 1.6) i = 4; if (burn > 3.2) i = 5; if (i !== fr) { fr = i; cookStripBg(S, p, i); } };
+  const frame = () => { const c = good / (p.t * .7); if (p.burn) { const b = burn > 1.6, q = b ? Math.min(1, .6 + (burn - 1.6) / 4) : Math.min(.999, c * .9), i = Math.floor(q * (p.n - 1)) + (b ? 100 : 0); if (i !== fr) { fr = i; cookStripBg(S, b ? Object.assign({}, p, { strip: p.burn }) : p, i % 100); } return; } let i = c < .15 ? (h > .25 || on ? 1 : 0) : c < .6 ? 2 : 3; if (burn > 1.6) i = 4; if (burn > 3.2) i = 5; if (i !== fr) { fr = i; cookStripBg(S, p, i); } };
   const loop = t => { if (ended) return; if (!t0) t0 = last = t; const dt = Math.min(.05, (t - last) / 1000); last = t; h += (on ? L.up : -L.dn) * dt; h = Math.max(0, Math.min(1, h)); m.style.bottom = (h * 100) + '%';
     const left = p.t - (t - t0) / 1000; tm.textContent = Math.max(0, Math.ceil(left)) + ' s'; if (h >= zl && h <= zh) good += dt; if (h > .9) burn += dt; frame();
     if (t - fT > 600) { fT = t; if (h > .9) fxAt(S, 'smoke', 50, 40, { w: 30, ms: 1400 }); else if (h >= zl && h <= zh && p.fx) fxAt(S, p.fx[0], 50, 36, { w: 18, ms: 1400 }); }
-    if (left <= 0) { ended = true; const sc = Math.max(0, Math.min(1, good / (p.t * .75) - burn * .12)); if (burn <= 1.6) cookStripBg(S, p, sc >= .45 ? 3 : 2); return fin(sc); } CK.raf = requestAnimationFrame(loop); };
+    if (left <= 0) { ended = true; const sc = Math.max(0, Math.min(1, good / (p.t * .75) - burn * .12)); if (burn <= 1.6) cookStripBg(S, p, p.burn ? (sc >= .45 ? p.n - 1 : Math.floor(p.n * .6)) : sc >= .45 ? 3 : 2); return fin(sc); } CK.raf = requestAnimationFrame(loop); };
   CK.raf = requestAnimationFrame(loop);
 }
 function cookHeat(S, p, fin) {
