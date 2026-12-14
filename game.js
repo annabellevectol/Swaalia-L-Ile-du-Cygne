@@ -19,8 +19,8 @@ const MY = window.MYAH;
 MY.wm = { file: 'assets/myah/wm.png', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
 const SPR = window.SPR, TR = window.TREES;
 const TALT = { coconut: { file: 'assets/coco3.png?v=1', k: .133, kb: .12, s: {"sapling": [461, 0, 458, 535], "bare": [461, 0, 458, 535], "bud": [461, 0, 458, 535], "full": [0, 0, 457, 535], "bunch": [923, 0, 108, 100]} },
-  banana: { file: 'assets/banane2.png?v=1', k: .103, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
-  plantain: { file: 'assets/plantain.png?v=1', k: .103, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
+  banana: { file: 'assets/banane2.png?v=1', k: .107, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
+  plantain: { file: 'assets/plantain.png?v=1', k: .097, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
   mango: { file: 'assets/mango3.png?v=1', k: .119, kb: .1, s: {"sapling": [472, 0, 468, 538], "bare": [472, 0, 468, 538], "bud": [472, 0, 468, 538], "full": [0, 0, 468, 538], "bunch": [944, 0, 46, 100]} } };   // arbres redessinés (planches Gemini) : plein / cueilli   // arbres redessinés (style peint, planches Gemini) : images 2× plus grandes, k divisé par 2
 const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].concat(Object.keys(MY).map(k => 'm_' + k), Object.keys(SPR).map(k => 's_' + k), ['t_trees', 't_coconut', 't_mango', 't_banana', 't_plantain']);
 const LATE = n => n.startsWith('mapx_') || (n[0] === 'm' && n[1] === '_' && n !== 'm_walk');   // cartes d'autres moments de la journée, tenues d'outils : chargées après le démarrage
@@ -1282,7 +1282,7 @@ const spreadTrees = (n, margin) => {   // bananiers : en terrain dégagé (ne bo
   return out;
 };
 const TREE_KINDS = ['banana', 'coconut', 'banana', 'coconut'];
-const bananas = [["banana", 650, 386], ["banana", 675, 392], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 665, 310], ["mango", 590, 204], ["coconut", 282, 252], ["coconut", 293, 256], ["banana", 108, 222], ["mango", 242, 127], ["plantain", 132, 236], ["plantain", 700, 400]].map(([kind, x, y, front]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind, front }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
+const bananas = [["banana", 596, 382, [[596, 372], [612, 375], [604, 394], [587, 384]]], ["banana", 622, 386, [[620, 376], [637, 381], [618, 398], [617, 380], [622, 379], [607, 388], [604, 402], [622, 399], [614, 382], [606, 376]]], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 610, 212], ["banana", 108, 222], ["mango", 210, 131, [[170, 97], [197, 102], [210, 110], [222, 120], [208, 136]]], ["plantain", 301, 257, [[298, 252], [310, 253], [295, 263]]], ["coconut", 450, 172, [[521, 165], [452, 166], [454, 180], [512, 179], [449, 166], [448, 176], [498, 174]]], ["plantain", 284, 256, [[276, 252], [300, 252], [301, 269]]], ["mango", 631, 240], ["mango", 639, 281, [[634, 279], [663, 276], [655, 298], [636, 295]]], ["banana", 124, 228], ["mango", 249, 126], ["coconut", 785, 341, [[779, 333], [795, 338], [782, 352]]]].map(([kind, x, y, front]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind, front, fixed: true }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
 const TT = {}, tcv = document.createElement('canvas');
 function drawTinted(im, s, dx, dy, dw, dh) {   // les arbres prennent la teinte de l'heure (soir, nuit) comme la carte
   const tn = dayState().tint, a = Math.min(.72, (tn[3] || 0) * 1.7);
@@ -1340,18 +1340,8 @@ function drawTree0(tr) {
 const flowerOK = (x, y) => { for (let a = 0; a < 8; a++) if (!cell(GRASS, x + Math.cos(a * .785) * 4, y + Math.sin(a * .785) * 4)) return false; return cell(GRASS, x, y) && cell(WALK, x, y); };   // fleurs : uniquement en plein vert, rien qui déborde sur chemin / sable / pierre
 const flowers = (() => { const out = []; for (const c of scatter.cells) { if (out.length >= 12) break; if (!flowerOK(c[0], c[1]) || scatter.avoid.some(a => dist(a[0], a[1], c[0], c[1]) < 14) || out.some(t => dist(t[0], t[1], c[0], c[1]) < 16)) continue; out.push(c); } return out; })().map(p => ({ x: p[0], y: p[1], col: (Math.random() * 10) | 0, alive: true, t: 0 }));
 flowers.splice(12);
-bananas.push({ x: 450, y: 172, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // cocotier côté maison rose, avec Poggi tout près
-bananas.push({ x: 508, y: 173, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // second cocotier, sur la berge nord-est du bassin
-bananas.push({ x: 606, y: 212, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur l'arbre au pied de l'échelle du musée
-bananas.push({ x: 582, y: 194, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur le sol, juste à côté de l'autre manguier (là où Myah l'a indiqué)
 // pas d'objet sous un PNJ ou un coffre
-[bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
-bananas.push({ x: 276, y: 251, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true, keep: true });
-{   // cocotier de la plage : toujours là où Annabelle a placé Myah (meilleur pour la récolte) ; il remplace le cocotier aléatoire le plus proche
-  const SX = 586, SY = 392;
-  for (let i = bananas.length - 1; i >= 0; i--) { const o = bananas[i]; if (o.tree && !o.fixed && (dist(o.x, o.y, SX, SY) < 30 || (o.kind === 'coconut' && dist(o.x, o.y, SX, SY) < 140))) { bananas.splice(i, 1); } }
-  bananas.push({ x: SX, y: SY, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true, keep: true });
-}
+[bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (!o.fixed && QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
 {   // Poggi se tient toujours au même endroit dégagé, à droite des cocotiers du jardin : jamais caché derrière un arbre
   const P = EXTRAS.find(e => e.key === 'poggi');
   if (P) {
