@@ -815,7 +815,7 @@ const NUIT_A = {}; ['nuit_fleur', 'nuit_luciole', 'nuit_meduse'].forEach(k => { 
 NUIT_A.nuit_poisson = Array.from({ length: 30 }, (_, j) => Object.assign(new Image(), { src: 'assets/spr/fishanim/fishA3_' + j + '.png?v=1' }));   // le poisson-lanterne de nuit : celui à la petite lumière (animé)
 function drawMiniItem(it, ns) {
     const d = ITEM_DEF[it.id]; if (!d || !mimOk(d[0])) return; let im = MIM[d[0]]; { const L = NUIT_A[d[0]], f = L && L[((time * 10 + (it.ph || 0) * 7) | 0) % L.length]; if (f && f.complete && f.naturalWidth) im = f; } const w = d[1], h = w * im.naturalHeight / im.naturalWidth;
-    const fade = it.kind === 'shell' ? .68 : ns; /* coquillages : légère transparence */ if (fade < .05) return; const a = Math.min(1, it.t / .8) * fade * (it.id === 'n3' ? .62 : 1), bob = it.kind === 'sea' ? Math.sin(time * 1.6 + it.ph) * 2.5 : 0;
+    const fade = it.kind === 'shell' ? 1 : ns; /* coquillages : légère transparence */ if (fade < .05) return; const a = Math.min(1, it.t / .8) * fade * (it.id === 'n3' ? .62 : 1), bob = it.kind === 'sea' ? Math.sin(time * 1.6 + it.ph) * 2.5 : 0;
     ctx.save(); ctx.globalAlpha = a;
     if (it.kind !== 'shell') { ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createRadialGradient(it.x, it.y - h / 2 + bob, 1, it.x, it.y - h / 2 + bob, w); gl.addColorStop(0, 'rgba(160,220,255,.5)'); gl.addColorStop(1, 'rgba(160,220,255,0)'); ctx.fillStyle = gl; ctx.fillRect(it.x - w, it.y - h / 2 - w + bob, w * 2, w * 2); ctx.globalCompositeOperation = 'source-over'; }
     if (it.id !== 'n3') { ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(it.x, it.y, w * .38, w * .12, 0, 0, TAU); ctx.fill(); }
@@ -8320,7 +8320,7 @@ function render() {
 
   const items = [];
   bananas.forEach(b => inV(b.x, b.y) && items.push({ y: b.y, draw() { drawTree(b); } }));
-  flowers.forEach(f => f.alive && inV(f.x, f.y) && items.push({ y: f.y, draw() { sprDraw('flower' + f.col, f.x, f.y + 1, .42, false, .6); } }));
+  flowers.forEach(f => f.alive && inV(f.x, f.y) && items.push({ y: f.y, draw() { const n = nightAmt(); if (n > .02) { ctx.save(); ctx.filter = 'brightness(' + (1 - .45 * n).toFixed(2) + ') saturate(' + (1 - .3 * n).toFixed(2) + ')'; } sprDraw('flower' + f.col, f.x, f.y + 1, .42, false, 1); if (n > .02) ctx.restore(); } }));
   QUESTS.forEach(q => {
     if (!inV(q.x, q.y) && !inV(q.cx, q.cy)) return;
     items.push({ y: q.cy, draw() {
