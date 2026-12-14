@@ -3448,7 +3448,7 @@ const fadeEl = $('#fade');
 const IN = { on: false, busy: false, cool: 0, near: 0, x: 440, y: 1000, floor: 0, prevTool: 'none', t: 0, lie: null };
    // Myah allongée sous son drap (tête et bras dehors)
 // lit superposé de la maison (coordonnées de l'image de l'étage) : tête sur l'oreiller, corps le long du lit
-const LAD_SPOT = [848, 282], LAD_TOP = [852, 150];   // pied de l'échelle du lit superposé (couchette du haut)
+const LAD_SPOT = [799, 228], LAD_TOP = [805, 139];   // échelle du lit superposé, placée par Annabelle (l'échelle de la maison ne change pas)   // pied de l'échelle du lit superposé (couchette du haut)
 const RAILS = [[[372,181.0],[596,251.3],[596,260.3],[372,190.0]],[[390.8,194.9],[397.2,196.9],[397.2,234.9],[390.8,234.9]],[[411.2,201.3],[417.6,203.3],[417.6,241.3],[411.2,241.3]],[[431.6,207.7],[438.0,209.7],[438.0,247.7],[431.6,247.7]],[[452.0,214.1],[458.4,216.1],[458.4,254.1],[452.0,254.1]],[[472.4,220.5],[478.8,222.5],[478.8,260.5],[472.4,260.5]],[[492.8,226.9],[499.2,228.9],[499.2,266.9],[492.8,266.9]],[[513.2,233.3],[519.6,235.3],[519.6,273.3],[513.2,273.3]],[[533.6,239.7],[540.0,241.8],[540.0,279.7],[533.6,279.7]],[[554.0,246.1],[560.4,248.2],[560.4,286.2],[554.0,286.2]],[[574.4,252.6],[580.8,254.6],[580.8,292.6],[574.4,292.6]],[[596,252.0],[692,219.4],[692,228.4],[596,261.0]],[[611.8,254.6],[618.2,252.5],[618.2,292.5],[611.8,292.5]],[[632.8,247.5],[639.2,245.3],[639.2,285.4],[632.8,285.4]],[[654.8,240.0],[661.2,237.8],[661.2,277.9],[654.8,277.9]],[[676.8,232.5],[683.2,230.4],[683.2,270.4],[676.8,270.4]],[[762,236.0],[852,269.0],[852,278.0],[762,245.0]],[[761.8,243.9],[768.2,246.3],[768.2,284.1],[761.8,284.1]],[[781.8,251.3],[788.2,253.6],[788.2,291.4],[781.8,291.4]],[[802.8,259.0],[809.2,261.3],[809.2,299.1],[802.8,299.1]],[[823.8,266.7],[830.2,269.0],[830.2,306.9],[823.8,306.9]],[[844.8,274.4],[851.2,276.7],[851.2,314.6],[844.8,314.6]],[[852,265.0],[1013,205.8],[1013,214.8],[852,274.0]],[[865.8,267.9],[872.2,265.6],[872.2,305.7],[865.8,305.7]],[[886.3,260.4],[892.7,258.0],[892.7,298.2],[886.3,298.2]],[[906.8,252.8],[913.2,250.5],[913.2,290.7],[906.8,290.7]],[[926.8,245.5],[933.2,243.1],[933.2,283.3],[926.8,283.3]],[[946.8,238.1],[953.2,235.8],[953.2,275.9],[946.8,275.9]],[[967.3,230.6],[973.7,228.2],[973.7,268.4],[967.3,268.4]],[[987.3,223.2],[993.7,220.9],[993.7,261.0],[987.3,261.0]]];   // rambardes de l'étage (devant Myah)
 const BED_SPOT = [838, 288], BED_ANG = -69 * Math.PI / 180;
    // illustrations de Myah endormie : emplacement dans le décor
@@ -6325,7 +6325,7 @@ function leavePlace() {
   else if (SC === SC_CABIN) goScene(SC_BOAT, 790, 520);
   else leaveHouse();
 }
-const nearBunkLadder = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && dist(IN.x, IN.y, LAD_SPOT[0], LAD_SPOT[1]) < 38;
+const nearBunkLadder = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && dist(IN.x, IN.y, LAD_SPOT[0], LAD_SPOT[1] + 36) < 40;   // Myah se tient juste devant le pied de l'échelle (le lit bloque le passage)
 const nearBed = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && dist(IN.x, IN.y, BED_SPOT[0], BED_SPOT[1]) < 46;
 let actHtml = '';
 function setActLabel(txt) { const b = $('#bAct'); if (!b) return; if (txt) { actHtml = b.innerHTML; b.innerHTML = '<b class="actl">' + txt + '</b>'; } else if (actHtml) { b.innerHTML = actHtml; actHtml = ''; } }
@@ -6726,7 +6726,7 @@ function askClimb(kind) {   // on demande avant de monter / descendre une échel
 }
 function bunkClimb() { IN.bunk = { t: 0 }; IN.x = LAD_SPOT[0]; IN.y = LAD_SPOT[1]; player.dir4 = 'up'; setActLabel(''); }   // Myah grimpe l'échelle du lit superposé
 function getUp() {
-  const top = IN.lie && IN.lie.bed === 'top', sp = IN.lie && IN.lie.kob ? KOB_BED.spot : top ? LAD_SPOT : BED_SPOT;
+  const top = IN.lie && IN.lie.bed === 'top', sp = IN.lie && IN.lie.kob ? KOB_BED.spot : top ? [LAD_SPOT[0], LAD_SPOT[1] + 36] : BED_SPOT;
   swapScene(() => { IN.lie = null; IN.zs = null; IN.camY = null; IN.dk = null; IN.x = sp[0]; IN.y = sp[1]; player.dir4 = 'down'; setActLabel(''); });
 }
 function hintPill(t, x, y) {   // bulle d'aide dans la pièce : toujours entièrement visible à l'écran (téléphone en portrait compris)
@@ -6817,7 +6817,7 @@ function updateInterior(dt) {
     const b = IN.bunk; const dir = bedPickOpen() ? 0 : (iy < -.3 ? 1 : iy > .3 ? -1 : 0); b.t = clamp(b.t + dir * dt * 1.1, 0, 1.5); const u = clamp(b.t / 1.5, 0, 1);   // à la main : ↑ monte, ↓ descend
     IN.x = LAD_SPOT[0] + (LAD_TOP[0] - LAD_SPOT[0]) * u; IN.y = LAD_SPOT[1] + (LAD_TOP[1] - LAD_SPOT[1]) * u;
     p.dir4 = 'up'; p.mvx = 0; p.mvy = dir ? -1 : 0; IN.cd = dir; p.state = 'free'; setAnim(dir ? 'walk' : 'idle'); actQueued = false;
-    if (dir < 0 && b.t <= 0) { IN.bunk = null; p.mvy = 0; p.dir4 = 'down'; IN.x = LAD_SPOT[0]; IN.y = LAD_SPOT[1]; setAnim('idle'); }
+    if (dir < 0 && b.t <= 0) { IN.bunk = null; p.mvy = 0; p.dir4 = 'down'; IN.x = LAD_SPOT[0]; IN.y = LAD_SPOT[1] + 36; setAnim('idle'); }
     else if (b.t >= 1.5 && !b.asked) { b.asked = true; p.mvy = 0; setAnim('idle'); askSleep('top'); }   // en haut : le message « Veux-tu aller dormir ? »
     else if (b.t < 1.2) b.asked = false;
     return;
@@ -6953,6 +6953,8 @@ function tapSpots() {
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
   if (SC === SC_HOME && !npcClose()) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
   if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk()) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
+    if (dist(IN.x, IN.y, BED_SPOT[0], BED_SPOT[1]) < 110) L.push({ id: 'bedlow', x: 844, y: 222, go: () => { actQueued = false; askSleep('bottom'); } });   // la couchette du bas : se coucher sans monter
+    if (dist(IN.x, IN.y, LAD_SPOT[0], LAD_SPOT[1] + 36) < 110) L.push({ id: 'bunklad', x: 857, y: 144, go: () => { actQueued = false; bunkClimb(); } });   // l'échelle du lit : monter à la couchette du haut
     // le chevalet est dans le coffre à jeux : plus d'auréole ici
     return L; }
   if (kobBedNear() || (SC === SC_MK2 && IN.floor === 1 && !IN.lie && dist(IN.x, IN.y, KOB_BED.spot[0], KOB_BED.spot[1]) < 90)) L.push({ id: 'kobbed', big: 1, x: KOB_BED.halo[0], y: KOB_BED.halo[1], go: () => { actQueued = false; if (!kobBedAct()) 0; } });   // le lit superposé : on peut y dormir
