@@ -18,12 +18,14 @@ const img = {};
 const MY = window.MYAH;
 MY.wm = { file: 'assets/myah/wm.png', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
 const SPR = window.SPR, TR = window.TREES;
-const TALT = { coconut: { file: 'assets/coco2.png?v=1', k: .134, s: {"sapling": [0, 336, 106, 192], "bare": [110, 156, 376, 372], "bud": [490, 36, 431, 492], "full": [925, 0, 449, 528], "bunch": [1378, 112, 380, 416]} },
-  mango: { file: 'assets/mango2.png?v=1', k: .123, s: {"sapling": [0, 416, 97, 106], "bare": [101, 194, 281, 328], "bud": [386, 62, 449, 460], "full": [839, 0, 470, 522], "bunch": [1313, 276, 346, 246]} } };   // arbres redessinés (style peint, planches Gemini) : images 2× plus grandes, k divisé par 2
-const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].concat(Object.keys(MY).map(k => 'm_' + k), Object.keys(SPR).map(k => 's_' + k), ['t_trees', 't_coconut', 't_mango']);
+const TALT = { coconut: { file: 'assets/coco3.png?v=1', k: .133, kb: .12, s: {"sapling": [461, 0, 458, 535], "bare": [461, 0, 458, 535], "bud": [461, 0, 458, 535], "full": [0, 0, 457, 535], "bunch": [923, 0, 108, 100]} },
+  banana: { file: 'assets/banane2.png?v=1', k: .107, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
+  plantain: { file: 'assets/plantain.png?v=1', k: .097, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
+  mango: { file: 'assets/mango3.png?v=1', k: .119, kb: .1, s: {"sapling": [472, 0, 468, 538], "bare": [472, 0, 468, 538], "bud": [472, 0, 468, 538], "full": [0, 0, 468, 538], "bunch": [944, 0, 46, 100]} } };   // arbres redessinés (planches Gemini) : plein / cueilli   // arbres redessinés (style peint, planches Gemini) : images 2× plus grandes, k divisé par 2
+const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].concat(Object.keys(MY).map(k => 'm_' + k), Object.keys(SPR).map(k => 's_' + k), ['t_trees', 't_coconut', 't_mango', 't_banana', 't_plantain']);
 const LATE = n => n.startsWith('mapx_') || (n[0] === 'm' && n[1] === '_' && n !== 'm_walk');   // cartes d'autres moments de la journée, tenues d'outils : chargées après le démarrage
 const crit = names.filter(n => !LATE(n)); let loaded = 0, critLeft = crit.length, lateStarted = false;
-const srcOf = n => n === 'map' ? 'assets/map.jpg?v=2' : n.startsWith('mapx_') ? 'assets/map_' + n.slice(5) + '.jpg?v=2' : n === 't_trees' ? TR.file : n === 't_coconut' ? TALT.coconut.file : n === 't_mango' ? TALT.mango.file : n[0] === 'm' && n[1] === '_' ? MY[n.slice(2)].file : SPR[n.slice(2)].src;
+const srcOf = n => n === 'map' ? 'assets/map.jpg?v=2' : n.startsWith('mapx_') ? 'assets/map_' + n.slice(5) + '.jpg?v=2' : n === 't_trees' ? TR.file : n.startsWith('t_') && TALT[n.slice(2)] ? TALT[n.slice(2)].file : n[0] === 'm' && n[1] === '_' ? MY[n.slice(2)].file : SPR[n.slice(2)].src;
 function loadImageWithRetry(image, src, done) {
   let retries = 0;
   image.onload = () => done(true);
@@ -224,8 +226,10 @@ const sfx = {
 
 /* ================= histoire et quêtes ================= */
 const SAVE_KEY = 'ile-du-cygne-myah-v3';
-const VEG = [{ k: 'patate', n: 'Patate douce', e: '🍠' }, { k: 'gingembre', n: 'Gingembre', e: '🫚' }, { k: 'arachide', n: 'Cacahuètes', e: '🥜' }, { k: 'taro', n: 'Igname', e: '🥔' }, { k: 'mais', n: 'Maïs', e: '🌽' }, { k: 'plantain', n: 'Banane plantain', e: '🍌' }, { k: 'csucre', n: 'Canne à sucre', e: '🎋' }];   // les 6 légumes du potager (ordre = lignes des planches)
-const inv = { perle: 0, banana: 0, flower: 0, butterfly: 0, firefly: 0, jar: 0, aqua: 0, treat0: 0, treat1: 0, treat2: 0, fish: 0, coconut: 0, mango: 0, patate: 0, gingembre: 0, arachide: 0, taro: 0, mais: 0, csucre: 0, farine: 0, sucre: 0, oeuf: 0, epices: 0, citron: 0, plantain: 0, shell: 0, crab: 0, tukai: 0, katouka: 0, gmangue: 0, gbanane: 0, tipaiki: 0, soupe: 0, gmiel: 0, barra: 0, papi: 0, laitcoco: 0, citronnelle: 0, riz: 0, ticket: 0 };
+const VEG = [{ k: 'patate', n: 'Patate douce', e: '🍠' }, { k: 'gingembre', n: 'Gingembre', e: '🫚' }, { k: 'arachide', n: 'Cacahuètes', e: '🥜' }, { k: 'taro', n: 'Igname', e: '🥔' }, { k: 'mais', n: 'Maïs', e: '🌽' }, { k: 'plantain', n: 'Banane plantain', e: '🍌', hide: 1 }, { k: 'csucre', n: 'Canne à sucre', e: '🎋' }, { k: 'camomille', n: 'Camomille', e: '' }, { k: 'menthe', n: 'Menthe', e: '' }, { k: 'citronnelle', n: 'Citronnelle', e: '' }, { k: 'aloe', n: 'Aloe vera', e: '' }, { k: 'eucalyptus', n: 'Eucalyptus', e: '' }];   // hide : plus au potager (le plantain pousse sur les arbres)
+const SOIN_K = ['camomille', 'menthe', 'citronnelle', 'aloe', 'eucalyptus'];
+const VEGS = () => VEG.filter(v => !v.hide);   // les 6 légumes du potager (ordre = lignes des planches)
+const inv = { perle: 0, banana: 0, flower: 0, butterfly: 0, firefly: 0, jar: 0, aqua: 0, treat0: 0, treat1: 0, treat2: 0, fish: 0, coconut: 0, mango: 0, camomille: 0, menthe: 0, citronnelle: 0, aloe: 0, eucalyptus: 0, patate: 0, gingembre: 0, arachide: 0, taro: 0, mais: 0, csucre: 0, farine: 0, sucre: 0, oeuf: 0, epices: 0, citron: 0, plantain: 0, shell: 0, crab: 0, tukai: 0, katouka: 0, gmangue: 0, gbanane: 0, tipaiki: 0, soupe: 0, gmiel: 0, barra: 0, papi: 0, laitcoco: 0, citronnelle: 0, riz: 0, ticket: 0 };
 VEG.forEach(v => { inv['sd_' + v.k] = 0; }); inv.sdk_patate = 0; inv.sdk_citronnelle = 0; inv.sd_gift = 0;   // graines du potager (5 par sachet) ; sdk_ = graines de l'île Koala
 const gdEmpty = () => Array.from({ length: 9 }, () => ({ c: -1, w: 0, e: 0, v: 0 })); let gd = gdEmpty();   // potager : 9 cases { c: légume (-1 = vide), w: moment de l'arrosage, v: variante }
 const ICO_TXT = { panier: 'panier', filet: 'filet', canne: 'canne', coffre: 'coffre', 'a-tresor': 'Ouvrir', 'a-parler': 'Parler', 'a-prendre': 'Prendre', 'a-cueillir': 'Cueillir', 'a-donner': 'Donner', 'a-attraper': 'Attraper', 'a-pecher': 'Pêcher' };
@@ -1278,7 +1282,7 @@ const spreadTrees = (n, margin) => {   // bananiers : en terrain dégagé (ne bo
   return out;
 };
 const TREE_KINDS = ['banana', 'coconut', 'banana', 'coconut'];
-const bananas = [["banana", 650, 386], ["banana", 675, 392], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 665, 310], ["mango", 590, 204], ["coconut", 282, 252], ["coconut", 293, 256], ["banana", 108, 222], ["mango", 242, 127]].map(([kind, x, y]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
+const bananas = [["banana", 596, 382, [[596, 372], [612, 375], [604, 394], [587, 384]]], ["banana", 622, 386, [[620, 376], [637, 381], [618, 398], [617, 380], [622, 379], [607, 388], [604, 402], [622, 399], [614, 382], [606, 376]]], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 610, 212], ["banana", 108, 222], ["mango", 210, 131, [[170, 97], [197, 102], [210, 110], [222, 120], [208, 136]]], ["plantain", 301, 257, [[298, 252], [310, 253], [295, 263]]], ["coconut", 450, 172, [[521, 165], [452, 166], [454, 180], [512, 179], [449, 166], [448, 176], [498, 174]]], ["plantain", 284, 256, [[276, 252], [300, 252], [301, 269]]], ["mango", 631, 240], ["mango", 639, 281, [[634, 279], [663, 276], [655, 298], [636, 295]]], ["banana", 124, 228], ["mango", 249, 126], ["coconut", 785, 341, [[779, 333], [795, 338], [782, 352]]]].map(([kind, x, y, front]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind, front, fixed: true }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
 const TT = {}, tcv = document.createElement('canvas');
 function drawTinted(im, s, dx, dy, dw, dh) {   // les arbres prennent la teinte de l'heure (soir, nuit) comme la carte
   const tn = dayState().tint, a = Math.min(.72, (tn[3] || 0) * 1.7);
@@ -1308,11 +1312,17 @@ function tintTree(im) {   // cocotiers et manguiers : feuillage / tronc / contou
   } catch (e) { return im; }
   return c;
 }
+function mapFront(P) {   // redessine la carte (heure du jour comprise) dans un polygone, par-dessus ce qui vient d'être dessiné
+  const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.floor(Math.min(...xs)) - 1, y0 = Math.floor(Math.min(...ys)) - 1, w = Math.ceil(Math.max(...xs)) - x0 + 2, h = Math.ceil(Math.max(...ys)) - y0 + 2, dst = dayState();
+  ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
+  const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W; ctx.globalAlpha = al; ctx.drawImage(im, x0 * k, y0 * k, w * k, h * k, x0, y0, w, h); ctx.globalAlpha = 1; return true; };
+  if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u); ctx.restore();
+}
 function drawTree(tr) {
   ctx.save(); ctx.globalAlpha = 1; drawTree0(tr); ctx.restore();
 }
 function drawTree0(tr) {
-  const stage = 'full', alt = TALT[tr.kind], s = (alt || TR).s[stage], k = alt ? alt.k : (TR.k || .27);
+  const alt = TALT[tr.kind], stage = alt && !tr.alive ? 'bare' : 'full', s = (alt || TR).s[stage], k = alt ? alt.k : (TR.k || .27);
   let im = alt ? img['t_' + tr.kind] : img.t_trees; if (!im.complete) return;
   // (plus de teinte forcée : les nouveaux arbres sont déjà peints dans le style de la carte)   // feuillage et tronc fondus dans les teintes de la carte
   // ombre douce au sol
@@ -1320,6 +1330,7 @@ function drawTree0(tr) {
   const sway = Math.sin(time * 1.3 + tr.x) * .6;
   ctx.save(); ctx.translate(tr.x, tr.y + 1); ctx.transform(1, 0, sway * .012, 1, 0, 0);
   drawTinted(im, s, -s[2] * k / 2, -s[3] * k, s[2] * k, s[3] * k); ctx.restore();
+  if (tr.front && tr.front.length > 2) mapFront(tr.front);   // le décor dessiné par Annabelle repasse devant l'arbre
   if (false) {   // (plus de compteur de fruits : on cueille, l'arbre se vide, puis ça repousse)
     const px = tr.x - (TREE_MAX - 1) * 3.4, py = tr.y - (alt || TR).s.full[3] * k - 5;
     for (let i = 0; i < TREE_MAX; i++) { ctx.fillStyle = i < tr.fruits ? (tr.kind === 'coconut' ? '#a8652e' : tr.kind === 'mango' ? '#ff9a2e' : '#ffd23d') : 'rgba(40,40,40,.35)'; ctx.strokeStyle = '#7a4b24'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(px + i * 6.8, py, 2.6, 0, TAU); ctx.fill(); ctx.stroke(); }
@@ -1329,18 +1340,8 @@ function drawTree0(tr) {
 const flowerOK = (x, y) => { for (let a = 0; a < 8; a++) if (!cell(GRASS, x + Math.cos(a * .785) * 4, y + Math.sin(a * .785) * 4)) return false; return cell(GRASS, x, y) && cell(WALK, x, y); };   // fleurs : uniquement en plein vert, rien qui déborde sur chemin / sable / pierre
 const flowers = (() => { const out = []; for (const c of scatter.cells) { if (out.length >= 12) break; if (!flowerOK(c[0], c[1]) || scatter.avoid.some(a => dist(a[0], a[1], c[0], c[1]) < 14) || out.some(t => dist(t[0], t[1], c[0], c[1]) < 16)) continue; out.push(c); } return out; })().map(p => ({ x: p[0], y: p[1], col: (Math.random() * 10) | 0, alive: true, t: 0 }));
 flowers.splice(12);
-bananas.push({ x: 450, y: 172, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // cocotier côté maison rose, avec Poggi tout près
-bananas.push({ x: 508, y: 173, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true });   // second cocotier, sur la berge nord-est du bassin
-bananas.push({ x: 606, y: 212, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur l'arbre au pied de l'échelle du musée
-bananas.push({ x: 582, y: 194, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'mango', fixed: true });   // manguier : sur le sol, juste à côté de l'autre manguier (là où Myah l'a indiqué)
 // pas d'objet sous un PNJ ou un coffre
-[bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
-bananas.push({ x: 276, y: 251, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true, keep: true });
-{   // cocotier de la plage : toujours là où Annabelle a placé Myah (meilleur pour la récolte) ; il remplace le cocotier aléatoire le plus proche
-  const SX = 586, SY = 392;
-  for (let i = bananas.length - 1; i >= 0; i--) { const o = bananas[i]; if (o.tree && !o.fixed && (dist(o.x, o.y, SX, SY) < 30 || (o.kind === 'coconut' && dist(o.x, o.y, SX, SY) < 140))) { bananas.splice(i, 1); } }
-  bananas.push({ x: SX, y: SY, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind: 'coconut', fixed: true, keep: true });
-}
+[bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (!o.fixed && QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
 {   // Poggi se tient toujours au même endroit dégagé, à droite des cocotiers du jardin : jamais caché derrière un arbre
   const P = EXTRAS.find(e => e.key === 'poggi');
   if (P) {
@@ -1812,13 +1813,13 @@ $('#dialog').addEventListener('pointerdown', e => { e.stopPropagation(); audio()
 let bagTab = 'fruits';
 const BAG_CATS = [['fruits', '🍌 Fruits', [['banana', 'Bananes'], ['mango', 'Mangues'], ['coconut', 'Noix de coco']]],
   ['poissons', '🐟 Poissons', [['fish', 'Poissons']]],
-  ['coquillages', '🐚 Coquillages', [['shell', 'Coquillages'], ['crab', 'Crabes'], ['perle', 'Perles']]], ['plantes', '🌸 Plantes', [['flower', 'Fleurs']]], ['insectes', '🦋 Insectes', [['butterfly', 'Papillons'], ['firefly', 'Lucioles']]], ['bocaux', 'BOCAUX Bocaux', []], ['friand', 'Friandises', [['treat0', 'Croquettes de Sukah'], ['treat1', 'Petits poissons croquants'], ['treat2', 'Kitty Bites']]],
-  ['legumes', '🥕 Légumes', VEG.map(v => [v.k, v.n])],
+  ['coquillages', '🐚 Coquillages', [['shell', 'Coquillages'], ['crab', 'Crabes'], ['perle', 'Perles']]], ['plantes', '🌸 Plantes', [['flower', 'Fleurs']].concat(SOIN_K.map(k => [k, VEG.find(v => v.k === k).n]))], ['insectes', '🦋 Insectes', [['butterfly', 'Papillons'], ['firefly', 'Lucioles']]], ['bocaux', 'BOCAUX Bocaux', []], ['friand', 'Friandises', [['treat0', 'Croquettes de Sukah'], ['treat1', 'Petits poissons croquants'], ['treat2', 'Kitty Bites']]],
+  ['legumes', '🥕 Légumes', VEG.filter(v => !SOIN_K.includes(v.k)).map(v => [v.k, v.n])],
   ['epicerie', '🧺 Épicerie', [['farine', 'Farine de maïs'], ['sucre', 'Sucre de canne'], ['oeuf', 'Œufs'], ['epices', 'Épices'], ['citron', 'Citrons verts'], ['riz', 'Riz blanc']]],
   ['plats', '🍲 Repas', [['gmangue', 'Maïmaïa'], ['gbanane', 'Maïbuï'], ['tipaiki', 'Tipa Iki'], ['soupe', 'Uja-Jiji']]]];
 { const L = BAG_CATS.findIndex(c => c[0] === 'legumes'), F = BAG_CATS.find(c => c[0] === 'fruits'); if (L >= 0 && F) { F[2] = F[2].concat(BAG_CATS[L][2]); BAG_CATS.splice(L, 1); } }   // fruits et légumes : un seul intercalaire
 const BAG_SUB = { gmangue: 'dessert · gâteau de maïs mangue', gbanane: 'dessert · gâteau de maïs banane', tipaiki: 'plat chaud · plantain et poisson grillé', soupe: 'plat chaud · soupe de crabe, patate douce et igname', gmiel: 'dessert · gâteau doré au miel', barra: 'plat chaud · barramundi grillé et purée violette', papi: 'plat chaud · papillote de poisson coco-citron vert' };
-function bagIco(k) { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<i class="gv" style="background-position:0 -' + (i * 20) + 'px"></i>' : (ICON[k] || '•'); }
+function bagIco(k) { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<img src="assets/ui/items/' + k + '.webp" alt="" style="height:20px;vertical-align:-5px">' : 0 ? '<i class="gv" style="background-position:0 -' + (i * 20) + 'px"></i>' : (ICON[k] || '•'); }
 /* ----- petits bocaux : lucioles (4 max) ou papillons (2 max), à poser sur la table basse ou à offrir ----- */
 const JAR_MAX = { fly: 4, bfly: 2 }, JAR_DAYS = 3, JAR_CAP = 4;
 const jarsL = () => (Array.isArray(mini.jars) ? mini.jars : (mini.jars = []));
@@ -1912,7 +1913,7 @@ const SP_ICO = { fish: { k0: 'k_f0', k1: 'k_f1', k2: 'k_f2', k3: 'k_f3', k4: 'k_
   shell: { ks0: 'k_s1', ks1: 'k_s4', ks2: 'k_s0', ks3: 'k_s5', ks4: 'k_s6', ks5: 'k_s7', s0: 'c_conque', s1: 'c_stjacques', s2: 'c_etoile', s3: 'c_nautile', s4: 'c_oursin', s6: 'c_verre', s7: 'c_oursin_or', s8: 'c_nautile_lagon' } };
 const SP_DEF = { fish: 'fishA0', flower: 'flower4', butterfly: 'b0', shell: 's1' };
 const DISH_ICO = new Set(['gmangue', 'gbanane', 'tipaiki', 'soupe', 'gmiel', 'barra', 'papi']);
-const ITEM_IMG = new Set(['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre', 'crab', 'perle', 'firefly', 'treat0', 'treat1', 'treat2', 'farine', 'sucre', 'oeuf', 'epices', 'citron', 'riz']);
+const ITEM_IMG = new Set(['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre', 'camomille', 'menthe', 'citronnelle', 'aloe', 'eucalyptus', 'pot_aloe', 'bandage', 'bande_tissu', 'crab', 'perle', 'firefly', 'treat0', 'treat1', 'treat2', 'farine', 'sucre', 'oeuf', 'epices', 'citron', 'riz']);
 function spSync(c) {   // le total par espèce suit toujours inv[c] : ce qui est donné ou utilisé part de l'espèce la plus nombreuse
   if (!mini.sp) mini.sp = {}; const o = mini.sp[c] || (mini.sp[c] = {}), n = inv[c] | 0; let tot = 0; for (const k in o) tot += o[k] | 0;
   if (tot < n) o[SP_DEF[c]] = (o[SP_DEF[c]] | 0) + n - tot;
@@ -2032,7 +2033,7 @@ $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e
 
 let jrnTab = 'jr';
 const NAT = {   // le carnet nature de Myah : ce qu'elle a déjà trouvé sur les îles
-  pl: { t: 'Plantes', ic: 'assets/ui/items/banana.webp', L: ['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre'].map(k => [k, 'assets/ui/items/' + k + '.webp']) },
+  pl: { t: 'Plantes', ic: 'assets/ui/items/banana.webp', L: ['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre', 'camomille', 'menthe', 'citronnelle', 'aloe', 'eucalyptus'].map(k => [k, 'assets/ui/items/' + k + '.webp']) },
   fl: { t: 'Fleurs', ic: 'assets/ui/items/sp/f_hibiscus.webp', sp: 'flower' },
   an: { t: 'Animaux', ic: 'assets/ui/items/sp/b_bleu.webp', sp: ['fish', 'butterfly', 'shell'], X: [['crab', 'assets/ui/items/crab.webp'], ['perle', 'assets/ui/items/perle.webp'], ['firefly', 'assets/ui/items/firefly.webp']] } };
 function natList(t) { const d = NAT[t], S = mini.seen || {}, P = mini.sp || {}; let L = [];
@@ -2720,9 +2721,15 @@ const SICK_ILL = [
   { ill: 'a très mal au ventre', item: 'gingembre', n: 1, nm: 'du gingembre', why: 'Le gingembre calme le ventre : je vais en faire une tisane bien chaude.' },
   { ill: 'tousse beaucoup', item: 'citron', n: 2, nm: '2 citrons', why: 'Le jus de citron chaud adoucit la gorge et aide à moins tousser.' },
   { ill: 'a de la fièvre', item: 'coconut', n: 2, nm: '2 noix de coco', why: 'L\'eau de coco aide le corps à boire beaucoup, ça fait baisser la fièvre.' },
-  { ill: 's\'est coupé au genou', fetch: 'maima', nm: 'un bandage', why: 'Il faut bien protéger la coupure pour qu\'elle guérisse.' },
-  { ill: 'a un gros coup de soleil', fetch: 'kykah', nm: 'un pot d\'aloès', why: 'Le gel d\'aloès rafraîchit la peau brûlée par le soleil.' },
-  { ill: 's\'est tordu la cheville', fetch: 'poggi', nm: 'une bande de tissu', why: 'On serre la cheville pour qu\'elle bouge moins et guérisse.' },
+  { ill: 'a très mal dormi', item: 'camomille', n: 1, nm: 'de la camomille', why: 'Une tisane de camomille aide à se détendre et à bien dormir.' },
+  { ill: 'a mal au cœur', item: 'menthe', n: 1, nm: 'de la menthe', why: 'La menthe fraîche calme le mal au cœur.' },
+  { ill: 'est couvert de piqûres de moustiques', item: 'citronnelle', n: 1, nm: 'de la citronnelle', why: 'La citronnelle soulage les piqûres et éloigne les moustiques.' },
+  { ill: 'a le nez tout bouché', items: [['eucalyptus', 1], ['menthe', 1]], nm: 'de l\'eucalyptus et de la menthe', why: 'Respirer la vapeur d\'eucalyptus et de menthe débouche le nez.' },
+  { ill: 'tousse très fort', items: [['eucalyptus', 1], ['gingembre', 1]], nm: 'de l\'eucalyptus et du gingembre', why: 'Un sirop de gingembre et d\'eucalyptus adoucit la gorge.' },
+  { ill: 'a la peau brûlée par le soleil', items: [['aloe', 1]], nm: 'une feuille d\'aloe vera', why: 'Le gel frais de la feuille d\'aloe vera soulage les coups de soleil.' },
+  { ill: 's\'est coupé au genou', fetch: 'maima', img: 'bandage', nm: 'un bandage', why: 'Il faut bien protéger la coupure pour qu\'elle guérisse.' },
+  { ill: 'a un gros coup de soleil', fetch: 'kykah', img: 'pot_aloe', nm: 'un pot de gel d\'aloès', why: 'Le gel d\'aloès rafraîchit la peau brûlée par le soleil.' },
+  { ill: 's\'est tordu la cheville', fetch: 'poggi', img: 'bande_tissu', nm: 'une bande de tissu', why: 'On serre la cheville pour qu\'elle bouge moins et guérisse.' },
 ];
 const sickOn = () => !storyOn() || endingSeen;
 const isSick = k => !!(sickOn() && mini.sick && mini.sick.k === k && !mini.sick.ok);
@@ -2740,20 +2747,20 @@ function sickReward(who) {   // un mélange au hasard : coquillages, graines ou 
   const r = Math.random();
   if (r < .25) { const c = typeof rareGiftFor === 'function' && rareGiftFor('sick_' + mini.sick.k); if (c) { coll[c.id] = true; save(); showTrophy(trophyImgColl(c.id), c.name, who + ' t\'offre un trésor rare pour te remercier !', 6); return; } }
   if (r < .6) { inv.shell = (inv.shell | 0) + 3; say(who + ' t\'offre 3 coquillages pour te remercier !', 3.5); }
-  else { const v = VEG[Math.floor(Math.random() * VEG.length)]; inv['sd_' + v.k] = (inv['sd_' + v.k] | 0) + 5; say(who + ' t\'offre un sachet de graines de ' + v.n + ' !', 3.5); }
+  else { const VV = VEGS().filter(v => v.k !== 'aloe' && v.k !== 'eucalyptus'), v = VV[Math.floor(Math.random() * VV.length)]; inv['sd_' + v.k] = (inv['sd_' + v.k] | 0) + 5; say(who + ' t\'offre un sachet de graines de ' + v.n + ' !', 3.5); }
   save(); renderHud();
 }
 let sickUp = null; const SICK_UP_IM = {};   // guéri : petit nuage, puis l'habitant debout à côté du lit (jusqu'à ce qu'on sorte)
 function sickLulia(who, por) {   // retourne true si Lulia parle du malade
   const S = mini.sick; if (!sickOn() || !S || S.ok) return false; const nm = SICK_WHO[S.k], free = () => { player.state = 'free'; };
-  const has = S.fetch ? S.got : (inv[S.item] | 0) >= S.n;
-  if (has) { if (!S.fetch) inv[S.item] -= S.n; S.ok = true; sickUp = { k: S.k, t: time }; save(); renderHud();
+  const IT = S.items || (S.item ? [[S.item, S.n]] : []), has = S.fetch ? S.got : IT.every(([k, n]) => (inv[k] | 0) >= n);
+  if (has) { if (!S.fetch) IT.forEach(([k, n]) => { inv[k] -= n; }); S.ok = true; sickUp = { k: S.k, t: time }; save(); renderHud();
     openDialog(who, ['Merci, Myah ! C\'est exactement ce qu\'il fallait.', S.why, nm + ' va déjà beaucoup mieux. Il peut rentrer chez lui !'], () => { free(); sickReward(nm); }, por); return true; }
-  openDialog(who, ['Oh, tu tombes bien, Myah ! ' + nm + ' ' + S.ill + '.', S.fetch ? 'Il me manque ' + S.nm + ' : va en demander à ' + (SICK_WHO[S.fetch] || 'Maïmaï') + ', s\'il te plaît.' : 'Il me manque ' + S.nm + ' pour le soigner. Tu peux m\'en rapporter ?'], free, por); return true;
+  openDialog(who, ['Oh, tu tombes bien, Myah ! ' + nm + ' ' + S.ill + '.', S.fetch ? 'Il me manque ' + S.nm + ' : va en demander à ' + (SICK_WHO[S.fetch] || 'Maïmaï') + ', s\'il te plaît.' : 'Il me manque ' + S.nm + ' pour le soigner. Tu peux m\'en rapporter ?'].concat(IT.some(([k]) => k === 'aloe' || k === 'eucalyptus') && !IT.every(([k, n]) => (inv[k] | 0) >= n) ? ['Ça ne pousse que sur l\'île Koala : prends le bateau de Zyno et va en cueillir là-bas !'] : []), free, por); return true;
 }
 function sickFetch(k, who, por) {   // l'habitant qui a l'objet demandé par Lulia le donne
   const S = mini.sick; if (!sickOn() || !S || S.ok || S.got || S.fetch !== k) return false;
-  S.got = true; save(); openDialog(who, ['Lulia a besoin de ' + S.nm + ' pour ' + SICK_WHO[S.k] + ' ? Tiens, le voici. Bon rétablissement !'], () => { player.state = 'free'; say('Tu as ' + S.nm + '. Rapporte-le à Lulia !', 3); }, por); return true;
+  S.got = true; save(); openDialog(who, ['Lulia a besoin de ' + S.nm + ' pour ' + SICK_WHO[S.k] + ' ? Tiens, le voici. Bon rétablissement !'], () => { player.state = 'free'; const fin = () => say('Tu as ' + S.nm + '. Rapporte-le à Lulia !', 3); if (S.img) showTrophy(Object.assign(new Image(), { src: 'assets/ui/items/' + S.img + '.webp' }), S.nm.charAt(0).toUpperCase() + S.nm.slice(1), 'Rapporte-le à Lulia !', 4, fin); else fin(); }, por); return true;
 }
 const sickClosed = { museum: 'juliana', hall: 'maima', boat: 'pecheur', obs: 'gardien' };
 function postTalk(o) {   // retourne true si une mission prend la discussion
@@ -3898,7 +3905,13 @@ const kobAvail = p => kobQ === 1 ? !kobPick[p.k] : kobQ >= 2 && kobGrown(p);
 const rucheNear = () => SC === SC_KOBHAK && kobQ >= 2 && IN.floor === 0 && dist(IN.x, IN.y, LAD.x, LAD.y + 8) < 40;
 const KOB_PLT_ALL = KOB_PLT.concat([Object.assign({}, KOB_PLT[1], { x: 123, y: 282, ck: 'baies2' }), Object.assign({}, KOB_PLT[4], { x: 633, y: 336, ck: 'racine2' }), Object.assign({}, KOB_PLT[5], { x: 761, y: 629, ck: 'coq2' }), Object.assign({}, KOB_PLT[0], { x: 993, y: 431, ck: 'euca2' }), Object.assign({}, KOB_PLT[2], { x: 548, y: 478, ck: 'miel2' }), Object.assign({}, KOB_PLT[3], { x: 667, y: 492, ck: 'mousse2' })]);   // 2e buisson de baies, 2e mousse en haut de la falaise
 const kobPlantNear = () => SC === SC_KOBHAK && kobQ >= 1 && IN.floor === 0 ? KOB_PLT_ALL.find(p => kobAvail(p) && dist(IN.x, IN.y, p.x, p.y) < 46) : null;
+const KOB_SOIN = [{ k: 'aloe', n: 'Aloe vera', x: 222, y: 352 }, { k: 'eucalyptus', n: 'Eucalyptus', x: 732, y: 340 }].map(o => Object.assign(o, { im: Object.assign(new Image(), { src: 'assets/ui/items/pl_' + o.k + '.webp' }) }));   // plantes de soin sauvages : Lulia envoie Myah les cueillir ici
+const soinNear = () => SC === SC_KOBHAK && IN.floor === 0 ? KOB_SOIN.find(p => kobGrown({ k: 's_' + p.k }) && dist(IN.x, IN.y, p.x, p.y) < 40) : null;
+function soinDraw() { if (SC !== SC_KOBHAK) return; const nr = soinNear(); KOB_SOIN.forEach(p => { const im = p.im, g = kobGrown({ k: 's_' + p.k }); if (!im.complete || !im.naturalWidth) return; if (g && nr === p && tool !== 'net') drawHalo({ x: p.x, y: p.y + 2, r: 15 }); const h = g ? 30 : 14, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.globalAlpha = KD_A * (g ? 1 : .7); ctx.drawImage(im, p.x - w / 2, p.y - h + 3, w, h); ctx.restore(); }); }
+function soinGather() { const p = soinNear(); if (!p) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les plantes !', 3.2); return true; }
+  kobCut()['s_' + p.k] = Date.now(); inv[p.k] = (inv[p.k] | 0) + 1; (mini.seen || (mini.seen = {}))[p.k] = 1; save(); renderHud(); sfx.pick(); say(p.n + ' cueilli ! La plante repoussera bientôt', 3); return true; }
 function kobDrawPlants() {
+  soinDraw();
   if (SC !== SC_KOBHAK || kobQ < 1 || !KOB_PIMG.complete || !KOB_PIMG.naturalWidth) return;
   if (kobQ >= 2 && ECHL.complete && ECHL.naturalWidth) { const k = .11; ctx.save(); ctx.globalAlpha = KD_A; ctx.translate(LAD.x, 0); ctx.scale(-1, 1); ctx.drawImage(ECHL, -180 * k, LAD.y - 754 * k, ECHL.naturalWidth * k, ECHL.naturalHeight * k); ctx.restore(); }   // l'échelle posée sur l'herbe, appuyée contre l'eucalyptus
     if (kobQ >= 2) { const full = kobGrown({ k: 'ruche' }), im = K2[full ? 'ruche' : 'ruche_vide']; if (im.complete && im.naturalWidth) { const h = 32, w = h * im.naturalWidth / im.naturalHeight, bob = full ? Math.sin(time * 2) * 1 : 0; ctx.save(); ctx.globalAlpha = KD_A; ctx.drawImage(im, RUCHE.x - w / 2, RUCHE.y - h + bob, w, h); ctx.restore(); }
@@ -3916,6 +3929,7 @@ function kobDrawPlants() {
   // un halo doré (dessiné avec les autres halos) montre ce qu'on peut cueillir
 }
 function kobGather() {
+  if (soinGather()) return true;
   if (rucheNear() && !IN.hive) { kobClimb(); return true; }
   const p = kobPlantNear(); if (!p) return false;
   if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les plantes ! 🧺', 3.2); return true; }
@@ -4999,7 +5013,7 @@ function kobTalk() {
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP.concat(KOALA_SHOP), 'La boutique de l\'île');   // Koki vend le lait de coco
   if (n.k === 'tomba' && !after) {   // Tomba : graines de l'île pour sa jardinière, et échange contre des graines pour la maison
     if (!(inv.sdk_patate > 0) && !(inv.sdk_citronnelle > 0)) { lines = lines.concat(['Tiens, voici des graines de l\'île pour ma jardinière : patate violette et citronnelle. Cinq de chaque !']); after = () => { inv.sdk_patate += 5; inv.sdk_citronnelle += 5; save(); renderHud(); player.state = 'free'; }; }
-    else if ((inv.citronnelle | 0) >= 2) { const v = VEG[Math.floor(Math.random() * VEG.length)]; lines = ['Oh, de la citronnelle ! Tu m\'en donnes deux ? En échange, je te donne un sachet de graines de ' + v.n + ' pour ton potager.']; after = () => { inv.citronnelle -= 2; inv['sd_' + v.k] += 5; save(); renderHud(); sfx.chest && sfx.chest(); say('+5 graines de ' + v.n, 3); player.state = 'free'; }; }
+    else if ((inv.citronnelle | 0) >= 2) { const v = VEG.find(o => o.k === (Math.random() < .5 ? 'aloe' : 'eucalyptus')); lines = ['Oh, de la citronnelle ! Tu m\'en donnes deux ? En échange, je te donne un sachet de graines de ' + v.n + ' pour ton potager.']; after = () => { inv.citronnelle -= 2; inv['sd_' + v.k] += 5; save(); renderHud(); sfx.chest && sfx.chest(); say('+5 graines de ' + v.n, 3); player.state = 'free'; }; }
   }
   if (n.k === 'okai' && SC === SC_MK1 && !after && window.damPropose) after = () => { player.state = 'free'; damPropose(); };   /* chez lui, Okaï propose une partie de dames */
   if (n.k === 'tobi' && !after && window.jxPropose) after = () => { player.state = 'free'; jxPropose(); };   /* Kobi propose une partie (Puissance 4, morpion) quand on lui parle */ openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
@@ -6927,7 +6941,7 @@ function updateInterior(dt) {
     else if (nearHatch()) askHatch(true);
     else if (!kobHF() && nearDesk()) deskMenu();   // le poste de soin passe avant les habitants qui sont à côté
     else if ((tool === 'fish' || player.state === 'fishing') && kobFishAct()) { }   // canne en main : on pêche d'abord
-    else if (tool === 'basket' && kobPlantNear() && kobGather()) { }
+    else if (tool === 'basket' && (kobPlantNear() || soinNear()) && kobGather()) { }
     else if (kobShellNear() && kobShellPick()) { }   // panier en main : la cueillette passe avant les conversations
     else if (!kobHF() && kobScene() && kobTalk()) { }
     else if (kobGather()) { }
@@ -7462,7 +7476,7 @@ function update(dt) {
     if (a.kind === 'pick') {
       if (!a.done && p.fr >= 11 && a.target.alive) {
         a.done = true;
-        if (a.target.tree) { a.target.fruits--; if (a.target.fruits <= 0) { a.target.alive = false; a.target.t = 0; say('Plus de ' + ({ coconut: 'noix de coco', mango: 'mangues' }[a.target.kind] || 'bananes') + ' sur cet arbre : il repousse dans 30 s', 3); } }
+        if (a.target.tree) { a.target.fruits--; if (a.target.fruits <= 0) { a.target.alive = false; a.target.t = 0; say('Plus de ' + ({ coconut: 'noix de coco', mango: 'mangues', plantain: 'bananes plantain' }[a.target.kind] || 'bananes') + ' sur cet arbre : il repousse dans 30 s', 3); } }
         else { a.target.alive = false; a.target.t = 0; }
         const kind = bananas.includes(a.target) ? (a.target.kind || 'banana') : 'flower';
         collect(kind, a.target.x, a.target.y - (a.target.tree ? 34 : 0), kind === 'flower' && a.target.col != null ? 'flower' + a.target.col : null); floatText(p.x + p.face * 14, p.y - 52, '+1 ' + ICON[kind]); sfx.pick(); burst(a.target.x, a.target.y - (a.target.tree ? 34 : 8), 8);
@@ -8401,7 +8415,7 @@ function render() {
   for (const f of flyers) {
     const k = f.t / .7, ex = p.x, ey = p.y - 40 - p.alt, x = f.x + (ex - f.x) * k, y = f.y + (ey - f.y) * k - Math.sin(k * Math.PI) * 26;
     ctx.save(); ctx.globalAlpha = 1 - k * .5; ctx.translate(x, y); ctx.scale(.8 - k * .3, .8 - k * .3);
-    if (f.kind === 'coconut' || f.kind === 'mango') { const al = TALT[f.kind], s = al.s.bunch, kk = .0425; ctx.drawImage(img['t_' + f.kind], s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'banana') { const s = TR.s.bunch, kk = .045; ctx.drawImage(img.t_trees, s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'flower') sprDraw('flower1', 0, 10, 1);
+    if (TALT[f.kind]) { const al = TALT[f.kind], s = al.s.bunch, kk = al.kb || .0425; ctx.drawImage(img['t_' + f.kind], s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'banana') { const s = TR.s.bunch, kk = .045; ctx.drawImage(img.t_trees, s[0], s[1], s[2], s[3], -s[2] * kk / 2, -s[3] * kk / 2, s[2] * kk, s[3] * kk); } else if (f.kind === 'flower') sprDraw('flower1', 0, 10, 1);
     else if (f.kind === 'butterfly') drawBfly({ sp: 'monarch', x: 0, y: 0, z: 0, flap: time * 18, tilt: 0, size: 1.1 });
     else drawFishSpr({ x: 0, y: 0, ang: -.4, col: 2, size: 1.2, ph: 0, alpha: 1 }, time);
     ctx.restore();
@@ -8826,7 +8840,7 @@ function gardenFit() {
   bed.style.height = h + 'px'; bed.style.width = h * 1.0667 + 'px'; bed.style.setProperty('--s', (h * 1.0667 * .19) + 'px');
 }
 function gardenMsg(t) { G.msg = t; const m = $('#gMsg'); if (m) m.textContent = t; }
-const VEGK = [{ k: 'patate', n: 'Patate douce violette', e: '🍠', img: 'pv' }, { k: 'citronnelle', n: 'Citronnelle', e: '🌾', img: 'cn' }];   // potager de l'île aux Koalas
+const VEGK = [{ k: 'patate', n: 'Patate douce violette', e: '🍠', img: 'pv', im: 'patatev' }, { k: 'citronnelle', n: 'Citronnelle', e: '🌾', img: 'cn', im: 'citronnelle' }];   // potager de l'île aux Koalas
 const GPTS_K = [[51.0, 39.9], [59.4, 44.7], [67.9, 49.5], [41.9, 44.6], [50.4, 49.4], [58.9, 54.3], [32.9, 49.3], [41.4, 54.2], [49.9, 59.0]];
 let GK = false;   // true : le potager ouvert est la jardinière de l'île aux Koalas
 const GD = () => GK ? (kobD.gd || (kobD.gd = gdEmpty())) : gd, GV = () => GK ? VEGK : VEG, GP = () => GK ? GPTS_K : GPTS;
@@ -8837,7 +8851,8 @@ function gardenRender() {
     d.className = 'gp' + (s >= 1 ? ' w' : '') + (s === 0 ? ' seed' : '') + (s === 4 ? ' ready' : '') + (G.sel === i ? ' sel' : '') + (prev !== null && prev !== s && s >= 2 ? ' pop' : '');
     d.dataset.st = s;
     const v = d.querySelector('.gv2'), ic = d.querySelector('.gi');
-    if (s >= 2 && GK) { const k = s === 2 ? .4 : s === 3 ? .65 : .95, S = 'calc(var(--s)*' + k + ')'; v.style.width = v.style.height = S; v.style.backgroundImage = 'url(assets/kob4/' + VEGK[p.c].img + '.png)'; v.style.backgroundSize = 'contain'; v.style.backgroundRepeat = 'no-repeat'; v.style.backgroundPosition = 'center bottom'; v.style.display = 'block'; }
+    if (s >= 2) { const im = GV()[p.c].im || GV()[p.c].k, k = s === 2 ? .5 : s === 3 ? .75 : .95, S = 'calc(var(--s)*' + k + ')'; v.style.width = v.style.height = S; v.style.backgroundImage = 'url(assets/ui/items/' + ['p1_', 'p2_', 'pl_'][s - 2] + im + '.webp)'; v.style.backgroundSize = 'contain'; v.style.backgroundRepeat = 'no-repeat'; v.style.backgroundPosition = 'center bottom'; v.style.display = 'block'; }
+    else if (s >= 2 && GK) { const k = s === 2 ? .4 : s === 3 ? .65 : .95, S = 'calc(var(--s)*' + k + ')'; v.style.width = v.style.height = S; v.style.backgroundImage = 'url(assets/kob4/' + VEGK[p.c].img + '.png)'; v.style.backgroundSize = 'contain'; v.style.backgroundRepeat = 'no-repeat'; v.style.backgroundPosition = 'center bottom'; v.style.display = 'block'; }
     else if (s >= 2) { v.style.backgroundSize = ''; v.style.backgroundRepeat = ''; const sh = s === 2 ? 'sprout' : s === 3 ? 'half' : 'ripe', k = s === 2 ? .75 : s === 3 ? .85 : .8, S = 'calc(var(--s)*' + k + ')';
       v.style.width = v.style.height = S; v.style.backgroundImage = 'url(assets/garden/veg_' + sh + '.png?v=91)'; v.style.backgroundSize = 'calc(' + S + '*4) calc(' + S + '*7)'; v.style.backgroundPosition = 'calc(' + S + '*-' + p.v + ') calc(' + S + '*-' + p.c + ')'; v.style.display = 'block'; }
     else v.style.display = 'none';
@@ -8855,7 +8870,7 @@ function openGarden(kob) {
   clearInput();
   if (!G.el) gardenBuild(); GK = !!kob; gardenFit();
   { const bed = $('#gBed'); bed.style.backgroundImage = GK ? 'url(assets/garden/bed_kob.jpg?v=2)' : ''; bed.querySelectorAll('.gp').forEach((d, i) => { d.style.left = GP()[i][0] + '%'; d.style.top = GP()[i][1] + '%'; delete d.dataset.st; });
-    const pk = $('#gPick'); pk.innerHTML = ''; GV().forEach((v, j) => { const b = document.createElement('button'); b.innerHTML = GK ? '<img src="assets/spr/' + (v.img === 'pv' ? 'ing_patviol' : 'ing_citronnelle') + '.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px">' + v.n : '<i style="background-position:0 calc(var(--ip) * -' + j + ')"></i>' + v.n + ' <b class="gsn" data-j="' + j + '"></b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); gardenPlant(j); }); pk.appendChild(b); }); gdSeedLbl();
+    const pk = $('#gPick'); pk.innerHTML = ''; GV().forEach((v, j) => { if (v.hide) return; const b = document.createElement('button'); b.innerHTML = 1 ? '<img src="assets/ui/items/gr_' + (v.im || v.k) + '.webp" alt="" style="height:2.2em;display:block;margin:0 auto 2px">' + v.n + (GK ? '' : ' <b class="gsn" data-j="' + j + '"></b>') : GK ? '<img src="assets/spr/' + (v.img === 'pv' ? 'ing_patviol' : 'ing_citronnelle') + '.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px">' + v.n : '<i style="background-position:0 calc(var(--ip) * -' + j + ')"></i>' + v.n + ' <b class="gsn" data-j="' + j + '"></b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); gardenPlant(j); }); pk.appendChild(b); }); gdSeedLbl();
     const tt = G.el.querySelector('.gtit'); if (tt) tt.textContent = GK ? '🌱 La jardinière de Tomba' : '🌱 Le potager'; }
   player.state = 'talk'; setAnim('idle'); G.sel = -1; G.busy = 0;
   G.el.classList.add('on'); gardenRender(); sfx.unlock();
@@ -9000,7 +9015,7 @@ const EPI = [   // l'épicerie de Kykah : les ingrédients du gâteau de maïs (
   { k: 'epices', img: 'epices', nm: 'Pot d\'épices', pay: 'shell', payN: 'coquillages', n: 2, get: 2 },
   { k: 'citron', img: 'citron', nm: 'Citron vert', pay: 'shell', payN: 'coquillage', n: 1, get: 1 },   // pour l'Alloco-poisson
   { k: 'patate', img: 'patate', nm: 'Patates douces', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'taro', img: 'igname', nm: 'Igname', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'plantain', img: 'plantain', nm: 'Bananes plantain', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }];   // les légumes du potager, pour cuisiner sans jardiner
-VEG.forEach(v => EPI.push({ k: 'sd_' + v.k, img: 'sd_' + v.k, nm: 'Graines : ' + v.n + ' (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 }));   // sachets de graines du potager
+VEG.filter(v => !v.hide && !['camomille', 'menthe', 'citronnelle', 'aloe', 'eucalyptus'].includes(v.k)).forEach(v => EPI.push({ k: 'sd_' + v.k, img: 'sd_' + v.k, nm: 'Graines : ' + v.n + ' (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 }));   // sachets de graines du potager
 const KOALA_SHOP = [{ k: 'kz_cadre1', img: 'kz_cadre1', nm: 'Cadre koala blanc', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre2', img: 'kz_cadre2', nm: 'Cadre koala bambou', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre3', img: 'kz_cadre3', nm: 'Cadre koala aux feuilles', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre4', img: 'kz_cadre4', nm: 'Cadre koala doré', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_cadre5', img: 'kz_cadre5', nm: 'Cadre koala vert', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_totem', img: 'kz_totem', nm: 'Totem en bois sculpté', pay: 'shell', payN: 'coquillages', n: 8, get: 1 }, { k: 'kz_reve1', img: 'kz_reve1', nm: 'Attrape-rêves koala', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_reve2', img: 'kz_reve2', nm: 'Attrape-rêves trois koalas', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_reve3', img: 'kz_reve3', nm: 'Attrape-rêves petit koala', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_stickers', img: 'kz_stickers', nm: 'Planche de stickers koala', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'kz_porteclef', img: 'kz_porteclef', nm: 'Porte-clés koala', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'kz_peluche', img: 'kz_peluche', nm: 'Grande peluche koala', pay: 'shell', payN: 'coquillages', n: 8, get: 1 }, { k: 'kz_peluche2', img: 'kz_peluche2', nm: 'Petite peluche koala', pay: 'shell', payN: 'coquillages', n: 5, get: 1 }, { k: 'kz_plaid', img: 'kz_plaid', nm: 'Plaid koala', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_casq1', img: 'kz_casq1', nm: 'Casquette koala crème', pay: 'shell', payN: 'coquillages', n: 4, get: 1 }, { k: 'kz_casq2', img: 'kz_casq2', nm: 'Casquette koala verte', pay: 'shell', payN: 'coquillages', n: 4, get: 1 }, { k: 'kz_mug1', img: 'kz_mug1', nm: 'Tasse koala', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_mug2', img: 'kz_mug2', nm: 'Tasse koala et bébé', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_mug3', img: 'kz_mug3', nm: 'Tasse koala rieur', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_mug4', img: 'kz_mug4', nm: 'Tasse koala clin d\'œil', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre1', img: 'kz_livre1', nm: 'Livre de koalas', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre2', img: 'kz_livre2', nm: 'Livre « Koala dans les arbres »', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre3', img: 'kz_livre3', nm: 'Livre « Puzzles koala »', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_livre4', img: 'kz_livre4', nm: 'Livre « Koala à la plage »', pay: 'shell', payN: 'coquillages', n: 3, get: 1 }, { k: 'kz_sculpt', img: 'kz_sculpt', nm: 'Koala sculpté dans le bois', pay: 'shell', payN: 'coquillages', n: 8, get: 1 }, { k: 'kz_plateau', img: 'kz_plateau', nm: 'Plateau de bijoux koala', pay: 'shell', payN: 'coquillages', n: 6, get: 1 }, { k: 'kz_dessous', img: 'kz_dessous', nm: 'Dessous de verre koala', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }];   // les objets koala de la boutique de Koki (pour décorer la maison)
 const KOKI_SHOP = [{ k: 'riz', img: 'riz', nm: 'Sac de riz blanc', pay: 'shell', payN: 'coquillage', n: 1, get: 1 }, { k: 'laitcoco', img: 'laitcoco', nm: 'Bouteille de lait de coco', pay: 'shell', payN: 'coquillage', n: 1, get: 1 }, { k: 'citron', img: 'citron', nm: 'Citron vert', pay: 'shell', payN: 'coquillage', n: 1, get: 1 }, { k: 'citronnelle', img: 'citronnelle', nm: 'Botte de citronnelle', pay: 'shell', payN: 'coquillage', n: 1, get: 2 }];   // la boutique de l'île (Koki)
 KOKI_SHOP.push({ k: 'sdk_patate', img: 'patviol', nm: 'Graines : patate violette (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 }, { k: 'sdk_citronnelle', img: 'citronnelle', nm: 'Graines : citronnelle (5)', pay: 'shell', payN: 'coquillages', n: 2, get: 5 });   // graines de l'île pour la jardinière de Tomba
