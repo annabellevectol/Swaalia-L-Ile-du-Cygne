@@ -679,7 +679,7 @@ function beachSpot() {
   } return null;
 }
 function pondSpot() {   // fleurs de minuit : uniquement sur l'herbe
-  const c = scatter.cells.filter(p => flowerOK(p[0], p[1]) && !MI.items.some(i => i.kind === 'flower' && dist(i.x, i.y, p[0], p[1]) < 20));
+  const c = FL_NIGHT.filter(p => !MI.items.some(i => i.kind === 'flower' && dist(i.x, i.y, p[0], p[1]) < 20));
   return c.length ? c[(Math.random() * c.length) | 0] : null;
 }
 function shallowSpot() {
@@ -689,8 +689,8 @@ function shallowSpot() {
 const ITEM_DEF = { hu: ['huitre', 9], sh0: ['shell0', 8], sh1: ['shell1', 8], sh2: ['shell2', 8], sh3: ['shell3', 7.5], sh4: ['shell4', 7], sh5: ['shell5', 5], sh6: ['shell6', 6.5], sh7: ['shell7', 7], sh8: ['shell8', 7.5], n1: ['nuit_fleur', 8], n2: ['nuit_poisson', 26], n3: ['nuit_meduse', 11] };
 function miniSpawn(ns) {
   const day = MI.items.filter(i => i.kind === 'shell').length;
-  const SAND = [[160, 368], [205, 382], [232, 358], [250, 410], [262, 376], [292, 392], [300, 398], [318, 422], [352, 428], [392, 430], [430, 426], [470, 424], [520, 420], [545, 406], [565, 412]].map(q => [q[0] + (Math.random() - .5) * 16, q[1] + (Math.random() - .5) * 8]).filter(q => walkable(q[0], q[1]));   // seulement le sable de la grande plage de l'île du cygne   // places de sable dégagées, sans objet devant   // 7 coins de sable, bien répartis sur la plage
-  if (day < 14 && time > (MI.shGap || 0)) { let s = null; for (let k = 0; k < 12 && !s; k++) { const q = SAND[Math.floor(Math.random() * SAND.length)]; if (q && !MI.items.some(i => dist(i.x, i.y, q[0], q[1]) < 40) && !propBlocked(q[0], q[1])) s = q; } if (s) {   /* tout le long de la plage */ const pool = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'], id = pool[Math.floor(Math.random() * pool.length)];
+  const SAND = SH_SPOTS.map(q => [q[0] + (Math.random() - .5) * 4, q[1] + (Math.random() - .5) * 3]);   // seulement le sable de la grande plage de l'île du cygne   // places de sable dégagées, sans objet devant   // 7 coins de sable, bien répartis sur la plage
+  if (day < 14 && time > (MI.shGap || 0)) { let s = null; for (let k = 0; k < 12 && !s; k++) { const q = SAND[Math.floor(Math.random() * SAND.length)]; if (q && !MI.items.some(i => dist(i.x, i.y, q[0], q[1]) < 12) && !propBlocked(q[0], q[1])) s = q; } if (s) {   /* tout le long de la plage */ const pool = ['sh0', 'sh1', 'sh2', 'sh3', 'sh4', 'sh5', 'sh6', 'sh7', 'sh8'], id = pool[Math.floor(Math.random() * pool.length)];
  MI.items.push({ kind: 'shell', id, x: s[0], y: s[1], ph: Math.random() * 9, t: 0 }); } }
   [[542, 418], [588, 418]].forEach((q, k) => { if (time > (MI['huGap' + k] || 0) && !MI.items.some(i => i.hu === k)) MI.items.push({ kind: 'shell', id: 'hu', hu: k, x: q[0], y: q[1], ph: Math.random() * 9, t: 0 }); });   // huîtres perlières sur les rochers de la plage
   if (ns > .3) {
@@ -1338,8 +1338,8 @@ function drawTree0(tr) {
   }
 }
 const flowerOK = (x, y) => { for (let a = 0; a < 8; a++) if (!cell(GRASS, x + Math.cos(a * .785) * 4, y + Math.sin(a * .785) * 4)) return false; return cell(GRASS, x, y) && cell(WALK, x, y); };   // fleurs : uniquement en plein vert, rien qui déborde sur chemin / sable / pierre
-const flowers = (() => { const out = []; for (const c of scatter.cells) { if (out.length >= 12) break; if (!flowerOK(c[0], c[1]) || scatter.avoid.some(a => dist(a[0], a[1], c[0], c[1]) < 14) || out.some(t => dist(t[0], t[1], c[0], c[1]) < 16)) continue; out.push(c); } return out; })().map(p => ({ x: p[0], y: p[1], col: (Math.random() * 10) | 0, alive: true, t: 0 }));
-flowers.splice(12);
+const FL_DAY = [[363, 320], [364, 334], [351, 313], [372, 331], [349, 324], [648, 388], [669, 374], [640, 369], [675, 386], [687, 371], [624, 392], [571, 371], [593, 359], [558, 356], [649, 328], [596, 330], [635, 333], [606, 333], [710, 264], [697, 233], [661, 187], [706, 167], [789, 119], [809, 131], [807, 116], [753, 124], [715, 141], [486, 293], [301, 259], [287, 262], [386, 227], [486, 172], [505, 175], [236, 283], [239, 294], [141, 219], [158, 209], [212, 189], [255, 202], [196, 231], [482, 323], [504, 335], [484, 336]], FL_NIGHT = [[656, 380], [623, 373], [683, 372], [565, 371], [590, 357], [536, 356], [478, 328], [604, 331], [562, 327], [644, 332], [712, 259], [694, 232], [667, 182], [651, 162], [743, 127], [603, 203], [634, 285], [528, 171], [504, 170], [472, 178], [389, 219], [302, 262], [363, 327], [345, 316], [362, 316], [239, 288], [115, 227], [152, 212], [136, 223], [213, 185], [255, 206], [224, 157], [292, 145], [783, 352]], SH_SPOTS = [[212, 363], [246, 372], [292, 392], [300, 398], [392, 430], [565, 412], [259, 364], [442, 444], [575, 414]];   // placés par Annabelle (outil Fleurs et coquillages)
+const flowers = FL_DAY.slice().sort(() => Math.random() - .5).slice(0, 12).map(p => ({ x: p[0], y: p[1], col: (Math.random() * 10) | 0, alive: true, t: 0 }));
 // pas d'objet sous un PNJ ou un coffre
 [bananas, flowers].forEach(list => { for (let i = list.length - 1; i >= 0; i--) { const o = list[i]; if (!o.fixed && QUESTS.some(q => dist(q.x, q.y, o.x, o.y) < 50 || dist(q.cx, q.cy, o.x, o.y) < 44) || (!o.fixed && EXTRAS.some(e => dist(e.x, e.y, o.x, o.y) < 34))) list.splice(i, 1); } });
 {   // Poggi se tient toujours au même endroit dégagé, à droite des cocotiers du jardin : jamais caché derrière un arbre
