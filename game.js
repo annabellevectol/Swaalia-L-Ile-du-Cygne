@@ -3905,11 +3905,11 @@ const kobAvail = p => kobQ === 1 ? !kobPick[p.k] : kobQ >= 2 && kobGrown(p);
 const rucheNear = () => SC === SC_KOBHAK && kobQ >= 2 && IN.floor === 0 && dist(IN.x, IN.y, LAD.x, LAD.y + 8) < 40;
 const KOB_PLT_ALL = KOB_PLT.concat([Object.assign({}, KOB_PLT[1], { x: 123, y: 282, ck: 'baies2' }), Object.assign({}, KOB_PLT[4], { x: 633, y: 336, ck: 'racine2' }), Object.assign({}, KOB_PLT[5], { x: 761, y: 629, ck: 'coq2' }), Object.assign({}, KOB_PLT[0], { x: 993, y: 431, ck: 'euca2' }), Object.assign({}, KOB_PLT[2], { x: 548, y: 478, ck: 'miel2' }), Object.assign({}, KOB_PLT[3], { x: 667, y: 492, ck: 'mousse2' })]);   // 2e buisson de baies, 2e mousse en haut de la falaise
 const kobPlantNear = () => SC === SC_KOBHAK && kobQ >= 1 && IN.floor === 0 ? KOB_PLT_ALL.find(p => kobAvail(p) && dist(IN.x, IN.y, p.x, p.y) < 46) : null;
-const KOB_SOIN = [{ k: 'eucalyptus', n: 'Eucalyptus', x: 732, y: 340 }].map(o => Object.assign(o, { im: Object.assign(new Image(), { src: 'assets/ui/items/pl_' + o.k + '.webp' }) }));   // plantes de soin sauvages : Lulia envoie Myah les cueillir ici
-const soinNear = () => SC === SC_KOBHAK && IN.floor === 0 ? KOB_SOIN.find(p => kobGrown({ k: 's_' + p.k }) && dist(IN.x, IN.y, p.x, p.y) < 40) : null;
-function soinDraw() { if (SC !== SC_KOBHAK) return; const nr = soinNear(); KOB_SOIN.forEach(p => { const im = p.im, g = kobGrown({ k: 's_' + p.k }); if (!im.complete || !im.naturalWidth) return; if (g && nr === p && tool !== 'net') drawHalo({ x: p.x, y: p.y + 2, r: 15 }); const h = g ? 30 : 14, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.globalAlpha = KD_A * (g ? 1 : .7); ctx.drawImage(im, p.x - w / 2, p.y - h + 3, w, h); ctx.restore(); }); }
+const KOB_SOIN = [[739, 327], [637, 325], [664, 334], [619, 335], [774, 345], [685, 294], [975, 467], [1001, 451], [425, 377]].map(([x, y], i) => ({ k: 'eucalyptus', n: 'Eucalyptus', x, y, ck: 's_euca' + i }));   // pieds des grands eucalyptus (placés par Annabelle) : on y cueille des feuilles
+const soinNear = () => SC === SC_KOBHAK && IN.floor === 0 ? KOB_SOIN.find(p => kobGrown({ k: p.ck }) && dist(IN.x, IN.y, p.x, p.y) < 40) : null;
+function soinDraw() { if (SC !== SC_KOBHAK || tool === 'net') return; const p = !kobPlantNear() && soinNear(); if (p) drawHalo({ x: p.x, y: p.y + 2, r: 15 }); }
 function soinGather() { const p = soinNear(); if (!p) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les plantes !', 3.2); return true; }
-  kobCut()['s_' + p.k] = Date.now(); inv[p.k] = (inv[p.k] | 0) + 1; (mini.seen || (mini.seen = {}))[p.k] = 1; save(); renderHud(); sfx.pick(); say(p.n + ' cueilli ! La plante repoussera bientôt', 3); return true; }
+  kobCut()[p.ck] = Date.now(); inv[p.k] = (inv[p.k] | 0) + 1; (mini.seen || (mini.seen = {}))[p.k] = 1; save(); renderHud(); sfx.pick(); say('Feuilles d\'eucalyptus cueillies ! Elles repousseront bientôt', 3); return true; }
 function kobDrawPlants() {
   soinDraw();
   if (SC !== SC_KOBHAK || kobQ < 1 || !KOB_PIMG.complete || !KOB_PIMG.naturalWidth) return;
@@ -3929,7 +3929,7 @@ function kobDrawPlants() {
   // un halo doré (dessiné avec les autres halos) montre ce qu'on peut cueillir
 }
 function kobGather() {
-  if (soinGather()) return true;
+  if (!kobPlantNear() && soinGather()) return true;
   if (rucheNear() && !IN.hive) { kobClimb(); return true; }
   const p = kobPlantNear(); if (!p) return false;
   if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les plantes ! 🧺', 3.2); return true; }
