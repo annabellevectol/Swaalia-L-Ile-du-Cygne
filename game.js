@@ -9160,7 +9160,7 @@ function dishGive(q, r, next, soft) {
 const RECIPES = {
   gmangue: { name: 'Maïmaïa', sub: 'gâteau de maïs mangue', emoji: '🍰', dessert: 1, need: { mango: 2, farine: 1, sucre: 1, oeuf: 3, epices: 1 }, ok: 'd_cake', card: 'd_mm', ko: 'd_burnt',
     steps: [['Épluche la mangue', '', 'gif', { strip: 'g/mm1', n: 15, ar: '16/9', t: 16, fx: 'peel' }],
-      ['Coupe la mangue en cubes', '', 'gif', { strip: 'g/mm2', n: 15, ar: '16/9', t: 14, fx: 'cubes2' }],
+      ['Tape pour couper la mangue en cubes', '', 'gif', { strip: 'g/mm2', n: 15, ar: '16/9', t: 14, fx: 'cubes2', taps: 6 }],
       ['La farine de maïs', '', 'pour', { strip: 'g/mm3', n: 15, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser la farine', ar: '16/9', fx: ['spice'] }],
       ['Le sucre de canne', '', 'pour', { strip: 'g/mm4', n: 15, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser le sucre', ar: '16/9', fx: ['spice'] }],
       ['Les épices', '', 'gif', { strip: 'g/mm5', n: 15, ar: '16/9', t: 12, fx: 'spice', msgs: ['La levure, la cannelle, la muscade et le zeste de citron vert'] }],
@@ -9360,13 +9360,13 @@ function cookGif(S, p, fin) {   // étape animée (GIF de Gemini) : on frotte / 
   const finish = () => { if (ended) return; ended = true; prog = 1; show(); const el = (performance.now() - t0) / 1000; sfx.star && sfx.star(); setTimeout(() => fin(el <= tmax * .6 ? 1 : Math.max(.45, 1 - (el - tmax * .6) / (tmax * .8))), 350); };
   if (p.taps) {   // chaque tape joue un morceau de l'animation (un œuf de plus)
     const hit = e => { e.preventDefault(); if (ended || anim) return; audio(); if (!t0) t0 = performance.now(); sfx.blip && sfx.blip(); taps++; const from = prog, to = taps / p.taps, a0 = performance.now();
-      tm.textContent = taps + ' / ' + p.taps; const step = t => { const k = Math.min(1, (t - a0) / 550); prog = from + (to - from) * k; show(); if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; if (p.fx) fxAt(S, p.fx, 50, 50, { w: 22, ms: 800 }); if (taps >= p.taps) finish(); } }; anim = requestAnimationFrame(step); };
+      tm.textContent = taps + ' / ' + p.taps; const step = t => { const k = Math.min(1, (t - a0) / (p.taps > 3 ? 300 : 550)); prog = from + (to - from) * k; show(); if (k < 1) anim = requestAnimationFrame(step); else { anim = 0; if (p.fx) fxAt(S, p.fx, 50, 50, { w: 22, ms: 800 }); if (taps >= p.taps) finish(); } }; anim = requestAnimationFrame(step); };
     S.addEventListener('pointerdown', hit); CK.kd = () => hit({ preventDefault() {} }); CK.cleanup = () => { ended = true; cancelAnimationFrame(anim); }; return;
   }
   const need = (p.circle ? 9 : 6) * (L.easy ? .7 : 1);   // longueur de geste (en largeurs d'image) pour finir l'étape
   const pos = e => { const r = S.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
   S.addEventListener('pointerdown', e => { e.preventDefault(); if (ended) return; down = true; audio(); if (!t0) t0 = performance.now(); try { S.setPointerCapture(e.pointerId); } catch (x) {} const q = pos(e); lx = q[0]; ly = q[1]; });
-  S.addEventListener('pointermove', e => { if (!down || ended) return; const [x, y] = pos(e), d = Math.hypot(x - lx, (y - ly) * 9 / 16); lx = x; ly = y; prog = Math.min(1, prog + d / need); show();
+  S.addEventListener('pointermove', e => { if (!down || ended) return; const [x, y] = pos(e); let d; if (p.circle) { const a0 = Math.atan2((ly - .5) * 9 / 16, lx - .5), a1 = Math.atan2((y - .5) * 9 / 16, x - .5); let da = a1 - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; d = Math.abs(da) / (2 * Math.PI) * (L.easy ? 1.4 : 1); } else d = Math.hypot(x - lx, (y - ly) * 9 / 16) / need; lx = x; ly = y; prog = Math.min(1, prog + (p.circle ? d / 3 : d)); show();   // remuer : il faut tourner (3 tours) autour du bol
     const now = performance.now(); if (p.fx && now - fxT > 160) { fxT = now; fxAt(S, p.fx, x * 100, y * 100, { w: 12, ms: 700 }); }
     if (p.msgs && prog > .5 && CK.box.querySelector('.ct')) CK.box.querySelector('.ct').textContent = p.msgs[0]; if (prog >= 1) finish(); });
   const up = () => { down = false; }; S.addEventListener('pointerup', up); S.addEventListener('pointercancel', up);
