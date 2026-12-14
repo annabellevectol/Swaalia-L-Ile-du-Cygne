@@ -6953,6 +6953,8 @@ function tapSpots() {
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
   if (SC === SC_HOME && !npcClose()) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
   if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk()) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
+    if (dist(IN.x, IN.y, BED_SPOT[0], BED_SPOT[1]) < 110) L.push({ id: 'bedlow', x: 880, y: 250, go: () => { actQueued = false; askSleep('bottom'); } });   // la couchette du bas : se coucher sans monter
+    if (dist(IN.x, IN.y, LAD_SPOT[0], LAD_SPOT[1] + 36) < 110) L.push({ id: 'bunklad', x: LAD_SPOT[0], y: LAD_SPOT[1] - 30, go: () => { actQueued = false; bunkClimb(); } });   // l'échelle du lit : monter à la couchette du haut
     // le chevalet est dans le coffre à jeux : plus d'auréole ici
     return L; }
   if (kobBedNear() || (SC === SC_MK2 && IN.floor === 1 && !IN.lie && dist(IN.x, IN.y, KOB_BED.spot[0], KOB_BED.spot[1]) < 90)) L.push({ id: 'kobbed', big: 1, x: KOB_BED.halo[0], y: KOB_BED.halo[1], go: () => { actQueued = false; if (!kobBedAct()) 0; } });   // le lit superposé : on peut y dormir
