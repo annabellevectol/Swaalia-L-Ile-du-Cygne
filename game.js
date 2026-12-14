@@ -1919,7 +1919,7 @@ function spSync(c) {   // le total par espèce suit toujours inv[c] : ce qui est
   else for (let d = tot - n; d > 0;) { const k = Object.keys(o).sort((a, b) => o[b] - o[a])[0]; const t = Math.min(d, o[k]); o[k] -= t; d -= t; if (!o[k]) delete o[k]; }
   return o;
 }
-function spAdd(c, k) { if (!SP_ICO[c] || !SP_ICO[c][k]) return; if (!mini.sp) mini.sp = {}; const o = mini.sp[c] || (mini.sp[c] = {}); o[k] = (o[k] | 0) + 1; }   // appelé juste après inv[c]++ : le reste (anciennes parties) va à l'espèce par défaut
+function spAdd(c, k) { if (!SP_ICO[c] || !SP_ICO[c][k]) return; if (!mini.seen) mini.seen = {}; mini.seen[c + ':' + k] = 1; if (!mini.sp) mini.sp = {}; const o = mini.sp[c] || (mini.sp[c] = {}); o[k] = (o[k] | 0) + 1; }   // appelé juste après inv[c]++ : le reste (anciennes parties) va à l'espèce par défaut
 function bagExpand(items) { bagExpand.first = {}; const out = []; items.forEach(([k, n]) => { if (!SP_ICO[k]) { out.push([k, n]); return; } const o = spSync(k), ks = Object.keys(SP_ICO[k]).filter(s => o[s] > 0); if (!ks.length) { out.push([k, n]); return; } bagExpand.first[k] = ks[0]; ks.forEach(s => out.push([k, n, s, o[s]])); }); return out; }
 function bagItemsHtml() {
   let h = '<div class="bagT">Mon sac</div><div class="btabs">';
@@ -2030,11 +2030,23 @@ $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e
 .taAskB{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.taAskB button{font:inherit;font-weight:800;font-size:15px;border:2.5px solid #8a5fc0;background:#efe3fb;color:#4b2a7a;border-radius:99px;padding:8px 16px;cursor:pointer}.taAskB button.no{border-color:#d8c2ea;background:#fff}
 `; document.head.appendChild(st); }
 
+let jrnTab = 'jr';
+const NAT = {   // le carnet nature de Myah : ce qu'elle a déjà trouvé sur les îles
+  pl: { t: 'Plantes', ic: 'assets/ui/items/banana.webp', L: ['banana', 'mango', 'coconut', 'patate', 'gingembre', 'arachide', 'taro', 'mais', 'plantain', 'csucre'].map(k => [k, 'assets/ui/items/' + k + '.webp']) },
+  fl: { t: 'Fleurs', ic: 'assets/ui/items/sp/f_hibiscus.webp', sp: 'flower' },
+  an: { t: 'Animaux', ic: 'assets/ui/items/sp/b_bleu.webp', sp: ['fish', 'butterfly', 'shell'], X: [['crab', 'assets/ui/items/crab.webp'], ['perle', 'assets/ui/items/perle.webp'], ['firefly', 'assets/ui/items/firefly.webp']] } };
+function natList(t) { const d = NAT[t], S = mini.seen || {}, P = mini.sp || {}; let L = [];
+  if (d.L) L = d.L.map(([k, im]) => [im, !!(S[k] || inv[k] > 0)]);
+  [].concat(d.sp || []).forEach(c => Object.entries(SP_ICO[c]).forEach(([k, ic]) => L.push(['assets/ui/items/sp/' + ic + '.webp', !!(S[c + ':' + k] || (P[c] && P[c][k] > 0))])));
+  (d.X || []).forEach(([k, im]) => L.push([im, !!(S[k] || inv[k] > 0)])); return L; }
 function jrnOpen() {
-  let ov = $('#jrnOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'jrnOv'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-j]'); if (!b && e.target !== ov) return; e.preventDefault(); e.stopPropagation(); const a = b ? b.dataset.j : 'x'; if (a === 'x') { ov.remove(); return; } jrnPg += a === 'n' ? 2 : -2; jrnOpen(); }); }
+  let ov = $('#jrnOv'); if (!ov) { ov = document.createElement('div'); ov.id = 'jrnOv'; document.body.appendChild(ov); ov.addEventListener('pointerdown', e => { const b = e.target.closest('[data-j]'); if (!b && e.target !== ov) return; e.preventDefault(); e.stopPropagation(); const a = b ? b.dataset.j : 'x'; if (a === 'x') { ov.remove(); return; } if (a.startsWith('t:')) { jrnTab = a.slice(2); jrnPg = 0; return jrnOpen(); } jrnPg += a === 'n' ? 2 : -2; jrnOpen(); }); }
+  const tabs = '';
+  if (jrnTab !== 'jr') { const A = natList(jrnTab), got = A.filter(x => x[1]).length, PP = 12, np = Math.ceil(A.length / PP); jrnPg = Math.max(0, Math.min(jrnPg, (np - 1) & ~1)); const L = A.slice(jrnPg * PP, jrnPg * PP + PP * 2), h = PP, cell = x => '<span class="nc' + (x[1] ? '' : ' no') + '"><img src="' + x[0] + '" alt="">' + (x[1] ? '' : '<b>?</b>') + '</span>', pg = A => '<div class="jp"><div class="ngrid">' + A.map(cell).join('') + '</div></div>';
+    ov.innerHTML = tabs + '<div class="jbook"><img class="jbg" src="assets/journal/nat_' + jrnTab + '.webp" alt="">' + ['jr', 'pl', 'fl', 'an'].map((k, i) => '<button class="jtb" style="top:' + [9.7, 29, 48.4, 68.2][i] + '%" data-j="t:' + k + '" aria-label="' + (k === 'jr' ? 'Souvenirs' : NAT[k].t) + '"></button>').join('') + '' + pg(L.slice(0, h)) + pg(L.slice(h)) + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + got + ' / ' + A.length + ' ' + NAT[jrnTab].t.toLowerCase() + '</span>' + (jrnPg + 2 < np ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x">✕</button>'; return; }
   const E = jrnEntries(), n = E.length; jrnPg = Math.max(0, Math.min(jrnPg, Math.max(0, n - 1) & ~1));
   const page = e => !e ? '<div class="jp"></div>' : '<div class="jp"><img class="jst" src="assets/journal/st_' + e.st + '.png" alt="">' + (e.pt ? '<img class="jpt" src="' + e.pt + '" alt="">' : '') + '<div class="jtx">' + e.t + '</div>' + (e.s ? '<div class="jstars">' + '★'.repeat(e.s) + '</div>' : '') + '</div>';
-  ov.innerHTML = emoFix('<div class="jbook"><img class="jbg" src="assets/journal/book.webp" alt="">' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir </div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x">✕</button>');
+  ov.innerHTML = emoFix(tabs + '<div class="jbook"><img class="jbg" src="assets/journal/nat_' + jrnTab + '.webp" alt="">' + ['jr', 'pl', 'fl', 'an'].map((k, i) => '<button class="jtb" style="top:' + [9.7, 29, 48.4, 68.2][i] + '%" data-j="t:' + k + '" aria-label="' + (k === 'jr' ? 'Souvenirs' : NAT[k].t) + '"></button>').join('') + '' + (n ? page(E[jrnPg]) + page(E[jrnPg + 1]) : '<div class="jp"><div class="jtx">Mon journal est encore vide. Chaque mission réussie y laissera un souvenir </div></div><div class="jp"></div>') + '</div><div class="jnav">' + (jrnPg > 0 ? '<button data-j="p">◀</button>' : '<span></span>') + '<span class="jn">' + (n ? (jrnPg / 2 + 1) + ' / ' + Math.ceil(n / 2) : '') + '</span>' + (jrnPg + 2 < n ? '<button data-j="n">▶</button>' : '<span></span>') + '</div><button class="jx" data-j="x">✕</button>');
 }
 $('#inv').addEventListener('pointerdown', e => { const t = e.target.closest && e.target.closest('#telOpenB'); if (t && window.telOpen) { e.preventDefault(); e.stopPropagation(); audio(); $('#inv').classList.remove('open'); $('#bagB').classList.remove('on'); window.telOpen(); } }, true);
 $('#inv').addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('#jrnOpen'); if (b) { e.preventDefault(); e.stopPropagation(); jrnPg = 0; jrnOpen(); } }, true);
@@ -2324,7 +2336,7 @@ function updateFishingFight(dt) {
 function releaseFish(cool = 4) { if (fs.fish && fs.fish.state !== 'gone') { fs.fish.state = 'swim'; fs.fish.cool = cool; if (fs.fish.region !== 'kob') pickTarget(fs.fish); } fs.fish = null; }
 function endFishing() { releaseFish(); player.state = 'free'; fs.phase = ''; fs.fight = null; setAnim('idle'); }
 
-function collect(kind, x, y, sp) { inv[kind]++; if (sp) spAdd(kind, sp); save(); renderHud(); flyers.push({ kind, x, y: y - 14, t: 0 }); }
+function collect(kind, x, y, sp) { inv[kind]++; if (!mini.seen) mini.seen = {}; mini.seen[kind] = 1; if (sp) spAdd(kind, sp); save(); renderHud(); flyers.push({ kind, x, y: y - 14, t: 0 }); }
 
 /* ----- PNJ ----- */
 // après avoir parlé à un habitant, 20 s sans nouveau message si on a un outil en main (récolter près de lui)
