@@ -9510,6 +9510,13 @@ function cookEnd() {
 
 function cookGlaze(stars) {   // glaçage « à gratter » : une main avec une spatule révèle le gâteau glacé sous le doigt
   const r = CK.r, q = stars >= 2 ? 'g' : 'p';
+  if (CK.id === 'gmangue') {   // Maïmaïa : glaçage animé (GIF), puis le gâteau glacé fini
+    const p = { strip: stars >= 2 ? 'g/mmgl' : 'g/mmglb', n: 15, ar: '16/9', t: 12, fx: 'milk' };
+    CK.box.innerHTML = cookX() + '<div class="ct">Étale le glaçage</div>' + cookFrame('', p.ar) + '<div class="fin"><button class="bt" id="ckK" style="visibility:hidden">Décorer ' + r.emoji + '</button></div>'; cookBind();
+    const S = CK.box.querySelector('#ckS'), kb = CK.box.querySelector('#ckK');
+    cookGif(S, p, () => { CK.box.querySelector('.ct').textContent = 'Bravo, le gâteau est glacé !'; S.style.backgroundImage = 'url(' + CK_IMG('d_mm') + ')'; S.style.backgroundSize = 'cover'; S.style.backgroundPosition = 'center'; fxAt(S, 'stars', 50, 45, { w: 34, ms: 1400 }); kb.style.visibility = 'visible'; });
+    btn(kb, () => cookDeco(stars, CK_IMG('d_mm'))); return;
+  }
   CK.box.innerHTML = cookX() + '<div class="ct">Étale le glaçage</div><div class="cs fit" id="ckS" style="background:#777;aspect-ratio:632/424"><canvas id="ckC" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas><img class="hd" id="ckHd" alt=""><div class="pg"><div class="bi"><i></i></div></div></div><div class="fin"><button class="bt" id="ckK" style="visibility:hidden">Décorer ' + r.emoji + '</button></div>';
   cookBind();
   const S = CK.box.querySelector('#ckS'), cv = CK.box.querySelector('#ckC'), c = cv.getContext('2d'), hd = CK.box.querySelector('#ckHd'), pg = CK.box.querySelector('.pg i'), kb = CK.box.querySelector('#ckK');
