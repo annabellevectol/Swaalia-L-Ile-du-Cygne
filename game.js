@@ -226,11 +226,11 @@ const sfx = {
 
 /* ================= histoire et quêtes ================= */
 const SAVE_KEY = 'ile-du-cygne-myah-v3';
-const VEG = [{ k: 'patate', n: 'Patate douce', e: '🍠' }, { k: 'gingembre', n: 'Gingembre', e: '🫚' }, { k: 'arachide', n: 'Cacahuètes', e: '🥜' }, { k: 'taro', n: 'Igname', e: '🥔' }, { k: 'mais', n: 'Maïs', e: '🌽' }, { k: 'plantain', n: 'Banane plantain', e: '🍌', hide: 1 }, { k: 'csucre', n: 'Canne à sucre', e: '🎋' }, { k: 'camomille', n: 'Camomille', e: '' }, { k: 'menthe', n: 'Menthe', e: '' }, { k: 'citronnelle', n: 'Citronnelle', e: '' }, { k: 'aloe', n: 'Aloe vera', e: '' }, { k: 'eucalyptus', n: 'Eucalyptus', e: '' }];   // hide : plus au potager (le plantain pousse sur les arbres)
+const VEG = [{ k: 'patate', n: 'Patate douce', e: '🍠' }, { k: 'gingembre', n: 'Gingembre', e: '🫚' }, { k: 'arachide', n: 'Cacahuètes', e: '🥜' }, { k: 'taro', n: 'Igname', e: '🥔' }, { k: 'mais', n: 'Maïs', e: '🌽' }, { k: 'plantain', n: 'Banane plantain', e: '🍌', hide: 1 }, { k: 'csucre', n: 'Canne à sucre', e: '🎋' }, { k: 'camomille', n: 'Camomille', e: '' }, { k: 'menthe', n: 'Menthe', e: '' }, { k: 'citronnelle', n: 'Citronnelle', e: '' }, { k: 'aloe', n: 'Aloe vera', e: '', hide: 1 }, { k: 'eucalyptus', n: 'Eucalyptus', e: '', hide: 1 }];   // hide : plus au potager (le plantain pousse sur les arbres)
 const SOIN_K = ['camomille', 'menthe', 'citronnelle', 'aloe', 'eucalyptus'];
 const VEGS = () => VEG.filter(v => !v.hide);   // les 6 légumes du potager (ordre = lignes des planches)
 const inv = { perle: 0, banana: 0, flower: 0, butterfly: 0, firefly: 0, jar: 0, aqua: 0, treat0: 0, treat1: 0, treat2: 0, fish: 0, coconut: 0, mango: 0, camomille: 0, menthe: 0, citronnelle: 0, aloe: 0, eucalyptus: 0, patate: 0, gingembre: 0, arachide: 0, taro: 0, mais: 0, csucre: 0, farine: 0, sucre: 0, oeuf: 0, epices: 0, citron: 0, plantain: 0, shell: 0, crab: 0, tukai: 0, katouka: 0, gmangue: 0, gbanane: 0, tipaiki: 0, soupe: 0, gmiel: 0, barra: 0, papi: 0, laitcoco: 0, citronnelle: 0, riz: 0, ticket: 0 };
-VEG.forEach(v => { inv['sd_' + v.k] = 0; }); inv.sdk_patate = 0; inv.sdk_citronnelle = 0; inv.sd_gift = 0;   // graines du potager (5 par sachet) ; sdk_ = graines de l'île Koala
+VEG.forEach(v => { inv['sd_' + v.k] = 0; }); inv.sdk_patate = 0; inv.sdk_citronnelle = 0; inv.sdk_aloe = 0; inv.sd_gift = 0;   // graines du potager (5 par sachet) ; sdk_ = graines de l'île Koala
 const gdEmpty = () => Array.from({ length: 9 }, () => ({ c: -1, w: 0, e: 0, v: 0 })); let gd = gdEmpty();   // potager : 9 cases { c: légume (-1 = vide), w: moment de l'arrosage, v: variante }
 const ICO_TXT = { panier: 'panier', filet: 'filet', canne: 'canne', coffre: 'coffre', 'a-tresor': 'Ouvrir', 'a-parler': 'Parler', 'a-prendre': 'Prendre', 'a-cueillir': 'Cueillir', 'a-donner': 'Donner', 'a-attraper': 'Attraper', 'a-pecher': 'Pêcher' };
 /* ----- pas d'emojis dans les textes : les objets à récolter sont remplacés par leur miniature, le reste est retiré ----- */
@@ -3905,11 +3905,11 @@ const kobAvail = p => kobQ === 1 ? !kobPick[p.k] : kobQ >= 2 && kobGrown(p);
 const rucheNear = () => SC === SC_KOBHAK && kobQ >= 2 && IN.floor === 0 && dist(IN.x, IN.y, LAD.x, LAD.y + 8) < 40;
 const KOB_PLT_ALL = KOB_PLT.concat([Object.assign({}, KOB_PLT[1], { x: 123, y: 282, ck: 'baies2' }), Object.assign({}, KOB_PLT[4], { x: 633, y: 336, ck: 'racine2' }), Object.assign({}, KOB_PLT[5], { x: 761, y: 629, ck: 'coq2' }), Object.assign({}, KOB_PLT[0], { x: 993, y: 431, ck: 'euca2' }), Object.assign({}, KOB_PLT[2], { x: 548, y: 478, ck: 'miel2' }), Object.assign({}, KOB_PLT[3], { x: 667, y: 492, ck: 'mousse2' })]);   // 2e buisson de baies, 2e mousse en haut de la falaise
 const kobPlantNear = () => SC === SC_KOBHAK && kobQ >= 1 && IN.floor === 0 ? KOB_PLT_ALL.find(p => kobAvail(p) && dist(IN.x, IN.y, p.x, p.y) < 46) : null;
-const KOB_SOIN = [{ k: 'aloe', n: 'Aloe vera', x: 222, y: 352 }, { k: 'eucalyptus', n: 'Eucalyptus', x: 732, y: 340 }].map(o => Object.assign(o, { im: Object.assign(new Image(), { src: 'assets/ui/items/pl_' + o.k + '.webp' }) }));   // plantes de soin sauvages : Lulia envoie Myah les cueillir ici
-const soinNear = () => SC === SC_KOBHAK && IN.floor === 0 ? KOB_SOIN.find(p => kobGrown({ k: 's_' + p.k }) && dist(IN.x, IN.y, p.x, p.y) < 40) : null;
-function soinDraw() { if (SC !== SC_KOBHAK) return; const nr = soinNear(); KOB_SOIN.forEach(p => { const im = p.im, g = kobGrown({ k: 's_' + p.k }); if (!im.complete || !im.naturalWidth) return; if (g && nr === p && tool !== 'net') drawHalo({ x: p.x, y: p.y + 2, r: 15 }); const h = g ? 30 : 14, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.globalAlpha = KD_A * (g ? 1 : .7); ctx.drawImage(im, p.x - w / 2, p.y - h + 3, w, h); ctx.restore(); }); }
+const KOB_SOIN = [[739, 327], [637, 325], [664, 334], [619, 335], [774, 345], [685, 294], [975, 467], [1001, 451], [425, 377]].map(([x, y], i) => ({ k: 'eucalyptus', n: 'Eucalyptus', x, y, ck: 's_euca' + i }));   // pieds des grands eucalyptus (placés par Annabelle) : on y cueille des feuilles
+const soinNear = () => SC === SC_KOBHAK && IN.floor === 0 ? KOB_SOIN.find(p => kobGrown({ k: p.ck }) && dist(IN.x, IN.y, p.x, p.y) < 40) : null;
+function soinDraw() { if (SC !== SC_KOBHAK || tool === 'net') return; const p = !kobPlantNear() && soinNear(); if (p) drawHalo({ x: p.x, y: p.y + 2, r: 15 }); }
 function soinGather() { const p = soinNear(); if (!p) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les plantes !', 3.2); return true; }
-  kobCut()['s_' + p.k] = Date.now(); inv[p.k] = (inv[p.k] | 0) + 1; (mini.seen || (mini.seen = {}))[p.k] = 1; save(); renderHud(); sfx.pick(); say(p.n + ' cueilli ! La plante repoussera bientôt', 3); return true; }
+  kobCut()[p.ck] = Date.now(); inv[p.k] = (inv[p.k] | 0) + 1; (mini.seen || (mini.seen = {}))[p.k] = 1; save(); renderHud(); sfx.pick(); say('Feuilles d\'eucalyptus cueillies ! Elles repousseront bientôt', 3); return true; }
 function kobDrawPlants() {
   soinDraw();
   if (SC !== SC_KOBHAK || kobQ < 1 || !KOB_PIMG.complete || !KOB_PIMG.naturalWidth) return;
@@ -3929,7 +3929,7 @@ function kobDrawPlants() {
   // un halo doré (dessiné avec les autres halos) montre ce qu'on peut cueillir
 }
 function kobGather() {
-  if (soinGather()) return true;
+  if (!kobPlantNear() && soinGather()) return true;
   if (rucheNear() && !IN.hive) { kobClimb(); return true; }
   const p = kobPlantNear(); if (!p) return false;
   if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les plantes ! 🧺', 3.2); return true; }
@@ -5013,7 +5013,7 @@ function kobTalk() {
   if (n.k === 'koki' && !after) after = () => kykahShop(null, false, true, KOKI_SHOP.concat(KOALA_SHOP), 'La boutique de l\'île');   // Koki vend le lait de coco
   if (n.k === 'tomba' && !after) {   // Tomba : graines de l'île pour sa jardinière, et échange contre des graines pour la maison
     if (!(inv.sdk_patate > 0) && !(inv.sdk_citronnelle > 0)) { lines = lines.concat(['Tiens, voici des graines de l\'île pour ma jardinière : patate violette et citronnelle. Cinq de chaque !']); after = () => { inv.sdk_patate += 5; inv.sdk_citronnelle += 5; save(); renderHud(); player.state = 'free'; }; }
-    else if ((inv.citronnelle | 0) >= 2) { const v = VEG.find(o => o.k === (Math.random() < .5 ? 'aloe' : 'eucalyptus')); lines = ['Oh, de la citronnelle ! Tu m\'en donnes deux ? En échange, je te donne un sachet de graines de ' + v.n + ' pour ton potager.']; after = () => { inv.citronnelle -= 2; inv['sd_' + v.k] += 5; save(); renderHud(); sfx.chest && sfx.chest(); say('+5 graines de ' + v.n, 3); player.state = 'free'; }; }
+    else if ((inv.citronnelle | 0) >= 2) { const v = { k: 'aloe', n: 'Aloe vera' }; lines = ['Oh, de la citronnelle ! Tu m\'en donnes deux ? En échange, je te donne un sachet de graines de ' + v.n + ' pour ma jardinière.']; after = () => { inv.citronnelle -= 2; inv.sdk_aloe = (inv.sdk_aloe | 0) + 5; save(); renderHud(); sfx.chest && sfx.chest(); say('+5 graines de ' + v.n, 3); player.state = 'free'; }; }
   }
   if (n.k === 'okai' && SC === SC_MK1 && !after && window.damPropose) after = () => { player.state = 'free'; damPropose(); };   /* chez lui, Okaï propose une partie de dames */
   if (n.k === 'tobi' && !after && window.jxPropose) after = () => { player.state = 'free'; jxPropose(); };   /* Kobi propose une partie (Puissance 4, morpion) quand on lui parle */ openDialog(T.who, lines, after, kobPortrait(n.k)); return true;
@@ -8840,7 +8840,7 @@ function gardenFit() {
   bed.style.height = h + 'px'; bed.style.width = h * 1.0667 + 'px'; bed.style.setProperty('--s', (h * 1.0667 * .19) + 'px');
 }
 function gardenMsg(t) { G.msg = t; const m = $('#gMsg'); if (m) m.textContent = t; }
-const VEGK = [{ k: 'patate', n: 'Patate douce violette', e: '🍠', img: 'pv', im: 'patatev' }, { k: 'citronnelle', n: 'Citronnelle', e: '🌾', img: 'cn', im: 'citronnelle' }];   // potager de l'île aux Koalas
+const VEGK = [{ k: 'patate', n: 'Patate douce violette', e: '🍠', img: 'pv', im: 'patatev' }, { k: 'citronnelle', n: 'Citronnelle', e: '🌾', img: 'cn', im: 'citronnelle' }, { k: 'aloe', n: 'Aloe vera', e: '', im: 'aloe' }];   // potager de l'île aux Koalas
 const GPTS_K = [[51.0, 39.9], [59.4, 44.7], [67.9, 49.5], [41.9, 44.6], [50.4, 49.4], [58.9, 54.3], [32.9, 49.3], [41.4, 54.2], [49.9, 59.0]];
 let GK = false;   // true : le potager ouvert est la jardinière de l'île aux Koalas
 const GD = () => GK ? (kobD.gd || (kobD.gd = gdEmpty())) : gd, GV = () => GK ? VEGK : VEG, GP = () => GK ? GPTS_K : GPTS;
@@ -8870,11 +8870,13 @@ function openGarden(kob) {
   clearInput();
   if (!G.el) gardenBuild(); GK = !!kob; gardenFit();
   { const bed = $('#gBed'); bed.style.backgroundImage = GK ? 'url(assets/garden/bed_kob.jpg?v=2)' : ''; bed.querySelectorAll('.gp').forEach((d, i) => { d.style.left = GP()[i][0] + '%'; d.style.top = GP()[i][1] + '%'; delete d.dataset.st; });
-    const pk = $('#gPick'); pk.innerHTML = ''; GV().forEach((v, j) => { if (v.hide) return; const b = document.createElement('button'); b.innerHTML = 1 ? '<img src="assets/ui/items/gr_' + (v.im || v.k) + '.webp" alt="" style="height:2.2em;display:block;margin:0 auto 2px">' + v.n + (GK ? '' : ' <b class="gsn" data-j="' + j + '"></b>') : GK ? '<img src="assets/spr/' + (v.img === 'pv' ? 'ing_patviol' : 'ing_citronnelle') + '.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px">' + v.n : '<i style="background-position:0 calc(var(--ip) * -' + j + ')"></i>' + v.n + ' <b class="gsn" data-j="' + j + '"></b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); gardenPlant(j); }); pk.appendChild(b); }); gdSeedLbl();
+    const pk = $('#gPick'); pk.innerHTML = ''; GV().forEach((v, j) => { if (v.hide) return; const b = document.createElement('button'); b.innerHTML = 1 ? '<img src="assets/ui/items/gr_' + (v.im || v.k) + '.webp" alt="" style="height:2.2em;display:block;margin:0 auto 2px">' + v.n + ' <b class="gsn" data-j="' + j + '"></b>' : GK ? '<img src="assets/spr/' + (v.img === 'pv' ? 'ing_patviol' : 'ing_citronnelle') + '.png" alt="" style="height:1.6em;vertical-align:middle;margin-right:4px">' + v.n : '<i style="background-position:0 calc(var(--ip) * -' + j + ')"></i>' + v.n + ' <b class="gsn" data-j="' + j + '"></b>'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); gardenPlant(j); }); pk.appendChild(b); }); gdSeedLbl();
     const tt = G.el.querySelector('.gtit'); if (tt) tt.textContent = GK ? '🌱 La jardinière de Tomba' : '🌱 Le potager'; }
   player.state = 'talk'; setAnim('idle'); G.sel = -1; G.busy = 0;
   G.el.classList.add('on'); gardenRender(); sfx.unlock();
   gardenMsg(GD().every(p => p.c < 0) ? 'Touche une case de terre pour planter un légume' : 'Touche une case : plante, arrose ou cueille !');
+  if (inv.sd_plantain > 0) { inv.sd_patate = (inv.sd_patate | 0) + inv.sd_plantain; inv.sd_plantain = 0; save(); gdSeedLbl(); }   // le plantain pousse maintenant sur les arbres : ses graines deviennent des patates douces
+  if (GK && !kobD.aloeG) { kobD.aloeG = 1; inv.sdk_aloe = (inv.sdk_aloe | 0) + 3; save(); gdSeedLbl(); setTimeout(() => say('Tomba : « Tiens, 3 graines d\'aloe vera pour ma jardinière. Son gel soigne les coups de soleil ! »', 6), 300); }
   if (!GK && !inv.sd_gift) { inv.sd_gift = 1; Object.entries(SD_GIFT).forEach(([k, n]) => { inv['sd_' + k] += n; }); save(); gdSeedLbl(); setTimeout(() => say('Maman : « Tiens, ma chérie, juste les graines qu\'il te faut pour nos recettes. Pour en avoir plus, Kykah en vend à l\'épicerie. »', 7), 300); }   // le premier sachet, offert par Maman
   clearInterval(G.tick); G.tick = setInterval(() => { if (G.el.classList.contains('on')) gardenRender(); }, 400);
 }
