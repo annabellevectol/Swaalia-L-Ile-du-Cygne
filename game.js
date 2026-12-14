@@ -1282,7 +1282,7 @@ const spreadTrees = (n, margin) => {   // bananiers : en terrain dégagé (ne bo
   return out;
 };
 const TREE_KINDS = ['banana', 'coconut', 'banana', 'coconut'];
-const bananas = [["banana", 650, 386], ["banana", 675, 392], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 665, 310], ["mango", 590, 204], ["coconut", 282, 252], ["coconut", 293, 256], ["banana", 108, 222], ["mango", 242, 127], ["plantain", 132, 236], ["plantain", 700, 400]].map(([kind, x, y]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
+const bananas = [["banana", 650, 386], ["banana", 675, 392], ["coconut", 504, 173], ["coconut", 479, 170], ["mango", 665, 310], ["mango", 590, 204], ["coconut", 282, 252], ["coconut", 293, 256], ["banana", 108, 222], ["mango", 242, 127], ["plantain", 132, 236], ["plantain", 700, 400]].map(([kind, x, y, front]) => ({ x, y, alive: true, fruits: TREE_MAX, t: 0, tree: true, kind, front }));   // arbres fruitiers placés par Annabelle dans l'outil des arbres   // arbres fruitiers : bananiers, cocotiers, manguiers
 const TT = {}, tcv = document.createElement('canvas');
 function drawTinted(im, s, dx, dy, dw, dh) {   // les arbres prennent la teinte de l'heure (soir, nuit) comme la carte
   const tn = dayState().tint, a = Math.min(.72, (tn[3] || 0) * 1.7);
@@ -1312,6 +1312,12 @@ function tintTree(im) {   // cocotiers et manguiers : feuillage / tronc / contou
   } catch (e) { return im; }
   return c;
 }
+function mapFront(P) {   // redessine la carte (heure du jour comprise) dans un polygone, par-dessus ce qui vient d'être dessiné
+  const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.floor(Math.min(...xs)) - 1, y0 = Math.floor(Math.min(...ys)) - 1, w = Math.ceil(Math.max(...xs)) - x0 + 2, h = Math.ceil(Math.max(...ys)) - y0 + 2, dst = dayState();
+  ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
+  const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W; ctx.globalAlpha = al; ctx.drawImage(im, x0 * k, y0 * k, w * k, h * k, x0, y0, w, h); ctx.globalAlpha = 1; return true; };
+  if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u); ctx.restore();
+}
 function drawTree(tr) {
   ctx.save(); ctx.globalAlpha = 1; drawTree0(tr); ctx.restore();
 }
@@ -1324,6 +1330,7 @@ function drawTree0(tr) {
   const sway = Math.sin(time * 1.3 + tr.x) * .6;
   ctx.save(); ctx.translate(tr.x, tr.y + 1); ctx.transform(1, 0, sway * .012, 1, 0, 0);
   drawTinted(im, s, -s[2] * k / 2, -s[3] * k, s[2] * k, s[3] * k); ctx.restore();
+  if (tr.front && tr.front.length > 2) mapFront(tr.front);   // le décor dessiné par Annabelle repasse devant l'arbre
   if (false) {   // (plus de compteur de fruits : on cueille, l'arbre se vide, puis ça repousse)
     const px = tr.x - (TREE_MAX - 1) * 3.4, py = tr.y - (alt || TR).s.full[3] * k - 5;
     for (let i = 0; i < TREE_MAX; i++) { ctx.fillStyle = i < tr.fruits ? (tr.kind === 'coconut' ? '#a8652e' : tr.kind === 'mango' ? '#ff9a2e' : '#ffd23d') : 'rgba(40,40,40,.35)'; ctx.strokeStyle = '#7a4b24'; ctx.lineWidth = .8; ctx.beginPath(); ctx.arc(px + i * 6.8, py, 2.6, 0, TAU); ctx.fill(); ctx.stroke(); }
