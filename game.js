@@ -68,9 +68,12 @@ function erode(m, n) {
   return a;
 }
 const WIDE = D.wide ? unpack(D.wide) : null, WALK = unpack(D.walk), POND = unpack(D.pond), SEA = unpack(D.sea), SEAF = unpack(D.seaFish), ISL = unpack(D.isl);
+const SEA_SPOTS = [[101,368],[155,375],[40,381],[868,389],[106,396],[775,431],[862,443],[42,445],[611,444],[631,444],[650,444],[670,444],[584,445],[592,445],[642,445],[662,445],[654,462],[661,462],[674,462],[684,462],[694,462],[701,462],[720,462],[189,464],[804,466],[176,466],[876,476],[91,480],[299,480],[504,482],[458,483],[675,485],[356,493],[563,494],[769,497],[341,497],[321,499],[844,502],[301,501],[280,503],[260,505],[238,506],[288,507],[309,507],[330,507],[417,507],[433,507],[449,507],[223,508],[245,508],[266,508],[352,508],[372,508],[387,508],[401,508],[358,509],[366,509]];   // emplacements des poissons choisis par Annabelle (points jaunes)
+const nearSpot = (x, y, r = 30) => SEA_SPOTS.some(p => (p[0] - x) ** 2 + (p[1] - y) ** 2 < r * r);
+{ for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) SEAF[cy * GW + cx] = SEA[cy * GW + cx] === 1 && !WALK[cy * GW + cx] && nearSpot((cx + .5) * C, (cy + .5) * C, 34) ? 1 : 0; }   // les poissons de mer ne nagent qu'autour de ces emplacements (jamais vers l'horizon)
 for (let cy = 0; cy < Math.ceil(85 / C); cy++) for (let cx = 0; cx < GW; cx++) SEAF[cy * GW + cx] = 0;   // pas de poissons dans la zone « ciel » tout en haut
 const beachSea = (x, y) => y > 395 && x > 60 && x < 760;   // poissons et créatures de mer : seulement côté plage
-for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) if (!beachSea(cx * C + C / 2, cy * C + C / 2)) SEAF[cy * GW + cx] = 0;
+for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) if (!beachSea(cx * C + C / 2, cy * C + C / 2) && !nearSpot(cx * C + C / 2, cy * C + C / 2, 34)) SEAF[cy * GW + cx] = 0;
 const POND_IN = POND, POND_SW = erode(POND, 2), POND_FISH = POND_IN;
 const cell = (m, x, y) => { const cx = Math.floor(x / C), cy = Math.floor(y / C); return (cx < 0 || cy < 0 || cx >= GW || cy >= GH) ? 0 : m[cy * GW + cx]; };
 const HOUSE_BLK = [[[288, 168], [378, 168], [378, 234], [352, 244], [288, 243]]];   // la maison au toit de chaume près du ponton : on ne la traverse plus
@@ -676,7 +679,7 @@ function pondSpot() {   // fleurs de minuit : uniquement sur l'herbe
   return c.length ? c[(Math.random() * c.length) | 0] : null;
 }
 function shallowSpot() {
-  for (let k = 0; k < 150; k++) { const x = 40 + Math.random() * (W - 80), y = 380 + Math.random() * (H - 400); if (cell(SEA, x, y) !== 1 || !beachSea(x, y)) continue; if ([[30, 0], [-30, 0], [0, 24], [0, -24]].some(d => walkable(x + d[0], y + d[1]))) return [x, y]; }
+  for (let k = 0; k < 150; k++) { const x = 40 + Math.random() * (W - 80), y = 380 + Math.random() * (H - 400); if (cell(SEA, x, y) !== 1 || !nearSpot(x, y)) continue; if ([[30, 0], [-30, 0], [0, 24], [0, -24]].some(d => walkable(x + d[0], y + d[1]))) return [x, y]; }
   return null;
 }
 const ITEM_DEF = { hu: ['huitre', 9], sh0: ['shell0', 8], sh1: ['shell1', 8], sh2: ['shell2', 8], sh3: ['shell3', 7.5], sh4: ['shell4', 7], sh5: ['shell5', 5], sh6: ['shell6', 6.5], sh7: ['shell7', 7], sh8: ['shell8', 7.5], n1: ['nuit_fleur', 8], n2: ['nuit_poisson', 26], n3: ['nuit_meduse', 11] };
@@ -1367,7 +1370,7 @@ function spread(list, n) {   // points bien répartis (le plus éloigné des dé
   return out;
 }
 spread(D.pondFish, 3).forEach((p, i) => { const q = snapMask(POND_IN, p[0], p[1]); const f = mkFish('pond', q[0], q[1]); f.col = [0, 2, 4][i % 3]; fishes.push(f); });
-spread(D.seaFishStart.filter(p => beachSea(p[0], p[1]) && cell(SEAF, p[0], p[1])), 14).forEach(p => { const q = snapMask(SEAF, p[0], p[1]); fishes.push(mkFish('sea', q[0], q[1])); });
+SEA_SPOTS.filter(p => cell(SEAF, p[0], p[1])).sort(() => Math.random() - .5).slice(0, 14).forEach(p => { const q = snapMask(SEAF, p[0], p[1]); fishes.push(mkFish('sea', q[0], q[1])); });   // 14 poissons, chacun sur un des emplacements choisis (pas tous à la fois)
 
 // ponton : les poissons du lac passent dessous (on repeint la carte sur les cases du ponton)
 const PIER = []; for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) { if (POND[y * GW + x] !== 1) continue; let w = false; for (let dy = -1; dy <= 1 && !w; dy++) for (let dx = -1; dx <= 1; dx++) if (WALK[(y + dy) * GW + x + dx]) { w = true; break; } if (w) PIER.push([x * C, y * C]); }
