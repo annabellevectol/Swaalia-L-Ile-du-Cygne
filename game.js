@@ -9104,12 +9104,12 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
 
 /* ================= CUISINE : Tukaï et Katouka (façon Cooking Mama) ================= */
 const COOK_SPOT = [213, 590], COOK_HL = [194, 511];
-const CKLV = [{ n: 'Facile', zw: .96, sp: .25, spd: 0, nm: .3, tm: 10, tn: .4, tc: .5, hl: .05, hh: .99, up: .9, dn: .05, th: 0, fl: .65, easy: 1 }, { n: 'Moyen', zw: .4, sp: .5, spd: .08, nm: .7, tm: 2, tn: .7, tc: .8, hl: .3, hh: .78, up: .55, dn: .3, th: .4, fl: .2 }, { n: 'Difficile', zw: .3, sp: .7, spd: .1, nm: 1, tm: 0, tn: 1, tc: 1, hl: .38, hh: .72, up: .5, dn: .36, th: .55, fl: 0 }];
+const CKLV = [{ n: 'Facile', zw: .96, sp: .25, spd: 0, nm: .3, tm: 10, tn: .4, tc: .5, hl: .05, hh: .99, up: .9, dn: .05, th: 0, fl: .65, easy: 1 }, { n: 'Moyen', zw: .4, sp: .5, spd: .08, nm: .7, tm: 2, tn: .7, tc: .8, hl: .28, hh: .8, up: .38, dn: .22, th: .4, fl: .2 }, { n: 'Difficile', zw: .3, sp: .7, spd: .1, nm: 1, tm: 0, tn: 1, tc: 1, hl: .36, hh: .74, up: .42, dn: .28, th: .55, fl: 0 }];
 const CK_EASY = { xmiel: [0], xhuile: [0, 1, 2, 3], gmangue: [0, 2, 4, 5, 6, 7, 8, 9], gbanane: [0, 2, 4, 5, 6, 7, 8], tipaiki: [0, 1, 2, 3], soupe: [0, 1, 2, 3], gmiel: [0, 1, 2, 3, 4], barra: [0, 1, 3, 5, 6], papi: [0, 2, 3, 4, 5] };   // en Facile : 4 étapes (5 pour les gâteaux : on voit toujours la cuisson et la finition)
 const cookSteps = r => { const l = lvP(), k = Object.keys(RECIPES).find(i => RECIPES[i] === r); return l.easy && CK_EASY[k] ? CK_EASY[k].map(i => r.steps[i]) : r.steps; };
 const lvP = () => { const l = CKLV[(mini.cklv == null ? 0 : mini.cklv)]; return mini.ckdef ? Object.assign({}, l, { tm: Math.max(-4, l.tm - 5), sp: l.sp * 1.35, zw: l.zw * .8, spd: l.spd + .03, up: l.up * .9, fl: Math.max(0, l.fl - .15), defi: 1 }) : l; };   // défi : chrono plus court et jauges plus rapides
 const CK = { el: null, r: null, step: 0, scores: [], raf: 0 };
-const CK_IMG = f => 'assets/cook/' + f + '.jpg' + (f.startsWith('g/') ? '?v=3' : '') + (f === 'add_s' || f === 'crab_s' || f === 'peel_s' || f === 'mx_press' || f === 'mx_melt' || f === 'mx_mold' || f === 'd_cire' ? '?v=8' : '');
+const CK_IMG = f => 'assets/cook/' + f + '.jpg' + (f.startsWith('g/') ? '?v=4' : '') + (f === 'add_s' || f === 'crab_s' || f === 'peel_s' || f === 'mx_press' || f === 'mx_melt' || f === 'mx_mold' || f === 'd_cire' ? '?v=8' : '');
 /* ----- plats : qualité (étoiles) + demandes secondaires des habitants ----- */
 const DISHES = ['gmangue', 'gbanane'];
 const DNAME = { gmangue: 'du Maïmaïa', gbanane: 'du Maïbuï', tipaiki: 'du Tipa Iki', soupe: 'de l\'Uja-Jiji', gmiel: 'du Gâteau doré au miel', barra: 'du Barra-Grill', papi: 'de la Papillote des récifs' };
@@ -9163,10 +9163,10 @@ const RECIPES = {
       ['Tape pour couper la mangue en cubes', '', 'gif', { strip: 'g/mm2', n: 15, ar: '16/9', t: 14, fx: 'cubes2', taps: 6 }],
       ['La farine de maïs', '', 'pour', { strip: 'g/mm3', n: 15, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser la farine', ar: '16/9', fx: ['spice'] }],
       ['Le sucre de canne', '', 'pour', { strip: 'g/mm4', n: 15, over: 1.04, max: 1.2, good: [.9, 1.04], btn: 'Verser le sucre', ar: '16/9', fx: ['spice'] }],
-      ['Les épices', '', 'gif', { strip: 'g/mm5', n: 15, ar: '16/9', t: 12, fx: 'spice', msgs: ['La levure, la cannelle, la muscade et le zeste de citron vert'] }],
+      ['Les épices', '', 'gif', { strip: 'g/mm5', n: 30, ar: '16/9', t: 12, fx: 'spice', msgs: ['La levure, la cannelle, la muscade et le zeste de citron vert'] }],
       ['Les trois œufs', '', 'gif', { strip: 'g/mm6', n: 15, ar: '16/9', t: 16, taps: 3 }],
       ['Les morceaux de mangue', '', 'gif', { strip: 'g/mm7', n: 15, ar: '16/9', t: 12, fx: 'cubes2' }],
-      ['Mélange la pâte', '', 'gif', { strip: 'g/mm8', n: 15, ar: '16/9', t: 14, fx: 'milk', circle: 1 }],
+      ['Mélange la pâte', '', 'gif', { strip: 'g/mm8', n: 30, ar: '16/9', t: 14, fx: 'milk', circle: 1 }],
       ['Verse la pâte dans le plat', '', 'pour', { strip: 'g/mm9', n: 15, ar: '16/9', fx: ['milk'] }],
       ['Cuis le gâteau', '', 'oven', { strip: 'g/mm10', burn: 'g/mm10b', n: 15, ar: '16/9', t: 8, fx: ['steam'] }]] },
   gbanane: { name: 'Maïbuï', sub: 'gâteau de maïs banane', emoji: '🧁', deco: 1, need: { banana: 3, farine: 1, sucre: 1, oeuf: 3, epices: 1 }, ok: 'd_banane', ko: 'd_burnt_b', base: 'gz_g0',
@@ -9366,7 +9366,7 @@ function cookGif(S, p, fin) {   // étape animée (GIF de Gemini) : on frotte / 
   const need = (p.circle ? 9 : 6) * (L.easy ? .7 : 1);   // longueur de geste (en largeurs d'image) pour finir l'étape
   const pos = e => { const r = S.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, r]; };
   S.addEventListener('pointerdown', e => { e.preventDefault(); if (ended) return; down = true; audio(); if (!t0) t0 = performance.now(); try { S.setPointerCapture(e.pointerId); } catch (x) {} const q = pos(e); lx = q[0]; ly = q[1]; });
-  S.addEventListener('pointermove', e => { if (!down || ended) return; const [x, y] = pos(e); let d; if (p.circle) { const a0 = Math.atan2((ly - .5) * 9 / 16, lx - .5), a1 = Math.atan2((y - .5) * 9 / 16, x - .5); let da = a1 - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; d = Math.abs(da) / (2 * Math.PI) * (L.easy ? 1.4 : 1); } else d = Math.hypot(x - lx, (y - ly) * 9 / 16) / need; lx = x; ly = y; prog = Math.min(1, prog + (p.circle ? d / 3 : d)); show();   // remuer : il faut tourner (3 tours) autour du bol
+  S.addEventListener('pointermove', e => { if (!down || ended) return; const [x, y] = pos(e); let d; if (p.circle) { const a0 = Math.atan2((ly - .5) * 9 / 16, lx - .5), a1 = Math.atan2((y - .5) * 9 / 16, x - .5); let da = a1 - a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; d = Math.abs(da) / (2 * Math.PI) * (L.easy ? 1.3 : 1); } else d = Math.hypot(x - lx, (y - ly) * 9 / 16) / need; lx = x; ly = y; prog = Math.min(1, prog + (p.circle ? d / 4 : d)); show();   // remuer : il faut tourner (3 tours) autour du bol
     const now = performance.now(); if (p.fx && now - fxT > 160) { fxT = now; fxAt(S, p.fx, x * 100, y * 100, { w: 12, ms: 700 }); }
     if (p.msgs && prog > .5 && CK.box.querySelector('.ct')) CK.box.querySelector('.ct').textContent = p.msgs[0]; if (prog >= 1) finish(); });
   const up = () => { down = false; }; S.addEventListener('pointerup', up); S.addEventListener('pointercancel', up);
