@@ -4510,6 +4510,8 @@ function bqDrawAll() {   // les bouquets offerts, posés chez les habitants
     if (BQ_VASE.complete && BQ_VASE.naturalWidth) ctx.drawImage(BQ_VASE, m[0], m[1], m[2], m[3], w.x - vw / 2, w.y - vh, vw, vh);
     ctx.restore(); });
 }
+window.kobChest = { get: () => kobD.kch | 0, toggle: () => { kobD.kch = 1 - (kobD.kch | 0); save(); } };
+const KCH = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kch' + i + '.webp' })), KCHO = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kcho' + i + '.webp' }));
 function mgDraw(top) {
   if (!top) bqDrawAll();
   if (!KANI.complete || !KANI.naturalWidth) return;
@@ -4518,6 +4520,9 @@ function mgDraw(top) {
     if (!mgOn(p) || ((p.kind !== 'chest') || !!p.top || (IN.on && IN.floor === (p.fl || 0) && IN.y < p.y - 2)) !== !!top) return;   // coffre : Myah derrière → il passe devant elle
     const done = !!kobD.done['mg_' + p.k], live = !p.eve || isEve(), draw = (key, h) => { const m = MGA[key], w = h * m[2] / m[3]; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); if (p.rot) ctx.rotate(p.rot); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); return [w, h]; };
     let wh;
+    if (p.k === 'memory' && KCH[0].complete && KCH[0].naturalWidth) {   // le coffre à jeux de la maison de pierre : modèle choisi par Myah (eucalyptus ou koala), ouvert quand elle est tout près
+      const i = kobD.kch | 0, op = (IN.on && dist(IN.x, IN.y, p.sx, p.sy) < 70) || !!document.querySelector('[data-kch]'), im = (op ? KCHO : KCH)[i], w = p.h * 1.02, h = w * im.naturalHeight / im.naturalWidth;
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.drawImage(im, p.x - w / 2, p.y - h + 2, w, h); ctx.restore(); return; }
     if (p.kind === 'chest') { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.restore(); wh = draw(done ? p.open : (p.glow && live ? 'ch_glow' : p.img), p.h); }
     else if (p.kind === 'vase') wh = draw('vase', 58);
     else { ['pt_drop', 'pt_rice', 'pt_star'].forEach((k, i) => { const m = MGA[k], h = 38, w = h * m[2] / m[3]; ctx.drawImage(KANI, m[0], m[1], m[2], m[3], p.x - 32 + i * 32 - w / 2, p.y - h + i * 9, w, h); }); wh = [80, 38]; }
