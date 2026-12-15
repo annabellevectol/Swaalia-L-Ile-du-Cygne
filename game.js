@@ -1034,7 +1034,8 @@ const NP = window.NPCS, npcImg = {};
 Object.keys(NP).forEach(k => { const i = new Image(); npcImg[k] = i; loadImageWithRetry(i, NP[k].src + '?v=41', ok => { if (!ok) console.warn('image de personnage manquante', k); }); });
 const NPC_K = .76;
 function npcSprite(key) {
-  const m = NP[key], size = key.startsWith('lila') ? 1.18 : 1, sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) * size;        // taille selon l'âge, pas selon l'image d'origine
+  const m = NP[key], size = key.startsWith('lila') ? 1.18 : key.startsWith('gardien') ? .91 : 1,   // Yurii un peu moins grand (il dépassait tout le monde)
+    sc = NPC_K * (m.sc || m.H / (m.feet - m.head)) * size;        // taille selon l'âge, pas selon l'image d'origine
   return { key, m, sc, h: m.H * NPC_K * size, portrait: null };
 }
 function npcPortrait(sp) {
@@ -1082,7 +1083,7 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
   ctx.restore();
 }
-const NPC_SX = { lila: 1.06, kykah: .92, kahn: .92, pecheur: .92, poggi: .9, romi: 1.08 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2, poggi_d: .9, poggi_l: .9, poggi_r: .9, poggi_u: .9, romi_d: 1.08, romi_l: 1.08, romi_r: 1.08, romi_u: 1.08 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = { gardien: .9, lila: 1.06, kykah: .92, kahn: .92, pecheur: .92, poggi: .9, romi: 1.08 }, NPC_SXW = { gardien_d: .9, gardien_u: .9, gardien_l: .9, gardien_r: .9, maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2, poggi_d: .9, poggi_l: .9, poggi_r: .9, poggi_u: .9, romi_d: 1.08, romi_l: 1.08, romi_r: 1.08, romi_u: 1.08 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
@@ -2733,7 +2734,7 @@ const SICK_ILL = [
 ];
 const sickOn = () => !storyOn() || endingSeen;
 const isSick = k => !!(sickOn() && mini.sick && mini.sick.k === k && !mini.sick.ok);
-const SICK_IMG = {}, SICK_H = {frere: 95, lila: 123, romi: 154, kito: 62, kykah: 157, poggi: 174, pecheur: 168, juliana: 157, maima: 146, gardien: 179};   // taille dans le lit : celle de l'habitant en jeu
+const SICK_IMG = {}, SICK_H = {frere: 95, lila: 123, romi: 154, kito: 62, kykah: 157, poggi: 174, pecheur: 168, juliana: 157, maima: 146, gardien: 163};   // taille dans le lit : celle de l'habitant en jeu
 function sickImg(k) { const L = SICK_IMG[k] || (SICK_IMG[k] = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/sick/' + k + i + '.png?v=1' }))); return L[0].naturalWidth ? L : null; }
 function sickRoll() {   // appelé chaque nouveau jour de jeu
   if (!sickOn()) return; const dn = mini.dayNo | 0;
@@ -4510,6 +4511,8 @@ function bqDrawAll() {   // les bouquets offerts, posés chez les habitants
     if (BQ_VASE.complete && BQ_VASE.naturalWidth) ctx.drawImage(BQ_VASE, m[0], m[1], m[2], m[3], w.x - vw / 2, w.y - vh, vw, vh);
     ctx.restore(); });
 }
+window.kobChest = { get: () => kobD.kch | 0, toggle: () => { kobD.kch = 1 - (kobD.kch | 0); save(); } };
+const KCH = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kch' + i + '.webp' })), KCHO = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kcho' + i + '.webp' }));
 function mgDraw(top) {
   if (!top) bqDrawAll();
   if (!KANI.complete || !KANI.naturalWidth) return;
@@ -4518,6 +4521,9 @@ function mgDraw(top) {
     if (!mgOn(p) || ((p.kind !== 'chest') || !!p.top || (IN.on && IN.floor === (p.fl || 0) && IN.y < p.y - 2)) !== !!top) return;   // coffre : Myah derrière → il passe devant elle
     const done = !!kobD.done['mg_' + p.k], live = !p.eve || isEve(), draw = (key, h) => { const m = MGA[key], w = h * m[2] / m[3]; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); if (p.rot) ctx.rotate(p.rot); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); return [w, h]; };
     let wh;
+    if (p.k === 'memory' && KCH[0].complete && KCH[0].naturalWidth) {   // le coffre à jeux de la maison de pierre : modèle choisi par Myah (eucalyptus ou koala), ouvert quand elle est tout près
+      const i = kobD.kch | 0, op = (IN.on && dist(IN.x, IN.y, p.sx, p.sy) < 70) || !!document.querySelector('[data-kch]'), im = (op ? KCHO : KCH)[i], w = p.h * 1.02, h = w * im.naturalHeight / im.naturalWidth;
+      ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.drawImage(im, p.x - w / 2, p.y - h + 2, w, h); ctx.restore(); return; }
     if (p.kind === 'chest') { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.restore(); wh = draw(done ? p.open : (p.glow && live ? 'ch_glow' : p.img), p.h); }
     else if (p.kind === 'vase') wh = draw('vase', 58);
     else { ['pt_drop', 'pt_rice', 'pt_star'].forEach((k, i) => { const m = MGA[k], h = 38, w = h * m[2] / m[3]; ctx.drawImage(KANI, m[0], m[1], m[2], m[3], p.x - 32 + i * 32 - w / 2, p.y - h + i * 9, w, h); }); wh = [80, 38]; }
