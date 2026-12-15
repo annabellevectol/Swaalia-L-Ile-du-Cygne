@@ -4511,7 +4511,7 @@ function bqDrawAll() {   // les bouquets offerts, posés chez les habitants
     if (BQ_VASE.complete && BQ_VASE.naturalWidth) ctx.drawImage(BQ_VASE, m[0], m[1], m[2], m[3], w.x - vw / 2, w.y - vh, vw, vh);
     ctx.restore(); });
 }
-window.kobChest = { get: () => kobD.kch | 0, toggle: () => { kobD.kch = 1 - (kobD.kch | 0); save(); } };
+window.kobChest = { get: () => kobD.kch | 0, owned: () => !!kobD.kchB, buy: () => { if ((inv.coconut | 0) < 4 || (inv.shell | 0) < 5) { say('Il te faut 4 noix de coco et 5 coquillages pour acheter le coffre koala.', 4); return false; } inv.coconut -= 4; inv.shell -= 5; kobD.kchB = 1; kobD.kch = 1; save(); renderHud(); return true; }, toggle: () => { if (!kobD.kchB) return; kobD.kch = 1 - (kobD.kch | 0); save(); } };   // coffre eucalyptus au départ, coffre koala à acheter (puis on choisit librement)
 const KCH = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kch' + i + '.webp' })), KCHO = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kcho' + i + '.webp' }));
 function mgDraw(top) {
   if (!top) bqDrawAll();
