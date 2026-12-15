@@ -9,7 +9,7 @@
     { id: 'evier', def: 1, cat: 'cuisine', x: 466, y: 584, w: 181, k: -2.5, h: 1.04, f: 1, ms: ['planI2', 'planI0', 'planI1'] },
     { id: 'meuble2', opt: 1, buy: 1, cat: 'cuisine', x: 669, y: 561, w: 151, k: 1, h: 0.91, ms: ['rangeI2', 'rangeI0', 'rangeI1'] },
     { id: 'lampeArc', opt: 1, buy: 1, cat: 'lampe', x: 595, y: 564, w: 48, f: 1, ms: ['ladI2', 'ladI0', 'ladI1'] },
-    { id: 'coffre', def: 1, fix: 1, cat: 'lit', x: 699, y: 231, w: 63, r: -1.4, h: 1.15, ms: ['tb3'] },
+    { id: 'coffre', def: 1, cat: 'lit', x: 699, y: 233, w: 66, ms: ['cj0', 'cj1', 'cj2'] },   // coffres à jeux (coquillage offert, bambou et écailles à acheter)
     { id: 'douche', def: 1, cat: 'douche', x: 934, y: 602, w: 212, h: 1.03, ms: ['dchI2', 'dchI0', 'dchI1'] },
     { id: 'chev1', opt: 1, buy: 1, cat: 'lit', x: 771, y: 230, w: 56, k: -4, h: 1.071, f: 1, ms: ['chevI2', 'chevI0', 'chevI1'] },
     { id: 'litE', def: 1, cat: 'lit', x: 863, y: 283, w: 157, k: -1, h: 0.916, f: 1, ms: ['litsI2', 'litsI0', 'litsI1'] },
@@ -40,6 +40,7 @@
   const PG = { cl: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], pa: [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], vi: [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69] }; let pg = 'cl';
   const palRow = (attr, cur, none) => '<div class="rw pgt">' + ['cl', 'pa', 'vi'].map(k => '<button data-pg="' + k + '" class="' + (k === pg ? 'on' : '') + '" style="background:linear-gradient(90deg,' + PAL[PG[k][3]] + ' 33%,' + PAL[PG[k][8]] + ' 33% 66%,' + PAL[PG[k][PG[k].length - 4]] + ' 66%)"></button>').join('') + '</div><div class="rw">' + (none ? '<button data-' + attr + '="-1" class="sw no' + (none === 2 ? ' on' : '') + '">○</button>' : '') + PG[pg].map(i => '<button data-' + attr + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '</div>';
   const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol'];
+  const FNAME = { cuisson: 'Petit four', frigo: 'Frigo frisquet', meuble: 'Placard coco', evier: 'Évier', meuble2: 'Étagère', coffre: 'Coffre aux trésors', douche: 'Douche', lavabo: 'Lavabo', wc: 'Toilettes', chev1: 'Table de nuit', chev2: 'Petite table de nuit', litE: 'Lit perché', litP: 'Lit nuage', table: 'Table à goûter', tbasse: 'Table basse', canapD: 'Canapé doudou', lampeArc: 'Grande lampe', lampeTb: 'Lampe lune', lampeLad: 'Lampe de l\'échelle', lampeCh1: 'Lampe dodo', lampeCh2: 'Lampe câlin', appl0: 'Applique étoile', appl1: 'Applique coquillage', appl2: 'Applique vague', appl3: 'Applique corail', appl4: 'Applique perle', sus0: 'Suspension soleil', sus1: 'Suspension nuage' };   // petits noms des meubles
   const ROOM_IC = { 1: 'lit', 2: 'canape', 3: 'douche' };
   const PRICE = { m: [3, 4], t: [2, 3] }, PRICE_CAT = { lampe: [1, 2], table: [2, 3], cuisine: [3, 4], douche: [3, 4], lit: [4, 5], canape: [4, 6] };   // le prix dépend du meuble   // [noix de coco, coquillages]
   let st = null, ready = false, busy = false, again = false;
@@ -53,7 +54,7 @@
     return s;
   }
   window.decoState = () => st;
-  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
+  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.slots && st.slots.coffre && !['cj0', 'cj1', 'cj2'].includes(st.slots.coffre.m)) st.slots.coffre.m = 'cj0'; if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
   window.decoState = () => st;
   const owned = k => free() || (st.own && st.own[k]);
@@ -119,7 +120,7 @@
   }
   const DFR = { dchI2: [[[0, .12], [.31, .3], [.31, .8], [0, .66]], [[.51, .36], [1, .09], [1, .73], [.51, .9]]], dchI0: [[[0, .2], [.27, .3], [.27, .87], [0, .76]], [[.74, .3], [1, .22], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
   function frontOf(cv, m) { const P = DFR[m]; if (!P) return null; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.beginPath(); P.forEach(q => q.forEach(([x, y], i) => i ? g.lineTo(x * c.width, y * c.height) : g.moveTo(x * c.width, y * c.height))); g.fill(); g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0); return c; }
-  window.decoSlots = () => S;
+  window.decoSlots = () => S; window.decoTrunk = () => { const q = S.find(o => o.id === 'coffre'), c = st && st.slots.coffre; return { q, m: (c && c.m) || 'cj0' }; };
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
     for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
@@ -207,7 +208,7 @@
       const NM = { lit: 'Chambre', canape: 'Salon', table: 'Tables', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lumières', mur: 'Murs', sol: 'Sols' };
       h = '<div class="lct">' + CATS.map(k => '<button data-lc="' + k + '" class="' + (k === lc ? 'on' : '') + '">' + ic(k) + '<span>' + NM[k] + '</span></button>').join('') + '</div><div class="lcc">';
       if (lc === 'mur' || lc === 'sol') { for (const r of [1, 2, 3]) if (CEN && (lc === 'mur' ? CEN.w[r] : CEN.f[r])) h += '<button data-ps="' + lc + '" data-pr="' + r + '">' + ic(lc) + '<span>' + NM[lc] + ' ' + r + '</span></button>'; }
-      else S.filter(q => q.cat === lc && !(q.fix && q.cat !== 'lit')).forEach((q, i) => { const c = st.slots[q.id] || {}, m = c.m || (q.opt ? null : q.ms[0]); h += '<button data-pk="' + q.id + '">' + (m ? th(m) : ic(lc)) + '<span>' + NM[lc] + ' ' + (i + 1) + '</span></button>'; });
+      else S.filter(q => q.cat === lc && !(q.fix && q.cat !== 'lit')).forEach((q, i) => { const c = st.slots[q.id] || {}, m = c.m || (q.opt ? null : q.ms[0]); h += '<button data-pk="' + q.id + '">' + (m ? th(m) : ic(lc)) + '<span>' + (FNAME[q.id] || NM[lc] + ' ' + (i + 1)) + '</span></button>'; });
       B.innerHTML = h + '</div>'; return; }
     if (cat === 'mur' || cat === 'sol') {
       const R = st.rooms[room] || (st.rooms[room] = {}), tk = cat === 'mur' ? 'mur' : 'sol', ck = cat === 'mur' ? 'mc' : 'sc';
