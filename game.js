@@ -6382,6 +6382,11 @@ function bathDraw(n, x, y, h, flip) { const i = BATH[n]; if (!i || !i.complete |
 function showerOff() { if (!IN.shower) return; towelUntil = time + 7; IN.shower = null; waterStop(); setActLabel(''); }
 const TRUNK_SPOT = [699, 236];   // le coffre à jeux, au pied du grand lit
 const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 60;   // zone fixe autour de la malle (plus de zone agrandie par le zoom, qui allait jusqu'au lit superposé)   // la bulle « Changer de tenue » et Action marchent même depuis le haut de l'escalier
+const TRUNK_OPEN = ['cjo0', 'cjo1', 'cjo2'].map(n => Object.assign(new Image(), { src: 'assets/deco/m/' + n + '.webp' })), TRUNK_RW = [681 / 677, 711 / 697, 704 / 671];
+function drawTrunkOpen() {   // Myah tout près du coffre à jeux : on le dessine ouvert, avec ses jeux dedans
+  if (SC !== SC_HOME || IN.floor !== 1 || !window.decoTrunk || !(nearTrunk() || bedAsk === 'paint')) return; const t = window.decoTrunk(), i = +String(t.m).slice(2) || 0, im = TRUNK_OPEN[i]; if (!im.complete || !im.naturalWidth) return;
+  const w = t.q.w * TRUNK_RW[i], h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, t.q.x - t.q.w / 2, t.q.y - h, w, h);
+}
 const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30;   // la question qui s'ouvre toute seule : tout près du coffre
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
 const SEATS = [
@@ -7130,7 +7135,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_HOME && imgSdb.complete && imgSdb.naturalWidth && IN.floor === 0) { const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } }
   else if (SC === SC_HOME && imgSdb.complete && imgSdb.naturalWidth) { ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }   // à l'étage on voit la salle de bain fermée
   if (SC === SC_UKAI && imgUkSdb.complete && imgUkSdb.naturalWidth) { const a = IN.floor === 0 ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 1; if (a > .01) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgUkSdb, UK_SDB_BOX[0], UK_SDB_BOX[1]); ctx.restore(); } }
-  if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); }
+  if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); drawTrunkOpen(); }
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
   const drawYur0 = (n0) => { const n = n0 || SC.npc;
