@@ -1083,7 +1083,7 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   else if (PARROT.complete && PARROT.naturalWidth) { const h = 10 * k, w = h * PARROT.naturalWidth / PARROT.naturalHeight; ctx.drawImage(PARROT, px - w / 2, y - h, w, h); }
   ctx.restore();
 }
-const NPC_SX = { gardien: .9, lila: 1.06, kykah: .92, kahn: .92, pecheur: .92, poggi: .9, romi: 1.08 }, NPC_SXW = { maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2, poggi_d: .9, poggi_l: .9, poggi_r: .9, poggi_u: .9, romi_d: 1.08, romi_l: 1.08, romi_r: 1.08, romi_u: 1.08 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SX = { gardien: .9, lila: 1.06, kykah: .92, kahn: .92, pecheur: .92, poggi: .9, romi: 1.08 }, NPC_SXW = { gardien_d: .9, gardien_u: .9, gardien_l: .9, gardien_r: .9, maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.06, lila_r: 1.06, lila_l: 1.06, lila_u: 1.06, kykah_d: .92, kykah_r: 1, kykah_l: 1, kykah_u: 1, kahn_d: .92, maima_u: 1.15, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2, poggi_d: .9, poggi_l: .9, poggi_r: .9, poggi_u: .9, romi_d: 1.08, romi_l: 1.08, romi_r: 1.08, romi_u: 1.08 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
