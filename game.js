@@ -1141,7 +1141,7 @@ QUESTS.forEach(q => {   // buisson plus petit quand le passage est étroit
   q.bsc = clamp(.34 + free / 40, .5, .65);
 });
 const MAN = QUESTS.find(q => q.id === 'rose'); MAN.x = MAN.y = -999;   // Miraaï reste dans la cuisine de la maison
-const JUL_DESK = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/npc3/juliana_desk' + i + '.png?v=1' })), julDesk = () => (time % 60) < 42;   // au musée, Yulia est assise à son bureau la plupart du temps, debout un moment de temps en temps
+const JUL_DESK = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/npc3/juliana_desk' + i + '.png?v=1' })), julDesk = () => true;   // au musée, Yulia est assise à son bureau la plupart du temps, debout un moment de temps en temps
 const JUL = QUESTS.find(q => q.id === 'plume'); JUL.x = JUL.y = -999; JUL.where = 'au pied de l\'observatoire';   // Yulia dirige le musée (à l\'intérieur)
 const LUL = QUESTS.find(q => q.id === 'soleil'); LUL.x = LUL.y = -999;   // Lulia travaille à l'intérieur du poste de soin
 const animBlocked = (x, y) => (typeof MI !== 'undefined' && MI.animals || []).some(a => !a.hidden && dist(a.x, a.y, x, y) < 8 && dist(a.x, a.y, x, y) < dist(a.x, a.y, player.x, player.y) + .01);
