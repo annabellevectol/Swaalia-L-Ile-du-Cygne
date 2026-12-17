@@ -4335,14 +4335,22 @@ function mgFace(a, h, w) {   // animaux et koalas en pied (jamais coupés), bust
   if (a.v.koala) { const m = KOB_KM[a.k + '_h']; return spr('assets/kob_koalas.png', 1035, 211, m, Math.min(h, w * m[3] / m[2])); }
   const st = a.k === 'diable' ? 'h' : 'i', m = KA_M[a.k + '_' + st]; return sprAn(a.k, st, Math.min(h, w * m[3] / m[2]));   // le diable de Tasmanie : pose debout, plus douce que le gros plan
 }
-function mgMemory(p) {
-  const all = VET.map(v => ({ k: v.k, n: v.n, v })).concat(mgPool().filter(a => a.v.koala)), heal = all.filter(a => !a.v.koala), mix = all.filter(a => a.v.koala).concat(MG_NPC.map(k => ({ k, n: KOB_TALK[k].who, v: { k, n: KOB_TALK[k].who }, npc: true })));
-  const n = 8;   // 8 paires : des animaux de l'île, complétés par les koalas et les habitants
-  const an = mgShuf(heal).slice(0, Math.min(heal.length, n - 3)), pick = an.concat(mgShuf(mix).slice(0, n - an.length));
-  const cards = mgShuf(pick.concat(pick)).map(a => ({ a, key: a.k, up: false, ok: false })), N = cards.length;
-  const narrow = innerWidth < 640, cols = narrow ? 4 : N <= 12 ? 4 : N === 14 ? 5 : N === 16 ? 6 : N === 18 ? 6 : 5, cw = Math.min(N <= 12 ? 92 : 80, Math.floor((Math.min(innerWidth, 720) - 70) / cols) - 6), ch = Math.round(cw * .7); let first = null, lock = false, found = 0;
-  mgShow('Le coffre des animaux', '<p class="kvMsg">Retrouve les paires !</p><div class="mgGrid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards.map((c, i) => '<button class="mgCd" style="width:' + cw + 'px;height:' + ch + 'px" data-i="' + i + '"></button>').join('') + '</div>');
-  const draw = () => document.querySelectorAll('.mgCd').forEach(b => { const c = cards[b.dataset.i]; b.innerHTML = (c.up || c.ok) ? '<div class="mgFace' + (c.ok ? ' ok' : '') + '" style="width:' + cw + 'px;height:' + ch + 'px">' + mgFace(c.a, ch - 12, cw - 14) + '</div>' : mgS('card', ch); });
+const MEM_DECK = [['plage', 'La plage', 'dos5'], ['jungle', 'La jungle', 'dos0'], ['foret', 'La forêt', 'dos10']], MEM_LVL = [[6, 'Facile'], [8, 'Moyen'], [12, 'Difficile']];   // 3 jeux de cartes (planches d'Annabelle), chacun avec son dos, et 3 niveaux
+function mgMemory(p, deck, lvl) {
+  if (deck == null || lvl == null) {   // choix du jeu de cartes et du niveau
+    let d = 0;
+    const pick = () => mgShow('Le memory', '<p class="kvMsg">Choisis tes cartes</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' + MEM_DECK.map((m, i) => '<button class="memD" data-d="' + i + '" style="border:0;border-radius:12px;padding:4px;background:' + (i === d ? '#a982d6' : 'transparent') + '"><img src="assets/ui/mem/' + m[0] + (i === 2 ? 0 : 3) + '.webp" style="width:64px;display:block;border-radius:8px"></button>').join('') + '</div><p class="kvMsg" style="margin-top:10px">Choisis le niveau</p><div style="display:flex;gap:8px;justify-content:center">' + MEM_LVL.map((l, i) => '<button class="mgOpt memL" data-l="' + i + '">' + ['★', '★★', '★★★'][i] + ' ' + l[1] + '</button>').join('') + '</div>');
+    pick();
+    const bind = () => { document.querySelectorAll('.memD').forEach(b => b.onclick = () => { d = +b.dataset.d; sfx.pick(); pick(); bind(); }); document.querySelectorAll('.memL').forEach(b => b.onclick = () => { sfx.pick(); mgMemory(p, d, +b.dataset.l); }); };
+    bind(); return;
+  }
+  const D = MEM_DECK[deck], n = MEM_LVL[lvl][0], back = 'assets/ui/mem/' + D[2] + '.webp';
+  const pick = mgShuf([...Array(12).keys()]).slice(0, n);
+  const cards = mgShuf(pick.concat(pick)).map(k => ({ key: k, up: false, ok: false })), N = cards.length;
+  const narrow = innerWidth < 640, cols = N <= 12 ? 4 : N <= 16 ? (narrow ? 4 : 8) : 6, maxW = Math.min(innerWidth, 760) - 60, maxH = innerHeight - 150, rows = Math.ceil(N / cols);
+  const cw = Math.floor(Math.min(maxW / cols - 6, (maxH / rows - 6) * 226 / 240, 96)), ch = Math.round(cw * 240 / 226); let first = null, lock = false, found = 0;
+  mgShow(D[1] + ' · ' + MEM_LVL[lvl][1], '<p class="kvMsg">Retrouve les paires !</p><div class="mgGrid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards.map((c, i) => '<button class="mgCd" style="width:' + cw + 'px;height:' + ch + 'px" data-i="' + i + '"></button>').join('') + '</div>');
+  const draw = () => document.querySelectorAll('.mgCd').forEach(b => { const c = cards[b.dataset.i]; b.innerHTML = '<img src="' + ((c.up || c.ok) ? 'assets/ui/mem/' + D[0] + c.key + '.webp' : back) + '" style="width:' + cw + 'px;height:' + ch + 'px;border-radius:8px;display:block;' + (c.ok ? 'opacity:.55;' : '') + 'box-shadow:0 2px 4px rgba(0,0,0,.25)">'; });
   draw();
   document.querySelectorAll('.mgCd').forEach(b => b.onclick = () => {
     const c = cards[b.dataset.i]; if (lock || c.up || c.ok) return; c.up = true; sfx.pick(); draw();
