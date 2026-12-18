@@ -1773,8 +1773,17 @@ const fishHoldNeeded = () => player.state === 'fishing' && (fs.phase === 'bite' 
     if (IN.on) {
       IN.busy = IN.lie = IN.sit = IN.shower = IN.wash = IN.climb = IN.bunk = IN.puff = null; p.state = 'free'; actQueued = false;   // la bouée débloque toujours, quoi que Myah soit en train de faire
       const okC = (x, y) => { const poly = IN_FLOORS[IN.floor], bl = IN.floor === 0 ? ((SC === SC_HOME || SC === SC_UKAI) ? SC.blocks.concat(SC.walls) : SC.blocks) : SC.blocks1; return inPoly(poly, x, y) && !(bl && bl.some(q => inPoly(q, x, y))); };   // salle de bain comptée comme fermée : on ne te remet jamais derrière un mur
-      const st = IN.floor === 1 ? IN_LADDER[1] : [IN_EXIT[0], IN_EXIT[1] - 40];
-      const t = reachNearest(IN.x, IN.y, st[0], st[1], okC, 8, 30) || [st[0], st[1]];
+      let t = null;
+      if (SC === SC_HOME) {   // maison : toujours remise au sol au rez-de-chaussée, loin de l'échelle (jamais laissée sur les barreaux)
+        IN.floor = 0; IN.landUntil = 0; IN.upT = 0;
+        const ok0 = (x, y) => { const bl = SC.blocks.concat(SC.walls); return inPoly(IN_FLOORS[0], x, y) && !bl.some(q => inPoly(q, x, y)); };
+        const roomy0 = (x, y) => ok0(x, y) && ok0(x + 12, y) && ok0(x - 12, y) && ok0(x, y + 12) && ok0(x, y - 12);
+        t = [[790, 690], [722, 650], [600, 640], [650, 650], [760, 690]].find(([x, y]) => roomy0(x, y)) || null;
+      }
+      if (!t) {
+        const st = IN.floor === 1 ? IN_LADDER[1] : [IN_EXIT[0], IN_EXIT[1] - 40];
+        t = reachNearest(IN.x, IN.y, st[0], st[1], okC, 8, SC === SC_HOME ? 120 : 30) || [st[0], st[1]];
+      }
       IN.x = t[0]; IN.y = t[1]; sfx.hop && sfx.hop(); say('Myah est remise sur un chemin libre', 2.8); return;
     }
     if (p.state === 'fishing') { try { bubble.t = 0; } catch (e) {} endFishing(); }   // coincée en pêche (poisson qui ne mord pas) : la bouée arrête la canne et libère Myah
@@ -3535,7 +3544,7 @@ const SC_HOME = {
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
 window.__decoShower = P => { SC_HOME.blocks = SC_HOME.blocks.concat(P); };
-window.__decoBlocks = P => { const E = SC_HOME.exit, L = SC_HOME.ladder[0]; SC_HOME.blocks = [[[600, 440], [800, 440], [800, 584], [740, 584], [704, 584], [600, 584]]].concat(P.map(b => { let q = b.map(p => p.slice()); [E, L].forEach(([ex, ey]) => { const ys = q.map(p => p[1]), xs = q.map(p => p[0]); if (ex > Math.min(...xs) - 24 && ex < Math.max(...xs) + 24 && ey > Math.min(...ys) - 24 && ey < Math.max(...ys) + 30) { const top = ey - 34; q = q.map(([x, y]) => [x, Math.min(y, top)]); } }); return q; }).filter(q => Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1])) > 6)); };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
+window.__decoBlocks = P => { const E = SC_HOME.exit, L = SC_HOME.ladder[0]; SC_HOME.blocks = [[[600, 440], [800, 440], [800, 584], [740, 584], [704, 584], [600, 584]]].concat(P.map(b => { let q = b.map(p => p.slice()); [E, L].forEach(([ex, ey]) => { const ys = q.map(p => p[1]), xs = q.map(p => p[0]); if (ex > Math.min(...xs) - 24 && ex < Math.max(...xs) + 24 && ey > Math.min(...ys) - 24 && ey < Math.max(...ys) + 30) { const top = ey - 34; q = q.map(([x, y]) => [x, Math.min(y, top)]); } }); const xs2 = q.map(p => p[0]), ys2 = q.map(p => p[1]); if (Math.min(...xs2) < 760 && Math.max(...xs2) > 688 && Math.min(...ys2) < 650 && Math.max(...ys2) > 540) { const cx = (Math.min(...xs2) + Math.max(...xs2)) / 2; q = q.map(([x, y]) => [cx < L[0] ? Math.min(x, 688) : Math.max(x, 760), y]); } return q; } /* couloir x 688-760, y 540-650 toujours libre au pied de l'échelle */).filter(q => Math.max(...q.map(p => p[1])) - Math.min(...q.map(p => p[1])) > 6)); };   // les pieds des meubles posés bloquent le passage (calculés par deco.js)   // seuls les meubles posés bloquent le passage
 const SC_MUS = {
   img: imgMus, W: 768, H: 1024, K: 3.2,
   floors: [
@@ -6930,7 +6939,7 @@ function updateInterior(dt) {
   }
   // échelle : on monte / on descend en la poussant, ou avec Action
   const L = IN_LADDER[IN.floor];
-  const nearL = IN.floor === 0 ? (SC === SC_DISP ? (IN.x > L[0] - 64 && IN.x < L[0] + 20 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .7) : (IN.x > L[0] - 48 && IN.x < L[0] + 24 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .8)) : (Math.abs(IN.x - L[0]) < 24 && Math.abs(IN.y - L[1]) < 24 && Math.abs(ix) < .6 && !(IN.upT && IN.t < IN.upT));   // en haut : seulement pile au bord de l'échelle, pour ne pas basculer en descente en allant vers le coffre   // un peu plus de marge pour s'engager sur l'échelle
+  const nearL = IN.floor === 0 ? (SC === SC_DISP ? (IN.x > L[0] - 64 && IN.x < L[0] + 20 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .7) : (IN.x > L[0] - 48 && IN.x < L[0] + 24 && Math.abs(IN.y - L[1]) < 36 && Math.abs(ix) < .35)) /* montée seulement en poussant franchement vers le haut : la diagonale sert à s'échapper */ : (Math.abs(IN.x - L[0]) < 24 && Math.abs(IN.y - L[1]) < 24 && Math.abs(ix) < .6 && !(IN.upT && IN.t < IN.upT));   // en haut : seulement pile au bord de l'échelle, pour ne pas basculer en descente en allant vers le coffre   // un peu plus de marge pour s'engager sur l'échelle
   if (IN.askL && !nearBunkLadder() && !nearL) IN.askL = 0;
   if (nearBunkLadder() && iy < -.5) { bunkClimb(); return; }
   if (nearL && ((IN.floor === 0 && iy < -.5) || (IN.floor === 1 && iy > .5))) climb(1 - IN.floor);
