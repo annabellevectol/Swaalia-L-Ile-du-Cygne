@@ -6431,7 +6431,7 @@ const SEATS = [
   { id: 'wc', ap: [1150, 628], pos: [1203, 549], hl: [1205, 495], dir: 'down', cut: 22, drop: 50, fg: null, cloud: true, label: 'Aller aux toilettes' },   // les toilettes : un petit nuage cache Myah
 ];
 const TABLE_FG = [[800, 585], [830, 570], [900, 566], [965, 580], [972, 612], [940, 648], [880, 660], [820, 650], [795, 625]];   // le plateau de la table : il passe devant Myah assise
-const MIRROR = { x: 1103, y: 578, hl: [1153, 463] };   // miroir de la salle de bain (mini-jeu beauté)
+const MIRROR = { x: 1103, y: 578, hl: [1144, 446] };   // miroir de la salle de bain (mini-jeu beauté)
 window.beautyToFrame = d => { PNT.gal.unshift({ d, hung: false }); PNT.gal = PNT.gal.slice(0, 30); paintSaveGal(); };
 const WASH = [   // se laver les mains : l'évier de la cuisine et celui de la salle de bain
   { id: 'kitchen', x: 500, y: 600, tap: [508, 448], basin: [500, 472], hl: [500, 458] },   // l'évier du plan de travail
