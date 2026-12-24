@@ -6450,7 +6450,8 @@ const MIRROR = { x: 1103, y: 578, hl: [1144, 446] };   // miroir de la salle de 
 window.beautyToFrame = d => { PNT.gal.unshift({ d, hung: false }); PNT.gal = PNT.gal.slice(0, 30); paintSaveGal(); };
 const WASH = [   // se laver les mains : l'évier de la cuisine et celui de la salle de bain
   { id: 'kitchen', x: 500, y: 600, tap: [508, 448], basin: [500, 472], hl: [500, 458] },   // l'évier du plan de travail
-  { id: 'ukbath', sc: SC_UKAI, x: 895, y: 586, tap: [883, 455], basin: [905, 480], hl: [888, 440] },   // le lavabo de la salle de bain Ukaï
+  { id: 'bath', x: 1076, y: 628, tap: [1116, 484], basin: [1116, 492], hl: [1106, 502] },   // le lavabo de la salle de bain
+  { id: 'ukbath', sc: SC_UKAI, x: 916, y: 587, tap: [883, 455], basin: [905, 480], hl: [888, 440] },   // le lavabo de la salle de bain Ukaï
 ];
 const UK_WC = [1188, 604], nearUkWc = () => SC === SC_UKAI && IN.floor === 0 && !IN.sit && !IN.wash && !IN.shower && dist(IN.x, IN.y, UK_WC[0], UK_WC[1]) < 42;   // les toilettes des Ukaï : Myah n'est pas chez elle
 function ukWc() { say('Mais dis donc, on n\'est pas à la maison !', 3.2); try { blip(300, .12, 'triangle', .06); } catch (e) {} }
@@ -6462,6 +6463,15 @@ const nearWash = () => (SC === SC_HOME || SC === SC_UKAI) && IN.floor === 0 && !
 function sitDown(t) { IN.sit = { seat: t, t: 0 }; player.dir4 = t.dir; player.face = t.dir === 'left' ? -1 : 1; setActLabel('Se lever'); }
 function standUp() { const t = IN.sit && IN.sit.seat; IN.sit = null; if (t) { IN.x = t.ap[0]; IN.y = t.ap[1]; } setActLabel(''); }
 function washOn(w) { IN.wash = { w, t: 0 }; IN.x = w.x; IN.y = w.y; player.dir4 = 'left'; player.face = -1; waterStart(); setActLabel('Fermer l\'eau'); }
+const TAPS = { lavI2: [1116, 484, 492], lavI0: [1114, 472, 491], lavI1: [1111, 477, 486], planI2: [463, 456, 474], planI0: [469, 453, 472], planI1: [465, 462, 474] };   // bout du robinet et fond de la vasque, par modèle
+function washWater() {   // l'eau coule du robinet, avec des ronds et des bulles
+  const w = IN.wash && IN.wash.w; if (!w) return; const sl = (window.decoState && decoState() || {}).slots || {}, m = w.sc ? null : (sl[w.id === 'bath' ? 'lavabo' : 'evier'] || {}).m, [x, y, z] = TAPS[m] || [w.tap[0], w.tap[1], w.basin[1]], T = IN.t;
+  ctx.save(); ctx.lineCap = 'round';
+  for (const [c, lw] of [['rgba(184,230,255,.85)', 3], ['rgba(255,255,255,.8)', 1]]) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.sin(T * 20) * .4, z); ctx.stroke(); }
+  ctx.lineWidth = .8; for (let i = 0; i < 3; i++) { const u = (T * 1.4 + i / 3) % 1; ctx.strokeStyle = 'rgba(255,255,255,' + .7 * (1 - u) + ')'; ctx.beginPath(); ctx.ellipse(x, z, 3 + u * 11, 1.2 + u * 4, 0, 0, TAU); ctx.stroke(); }
+  for (let i = 0; i < 8; i++) { const u = (T * .5 + i * .37) % 1; ctx.strokeStyle = 'rgba(255,255,255,' + .85 * Math.sin(u * Math.PI) + ')'; ctx.beginPath(); ctx.arc(x - 12 + (i * 13) % 30 + Math.sin(T * 2 + i) * 2, z - u * 34, 1.6 + i % 3, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+}
 function washOff() { if (!IN.wash) return; IN.wash = null; waterStop(); setActLabel(''); }
 const wardOpen = () => $('#wardrobe').style.display === 'grid';
 const wd = { o: null, part: 'overall', sel: -1, drag: null, frame: document.createElement('canvas'), wheel: null };
@@ -7402,6 +7412,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_MUS && IN.floor === 0) musFront();
   if (SC.chair && IN.floor === 0 && IN.y < SC.chair.y) { const P = SC.chair.poly; ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(SC.img, 380, 900, 140, 115, 380, 900, 140, 115); ctx.restore(); }   // Myah passe derrière la chaise
   if (SC.gate && IN.y < 955 && IN.floor === 0) SC.gate.forEach((g, i) => (i || IN.y > 835) && ctx.drawImage(SC.img, g[0], g[1], g[2], g[3], g[0], g[1], g[2], g[3]));   // la barre passe devant Myah
+  if (IN.wash) washWater();
   if (SC === SC_HOME && IN.floor === 0) {   // douche : l'eau coule, l'illustration de Myah dans son nuage, gouttes et éclaboussures
     const sh = IN.shower, st = ease(IN.steam || 0);
     if (sh || st > .01) {
