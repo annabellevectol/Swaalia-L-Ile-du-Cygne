@@ -3425,8 +3425,8 @@ function updateNpcs(dt) {
 
 /* ================= intérieur de la maison de Myah ================= */
 // porte = haut de l'escalier de la maison (près de Miraaï) ; il suffit de s'en approcher
-const imgIn = new Image(); imgIn.src = 'assets/deco/maison_vide.webp?v=2'; window.__imgIn = imgIn;   // la déco (deco.js) remplace ensuite cette image par la maison meublée
-const imgSdb = new Image(); imgSdb.src = 'assets/deco/sdb_fermee.webp?v=3';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
+const imgIn = new Image(); imgIn.src = 'assets/deco/maison_vide.webp?v=4'; window.__imgIn = imgIn;   // la déco (deco.js) remplace ensuite cette image par la maison meublée
+const imgSdb = new Image(); imgSdb.src = 'assets/deco/sdb_fermee.webp?v=4';   // la salle de bain fermée (murs en bambou et porte) : elle s'ouvre quand Myah s'en approche ou y est
 const SDB_BOX = [0, 0];
 const sdbLine = x => x <= 1094 ? 557 + (x - 772) * .375 : 678 - (x - 1094) * .497;   // le bas des murs de la salle de bain
 const UK_LOFT = [[368, -60], [1022, -60], [1022, 265], [849, 336], [756, 305], [750, 287], [692, 283], [600, 317], [368, 243]];   // l'étage de la maison Ukaï (dessus du plancher)
@@ -3434,7 +3434,7 @@ const UK_LOFT_FACE = [[368, -60], [1022, -60], [1022, 285], [849, 355], [756, 32
 const MUS_LOFT = [[238, 306], [278, 297], [318, 290], [358, 286], [398, 285], [438, 286], [478, 290], [518, 296], [558, 305], [562, 306], [558, 392], [525, 414], [465, 430], [397, 436], [330, 430], [270, 414], [242, 392]];   // le balcon du musée (bureau, cartes, rambardes, mur du fond) : noir quand on est en bas
 const MUS_LIT = [[-300, -500], [1100, -500], [1100, 379], [740, 379], [740, 379], [700, 358], [660, 340], [620, 325], [580, 311], [562, 306], [558, 392], [525, 414], [465, 430], [397, 436], [330, 430], [270, 414], [242, 392], [238, 306], [200, 318], [160, 332], [120, 349], [80, 369], [40, 391], [30, 397], [-300, 397]];   // tout ce qui reste éclairé à l'étage (le toit et le balcon)
 const DK_UP = .72;   // à l'étage le bas est assombri (pas tout noir)
-const DARK_LOW = [[0,342],[367,262],[594,334],[690,303],[755,301],[850,354],[1022,283],[1275,358],[1375,358],[1375,768],[0,768]];   // tout ce qui est sous l'étage, échelle comprise : assombri quand Myah est en haut, s'éclaircit quand elle descend
+const DARK_LOW = [[62,330],[367,262],[594,334],[690,303],[755,320],[1113,447],[1290,360],[1310,360],[1310,610],[1282,610],[968,768],[428,768],[95,600],[62,600]];   // tout ce qui est sous l'étage, échelle comprise : assombri quand Myah est en haut, s'éclaircit quand elle descend
 const SDB_TRIG = [890, 603, 75];   // point de déclenchement : en bas de l'échelle, tout contre la chaise (rayon ≈ 0,5 cm)
 const imgUkSdb = new Image(); imgUkSdb.src = 'assets/ukai_sdb_ferme.png'; const UK_SDB_BOX = [767, 324], UK_SDB_TRIG = [915, 600, 50];   // maison Ukaï : murs de la salle de bain, qui s'effacent quand Myah s'approche
 const sdbNear = () => {
@@ -3478,7 +3478,7 @@ const IN = { on: false, busy: false, cool: 0, near: 0, x: 440, y: 1000, floor: 0
    // Myah allongée sous son drap (tête et bras dehors)
 // lit superposé de la maison (coordonnées de l'image de l'étage) : tête sur l'oreiller, corps le long du lit
 const LAD_SPOT = [799, 228], LAD_TOP = [805, 139];   // échelle du lit superposé, placée par Annabelle (l'échelle de la maison ne change pas)   // pied de l'échelle du lit superposé (couchette du haut)
-const RAILS = [[[372,181.0],[596,251.3],[596,260.3],[372,190.0]],[[390.8,194.9],[397.2,196.9],[397.2,234.9],[390.8,234.9]],[[411.2,201.3],[417.6,203.3],[417.6,241.3],[411.2,241.3]],[[431.6,207.7],[438.0,209.7],[438.0,247.7],[431.6,247.7]],[[452.0,214.1],[458.4,216.1],[458.4,254.1],[452.0,254.1]],[[472.4,220.5],[478.8,222.5],[478.8,260.5],[472.4,260.5]],[[492.8,226.9],[499.2,228.9],[499.2,266.9],[492.8,266.9]],[[513.2,233.3],[519.6,235.3],[519.6,273.3],[513.2,273.3]],[[533.6,239.7],[540.0,241.8],[540.0,279.7],[533.6,279.7]],[[554.0,246.1],[560.4,248.2],[560.4,286.2],[554.0,286.2]],[[574.4,252.6],[580.8,254.6],[580.8,292.6],[574.4,292.6]],[[596,252.0],[692,219.4],[692,228.4],[596,261.0]],[[611.8,254.6],[618.2,252.5],[618.2,292.5],[611.8,292.5]],[[632.8,247.5],[639.2,245.3],[639.2,285.4],[632.8,285.4]],[[654.8,240.0],[661.2,237.8],[661.2,277.9],[654.8,277.9]],[[676.8,232.5],[683.2,230.4],[683.2,270.4],[676.8,270.4]],[[762,236.0],[852,269.0],[852,278.0],[762,245.0]],[[761.8,243.9],[768.2,246.3],[768.2,284.1],[761.8,284.1]],[[781.8,251.3],[788.2,253.6],[788.2,291.4],[781.8,291.4]],[[802.8,259.0],[809.2,261.3],[809.2,299.1],[802.8,299.1]],[[823.8,266.7],[830.2,269.0],[830.2,306.9],[823.8,306.9]],[[844.8,274.4],[851.2,276.7],[851.2,314.6],[844.8,314.6]],[[852,265.0],[1013,205.8],[1013,214.8],[852,274.0]],[[865.8,267.9],[872.2,265.6],[872.2,305.7],[865.8,305.7]],[[886.3,260.4],[892.7,258.0],[892.7,298.2],[886.3,298.2]],[[906.8,252.8],[913.2,250.5],[913.2,290.7],[906.8,290.7]],[[926.8,245.5],[933.2,243.1],[933.2,283.3],[926.8,283.3]],[[946.8,238.1],[953.2,235.8],[953.2,275.9],[946.8,275.9]],[[967.3,230.6],[973.7,228.2],[973.7,268.4],[967.3,268.4]],[[987.3,223.2],[993.7,220.9],[993.7,261.0],[987.3,261.0]]];   // rambardes de l'étage (devant Myah)
+const RAILS = [[[372,181.0],[596,251.3],[596,260.3],[372,190.0]],[[390.8,194.9],[397.2,196.9],[397.2,234.9],[390.8,234.9]],[[411.2,201.3],[417.6,203.3],[417.6,241.3],[411.2,241.3]],[[431.6,207.7],[438.0,209.7],[438.0,247.7],[431.6,247.7]],[[452.0,214.1],[458.4,216.1],[458.4,254.1],[452.0,254.1]],[[472.4,220.5],[478.8,222.5],[478.8,260.5],[472.4,260.5]],[[492.8,226.9],[499.2,228.9],[499.2,266.9],[492.8,266.9]],[[513.2,233.3],[519.6,235.3],[519.6,273.3],[513.2,273.3]],[[533.6,239.7],[540.0,241.8],[540.0,279.7],[533.6,279.7]],[[554.0,246.1],[560.4,248.2],[560.4,286.2],[554.0,286.2]],[[574.4,252.6],[580.8,254.6],[580.8,292.6],[574.4,292.6]],[[596,252.0],[692,219.4],[692,228.4],[596,261.0]],[[611.8,254.6],[618.2,252.5],[618.2,292.5],[611.8,292.5]],[[632.8,247.5],[639.2,245.3],[639.2,285.4],[632.8,285.4]],[[654.8,240.0],[661.2,237.8],[661.2,277.9],[654.8,277.9]],[[676.8,232.5],[683.2,230.4],[683.2,270.4],[676.8,270.4]],[[760.9,237.6],[1113.2,348.8],[1113.2,363.9],[760.9,249.9]],[[1113.2,350.2],[1285.2,273.1],[1286.6,285.4],[1113.2,365.9]],[[761.6,243.7],[769.9,243.7],[769.9,300.4],[761.6,300.4]],[[781.6,250.2],[789.8,250.2],[789.8,307.3],[781.6,307.3]],[[802.2,256.9],[810.5,256.9],[810.5,314.5],[802.2,314.5]],[[823.5,263.8],[831.8,263.8],[831.8,321.9],[823.5,321.9]],[[846.9,271.4],[855.2,271.4],[855.2,330.0],[846.9,330.0]],[[870.3,278.9],[878.6,278.9],[878.6,338.2],[870.3,338.2]],[[892.3,286.1],[900.6,286.1],[900.6,345.8],[892.3,345.8]],[[913.7,293.0],[921.9,293.0],[921.9,353.2],[913.7,353.2]],[[935.0,299.9],[943.2,299.9],[943.2,360.6],[935.0,360.6]],[[957.0,307.0],[965.3,307.0],[965.3,368.3],[957.0,368.3]],[[978.3,314.0],[986.6,314.0],[986.6,375.7],[978.3,375.7]],[[1000.4,321.1],[1008.6,321.1],[1008.6,383.4],[1000.4,383.4]],[[1021.7,328.0],[1029.9,328.0],[1029.9,390.8],[1021.7,390.8]],[[1043.7,335.1],[1052.0,335.1],[1052.0,398.4],[1043.7,398.4]],[[1065.0,342.1],[1073.3,342.1],[1073.3,405.8],[1065.0,405.8]],[[1087.0,349.2],[1095.3,349.2],[1095.3,413.5],[1087.0,413.5]],[[1129.7,347.6],[1138.0,347.6],[1138.0,411.8],[1129.7,411.8]],[[1151.0,337.6],[1159.3,337.6],[1159.3,401.5],[1151.0,401.5]],[[1172.4,327.6],[1180.6,327.6],[1180.6,391.2],[1172.4,391.2]],[[1193.7,317.6],[1201.9,317.6],[1201.9,380.9],[1193.7,380.9]],[[1214.3,307.9],[1222.6,307.9],[1222.6,370.9],[1214.3,370.9]],[[1235.6,297.9],[1243.9,297.9],[1243.9,360.6],[1235.6,360.6]],[[1257.0,287.9],[1265.2,287.9],[1265.2,350.3],[1257.0,350.3]],[[1107.7,349.5],[1120.1,349.5],[1120.1,421.9],[1107.7,421.9]]];   // rambardes de l'étage (devant Myah)
 const BED_SPOT = [838, 288], BED_ANG = -69 * Math.PI / 180;
    // illustrations de Myah endormie : emplacement dans le décor
 
@@ -3516,7 +3516,7 @@ const SC_HOME = {
   img: imgIn, W: 1375, H: 768, K: 3.5, spd: .9, kitoCarryPose: false,
   floors: [   // rez-de-chaussée, puis plancher de l'étage
     [[135, 585], [450, 520], [772, 462], [777, 552], [940, 474], [960, 470], [1100, 505], [1240, 585], [1225, 610], [1000, 708], [700, 748], [560, 755], [400, 742], [135, 605]],
-    [[385, 200], [450, 165], [690, 197], [790, 197], [1015, 215], [1020, 285], [850, 326], [775, 312], [700, 306], [692, 268], [612, 288], [596, 291], [391, 231]],   // le bord avant suit le pied des barreaux : Myah touche le plancher le long de la rambarde
+    [[385, 200], [450, 165], [690, 197], [790, 197], [828, 198], [1012, 262], [1264, 343], [1262, 347], [1113, 419], [850, 326], [775, 312], [700, 306], [692, 268], [612, 288], [596, 291], [391, 231]],   // le bord avant suit le pied des barreaux : Myah touche le plancher le long de la rambarde
   ],
   exit: [815, 730], ladder: [[722, 592], [722, 292]],
   blocks: [   // poêle, plan de travail, tables basses, canapés, table et chaises, meuble de la salle de bain, toilettes
@@ -3613,7 +3613,7 @@ const SC_UKAI = Object.assign({}, SC_CARE, {   // la maison Ukaï : la maison de
   img: imgUkai, W: 1375, H: 768, K: 3.5, spd: .9, npc: null,
   floors: [
     [[215, 655], [300, 600], [420, 540], [540, 528], [640, 560], [722, 572], [752, 592], [800, 606], [850, 574], [1075, 575], [1140, 602], [1225, 590], [1262, 598], [1250, 626], [1000, 742], [800, 756], [700, 762], [560, 735], [330, 695], [225, 672]],
-    SC_HOME.floors[1],   // l'étage : grand lit, coffre, lits superposés (même plan que la maison de Myah)
+    [[385, 200], [450, 165], [690, 197], [790, 197], [1015, 215], [1020, 285], [850, 326], [775, 312], [700, 306], [692, 268], [612, 288], [596, 291], [391, 231]],   // l'étage : grand lit, coffre, lits superposés
   ],
   blocks1: SC_HOME.blocks1,
   blocks: [
@@ -6431,7 +6431,7 @@ const SEATS = [
   { id: 'wc', ap: [1150, 628], pos: [1203, 549], hl: [1205, 495], dir: 'down', cut: 22, drop: 50, fg: null, cloud: true, label: 'Aller aux toilettes' },   // les toilettes : un petit nuage cache Myah
 ];
 const TABLE_FG = [[800, 585], [830, 570], [900, 566], [965, 580], [972, 612], [940, 648], [880, 660], [820, 650], [795, 625]];   // le plateau de la table : il passe devant Myah assise
-const MIRROR = { x: 1103, y: 578, hl: [1112, 445] };   // miroir de la salle de bain (mini-jeu beauté)
+const MIRROR = { x: 1103, y: 578, hl: [1150, 457] };   // miroir de la salle de bain (mini-jeu beauté)
 window.beautyToFrame = d => { PNT.gal.unshift({ d, hung: false }); PNT.gal = PNT.gal.slice(0, 30); paintSaveGal(); };
 const WASH = [   // se laver les mains : l'évier de la cuisine et celui de la salle de bain
   { id: 'kitchen', x: 500, y: 600, tap: [508, 448], basin: [500, 472], hl: [500, 458] },   // l'évier du plan de travail
@@ -7333,7 +7333,7 @@ function renderInterior(vw, vh) {
     }
     if (SC !== SC_HOME || IN.floor !== 0 || IN.lie || IN.sit) return;
     const sdbFront = IN.y < 562 + (IN.x - 799) * 141 / 302 + 2;   // Myah est derrière le mur de la salle de bain (au-dessus de sa base) : seulement là, le mur passe devant elle
-    if (dk) { const a = sdbFront ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
+    if (dk) { const a = sdbFront && !IN.climb ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } return; }
     const polys = [];
     if (IN.y <= 612 && IN.y >= 440 && IN.x >= 700 && IN.x <= 1060) polys.push(...CH_BACK);
     if (IN.y <= 640 && IN.y >= 540 && IN.x >= 395 && IN.x <= 560) polys.push(COFFEE_TABLE);
@@ -7344,7 +7344,7 @@ function renderInterior(vw, vh) {
     if (!polys.length) return;
     ctx.save(); ctx.beginPath(); polys.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip();
     ctx.drawImage(imgIn, 0, 0); if (polys.includes(COFFEE_TABLE)) drawTblItems(1);
-    const a = sdbFront ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }
+    const a = sdbFront && !IN.climb ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 0; if (a > .01 && imgSdb.complete && imgSdb.naturalWidth) { ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }
     ctx.restore();
   };
   const ichest = icHere(), drawIC = () => {
