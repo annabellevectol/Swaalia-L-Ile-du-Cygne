@@ -6360,7 +6360,7 @@ const closedNow = h => isEve() && !!CLOSED_AT_NIGHT[h.id];
 function enterHouse(h) { floaters.length = 0; sparks.length = 0;   // pas de vieux messages qui traînent en changeant de lieu
   if (handsFull()) { say('Range ton objet pour entrer.', 2.5); return; }
   if (!h.shop && denyHouseDuringQuest(h)) return;
-  if (h.shop && nightAmt() > .5) { say(h.id === 'epicerie' ? 'La boutique est fermée : Kykah est rentrée chez elle. Reviens demain !' : 'La poissonnerie est fermée pour la nuit. Reviens demain !', 3.4); IN.cool = 4; return; }
+  if (h.shop && nightAmt() > .3) { say(h.id === 'epicerie' ? 'La boutique est fermée : Kykah est rentrée chez elle. Reviens demain !' : 'La poissonnerie est fermée pour la nuit. Reviens demain !', 3.4); IN.cool = 4; return; }
   if (!h.shop && closedNow(h)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); IN.cool = 4; return; }
   if (!h.scene) { say('C\'est fermé. Reviens demain matin !', 3); IN.cool = 4; return; }
   swapScene(() => {
