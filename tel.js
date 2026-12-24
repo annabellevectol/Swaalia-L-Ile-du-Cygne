@@ -51,9 +51,9 @@
       + '#telOv .ft{position:absolute;left:8%;right:8%;bottom:3.5%;height:8%;display:flex;justify-content:center;align-items:center;gap:14px}#telOv .ft button,#telOv .ac{border:0;background:none;border-radius:50%;width:50px;height:50px;padding:0;box-shadow:none}#telOv .ft img,#telOv .ac img{width:100%;height:100%;object-fit:contain}'
       + '#telOv .cat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#telOv .cat button{position:relative;border:0;background:#fffaf2;border-radius:12px;padding:4px;aspect-ratio:1}#telOv .cat button img.t{width:100%;height:58%;object-fit:contain}#telOv .cat .cn{display:block;font:800 11px "Trebuchet MS",sans-serif;color:#7a5a8f;line-height:1.1}#telOv .cat .pr{display:flex;justify-content:center;gap:2px;font:800 12px sans-serif;color:#4b2a7a;align-items:center}#telOv .cat .pr img{width:16px;height:16px}#telOv .cat .wt{position:absolute;inset:0;background:#fffaf2cc;border-radius:12px;display:flex;align-items:center;justify-content:center}#telOv .cat .wt img{width:50%}'
       + '#telOv .cl{position:absolute;right:-6px;top:-6px;width:46px;height:46px;border:0;border-radius:50%;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a;font:800 22px sans-serif;color:#4b2a7a;box-shadow:0 2px 6px #0005}'
-      + '#telOv .cv{position:absolute;left:29%;width:35.3%;top:16.2%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:18%;right:24.5%;top:40.5%;height:7.6%;overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;font:800 15px "Trebuchet MS",sans-serif;color:#4b2a7a}'
-      + '#telOv .yes,#telOv .no{position:absolute;top:53.9%;width:24.9%;aspect-ratio:1;border:0;border-radius:50%;background:none;z-index:2;touch-action:manipulation}#telOv .yes{left:13.5%}#telOv .no{left:54.6%}#telOv .yes,#telOv .no{padding:0}#telOv .yes img,#telOv .no img{width:100%;height:100%;display:block}#telOv .yes{animation:tlY 1s ease-in-out infinite}@keyframes tlY{50%{transform:scale(1.08)}}'
-      + '#telToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:63;display:none;align-items:center;gap:10px;background:#fffaf2;border-radius:30px;padding:6px 16px 6px 6px;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 10px #0004}#telToast img{width:44px;height:44px}';
+      + '#telOv .cv{position:absolute;left:31%;width:38%;top:17.1%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:18%;right:18%;top:43%;height:7%;overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;font:800 15px "Trebuchet MS",sans-serif;color:#4b2a7a}'
+      + '#telOv .yes,#telOv .no{position:absolute;top:56.2%;width:27%;aspect-ratio:1;border:0;border-radius:50%;background:none;z-index:2;touch-action:manipulation}#telOv .yes{left:15.1%}#telOv .no{left:57.9%}#telOv .yes,#telOv .no{padding:0}#telOv .yes img,#telOv .no img{width:100%;height:100%;display:block}#telOv .yes{animation:tlY 1s ease-in-out infinite}@keyframes tlY{50%{transform:scale(1.08)}}'
+      + '#telToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:63;display:none;align-items:center;gap:10px;background:#fffaf2;border-radius:30px;padding:6px 16px 6px 6px;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 10px #0004}#telToast img{width:44px;height:44px}#telToast.ring{cursor:pointer;box-shadow:0 0 0 3px #7ac77a,0 3px 10px #0004}#telToast.ring img{animation:tlR .5s ease-in-out infinite}@keyframes tlR{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg) scale(1.08)}}@media (max-height:480px){#telOv .wn{font-size:11px}#telOv .bu{font-size:12px;padding:5px 9px}#telOv .ct{margin:3px 6px;padding:3px 6px;gap:6px}#telOv .ct .et{font-size:12px;min-width:0;padding:2px 0}#telOv .ct .et small{font-size:9px}#telOv .ct img,#telOv .ct img[src*="portraits/"]{width:34px;height:34px}#telOv .hd .ac{width:26px;height:26px;right:21%;top:60%}#telOv .wn{left:29%;right:39%}#telOv .cl{width:36px;height:36px}}';
     document.head.appendChild(s);
   }
   function setup() {
@@ -63,9 +63,9 @@
     ov = document.createElement('div'); ov.id = 'telOv'; document.body.appendChild(ov);
     ov.addEventListener('click', onTap); ov.addEventListener('pointerdown', e => e.stopPropagation());
     const t = document.createElement('div'); t.id = 'telToast'; document.body.appendChild(t);
-    t.addEventListener('click', () => { t.style.display = 'none'; const s = st(); if (s && s.parcels && s.parcels.length) openParcel(); else window.telOpen(); });
+    t.addEventListener('click', () => { if (pend) { const p = pend.p; ringEnd(false); window.__telRing(p.id); return; } t.style.display = 'none'; const s = st(); if (s && s.parcels && s.parcels.length) openParcel(); else window.telOpen(); });
   }
-  function toast(icon, txt) { const t = document.getElementById('telToast'); t.innerHTML = ic(icon) + '<span>' + txt + '</span>'; t.style.display = 'flex'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 5000); try { sfx.talk(); } catch (e) {} }
+  function toast(icon, txt) { if (pend && icon !== 'n_appel') ringEnd(true); const t = document.getElementById('telToast'); t.innerHTML = ic(icon) + '<span>' + txt + '</span>'; t.style.display = 'flex'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', 5000); try { sfx.talk(); } catch (e) {} }
   function badge() { const s = st(); const bag = document.getElementById('bagB'); if (!bag || !s) return; let b = bag.querySelector('.telBd'); if (!b) { b = document.createElement('img'); b.className = 'telBd'; b.alt = ''; b.style.cssText = 'position:absolute;right:-6px;top:-6px;width:28px;height:28px;pointer-events:none'; if (getComputedStyle(bag).position === 'static') bag.style.position = 'relative'; bag.appendChild(b); } const n = s.inbox.length + (s.parcels || []).length; if ((s.parcels || []).length) s.inbox.unshift({ k: 'colis', who: 'x', t: '' }), s.inbox.shift(); b.style.display = n ? '' : 'none'; if (n) b.src = T + ((s.parcels || []).length ? 'n_colis' : s.inbox[0].k === 'appel' ? 'n_appel' : 'n_msg') + '.webp'; }
   const close = () => { ov.style.display = 'none'; ring = null; try { player.state = player.state === 'tel' ? 'free' : player.state; } catch (e) {} };
 
@@ -77,7 +77,7 @@
     }
     h = '<div class="ph"><button class="cl" data-a="x">×</button><div class="hd">';
     if (view === 'list') {
-      h += ic('ico_tel', 'pp') + '<b class="wn">Mes contacts</b></div><div class="bd2">';
+      h += ic('ico_tel', 'pp') + '<b class="wn">Contacts</b></div><div class="bd2">';
       (s.parcels || []).forEach(() => { h += '<button class="ct" data-a="open">' + ic('colis') + '<span class="et">Ouvrir mon colis</span></button>'; });
       s.inbox.slice().reverse().forEach(m => { h += '<div class="bu">' + ic(m.k === 'colis' ? 'n_colis' : m.k === 'appel' ? 'n_appel' : 'n_msg', 'mi').replace('<img', '<img style="width:24px;vertical-align:middle;margin-right:6px"') + m.t + '</div>'; });
       [TROUVE].concat(people()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
@@ -101,10 +101,11 @@
   function log(p, t, me) { const s = st(); s.log = s.log || {}; (s.log[p.id] = s.log[p.id] || []).push({ t, me: !!me }); if (s.log[p.id].length > 60) s.log[p.id].shift(); }
   const isPromo = c => { const s = st(); return !!(s && s.promo && s.promo.keys.includes(c.key)); }, pz = c => isPromo(c) ? c.price.map(v => Math.ceil(v / 2)) : c.price;
   function find(id) { return id === 'trouvetout' ? TROUVE : people().find(p => p.id === id); }
-  function talk(p) {   // décrocher ou appeler : une petite conversation
+  function talk(p, inc) {   // inc : c'est lui qui appelle
+      // décrocher ou appeler : une petite conversation
     const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [pick(LINES.trouvetout)] : [lineOf(p), pick(BYE)];
     lines.forEach(t => log(p, t)); close();
-    try { openDialog(p.name, lines, () => { if (p.id === 'trouvetout') { who = p; view = 'chat'; ov.style.display = 'flex'; draw(); } }, face(p)); } catch (e) {}
+    try { openDialog(p.name, lines, () => { if (p.id === 'trouvetout' && !inc) { who = p; view = 'chat'; ov.style.display = 'flex'; draw(); } }, face(p)); } catch (e) {}
   }
   function onTap(e) {
     const b = e.target.closest('button'); if (!b) { if (e.target === ov && view !== 'ring') close(); return; }
@@ -113,7 +114,7 @@
     if (d.a === 'open') { close(); return openParcel(); }
     if (d.a === 'back') { view = 'list'; return draw(); }
     if (d.who) { who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
-    if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p); }
+    if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p, true); }
     if (d.a === 'no') { const p = ring; log(p, 'Appel manqué'); close(); return; }
     if (d.a === 'call') { if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); } return talk(who); }
     if (d.a === 'msg') {
@@ -152,7 +153,16 @@
   window.telOn = () => !!ov && ov.style.display === 'flex';
 
   // ---------- les événements : colis livrés, appels et messages des habitants ----------
-  let nextCall = now() + 240;
+  let nextCall = now() + 240, pend = null;   // pend : l'appel qui sonne en ce moment
+  const OWL_MSG = 'Hou hou ! Ce soir, mon stand est sur la grande plage. Viens voir mes trouvailles !';
+  const calm = () => { try { if (dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn()) return false; } catch (e) { return false; } const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!el && el.tagName === 'CANVAS'; };   // jamais pendant un jeu, un dialogue ou un menu
+  function ringIn(p) {   // ça sonne : un bandeau avec le portrait, on touche pour répondre (rien ne coupe le jeu)
+    pend = { p, end: now() + 14 }; toast('n_appel', (p.k === 'rose' ? 'Maman' : p.k === 'kahn' ? 'Papa' : p.name) + ' t\'appelle ! Touche pour répondre');
+    const e = document.getElementById('telToast'), im = e.querySelector('img'), f = face(p); if (f) { im.src = f; im.style.cssText = 'border-radius:50%;object-fit:cover;background:#fff'; } clearTimeout(e.h); e.classList.add('ring');
+    [1300, 2600].forEach(d => setTimeout(() => { if (pend) try { sfx.talk(); } catch (er) {} }, d));
+  }
+  function ringEnd(missed) { const p = pend && pend.p; pend = null; const e = document.getElementById('telToast'); e.classList.remove('ring'); e.style.display = 'none'; if (missed && p) { log(p, 'Appel manqué'); const s = st(); s.inbox = s.inbox.filter(m => !(m.k === 'appel' && m.who === p.id)); s.inbox.push({ k: 'appel', who: p.id, t: p.name + ' a essayé de t\'appeler' }); badge(); try { save(); } catch (er) {} } }
+  window.__telCall = id => ringIn(find(id));
   function tick() {
     setup(); const s = st();
     let playing = false; try { playing = !!started && !cine; } catch (e) {}
@@ -162,8 +172,18 @@
     s.orders.filter(o => o.at <= t).forEach(o => { (s.parcels || (s.parcels = [])).push({ key: o.key, th: o.th, cat: o.cat }); toast('n_colis', 'Un colis est arrivé ! Touche pour l\'ouvrir'); });
     s.orders = s.orders.filter(o => o.at > t);
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
-    if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }   // plus de messages des habitants : seulement le hibou
+    if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }
     try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if (!s.promo || s.promo.wk !== wk) { const L = (window.decoCatalog && decoCatalog()) || []; if (L.length && !busy && !night()) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 4); s.promo = { wk, keys: K }; log(TROUVE, 'Hou hou ! Les promos de la semaine : 4 meubles à moitié prix dans mon catalogue. Viens vite voir !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Les promos de la semaine de Monsieur Trouvetout' }); toast('n_msg', 'Promos de la semaine !'); try { save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : 4 meubles à moitié prix
+    // les habitants appellent de temps en temps : deux appels par semaine de jeu (un en début, un en fin de semaine), un habitant au hasard, seulement en journée ; le hibou envoie un petit mot les jours où il vient
+    if (pend) { if (t > pend.end || !calm()) ringEnd(true); }
+    else if (!night() && calm()) {
+      const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
+      if ((dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
+      else if (t > nextCall && s.callHalf !== half) {
+        const L = people().filter(p => p.k !== s.lastC && !nearby(p));
+        if (L.length) { const p = pick(L); s.lastC = p.k; s.callHalf = half; nextCall = t + 240; ringIn(p); }
+      }
+    }
     badge();
   }
   setInterval(tick, 2000);
