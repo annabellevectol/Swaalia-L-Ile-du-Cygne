@@ -121,13 +121,16 @@
   const DFR = { dchI2: [[[0, .12], [.31, .3], [.31, .8], [0, .66]], [[.51, .36], [1, .09], [1, .73], [.51, .9]]], dchI0: [[[0, .2], [.27, .3], [.27, .87], [0, .76]], [[.74, .3], [1, .22], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
   function frontOf(cv, m) { const P = DFR[m]; if (!P) return null; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.beginPath(); P.forEach(q => q.forEach(([x, y], i) => i ? g.lineTo(x * c.width, y * c.height) : g.moveTo(x * c.width, y * c.height))); g.fill(); g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0); return c; }
   window.decoSlots = () => S; window.decoTrunk = () => { const q = S.find(o => o.id === 'coffre'), c = st && st.slots.coffre; return { q, m: (c && c.m) || 'cj0' }; };
-  const LVM = { lavI0: { c: [108, 82], p: [[42, -7], [183, -7], [183, 63], [158, 122], [138, 132], [120, 135], [115, 150], [77, 160], [42, 136]] }, lavI1: { c: [120, 92], p: [[35, -7], [210, -7], [210, 119], [182, 123], [141, 132], [133, 123], [123, 125], [123, 138], [105, 148], [78, 160], [74, 183], [35, 183]] }, lavI2: { c: [104, 93], p: [[21, -7], [182, -7], [182, 117], [34, 187], [21, 187]] } };   // le miroir au-dessus du lavabo (contour dans le dessin du meuble)
-  function lowMirror(cv, m) {   // l'étage passe au-dessus de la salle de bain : le miroir est accroché plus bas, sous la poutre
+  const LVM = { lavI0: { c: [108, 82], p: [[42, -7], [183, -7], [183, 63], [158, 122], [138, 132], [120, 135], [115, 150], [77, 160], [42, 136]] }, lavI1: { c: [120, 92], p: [[35, -7], [210, -7], [210, 117], [198, 117], [186, 126], [172, 126], [142, 134], [138, 132], [134, 126], [131, 123], [127, 124], [125, 128], [124, 134], [126, 139], [122, 144], [100, 153], [90, 161], [78, 166], [74, 185], [35, 183]] }, lavI2: { c: [104, 93], p: [[21, -7], [182, -7], [182, 117], [34, 187], [21, 187]] } };   // le miroir au-dessus du lavabo (contour dans le dessin du meuble)
+  const LVD = [-10, 38];   // décalage du miroir
+  function lowMirror(cv, m) {   // l'étage passe au-dessus de la salle de bain : le miroir garde sa taille, un peu plus bas, et l'étage en cache le haut
     const L = LVM[m]; if (!L) return cv;
     const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'), way = () => L.p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
-    g.save(); g.translate(60, 166); g.scale(.56, .56); g.translate(-L.c[0], -L.c[1]); g.beginPath(); way(); g.closePath(); g.clip(); g.drawImage(cv, 0, 0); g.restore();
+    g.save(); g.translate(LVD[0], LVD[1]); g.beginPath(); way(); g.closePath(); g.clip(); g.drawImage(cv, 0, 0); g.restore();
     g.save(); g.beginPath(); g.rect(-9, -9, cv.width + 18, cv.height + 18); way(); g.closePath(); g.clip('evenodd'); g.drawImage(cv, 0, 0); g.restore(); return c;
   }
+  const LOFT = [[1000, 290], [1290, 290], [1290, 361], [1113, 449], [1000, 408]];   // l'étage au-dessus du lavabo, jusqu'au bas de la poutre
+  function overFloor(g, bare) { g.save(); g.beginPath(); LOFT.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.drawImage(bare, 0, 0); g.restore(); }
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
     for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
@@ -139,9 +142,9 @@
     try {
       if (!(await prep())) { window.__decoErr = 'images de base non chargées'; return; }
       const out = new ImageData(new Uint8ClampedArray(base.data), BW, BH); await surfaces(out.data);
-      const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0);
+      const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0); const bare = document.createElement('canvas'); bare.width = BW; bare.height = BH; bare.getContext('2d').drawImage(cv, 0, 0);
       const FR = [];
-      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; let sp = await sprite(q, c); if (sp && q.id === 'lavabo') sp = lowMirror(sp, c.m); if (sp) { place(g, q, sp, c.m); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
+      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; let sp = await sprite(q, c); if (sp && q.id === 'lavabo') sp = lowMirror(sp, c.m); if (sp) { place(g, q, sp, c.m); if (q.id === 'lavabo') overFloor(g, bare); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
       PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(FR.filter(o => !o.fl && !o.q.on && o.q.cat !== 'lampe' && o.q.id !== 'douche').map(o => { const q = o.q, w = q.w * (WM[o.m] || 1), cn = q.cat === 'canape', tb = q.id === 'table', x0 = q.x - w / 2 + (cn ? -6 : tb ? 0 : 10), x1 = q.x + w / 2 - (cn ? -6 : tb ? 0 : 10), d = cn ? Math.min(o.h * 1.2, w * .66) : tb ? o.h * .56 : Math.min(o.h * .7, w * .45), y1 = q.y - 4, y0 = q.y - d; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }));   // le pied de chaque meuble posé bloque le passage
       { const o = FR.find(o => o.q.id === 'douche'), P = o && DFR[o.m]; if (P && window.__decoShower) { const q = o.q, w = q.w * (WM[o.m] || 1), s2 = w / o.sp.width, hk = o.h / o.sp.height, wx = x => q.x + (x * o.sp.width - o.sp.width / 2) * s2, wy = y => q.y - (o.sp.height - y * o.sp.height) * hk; window.__decoShower(P.map(p => { const a = p[3], b = p[2]; return [[wx(a[0]), wy(a[1]) - 9], [wx(b[0]), wy(b[1]) - 9], [wx(b[0]), wy(b[1]) + 3], [wx(a[0]), wy(a[1]) + 3]]; })); } }   // les panneaux du devant de la douche bloquent : on entre par l'ouverture
       if (ram) g.drawImage(ram, 0, 0, BW, BH);
