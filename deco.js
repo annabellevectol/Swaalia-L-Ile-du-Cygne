@@ -10,13 +10,13 @@
     { id: 'meuble2', opt: 1, buy: 1, cat: 'cuisine', x: 669, y: 561, w: 151, k: 1, h: 0.91, ms: ['rangeI2', 'rangeI0', 'rangeI1'] },
     { id: 'lampeArc', opt: 1, buy: 1, cat: 'lampe', x: 595, y: 564, w: 48, f: 1, ms: ['ladI2', 'ladI0', 'ladI1'] },
     { id: 'coffre', def: 1, cat: 'lit', x: 699, y: 233, w: 66, ms: ['cj0', 'cj1', 'cj2'] },   // coffres à jeux (coquillage offert, bambou et écailles à acheter)
-    { id: 'douche', def: 1, cat: 'douche', x: 934, y: 602, w: 212, h: 1.03, ms: ['dchI2', 'dchI0', 'dchI1'] },
+    { id: 'douche', def: 1, cat: 'douche', x: 937, y: 590, w: 206, k: -5, h: 1.05, ms: ['dchI2', 'dchI0', 'dchI1'] },
     { id: 'chev1', opt: 1, buy: 1, cat: 'lit', x: 771, y: 230, w: 56, k: -4, h: 1.071, f: 1, ms: ['chevI2', 'chevI0', 'chevI1'] },
     { id: 'litE', def: 1, cat: 'lit', x: 863, y: 283, w: 157, k: -1, h: 0.916, f: 1, ms: ['litsI2', 'litsI0', 'litsI1'] },
     { id: 'table', def: 1, cat: 'table', x: 414, y: 712, w: 194, k: 1.5, h: 0.96, ms: ['tableI2', 'tableI0', 'tableI1'] },
     { id: 'canapD', def: 1, cat: 'canape', x: 667, y: 761, w: 206, f: 1, ms: ['canapI2', 'canapI0', 'canapI1'] },
     { id: 'tbasse', def: 1, cat: 'table', x: 573, y: 819, w: 165, k: -0.5, h: 0.88, ms: ['tbI2', 'tbI0', 'tbI1'] },
-    { id: 'lavabo', def: 1, cat: 'douche', x: 1106, y: 606, w: 151, k: -6, h: 1.125, f: 1, ms: ['lavI2', 'lavI0', 'lavI1'] },
+    { id: 'lavabo', def: 1, cat: 'douche', x: 1108, y: 600, w: 154, k: -8, h: 1, f: 1, ms: ['lavI2', 'lavI0', 'lavI1'] },
     { id: 'lampeTb', opt: 1, buy: 1, cat: 'lampe', x: 547, y: 722, w: 29, h: 1.03, on: 'tbasse', ms: ['lpI2', 'lpI0', 'lpI1'] },
     { id: 'wc', def: 1, cat: 'douche', x: 1216, y: 613, w: 74, k: -3.5, ms: ['wcI2', 'wcI0', 'wcI1'] },
     { id: 'litP', def: 1, cat: 'lit', x: 509, y: 297, w: 220, r: 0.6, k: -4, f: 1, ms: ['litdI2', 'litdI0', 'litdI1'] },
@@ -33,12 +33,14 @@
     { id: 'sus1', opt: 1, buy: 1, cat: 'lampe', x: 1034, y: 53, w: 62, ms: ['susI2', 'susI0', 'susI1'] },
   ];
   const FL = {};
+  const HM = { dchI0: .886, dchI1: .886 };   // douches bambou et bois gris : même hauteur que celle en rotin
   const WM = {"cuisI0": 0.867, "planI0": 0.61, "frigoI0": 0.881, "rangeI0": 0.952}, OFF = { cuisI0: [20, 14] };   // collection bambou : même hauteur que le bois sombre
   const ZONED = ["appI0", "appI1", "appI2", "canapI0", "canapI1", "canapI2", "chevI0", "chevI1", "chevI2", "cuisI0", "cuisI1", "cuisI2", "dchI0", "dchI1", "dchI2", "frigoI0", "frigoI1", "frigoI2", "ladI0", "ladI1", "ladI2", "lavI0", "lavI1", "lavI2", "litdI0", "litdI1", "litdI2", "litsI0", "litsI1", "litsI2", "lpI0", "lpI1", "lpI2", "planI0", "planI1", "planI2", "rangeI0", "rangeI1", "rangeI2", "susI0", "susI1", "susI2", "tableI0", "tableI1", "tableI2", "tbI0", "tbI1", "tbI2", "wcI0", "wcI1", "wcI2"];
   const KZ = {"planI0": [4], "planI1": [4, 1], "planI2": [4, 1], "frigoI0": [4], "frigoI1": [4, 1], "frigoI2": [4, 1], "rangeI0": [4], "rangeI1": [4, 1], "rangeI2": [4, 1], "cuisI0": [4], "cuisI1": [4, 1], "cuisI2": [4, 1], "canapI0": [4, 1, 2], "canapI1": [4, 1, 2], "canapI2": [4, 1, 2], "litsI0": [4, 1, 2], "litsI1": [4, 1, 2], "litsI2": [4, 1, 2], "litdI0": [4, 1, 2], "litdI1": [4, 1, 2], "litdI2": [4, 1, 2], "dchI0": [4], "dchI1": [4, 1], "dchI2": [4, 1], "lavI0": [4, 1], "lavI1": [4, 1], "lavI2": [1], "wcI0": [4], "wcI1": [4], "wcI2": [4, 1], "tableI0": [4, 1], "tableI1": [4, 1], "tableI2": [4, 1], "tbI0": [4], "tbI1": [4], "tbI2": [4, 1], "chevI0": [4], "chevI1": [4, 1], "chevI2": [4], "susI0": [4, 1], "susI1": [4], "susI2": [4], "lpI0": [4, 1], "lpI1": [4, 1], "lpI2": [4, 1], "appI0": [4, 1], "appI1": [4], "appI2": [4], "ladI0": [4], "ladI1": [4], "ladI2": [4, 1]};
   const PAL = ['#f2bcc8', '#aed3c0', '#bccff2', '#f8e08a', '#d6bdec', '#f6cba8', '#ece8df', '#9fbfd4', '#e8a0a0', '#8fb98a', '#b89a78', '#6f7fa8', '#f4efe6', '#efe4cc', '#e0d3bc', '#d6c29a', '#a89a8a', '#c9c9c6', '#4a4d50', '#2e2b2a', '#d9b98c', '#c08a4e', '#7a5233', '#6b2e22', '#c0643c', '#a0522d', '#d4a23a', '#c08a2e', '#a3b49a', '#7d8450', '#3e5b3a', '#2f6b70', '#5b7fa6', '#2c3e5c', '#d9a9a6', '#6e2335', '#9c7ba6', '#6b4c7a', '#ffd1dc', '#ffb7c5', '#ffdab9', '#ffe5b4', '#fff5ba', '#e2f0cb', '#c1e1c1', '#b5ead7', '#aee6e6', '#bde0fe', '#a2c4f2', '#c7ceea', '#d7c4f0', '#e0bbe4', '#cdb4db', '#f1cbff', '#e63946', '#ff006e', '#ff5d8f', '#ff7f11', '#ffbe0b', '#ffe600', '#8ac926', '#06d6a0', '#00b4d8', '#3a86ff', '#1d3fbb', '#8338ec', '#9b30ff', '#b5179e', '#7209b7', '#d100d1'];
   const PG = { cl: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], pa: [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], vi: [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69] }; let pg = 'cl';
   const palRow = (attr, cur, none) => '<div class="rw pgt">' + ['cl', 'pa', 'vi'].map(k => '<button data-pg="' + k + '" class="' + (k === pg ? 'on' : '') + '" style="background:linear-gradient(90deg,' + PAL[PG[k][3]] + ' 33%,' + PAL[PG[k][8]] + ' 33% 66%,' + PAL[PG[k][PG[k].length - 4]] + ' 66%)"></button>').join('') + '</div><div class="rw">' + (none ? '<button data-' + attr + '="-1" class="sw no' + (none === 2 ? ' on' : '') + '">○</button>' : '') + PG[pg].map(i => '<button data-' + attr + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '</div>';
+  window.decoPal = { PAL, row: palRow, page: k => { pg = k; } };   // la même palette pour l'atelier (game.js)
   const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol'];
   const FNAME = { cuisson: 'Petit four', frigo: 'Frigo frisquet', meuble: 'Placard coco', evier: 'Évier', meuble2: 'Étagère', coffre: 'Coffre aux trésors', douche: 'Douche', lavabo: 'Lavabo', wc: 'Toilettes', chev1: 'Table de nuit', chev2: 'Petite table de nuit', litE: 'Lit perché', litP: 'Lit nuage', table: 'Table à goûter', tbasse: 'Table basse', canapD: 'Canapé doudou', lampeArc: 'Grande lampe', lampeTb: 'Lampe lune', lampeLad: 'Lampe de l\'échelle', lampeCh1: 'Lampe dodo', lampeCh2: 'Lampe câlin', appl0: 'Applique étoile', appl1: 'Applique coquillage', appl2: 'Applique vague', appl3: 'Applique corail', appl4: 'Applique perle', sus0: 'Suspension soleil', sus1: 'Suspension nuage' };   // petits noms des meubles
   const ROOM_IC = { 1: 'lit', 2: 'canape', 3: 'douche' };
@@ -114,7 +116,7 @@
     g.putImageData(d, 0, 0); return cv;
   }
   function place(g, q, cv, m) {
-    const w = q.w * (WM[m] || 1), h = w * cv.height / cv.width * (q.h || 1), fl = !!q.f !== !!FL[m], o = OFF[m] || [0, 0];
+    const w = q.w * (WM[m] || 1), h = w * cv.height / cv.width * (q.h || 1) * (HM[m] || 1), fl = !!q.f !== !!FL[m], o = OFF[m] || [0, 0];
     g.save(); g.translate(q.x + o[0], q.y + o[1]); if (q.r) g.rotate(q.r * Math.PI / 180); if (q.k) g.transform(1, Math.tan(q.k * Math.PI / 180), 0, 1, 0, 0); g.scale(fl ? -1 : 1, 1);
     g.drawImage(cv, -w / 2, -h, w, h); g.restore();
   }
@@ -129,12 +131,12 @@
     g.save(); g.translate(LVD[0], LVD[1]); g.beginPath(); way(); g.closePath(); g.clip(); g.drawImage(cv, 0, 0); g.restore();
     g.save(); g.beginPath(); g.rect(-9, -9, cv.width + 18, cv.height + 18); way(); g.closePath(); g.clip('evenodd'); g.drawImage(cv, 0, 0); g.restore(); return c;
   }
-  const LOFT = [[1000, 290], [1290, 290], [1290, 361], [1113, 449], [1000, 408]];   // l'étage au-dessus du lavabo, jusqu'au bas de la poutre
+  const LOFT = [[795, 300], [1000, 290], [1290, 290], [1290, 361], [1113, 449], [795, 335]];   // l'étage au-dessus du lavabo, jusqu'au bas de la poutre
   function overFloor(g, bare) { g.save(); g.beginPath(); LOFT.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.drawImage(bare, 0, 0); g.restore(); }
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
     for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
-      if (q.id === 'douche') { if (o.fr && q.y > y && Math.abs(x - q.x) < q.w / 2 && y > q.y - o.h * .55) place(g, q, o.fr, o.m); continue; }
+      if (q.id === 'douche') { if (o.fr && q.y > y && Math.abs(x - q.x) < q.w / 2 && y > q.y - o.h * .55) { g.save(); g.beginPath(); g.rect(0, 0, 1400, 800); LOFT.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.closePath(); g.clip('evenodd'); place(g, q, o.fr, o.m); g.restore(); } continue; }
       if (q.y > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) { g.save(); if (q.cat === 'canape' || q.cat === 'table') { g.beginPath(); g.rect(0, y - 58, 4000, 4000); g.clip(); } place(g, q, o.sp, o.m); g.restore(); } }   // canapé, table, chaises : on voit Myah à partir de la taille
   };
   async function render() {
@@ -144,7 +146,7 @@
       const out = new ImageData(new Uint8ClampedArray(base.data), BW, BH); await surfaces(out.data);
       const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0); const bare = document.createElement('canvas'); bare.width = BW; bare.height = BH; bare.getContext('2d').drawImage(cv, 0, 0);
       const FR = [];
-      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; let sp = await sprite(q, c); if (sp && q.id === 'lavabo') sp = lowMirror(sp, c.m); if (sp) { place(g, q, sp, c.m); if (q.id === 'lavabo') overFloor(g, bare); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
+      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; let sp = await sprite(q, c); if (sp && q.id === 'lavabo') sp = lowMirror(sp, c.m); if (sp) { place(g, q, sp, c.m); if (q.id === 'lavabo') overFloor(g, bare); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1) * (HM[c.m] || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
       PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(FR.filter(o => !o.fl && !o.q.on && o.q.cat !== 'lampe' && o.q.id !== 'douche').map(o => { const q = o.q, w = q.w * (WM[o.m] || 1), cn = q.cat === 'canape', tb = q.id === 'table', x0 = q.x - w / 2 + (cn ? -6 : tb ? 0 : 10), x1 = q.x + w / 2 - (cn ? -6 : tb ? 0 : 10), d = cn ? Math.min(o.h * 1.2, w * .66) : tb ? o.h * .56 : Math.min(o.h * .7, w * .45), y1 = q.y - 4, y0 = q.y - d; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }));   // le pied de chaque meuble posé bloque le passage
       { const o = FR.find(o => o.q.id === 'douche'), P = o && DFR[o.m]; if (P && window.__decoShower) { const q = o.q, w = q.w * (WM[o.m] || 1), s2 = w / o.sp.width, hk = o.h / o.sp.height, wx = x => q.x + (x * o.sp.width - o.sp.width / 2) * s2, wy = y => q.y - (o.sp.height - y * o.sp.height) * hk; window.__decoShower(P.map(p => { const a = p[3], b = p[2]; return [[wx(a[0]), wy(a[1]) - 9], [wx(b[0]), wy(b[1]) - 9], [wx(b[0]), wy(b[1]) + 3], [wx(a[0]), wy(a[1]) + 3]]; })); } }   // les panneaux du devant de la douche bloquent : on entre par l'ouverture
       if (ram) g.drawImage(ram, 0, 0, BW, BH);

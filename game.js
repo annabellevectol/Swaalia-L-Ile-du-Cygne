@@ -85,7 +85,7 @@ for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const x = cx *
 const ILE_BLK = [[[235,  126],  [260,  136],  [241,  151],  [214,  154],  [213,  139],  [235,  130]],  [[265,  124],  [269,  101],  [311,  118],  [311,  134],  [280,  135]],  [[123,  213],  [217,  174],  [211,  123],  [131,  152],  [73,  141],  [70,  186],  [117,  208]],  [[89,  265],  [119,  290],  [140,  275],  [123,  255],  [97,  258]],  [[233,  350],  [248,  348],  [275,  354],  [270,  365],  [285,  372],  [305,  373],  [351,  347],  [342,  299],  [291,  283],  [242,  298],  [227,  347]],  [[395,  383],  [477,  419],  [512,  400],  [493,  383],  [496,  365],  [448,  330],  [412,  339],  [404,  348],  [409,  367],  [403,  375]],  [[216,  476],  [274,  454],  [300,  416],  [259,  392],  [226,  405],  [201,  448],  [216,  471]],  [[329,  245],  [370,  229],  [373,  202],  [346,  184],  [305,  196],  [279,  216],  [292,  242],  [322,  236]],  [[325,  250],  [324,  238],  [308,  242],  [325,  255]],  [[402,  184],  [402,  177],  [405,  209],  [419,  218],  [455,  192],  [445,  175],  [431,  157],  [364,  126],  [346,  169],  [389,  206],  [406,  211]],  [[498,  293],  [504,  255],  [537,  236],  [584,  219],  [615,  254],  [613,  293],  [561,  321],  [500,  300]],  [[617,  105],  [577,  94],  [565,  61],  [605,  28],  [647,  64],  [642,  98],  [619,  112]],  [[727,  93],  [781,  111],  [805,  94],  [821,  57],  [764,  31],  [710,  61],  [727,  96]],  [[729,  383],  [759,  378],  [759,  353],  [740,  330],  [696,  351],  [702,  379],  [720,  389]],  [[634,  304],  [647,  312],  [660,  281],  [639,  267],  [634,  297]],  [[331,  402],  [337,  385],  [351,  384],  [348,  398],  [349,  403],  [341,  406],  [335,  401]],  [[333,  397],  [320,  401],  [324,  413],  [337,  413],  [340,  403]],  [[361,  419],  [368,  433],  [389,  428],  [383,  414],  [363,  411],  [366,  417]],  [[352,  433],  [362,  430],  [364,  417],  [351,  421],  [348,  431]],  [[289,  401],  [304,  397],  [310,  408],  [309,  414],  [290,  405]],  [[445,  417],  [453,  432],  [460,  431],  [462,  415],  [452,  412],  [447,  413]],  [[465,  433],  [477,  437],  [479,  425],  [466,  420],  [461,  433]],  [[488,  441],  [499,  436],  [499,  421],  [484,  424],  [475,  439],  [484,  434],  [486,  440]]], ILE_DOORS = [[182,  424],  [188,  197],  [350,  243],  [430,  188],  [530,  292],  [628,  110],  [760,  82]];   // zones dessinées par Annabelle (potager, étals, tonneaux…) ; les portes restent accessibles
 for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const x = cx * C + C / 2, y = cy * C + C / 2; if (ILE_BLK.some(P => inPolyW(P, x, y)) && !ILE_DOORS.some(d => Math.hypot(d[0] - x, d[1] - y) < 12)) WALK[cy * GW + cx] = 0; }
 [4770, 4771, 4999, 5000, 5227, 5228, 5229, 5456, 5457, 5684, 5685, 5686, 5913, 5914, 6142, 6143, 10870, 10871, 11099, 11100, 11101, 11329, 11330, 11331, 11559, 11560, 11561, 11789, 11790, 16849, 17078, 17307, 17308, 17535, 17536, 17537, 17764, 17765, 17993, 17994].forEach(i => { WALK[i] = 1; });   // petits passages gardés entre les portes et le chemin
-const walkable = (x, y) => cell(WALK, x, y) === 1;
+const walkable = (x, y) => cell(WALK, x, y) === 1 && !(window.__brBlk && window.__brBlk(x, y));   // les cadeaux posés sur l'île : Myah les contourne
 const isWater = (x, y) => cell(SEA, x, y) === 1 || cell(POND, x, y) === 1;
 function snapMask(m, x, y, R = 60) {
   if (cell(m, x, y)) return [x, y];
@@ -632,7 +632,7 @@ function resetState() {
   try { chal = null; renderChal(); } catch (e) { }
   TRE.e = {}; TRE.ld = false;
   kobPick = {}; kobNew = {}; kobQ = 0; vetS = {}; vetAdv = {}; vetRnd = {}; try { vetApplyRnd(); } catch (e) {} kobKoa = {}; kobRx = {}; kobD = { acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }; kobSick = true; try { kobHud(); } catch (e) {}
-  phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [] });
+  phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [], br: null });
 }
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
@@ -1013,6 +1013,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
     if (crabAction()) return true;
     let an = null, bd3 = 34; for (const a of MI.animals) { if (a.hidden) continue; const d = dist(a.x, a.y - a.h / 2, p.x, p.y - 12); if (d < bd3 && !(fishNow && d > 20)) { bd3 = d; an = a; } }
     if (an && an.id === 'singe' && handsFull()) an = null;   // mains occupées : l'action sert à cueillir, pas à parler à Jukii
+    if (an && an.id === 'chat' && brOffer('chat')) return true;   // la niche de Sukah
     if (an && an.id === 'chat' && treatTotal() > 0 && !document.getElementById('offer')) { offerCat(an); return true; }   // Sukah : on choisit le paquet de friandises à donner   // Sukah accepte les friandises
     if (an && an.id === 'singe' && an.asleep) { say(ANIMAL_TXT.singeDort[Math.floor(Math.random() * 2)], 3); return true; }   // Jukii dort : on ne le réveille pas
     if (an && an.id === 'singe' && inv.banana > 0 && !document.getElementById('offer')) { offerMonkey(an); return true; }   // le singe accepte les bananes
@@ -1320,6 +1321,7 @@ function mapFront(P) {   // redessine la carte (heure du jour comprise) dans un 
   if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u); ctx.restore();
 }
 function drawTree(tr) {
+  if (brTree(tr)) return;   // coupé : la souche
   ctx.save(); ctx.globalAlpha = 1; drawTree0(tr); ctx.restore();
 }
 function drawTree0(tr) {
@@ -2282,6 +2284,7 @@ function doAction() {
   }
 
   if (!handsFull() && doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
+  if (tool === 'none' && brTreeAct()) return;   // mains libres près d'un arbre : cueillir ou couper du bois
   if (tool !== 'basket' && !handsFull() && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, prends le panier [panier] (touche 1)', 'basket');   // près des fleurs, sans panier : on le dit, au lieu de proposer d'entrer
   if (!handsFull() && doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
   if (gardenNear()) { faceTo(GX); return openGarden(); }
@@ -2299,7 +2302,7 @@ function doAction() {
     if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons, il faut le filet [filet] (touche 2)', 'net');
     if (waterNear()) return hint('Pour pêcher, il faut la canne [canne] (touche 3)', 'fish');
     const et = bananas.find(o => o.fruits <= 0 && dist(o.x, o.y, player.x, player.y) < R_PICK + 6);
-    if (et) { sfx.no(); return say('Cet arbre est vide : reviens dans ' + Math.ceil(TREE_WAIT - et.t) + ' s'); }
+    if (et) return brAskCut(et);
     sfx.no(); return say('Rien à ramasser ici. Cherche les arbres fruitiers ou des fleurs !');
   }
   if (tool === 'net') {
@@ -2774,6 +2777,7 @@ function sickFetch(k, who, por) {   // l'habitant qui a l'objet demandé par Lul
 }
 const sickClosed = { museum: 'juliana', hall: 'maima', boat: 'pecheur', obs: 'gardien' };
 function postTalk(o) {   // retourne true si une mission prend la discussion
+  if (brOffer(pKey(o), o)) return true;   // un cadeau de l'atelier à offrir
   { const k0 = pKey(o); if (k0 === 'soigneuse' && sickOn() && mini.sick && !mini.sick.ok) { faceTo(o.x); player.state = 'talk'; setAnim('idle'); if (sickLulia(o.who, o.portrait)) return true; } if (sickOn() && mini.sick && mini.sick.fetch === k0 && !mini.sick.got && !mini.sick.ok) { faceTo(o.x); player.state = 'talk'; setAnim('idle'); return sickFetch(k0, o.who, o.portrait); } }
   if (!postOn()) return false; const k = pKey(o), who = o.who, por = o.portrait, free = () => { player.state = 'free'; };
   faceTo(o.x); player.state = 'talk'; setAnim('idle');
@@ -3510,7 +3514,7 @@ const imgSleepHair = new Image(); imgSleepHair.src = 'assets/myah/sleep2_hair.pn
 const sleepSprite = () => tintPart(imgSleep, imgSleepHair, outfit.hair, _slCache);
 const FOAM = [[352,64,50],[318,92,44],[388,92,44],[352,112,56],[296,128,40],[410,128,40],[330,150,38],[376,150,38],[352,160,34],[282,166,32],[424,166,32],[278,200,26],[430,200,26],[300,110,30],[404,110,30],[352,38,30],[330,60,26],[376,62,26],[266,150,24],[440,150,24]];   // mousse sur les cheveux (px du dessin)
 const SHOWER_BOX_PX = 246; const SHOWER_BOX = [902.4, 404.7, 85.3, 112.3];   // illustration de Myah sous la douche (dessin fourni)
-const SHOWER = { x: 934, y: 545, head: [952, 398], r: 55 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
+const SHOWER = { x: 937, y: 541, head: [960, 412], r: 58 };   // douche : Myah se place sur la bonde, l'eau tombe de la pomme
 const bedPickOpen = () => $('#bedPick').style.display === 'grid';
 const SC_HOME = {
   img: imgIn, W: 1375, H: 768, K: 3.5, spd: .9, kitoCarryPose: false,
@@ -6292,6 +6296,11 @@ const SC_POI = Object.assign({}, SC_EPI, { img: imgPoi, H: 830,
   npc: { x: 925, y: 672, r: 130, get: () => EXTRAS.find(e => e.key === 'kahn') },
   shopAt: [620, 640, 140], shopGo: () => kykahShop(null, () => { player.state = 'free'; }, true, FISH_SHOP, 'La poissonnerie de Kahn'),
 });
+const SC_CAB = Object.assign({}, SC_CARE, { npc: undefined, npcs: undefined, img: new Image(), W: 1296, H: 864, K: 5, spd: 1.5, holes: [], polys: [], blocks: [], occ: [], sky: [0, 0, 1, 1, -20, -20, 1, 1], win: null,   // le cabanon à outils : l'atelier de Myah
+  floors: [[[592, 545], [612, 496], [712, 504], [730, 532], [820, 534], [834, 562], [912, 562], [940, 552], [1000, 556], [1046, 582], [1070, 598], [650, 780], [262, 612], [362, 634]], [[0, 0], [2, 0], [0, 2]]],
+  exit: [1008, 584], ladder: [[-900, -900], [-900, -960]],
+  shopAt: [480, 620, 110], shopGo: () => bricoOpen() });
+SC_CAB.img.src = 'assets/cabanon.jpg';
 const SHOP_HOUSES = [['epicerie', 'La boutique de Kykah', 'kykah', SC_EPI], ['poissonnerie', 'La poissonnerie de Kahn', 'kahn', SC_POI]].map(([id, name, k, scene]) => { const e = EXTRAS.find(x => x.key === k); return { id, name, shop: 1, scene, door: [e.x, e.y - 6], exit: [e.x, e.y + 22], r: 14 }; });   // on entre dans la boutique là où se tenait le stand
 function shopOut(e) {
   if (isSick(e.key)) return false;   // malade : il est au Poste de Soin   // Kahn sort parfois chercher le poisson, Kykah se tient rarement devant sa boutique ; sinon ils sont à l'intérieur
@@ -6309,6 +6318,7 @@ const HOUSES = [
   { id: 'boat', name: 'Le Bateau', door: [182, 424], exit: [164, 422], r: 8, scene: SC_BOAT },
   { id: 'obs', name: "L'Observatoire", lab: [770, 36], door: [760, 82], hl: [736, 72], exit: [760, 92], r: 9, scene: SC_OBS },
   { id: 'ukai', name: 'Maison Ukaï', lab: [560, 222], door: [530, 292], exit: [530, 304], r: 20, scene: SC_UKAI },
+  { id: 'cabanon', name: 'L\'atelier de Myah', door: [712, 387], exit: [698, 396], r: 10, scene: SC_CAB },
 ].concat(SHOP_HOUSES);
 const INDOOR_QUEST_LOCATIONS = [
   { quest: 'rose', house: 'home' },
@@ -6969,7 +6979,7 @@ function updateInterior(dt) {
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
-    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (brOffer(pKey(o), o)) { } else if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
@@ -7036,6 +7046,7 @@ function tapSpots() {
     if (SC === SC_HOME && (nearShower() || dist(IN.x, IN.y, SHOWER.x, SHOWER.y) < 130)) L.push({ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, go: () => { tutDone('shower'); showerOn(); } });
     if (SC === SC_CARE && IN.floor === 0) L.push({ id: 'micro', x: 192, y: 640, go: () => { actQueued = false; openMicro(); } });   // le microscope sur le bureau
     if (SC === SC_MUS && SC.npc && IN.floor === 0) { const v = SC.npc; L.push({ id: 'yulia', x: v.x, y: v.y - 30, go: () => { actQueued = false; askColl(); } }); }
+    if (SC === SC_CAB) L.push({ id: 'brico', big: 1, x: 440, y: 470, go: () => { actQueued = false; if (dist(IN.x, IN.y, 480, 620) > 110) { IN.x = 480; IN.y = 622; player.dir4 = 'up'; } bricoOpen(); } });   // l'établi : on touche, l'atelier s'ouvre
     if (SC.shopGo && SC.npc && IN.floor === 0) { const v = SC.npc; L.push({ id: 'vendor', x: v.x, y: v.y - 30, go: () => { actQueued = false; SC.shopGo(); } }); }   // boutiques : on touche le vendeur, la boutique s'ouvre
     if (SC === SC_HOME && dist(IN.x, IN.y, MIRROR.x, MIRROR.y) < 110) L.push({ id: 'mirror', x: MIRROR.hl[0], y: MIRROR.hl[1], go: () => { actQueued = false; mirrorPick(); } });   // le miroir : la salle de beauté
     WASH.forEach(w => { if ((w.sc || SC_HOME) === SC && !(SC === SC_HOME && window.decoHas && !decoHas('lavabo')) && dist(IN.x, IN.y, w.x, w.y) < 100) L.push({ id: 'wash', x: w.hl[0], y: w.hl[1], go: () => { tutDone('wash'); washOn(w); } }); });
@@ -7579,7 +7590,8 @@ function update(dt) {
   QUESTS.forEach(q => { if (q.opening) { q.chestOpen = Math.min(1, q.chestOpen + dt * 2.2); if (q.chestOpen >= 1) { q.opening = false; setTimeout(() => finishChest(q), 250); q.opening = 'wait'; } } });
 
   // monde : objets immobiles (réapparition), poissons, cygnes, papillons
-  for (const b of bananas) if (b.fruits <= 0) { b.t += dt; if (b.t >= TREE_WAIT) { b.fruits = TREE_MAX; b.alive = true; b.t = 0; } }
+  brTreeStep(dt);
+  for (const b of bananas) if (b.fruits <= 0 && !brIsCut(b)) { b.t += dt; if (b.t >= TREE_WAIT) { b.fruits = TREE_MAX; b.alive = true; b.t = 0; } }
   for (const f of flowers) if (!f.alive) { f.t += dt; if (f.t > 12) f.alive = true; }
   lakeSync(dt);
   for (const f of fishes) updateFish(f, dt);
@@ -8404,7 +8416,7 @@ function render() {
     const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && lk ? 1 : undefined, land: !!swanWait, float1: !lk });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
   if (party && !IN.on) items.push({ y: PARTY.T[1], draw: drawPartyTable });
-  postDraw(items); feteDrawCy(items);
+  postDraw(items); feteDrawCy(items); brWorld(items, inV);
   MI.animals.forEach(a => items.push({ y: a.y, draw() { drawAnimal(a); } }));
   MI.items.forEach(it => it.kind === 'shell' && items.push({ y: it.y - 10, draw() { drawMiniItem(it, 1); } }));   // coquillages triés avec Myah : elle passe devant
   if (!p.mount) items.push({ y: p.y, draw() { shadow(p.x, p.y, 8.5); ctx.save(); ctx.globalAlpha = 1; drawMyah(p.x, p.y); ctx.restore(); swanTentFg(p); } });   // sur le pont en arc, Myah marche dessus (plus de main courante devant elle)
@@ -8495,7 +8507,7 @@ function frame(now) {
   if (sleepFast) IN.lie.fast = true;
   else if (IN.lie && IN.lie.fast && !IN.lie.waking && dayT >= .1 && dayT < .62) { IN.lie.waking = true; say('Bonjour Myah ! Il fait jour.', 3.2); getUp(); }
   try { rainTick(dt); } catch (e) {}
-  if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 45 : 1) / DAY_LEN) % 1; if (dayT < d0) { mini.dayNo = (mini.dayNo || 0) + 1; MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
+  if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 45 : 1) / DAY_LEN) % 1; if (dayT < d0) { mini.dayNo = (mini.dayNo || 0) + 1; brNewDay(); MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
   if (started) update(dt);
   else { time += dt; const vw = cv.width / dpr; cam.z = Math.max(vw / W, 1.5); cam.x = (W - vw / cam.z) / 2; cam.y = Math.max(0, (H - cv.height / dpr / cam.z) / 2); for (const f of fishes) updateFish(f, dt); for (const s of swans) updateSwan(s, dt); butterflies.forEach((b, i) => updateButterfly(b, dt, i)); }
   render(); scheduleFrame();
@@ -9658,6 +9670,155 @@ function cookDeco(stars, baseSrc, raw) {
 function rgb2hsl(r, g, b) { r /= 255; g /= 255; b /= 255; const M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2; let h = 0, s = 0; if (M !== m) { const d = M - m; s = l > .5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; } return [h, s, l]; }
 function hsl2rgb(h, s, l) { h /= 360; const f = (p, q, t) => { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < .5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }; if (!s) return [l * 255, l * 255, l * 255]; const q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q; return [f(p, q, h + 1 / 3) * 255, f(p, q, h) * 255, f(p, q, h - 1 / 3) * 255]; }
 
+/* ================= l'atelier de Myah : fabriquer des objets, les peindre, les offrir ================= */
+const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur ; z : parties à colorier ; nails : où vont les clous
+  { k: 'nichoir', n: 'La cabane à oiseaux', a: 'la cabane à oiseaux', to: 'gardien', who: 'Yurii', x: 733, y: 128, h: 38, rx: 5, bh: 300, z: ['Le toit', 'Les étoiles', 'Le bois'], nails: [[.62, .16], [.16, .42], [.86, .43]],
+    merci: ['Une cabane à oiseaux ! Oh, merci Myah, elle est magnifique !', 'Je l\'installe près de l\'observatoire. Passe la voir demain !'] },
+  { k: 'mangeoire', n: 'La mangeoire', a: 'la mangeoire', to: 'maman', who: 'Miraaï, ta maman', sh: 'Maman', x: 284, y: 163, h: 36, rx: 5, bh: 300, z: ['Le toit', 'Les graines', 'Le bois'], nails: [[.62, .16], [.16, .42], [.86, .43]],
+    merci: ['C\'est toi qui as fabriqué cette mangeoire ? Ma chérie, je suis si fière de toi !', 'Je la mets près du potager. Demain, les oiseaux viendront nous dire bonjour !'] },
+  { k: 'niche', n: 'La niche de Sukah', a: 'la niche', to: 'chat', who: 'Sukah', x: 667, y: 324, h: 24, rx: 9, bh: 230, z: ['Le toit', 'La patte et le coussin', 'Le bois'], nails: [[.62, .24], [.12, .72], [.9, .71]],
+    merci: ['Sukah renifle la petite niche… Il ronronne très fort ! Elle lui plaît !', 'Demain, elle sera installée près du puits.'] },
+  { k: 'banc', n: 'Le banc de plage', a: 'le banc de plage', m: 1, to: 'pecheur', who: 'Zyno', x: 230, y: 381, h: 23, rx: 10, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]],
+    merci: ['Ho ho ! Un banc rien que pour moi ? Mes vieilles jambes te remercient, moussaillon !', 'Je le pose sur la plage, près du ponton. Demain, on pourra s\'y asseoir !'] },
+  { k: 'cheval', n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', x: 320, y: 408, h: 19, rx: 8, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
+    merci: ['Dada ! Dada ! Kito tape dans ses mains et rit aux éclats.', 'Demain, son petit cheval l\'attendra sur la plage.'] },
+  { k: 'jardiniere', n: 'La jardinière fleurie', a: 'la jardinière fleurie', to: 'soigneuse', who: 'Lulia', x: 331, y: 253, h: 19, rx: 9, bh: 235, z: ['Le bac', 'Les fleurs', 'Les petites fleurs'], nails: [[.09, .45], [.4, .58], [.92, .38]],
+    merci: ['Quelle jolie jardinière ! Les couleurs sont si gaies, merci Myah !', 'Je la mets devant le poste de soin. Demain, elle accueillera tout le monde !'] },
+];
+const brSt = () => { let b = mini.br; if (!b || typeof b !== 'object') b = mini.br = {}; b.bois = +b.bois || 0; ['fait', 'donne', 'pose', 'cut'].forEach(k => { if (!b[k] || typeof b[k] !== 'object') b[k] = {}; }); return b; };
+const brIm = {}, brImg = n => brIm[n] || (brIm[n] = Object.assign(new Image(), { src: 'assets/brico/' + n + '.webp?v=1' })), brOk = i => i.complete && i.naturalWidth;
+const brCv = {};
+function brSprite(k, step, c, slot) {   // l'objet, colorié (une image gardée par emplacement) ; couleurs : numéros de la palette de la maison, null = d'origine
+  const im = brImg(k + '_' + step); if (step !== 3 || !c || !c.some(v => v != null)) return brOk(im) ? im : null;
+  const Z = [1, 2, 3].map(i => c[i - 1] != null ? brImg(k + '_z' + i) : null); if (!brOk(im)) return null; if (Z.some(z => z && !brOk(z))) return im;
+  const key = k + slot, id = c.join(), old = brCv[key]; if (old && old.id === id) return old.cv;
+  const cv2 = document.createElement('canvas'), W = cv2.width = im.naturalWidth, H = cv2.height = im.naturalHeight, g = cv2.getContext('2d'); g.drawImage(im, 0, 0);
+  Z.forEach((z, i) => { if (!z) return; const t = document.createElement('canvas'); t.width = W; t.height = H; const q = t.getContext('2d'); q.drawImage(z, 0, 0, W, H); q.globalCompositeOperation = 'multiply'; q.fillStyle = (window.decoPal ? decoPal.PAL : [])[c[i]] || '#fff'; q.fillRect(0, 0, W, H); q.globalCompositeOperation = 'destination-in'; q.drawImage(z, 0, 0, W, H); g.drawImage(t, 0, 0); });
+  brCv[key] = { id, cv: cv2 }; return cv2;
+}
+function brPut(g, sp, x, y, h, a) { if (!sp) return 0; const w = h * (sp.naturalWidth || sp.width) / (sp.naturalHeight || sp.height); g.save(); if (a != null) g.globalAlpha *= a; g.drawImage(sp, x - w / 2, y - h, w, h); g.restore(); return w; }
+function brWorld(items, inV) { const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && inV(o.x, o.y)) items.push({ y: o.y, draw() { shadow(o.x, o.y - 1, o.rx * 1.1); brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, o.h); } }); }); }
+window.__brBlk = (x, y) => { const p = player; if (IN.on || p.mount || Math.abs(x - p.x) + Math.abs(y - p.y) > 40) return false; const P = (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (!P[o.k]) return false; const e = (a, b) => ((a - o.x) / o.rx) ** 2 + ((b - o.y + 1) / (o.rx * .45)) ** 2, d = e(x, y); return d < 1 && d < e(p.x, p.y); }); };
+function brNewDay() { const b = brSt(); bananas.forEach((t, i) => { if (b.cut['t' + i]) { t.fruits = TREE_MAX; t.alive = true; t.t = 0; } }); b.cut = {}; const L = Object.keys(b.donne); if (!L.length) return; L.forEach(k => { b.pose[k] = b.donne[k]; }); b.donne = {}; const o = BR.find(q => q.k === L[L.length - 1]); if (o) setTimeout(() => say(o.n + (o.m ? ' est installé' : ' est installée') + ' sur l\'île ! 🎁', 5), 2500); save(); }
+function brOffer(who, npc) {   // un cadeau prêt pour cet habitant : on propose de l'offrir ; « Plus tard » : la discussion habituelle
+  const o = BR.find(q => q.to === who), b = brSt(); if (!o || !b.fait[o.k] || (npc && npc._brNo > time) || bedPickOpen() || dlg.open) return false;
+  const free = () => { player.state = 'free'; clearInput(); }, pt = npc && npc.portrait; if (!IN.on && npc && npc.x > 0) faceTo(npc.x); setAnim('idle');
+  askYN(o.sh || o.who, 'Offrir ' + o.a + ' à ' + (o.sh || o.who) + ' ?', () => { b.donne[o.k] = b.fait[o.k]; delete b.fait[o.k]; save(); try { sfx.star(); } catch (e) { } player.state = 'talk'; openDialog(o.who, o.merci, free, pt); }, () => { if (npc) npc._brNo = time + 20; else free(); }, 'Oui, je l\'offre !', 'Plus tard');
+  return true;
+}
+// le bois : on coupe un arbre fruitier (3 par jour au plus, pour préserver l'île), il a repoussé le lendemain
+const BR_CUT = 3, BR_TX = { banana: .48, plantain: .48, coconut: .485, mango: .51 };
+let brFall = null;
+const brIsCut = t => { const c = (mini.br || {}).cut; return !!(c && c['t' + bananas.indexOf(t)]); };
+function brAskCut(t) {
+  if (brFall) return; const b = brSt(), n = Object.keys(b.cut).length;
+  if (brIsCut(t)) return say('Cet arbre a été coupé. Il aura repoussé demain !', 3);
+  if (n >= BR_CUT) return say('Déjà 3 arbres coupés aujourd\'hui. On laisse les autres pousser pour préserver l\'île !', 4.5);
+  clearInput(); player.state = 'talk'; setAnim('idle'); const fr = t.alive;
+  askYN('Un arbre fruitier', 'Le couper pour avoir du bois ? (' + n + ' sur ' + BR_CUT + ' aujourd\'hui)', () => { player.state = 'free'; clearInput(); faceTo(t.x); brFall = { t: 0, tree: t, k: 0, side: player.x < t.x ? 1 : -1, fx: [] }; }, () => { player.state = 'free'; clearInput(); if (fr && tool !== 'basket') setTool('basket'); }, 'Couper du bois', fr ? 'Cueillir les fruits' : 'Le laisser');
+}
+function brTreeAct() { let t = null, bd = R_PICK; bananas.forEach(o => { const q = dist(o.x, o.y, player.x, player.y); if (q < bd) { bd = q; t = o; } }); if (!t) return false; const f = nearestItem(flowers, player.x, player.y, R_PICK); if (f && dist(f.x, f.y, player.x, player.y) < bd) return false; brAskCut(t); return true; }
+function brTreeStep(dt) {
+  const c = (mini.br || {}).cut; if (c) bananas.forEach((t, i) => { if (c['t' + i]) { t.alive = false; t.fruits = 0; t.t = 0; } });
+  const f = brFall; if (!f) return; f.t += dt; const chips = (n, u) => { for (let i = 0; i < n; i++) f.fx.push({ x: f.tree.x, y: f.tree.y - 7, vx: (Math.random() - .5) * 50, vy: -Math.random() * u - 8, t: 0, d: .6 + Math.random() * .4, r: .7 + Math.random() }); };
+  if (f.k < 4 && f.t > f.k * .3) { f.k++; chips(7, 30); blip(f.k % 2 ? 190 : 165, .13, 'sawtooth', .045); }
+  if (f.t > 2.1 && !f.boom) { f.boom = 1; chips(16, 14); blip(90, .25, 'triangle', .14); }
+  f.fx = f.fx.filter(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; return p.t < p.d; });
+  if (f.t > 3) { const b = brSt(); b.cut['t' + bananas.indexOf(f.tree)] = 1; b.bois++; f.tree.alive = false; f.tree.fruits = 0; f.tree.t = 0; brFall = null; save(); try { sfx.star(); } catch (e) { } say('Bois +1 ! (' + b.bois + ' en réserve) L\'arbre aura repoussé demain.', 4.5); }
+}
+function brTree(t) {   // la souche (bas du tronc) et l'arbre qui tombe ; vrai si l'arbre est dessiné ici
+  const f = brFall && brFall.tree === t ? brFall : null, al = TALT[t.kind]; if ((!f && !brIsCut(t)) || !al) return false;
+  const im = img['t_' + t.kind]; if (!im || !im.complete) return false; const s = al.s.bare, k = al.k, w = s[2], h = s[3], cut = Math.round(h * .86), top = t.y + 1 - (h - cut) * k, cx = t.x + (BR_TX[t.kind] - .5) * w * k, down = f && f.t > 1.2;
+  drawTinted(im, [s[0], s[1] + cut, w, h - cut], t.x - w * k / 2, top, w * k, (h - cut) * k);
+  if (!f || down) { const rx = w * k * .062, nk = 1 - .4 * nightAmt(), col = (r, g, b) => 'rgb(' + [r, g, b].map(v => Math.round(v * nk)).join() + ')', el = (a, b) => { ctx.beginPath(); ctx.ellipse(cx, top, a, b, 0, 0, TAU); }; ctx.fillStyle = col(107, 69, 38); el(rx + .5, rx * .5 + .4); ctx.fill(); ctx.fillStyle = col(237, 199, 135); el(rx - .3, rx * .5 - .2); ctx.fill(); ctx.strokeStyle = col(184, 133, 79); ctx.lineWidth = .35; el(rx * .55, rx * .26); ctx.stroke(); }
+  if (f) { const u = clamp((f.t - 1.2) / .9, 0, 1); ctx.save(); ctx.globalAlpha = f.t > 2.2 ? Math.max(0, 1 - (f.t - 2.2) / .7) : 1; ctx.translate(cx, top); ctx.rotate(down ? f.side * u * u * 1.45 : Math.sin(f.t * 40) * .012); drawTinted(im, [s[0], s[1], w, cut], -BR_TX[t.kind] * w * k, -cut * k, w * k, cut * k); ctx.restore(); f.fx.forEach(p => { ctx.fillStyle = 'rgba(237,199,133,' + (1 - p.t / p.d) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }); }
+  if (t.front && t.front.length > 2 && !f) mapFront(t.front); return true;
+}
+let BRG = null;
+function bricoOpen() {
+  if (BRG) return; clearInput(); player.state = 'talk'; setAnim('idle');
+  const d = document.createElement('div'); d.id = 'brico';
+  d.innerHTML = '<style>#brico{position:fixed;inset:0;z-index:74;background:#3a2416 url(assets/brico/etabli.jpg?v=1) center/cover;font-family:"Trebuchet MS",system-ui,sans-serif;color:#4b2a7a;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}#brico:before{content:"";position:absolute;inset:0;background:rgba(40,22,10,.62)}#brico>*{position:relative}#brico .hd{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px 6px}#brico .ti{flex:1;text-align:center;font-weight:bold;font-size:19px;background:#fff8e6;border-radius:16px;padding:7px 10px}#brico button{border:0;font:700 15px "Trebuchet MS",system-ui,sans-serif;cursor:pointer;color:#4b2a7a}#brico .x{width:42px;height:42px;border-radius:50%;background:#fff8e6;font-size:18px}#brico .bd{flex:1;min-height:0;display:flex}#brico .gr{margin:auto;max-height:100%;overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:repeat(3,minmax(0,210px));gap:10px;padding:8px 12px 14px}#brico .cd{background:#fff8e6;border-radius:16px;padding:8px 6px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.35)}#brico canvas{position:static!important;inset:auto!important}#brico .bw{display:flex;align-items:center;gap:5px;background:#fff8e6;border-radius:16px;padding:4px 12px;font-weight:bold;font-size:17px}#brico .bw img{height:28px}#brico .cd canvas{display:block;margin:0 auto 4px;height:min(21vh,130px);max-width:100%;object-fit:contain}#brico .cd small{display:block;font-weight:600;font-size:13px;color:#8a76a6}#brico .cd small.f{color:#d2660f}#brico .cd small.d{color:#3f73c9}#brico .cd small.p{color:#3f9a3f}#brico .st{flex:1;min-width:0;min-height:0;display:flex}#brico .st canvas{margin:auto;border-radius:16px;display:block}#brico .pn{width:min(300px,42vw);background:#fff8e6;border-radius:18px 0 0 18px;padding:10px;overflow:auto;touch-action:pan-y;text-align:center}#brico .zn{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}#brico .zn button{padding:8px;border-radius:12px;background:#eee3fb;display:flex;align-items:center;gap:8px;text-align:left;font-size:14px}#brico .zn button.on{background:#9b6fd0;color:#fff}#brico .zn i{width:20px;height:20px;border-radius:50%;border:2px solid #fff;flex:none}#brico .rw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:8px}#brico .sw{width:30px;height:30px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.35)}#brico .sw.on{outline:3px solid #f29a26}#brico .sw.no{background:#fff}#brico .pgt button{width:52px;height:24px;border-radius:12px;opacity:.65}#brico .pgt button.on{opacity:1;outline:3px solid #9b6fd0}#brico .ok{width:100%;padding:11px;border-radius:14px;background:#5bb053;color:#fff;font-size:16px}#brico .ft{text-align:center;font-weight:bold;background:#fff8e6;border-radius:14px;margin:6px auto calc(8px + env(safe-area-inset-bottom));padding:7px 16px;font-size:15px}@media(orientation:portrait){#brico .bd{flex-direction:column}#brico .gr{grid-template-columns:repeat(2,minmax(0,210px))}#brico .pn{width:auto;max-height:52%;border-radius:18px 18px 0 0}#brico .zn{flex-direction:row}#brico .zn button{flex:1;font-size:12px;padding:6px}}@media(max-height:430px){#brico .ti{font-size:16px;padding:4px}#brico .x{width:34px;height:34px}#brico .hd{padding-top:5px;padding-bottom:3px}#brico .ft{margin:3px auto 4px;padding:3px 14px;font-size:13px}#brico .cd{padding:4px}}</style><div class="hd"><button class="x" data-a="back">◀</button><div class="ti"></div><div class="bw"><img src="assets/brico/bois.webp?v=1" alt="Bois"><span></span></div><button class="x" data-a="close">✕</button></div><div class="bd"></div><div class="ft"></div>';
+  document.body.appendChild(d);
+  const $b = q => d.querySelector(q), G = BRG = { d, ph: 'menu', o: null, c: [null, null, null], n: 0, a: 0, t: 0, fx: [], wait: 0, last: 1, z: 0, raf: 0 };
+  ['scie', 'marteau', 'pinceau', 'clou', 'planche', 'pot1', 'pot2', 'pot3'].forEach(brImg); BR.forEach(o => { brImg(o.k + '_3'); });
+  const HITS = 3, STROKES = 8, BRUSH = 6, DUST = '#edc785', GOLD = '#ffdb59';
+  const puff = (x, y, n, c, up = 120) => { for (let i = 0; i < n; i++) G.fx.push({ x, y, vx: (Math.random() - .5) * 170, vy: -Math.random() * up - 20, t: 0, d: .5 + Math.random() * .4, r: 1.5 + Math.random() * 2.5, c }); };
+  const close = () => { cancelAnimationFrame(G.raf); removeEventListener('keydown', onKey, true); d.remove(); BRG = null; player.state = 'free'; clearInput(); actBlock = time + .6; };
+  const go = ph => { G.ph = ph; G.n = 0; G.a = 0; G.t = 0; layout(); };
+  const title = t => { $b('.ti').textContent = t; }, foot = t => { const f = $b('.ft'); f.textContent = t; f.style.display = t ? '' : 'none'; };
+  let cvb = null, g = null, S = 1;
+  function layout() {
+    const bd = $b('.bd'); cvb = null; $b('.bw span').textContent = brSt().bois;
+    if (G.ph === 'menu') {
+      const b = brSt(); title('L\'atelier de Myah'); foot(b.bois > 0 ? 'Choisis ce que tu veux fabriquer' : 'Il te faut du bois : mains libres, coupe un arbre fruitier (3 par jour, pour préserver l\'île)');
+      bd.innerHTML = '<div class="gr">' + BR.map((o, i) => { const w = o.sh || o.who, [t, c] = b.fait[o.k] ? ['À offrir à ' + w + ' !', 'f'] : b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? ['Offert à ' + w, 'p'] : ['Pour ' + w, '']; return '<button class="cd" data-o="' + i + '"><canvas data-k="' + i + '" width="260" height="260"></canvas>' + o.n + '<small class="' + c + '">' + t + '</small></button>'; }).join('') + '</div>';
+      return;
+    }
+    if (G.ph === 'color') { title(G.o.n); foot(''); bd.innerHTML = '<div class="st"><canvas></canvas></div><div class="pn"></div>'; panel(); }
+    else { title({ saw: 'Scie la planche !', nail: 'Plante les clous !', paint: 'Passe la peinture !', done: 'Bravo Myah !' }[G.ph]); foot({ saw: 'Glisse le doigt de gauche à droite pour scier', nail: 'Touche pour taper avec le marteau', paint: 'Frotte pour peindre', done: 'Va l\'offrir à ' + (G.o.sh || G.o.who) + ' ! Touche pour continuer' }[G.ph]); bd.innerHTML = '<div class="st"><canvas></canvas></div>'; }
+    cvb = bd.querySelector('canvas'); g = cvb.getContext('2d'); size();
+  }
+  function size() { if (!cvb) return; const r = cvb.parentNode.getBoundingClientRect(), w = Math.min(r.width - 8, (r.height - 4) * 4 / 3), h = w * .75, q = Math.min(2, devicePixelRatio || 1); if (Math.abs((cvb._w || 0) - w) < 1) return; cvb._w = w; cvb.style.width = w + 'px'; cvb.style.height = h + 'px'; cvb.width = Math.round(w * q); cvb.height = Math.round(h * q); S = cvb.width / 640; }
+  function panel() {
+    const pn = $b('.pn'), y = pn.scrollTop, P = window.decoPal ? decoPal.PAL : [];
+    pn.innerHTML = '<div class="zn">' + G.o.z.map((n, i) => '<button data-z="' + i + '" class="' + (i === G.z ? 'on' : '') + '"><i style="background:' + (G.c[i] != null ? P[G.c[i]] : 'linear-gradient(135deg,#d9b07a,#8a5a2e)') + '"></i>' + n + '</button>').join('') + '</div>' + (window.decoPal ? decoPal.row('c', G.c[G.z], G.c[G.z] == null ? 2 : 1) : '') + '<button class="ok" data-a="fini">C\'est fini !</button>'; pn.scrollTop = y;
+  }
+  // un geste : scier, taper, peindre
+  function act1(dir) {
+    if (G.wait > 0) return; const o = G.o;
+    if (G.ph === 'saw') { if (dir && dir === G.last) return; G.last = dir || -G.last; G.n++; G.a = 1; puff(316, 306, 9, DUST, 70); blip(G.last > 0 ? 210 : 170, .11, 'sawtooth', .045); if (G.n >= STROKES) { G.wait = .9; G.nx = 'nail'; puff(316, 300, 26, DUST, 190); sfx.hop && sfx.hop(); } }
+    else if (G.ph === 'nail') { if (G.a > .6) return; G.n++; G.a = 1; G.hit = 1; if (G.n >= o.nails.length * HITS) { G.wait = 1; G.nx = 'paint'; } }
+    else if (G.ph === 'paint') { G.n++; G.a = 1; blip(330 + G.n * 45, .12, 'sine', .06); if (G.n >= BRUSH) { G.wait = .8; G.nx = 'color'; puff(320, 230, 30, GOLD, 200); try { sfx.star(); } catch (e) { } } }
+    else if (G.ph === 'done' && G.t > .5) go('menu');
+  }
+  function back() { if (G.ph === 'menu') close(); else { G.wait = 0; go('menu'); } }
+  function fini() { const b = brSt(); b.bois = Math.max(0, b.bois - 1); b.fait[G.o.k] = G.c.slice(); save(); go('done'); puff(320, 200, 44, GOLD, 240); try { sfx.star(); } catch (e) { } }
+  function onKey(e) { if (['Escape', 'ArrowLeft', 'ArrowRight', 'Space', 'Enter', 'KeyE', 'KeyA', 'KeyD', 'KeyQ'].includes(e.code)) { e.preventDefault(); if (e.repeat) { e.stopPropagation(); return; } if (e.code === 'Escape') back(); else if (e.code === 'ArrowLeft' || e.code === 'KeyA' || e.code === 'KeyQ') { if (G.ph === 'saw') act1(-1); } else if (e.code === 'ArrowRight' || e.code === 'KeyD') { if (G.ph === 'saw') act1(1); } else act1(0); } e.stopPropagation(); }
+  addEventListener('keydown', onKey, true);
+  let dn = null;
+  d.addEventListener('pointerdown', e => { e.stopPropagation(); audio(); if (cvb && e.target === cvb) { e.preventDefault(); dn = { x: e.clientX, y: e.clientY, ex: e.clientX, m: 0, s: 0 }; try { cvb.setPointerCapture(e.pointerId); } catch (er) { } if (G.ph === 'nail') act1(0); } });
+  d.addEventListener('pointermove', e => { if (!dn) return; e.stopPropagation(); const u = (cvb ? cvb.getBoundingClientRect().width : 400) / 640;
+    if (G.ph === 'saw') { const q = e.clientX - dn.ex; if (Math.abs(q) > 45 * u) { const s = Math.sign(q); if (s !== dn.s) { dn.s = s; dn.m = 1; act1(s); } dn.ex = e.clientX; } else if (dn.s && Math.sign(q) === dn.s) dn.ex = e.clientX; }
+    else if (G.ph === 'paint') { dn.m += Math.hypot(e.clientX - dn.x, e.clientY - dn.y); dn.x = e.clientX; dn.y = e.clientY; if (dn.m > 110 * u) { dn.m = .01; dn.s = 1; act1(0); } } });
+  const up = e => { if (!dn) return; e.stopPropagation(); if (!dn.s && G.ph !== 'nail') act1(0); dn = null; };
+  d.addEventListener('pointerup', up); d.addEventListener('pointercancel', () => { dn = null; });
+  d.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const q = b.dataset; b.blur();
+    if (q.a === 'close') close(); else if (q.a === 'back') back(); else if (q.a === 'fini') fini();
+    else if (q.o != null) { if (brSt().bois < 1) { sfx.no(); const f = $b('.ft'); f.animate && f.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.1)' }, { transform: 'scale(1)' }], 350); return; } G.o = BR[+q.o]; G.c = [null, null, null]; G.z = 0; G.last = 1;['1', '2', 'z1', 'z2', 'z3'].forEach(s => brImg(G.o.k + '_' + s)); go('saw'); }
+    else if (q.z != null) { G.z = +q.z; panel(); } else if (q.pg) { decoPal.page(q.pg); panel(); }
+    else if (q.c != null) { G.c[G.z] = +q.c < 0 ? null : +q.c; puff(320, 260, 12, +q.c < 0 ? DUST : decoPal.PAL[+q.c]); blip(520, .1, 'sine', .06); panel(); } });
+  const T = (n, x, y, h, rot, ox, oy) => { const im = brImg(n); if (!brOk(im)) return; const s = h / im.naturalHeight; g.save(); g.translate(x, y); g.rotate(rot || 0); g.drawImage(im, -ox * im.naturalWidth * s, -oy * h, im.naturalWidth * s, h); g.restore(); };
+  const shd = (x, y, w) => { g.fillStyle = 'rgba(50,25,12,.28)'; g.beginPath(); g.ellipse(x, y - 4, w, w * .2, 0, 0, TAU); g.fill(); };
+  const bar = (n, m) => { for (let i = 0; i < m; i++) { g.beginPath(); g.arc(320 + (i + .5 - m / 2) * 28, 26, 10, 0, TAU); g.fillStyle = i < n ? '#73bf59' : 'rgba(255,248,230,.85)'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#5a381a'; g.stroke(); } };
+  let lt = performance.now();
+  function frame(now) {
+    G.raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - lt) / 1000); lt = now; G.t += dt; G.a = Math.max(0, G.a - dt * 4.5);
+    if (G.ph === 'nail' && G.hit && G.a < .55) { G.hit = 0; const q = G.pos && G.pos[Math.floor((G.n - 1) / HITS)]; if (q) puff(q[0], q[1], 6, GOLD, 70); blip(880, .05, 'square', .05); blip(240, .09, 'triangle', .12); }
+    G.fx = G.fx.filter(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 420 * dt; return p.t < p.d; });
+    if (G.wait > 0) { G.wait -= dt; if (G.wait <= 0) { G.wait = 0; go(G.nx); } }
+    if (G.ph === 'menu') { d.querySelectorAll('canvas[data-k]').forEach(c => { const o = BR[+c.dataset.k], b = brSt(), col = b.fait[o.k] || b.donne[o.k] || b.pose[o.k] || null, sp = brSprite(o.k, 3, col, 'm'), id = (sp ? 1 : 0) + ':' + (sp && sp.width) + (sp instanceof HTMLCanvasElement); if (c._id === id) return; c._id = id; const q = c.getContext('2d'); q.clearRect(0, 0, 260, 260); if (sp) { const w = sp.naturalWidth || sp.width, h = sp.naturalHeight || sp.height, s = Math.min(250 / w, 250 / h); q.drawImage(sp, 130 - w * s / 2, 255 - h * s, w * s, h * s); } }); return; }
+    if (!cvb) return; size(); g.setTransform(S, 0, 0, S, 0, 0); const bg = brBg; g.clearRect(0, 0, 640, 480); if (brOk(bg)) g.drawImage(bg, 0, 0, 640, 480);
+    const o = G.o, h = o.bh, W1 = () => { const im = brImg(o.k + '_3'); return brOk(im) ? h * im.naturalWidth / im.naturalHeight : h; };
+    if (G.ph === 'saw') {
+      const done = G.n >= STROKES, gap = done ? (1 - G.wait / .9) * 34 : 0, im = brImg('planche'); shd(320, 400, 150);
+      if (brOk(im)) { const w = im.naturalWidth, H = im.naturalHeight, k = 1.2 * .6; [[0, -1], [w / 2, 1]].forEach(([sx, s]) => g.drawImage(im, sx, 0, w / 2, H, s < 0 ? 320 - gap - w * k / 2 : 320 + gap, 312 - H * k / 2, w * k / 2, H * k)); }
+      if (!done && G.n) { g.strokeStyle = '#40200e'; g.lineWidth = 3; g.beginPath(); g.moveTo(320, 252); g.lineTo(320, 252 + 112 * G.n / STROKES); g.stroke(); }
+      if (!done) { const x = G.last * (1 - 2 * G.a) * 34; T('scie', 336 + x, 252 - x * .75 + G.n * 5, 180, .05, .42, .72); } bar(G.n, STROKES);
+    } else if (G.ph === 'nail') {
+      const w = W1(), all = o.nails.length * HITS; shd(320, 440, w / 2); brPut(g, brSprite(o.k, 1), 320, 440, h); if (G.n >= all) brPut(g, brSprite(o.k, 2), 320, 440, h, 1 - G.wait);
+      G.pos = o.nails.map(q => [320 - w / 2 + q[0] * w, 440 - h + q[1] * h]);
+      G.pos.forEach(([x, y], i) => { const left = (1 - clamp(G.n - i * HITS, 0, HITS) / HITS) * 34; if (left > 1) T('clou', x, y - left + 34, 46, -.72, 0, 1); else { g.fillStyle = '#9e9ea6'; g.strokeStyle = '#403333'; g.lineWidth = 1; g.beginPath(); g.ellipse(x, y, 5, 3.4, 0, 0, TAU); g.fill(); g.stroke(); } });
+      const q = G.pos[Math.floor((G.n - (G.a > .2 ? 1 : 0)) / HITS)]; if (q && !G.wait) { const a = G.a, sw = a > .5 ? (1 - a) * 2 : a * 2; if (!a) { g.strokeStyle = 'rgba(255,230,100,' + (.5 + .4 * Math.sin(G.t * 5)) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(q[0], q[1] - 12, 24, 0, TAU); g.stroke(); } T('marteau', q[0] - 58, q[1] + 40 - (1 - sw) * 14, 118, -.55 * (1 - sw) + .12, .05, .95); } bar(G.n, all);
+    } else if (G.ph === 'paint') {
+      const w = W1(), u = Math.min(1, (G.n - G.a) / BRUSH), x0 = 320 - w / 2; shd(320, 440, w / 2); brPut(g, brSprite(o.k, 2), 320, 440, h); if (u > 0) { g.save(); g.beginPath(); g.rect(x0, 0, w * u, 480); g.clip(); brPut(g, brSprite(o.k, 3), 320, 440, h); g.restore(); }
+      T('pot1', 62, 310, 92, 0, .5, .5); T('pot2', 68, 364, 92, 0, .5, .5); T('pot3', 562, 378, 92, 0, .5, .5); if (!G.wait) T('pinceau', x0 + w * u + 6, 440 - h * (.45 + .28 * Math.sin(G.t * 3 + G.n * 2)), 120, .1, .05, .9); bar(G.n, BRUSH);
+    } else { const p = G.ph === 'done' ? 1 + .12 * Math.sin(Math.min(1, G.t * 3) * Math.PI) : 1; shd(320, 450, h * .45); brPut(g, brSprite(o.k, 3, G.c, 'e'), 320, 450, h * 1.2 * p); }
+    G.fx.forEach(p => { g.globalAlpha = 1 - p.t / p.d; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); }); g.globalAlpha = 1;
+  }
+  const brBg = brIm.etabli || (brIm.etabli = Object.assign(new Image(), { src: 'assets/brico/etabli.jpg?v=1' }));
+  G.raf = requestAnimationFrame(frame); layout();
+}
 gardenBuild();   // prépare tout de suite le style (icônes de légumes du sac)
 window.__game = { mus3Layout, trophyImgColl, kobFx, kobBflyList, kobGather, waterNear, fs, doAction, mgOpen, chalStart, CHAL_CATALOG, butterflies, MI, save, doorNear, boatTapNear, dbg: { WALK, GW, GH, C, W, H, player: () => player, walkable }, kobX: { kobTalkDbg: () => { const k = KOB_S[0]; IN.x = k.x; IN.y = k.y + 10; return kobTalk(); }, goSc: (i, x, y) => goScene([SC_DISP, SC_MK2, SC_MK3, SC_MK4, SC_MK5, SC_MK1][i < 0 ? 0 : i === 0 ? 5 : i], x, y), goDisp: (x, y) => goScene(SC_DISP, x, y), goScOld: (i, x, y) => goScene([SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5][i], x, y), mgAct, MGP, mgSeqDbg: () => mgSeq, kD: () => kobD, setDay: t => { dayT = t; dayAuto = true; }, set vetAll(v) { vetShowAll = v; }, vetFeedAct, vetFeedNear, VET, vetS: () => vetS, vetFiche, vetCare, koalaV, kobRem, deskMenu, get rx() { return kobRx; }, vetNext, get d() { return kobD; }, walk: (x, y) => { const poly = IN_FLOORS[0], bl = SC.blocks || []; return inPoly(poly, x, y) && !bl.some(b => inPoly(b, x, y)); }, KFRU, FISH_SPOT, RA, RB, kobAsk, kobFishing, kobRace, kobDefiTalk, nearFruit: kobFruitNear, vetCured, get q() { return kobQ; }, set q(v) { kobQ = v; }, pick: () => kobPick, KOB_PLT, kobGather, kobBkOpenNow, kobHud, kobTalk }, SC_MK5, SC_MK4, SC_MK3, SC_MK2, SC_MK1, SC_DISP, SC_BOAT, SC_KOBHAK, voyage, goScene, miniAnimalsInit, sitDown, drawGifts, tblEdOpen, TRE, nearTbl2, drawTblItems, talkTo, setLv(v) { level = v; }, dlg, nearUkWc, ukWc, nearWash, washOn, giveTreat, treatTotal, dayVeg, VEG, mini, jarsL, makeJar, makeAqua, makeJarObj, jarDraw, coll, kykahShop, placeJar, jarsExpire, renderHud, kykahTalk, showTrophy, trophyImgColl, trophyImgFish, get bubble() { return bubble; }, fishes, SEAF, allHome, routeFind, bookShow, finishChest,
   openCook, CK, RECIPES, COOK_SPOT,
