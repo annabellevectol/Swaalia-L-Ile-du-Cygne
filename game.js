@@ -6194,7 +6194,10 @@ function scopeFrame(now) {
   else { g.lineWidth = Math.max(8, R * .05); g.strokeStyle = '#b8862b'; g.beginPath(); g.arc(cx, cy, R + g.lineWidth / 2 - 1, 0, TAU); g.stroke(); }
   SCP.raf = requestAnimationFrame(scopeFrame);
 }
-const imgSky = new Image(); imgSky.src = 'assets/sky_night.jpg';
+const imgSky = new Image(); imgSky.src = 'assets/sky_night.jpg?v=2';
+const imgFil = new Image(); imgFil.src = 'assets/filante.png';
+// l'étoile filante image par image : [x, y, l, h] dans la planche, puis sa place dans le ciel (repère 640 x 360)
+const FIL = [[0,0,59,60,52,40],[61,0,62,64,58,39],[125,0,67,62,69,43],[194,0,71,61,75,46],[267,0,90,66,77,47],[359,0,100,72,81,47],[461,0,117,60,82,63],[580,0,147,68,75,65],[729,0,166,74,73,65],[0,76,193,90,73,63],[195,76,212,95,73,62],[409,76,230,103,73,61],[641,76,254,119,73,60],[0,197,274,130,72,59],[276,197,305,150,69,56],[583,197,324,160,67,56],[0,359,346,172,62,54],[348,359,372,188,63,50],[0,549,386,203,63,48],[388,549,396,222,77,45],[0,773,394,237,96,42],[396,773,397,244,111,44],[0,1019,407,231,93,51],[409,1019,408,221,93,62],[0,1252,409,210,93,74],[411,1252,411,211,93,74]];
 const STR = { pre: 0 };   // pose longue-vue avant d'ouvrir le ciel
 function drawSkyLens(g, D, R, dt) {   // le ciel étoilé défile dans la lentille
   g.fillStyle = '#0b1030'; g.fillRect(0, 0, D, D);
@@ -6207,11 +6210,13 @@ function drawSkyLens(g, D, R, dt) {   // le ciel étoilé défile dans la lentil
   g.fillStyle = '#fff';
   for (let i = 0; i < 26; i++) { const x = (i * 211 + SCP.pan * 300) % D, y = (i * 137) % D; g.globalAlpha = .15 + .6 * Math.max(0, Math.sin(SCP.t * 1.9 + i * 1.7)); g.fillRect(x, y, 1.6, 1.6); }
   g.globalAlpha = 1;
-  SCP.shootT -= dt; if (!SCP.shoot && SCP.shootT <= 0) { SCP.shoot = { x: D * (.15 + Math.random() * .6), y: D * (.05 + Math.random() * .3), u: 0 }; SCP.shootT = 5 + Math.random() * 6; }
-  if (SCP.shoot) { const s = SCP.shoot; s.u += dt * .75; const hx = s.x + s.u * D * .5, hy = s.y + s.u * D * .26, a = Math.sin(Math.min(1, s.u) * Math.PI);
-    const gr = g.createLinearGradient(hx, hy, hx - D * .22, hy - D * .11); gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(1, 'rgba(180,200,255,0)');
-    g.strokeStyle = gr; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx - D * .22, hy - D * .11); g.stroke();
-    g.fillStyle = 'rgba(255,255,255,' + a + ')'; g.beginPath(); g.arc(hx, hy, 3.2, 0, TAU); g.fill();
+  SCP.shootT -= dt; if (!SCP.shoot && SCP.shootT <= 0) { SCP.shoot = { u: 0 }; SCP.shootT = 5 + Math.random() * 6; }
+  if (SCP.shoot && imgFil.complete && imgFil.naturalWidth) {   // elle est posée dans le ciel : elle suit le regard et le zoom
+    const s = SCP.shoot; s.u += dt / 2.9;
+    const s0 = 360 * .72, sd = s0 / (SCP.zoom || 1), ox = (640 - s0) * SCP.pan + (s0 - sd) / 2, oy = (360 - s0) * SCP.py + (s0 - sd) / 2, k = D * 1.08 / sd;
+    const f = Math.min(1, s.u) * FIL.length, i = Math.floor(f);
+    const one = (j, a) => { const q = FIL[j - 1]; if (!q || a <= 0) return; g.globalAlpha = a; g.drawImage(imgFil, q[0], q[1], q[2], q[3], -D * .04 + (q[4] - ox) * k, -D * .04 + (q[5] - oy) * k, q[2] * k, q[3] * k); };
+    g.save(); g.globalCompositeOperation = 'lighter'; one(i, 1 - (f - i)); one(i + 1, f - i); g.restore();   // fondu d'une image à l'autre
     if (s.u >= 1) SCP.shoot = null; }
 }
 function startStars(withStar) {
