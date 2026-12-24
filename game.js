@@ -3490,7 +3490,7 @@ const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep2.png?v=1'; const
 let bedAsk = 'bottom', askQ = null, crabChoiceNew = false;
 function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
 const BEDS = { top: { head: [802, 84], k: .95 }, bottom: { head: [802, 186], k: .95 } };
-const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=1';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
+const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=2';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
 const _shFr = []; function showerSprite() {
   if (!imgShower.naturalWidth) return imgShower;
   const n = Math.round(imgShower.naturalWidth / 246), seq = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1], k = seq[Math.floor(performance.now() / 160) % seq.length] % n;
@@ -7405,11 +7405,11 @@ function renderInterior(vw, vh) {
   if (SC === SC_HOME && IN.floor === 0) {   // douche : l'eau coule, l'illustration de Myah dans son nuage, gouttes et éclaboussures
     const sh = IN.shower, st = ease(IN.steam || 0);
     if (sh || st > .01) {
-      const [hx, hy] = SHOWER.head, fy = SHOWER.y - 2, run = sh ? Math.min(1, sh.t / .4) : Math.max(0, st), T = IN.t;
+      const dm = (((window.decoState && decoState() || {}).slots || {}).douche || {}).m, [hx, hy] = dm === 'dchI0' ? [911, 433] : dm === 'dchI1' ? [910, 441] : SHOWER.head, wx = (hx + SHOWER.x * 2) / 3 - hx, fy = SHOWER.y - 2, run = sh ? Math.min(1, sh.t / .4) : Math.max(0, st), T = IN.t;
       ctx.save(); ctx.lineCap = 'round';
       // 1) l'eau, derrière le nuage : filets qui ondulent + gouttes qui tombent à des vitesses différentes
       for (let i = 0; i < 16; i++) {
-        const a = (i - 7.5) / 8, x0 = hx + a * 17, x1 = hx + a * 34 + Math.sin(T * 2.4 + i) * 1.5;
+        const a = (i - 7.5) / 8, x0 = hx + a * 17, x1 = hx + wx + a * 34 + Math.sin(T * 2.4 + i) * 1.5;
         ctx.globalAlpha = .38 * run; ctx.strokeStyle = i % 2 ? '#d6f1ff' : '#ffffff'; ctx.lineWidth = 1.5; ctx.setLineDash([9, 7 + (i % 3) * 3]); ctx.lineDashOffset = -T * (70 + (i % 4) * 14);
         ctx.beginPath(); ctx.moveTo(x0, hy + 8); ctx.quadraticCurveTo((x0 + x1) / 2 + Math.sin(T * 3 + i * 1.7) * 2.2, (hy + fy) / 2, x1, fy); ctx.stroke();
       }
@@ -7417,13 +7417,13 @@ function renderInterior(vw, vh) {
       for (let i = 0; i < 60; i++) {
         const sp = 1.1 + (i % 7) * .16, u = ((T * sp + i * .137) % 1), a = ((i * 2.399) % 2 - 1), yy = hy + 8 + u * (fy - hy - 8), spread = 10 + u * 30;
         ctx.globalAlpha = .62 * run * (u < .08 ? u / .08 : 1); ctx.strokeStyle = i % 3 ? '#cdeeff' : '#ffffff'; ctx.lineWidth = 1.7;
-        ctx.beginPath(); ctx.moveTo(hx + a * spread, yy); ctx.lineTo(hx + a * spread - .8, yy + 8 + (i % 4) * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx + wx * u + a * spread, yy); ctx.lineTo(hx + wx * u + a * spread - .8, yy + 8 + (i % 4) * 2); ctx.stroke();
       }
       ctx.restore();
       // 2) Myah dans son nuage (dessin fourni), qui respire doucement
       if (imgShower.complete && imgShower.naturalWidth && st > .01) {
         const k = 1 + .012 * Math.sin(T * 1.7); ctx.save(); ctx.globalAlpha = st; ctx.translate(SHOWER.x, fy); ctx.scale(k, 1 + .008 * Math.sin(T * 1.3 + 1)); ctx.translate(-SHOWER.x, -fy);
-        const shH = 152, shW = shH * 246 / 324; ctx.drawImage(showerSprite(), 940 - shW / 2, 570 - shH + 2, shW, shH);   // place et taille réglées par Annabelle   // même taille que Myah en jeu
+        const shH = 129, shW = shH * 246 / 324; ctx.drawImage(showerSprite(), SHOWER.x - shW / 2, SHOWER.y + 27 - shH, shW, shH);   // place et taille réglées par Annabelle   // même taille que Myah en jeu
         const ks = SHOWER_BOX[2] / SHOWER_BOX_PX;
         for (let i = 0; i < 9; i++) {   // petites bulles qui s'envolent
           const u = (T * .45 + i * .37) % 1, bx = SHOWER_BOX[0] + (40 + (i * 53) % 170) * ks + Math.sin(T * 2 + i) * 2, by = SHOWER_BOX[1] + (250 - u * 250) * ks, br = (2 + (i % 3)) * ks * 2.2;
