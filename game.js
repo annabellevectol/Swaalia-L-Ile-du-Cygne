@@ -7763,7 +7763,7 @@ addEventListener('resize', resize); resize();
 const MS = 0.26;   // pixels de carte par pixel de case (Myah ≈ 48 px de haut)
 // Harmonisation des tailles : les planches n'ont pas été dessinées à la même échelle (ancrage = pieds)
 const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(MY[k].names.map(n => [n, .69]))]));   // nouvelle Myah : toutes les images à la même échelle
-{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.lad || {})) FIX.lad[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
+{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.climb || {})) FIX.climb[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
 const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=' + (p === 'glass' ? 30 : 28); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
 const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
@@ -7828,7 +7828,7 @@ function bagTint(view, col) {   // recolore les parties lilas du sac (la sangle 
 }
 const BAG_POSE_OK = /^(wave|joy|chest|letter|gift|dance|point2?|drum|sleepstand|scope|surprise)$/;
 function bagViewOf(sheet, name) {
-  if (['walk', 'walkrod', 'walkbask', 'walknet', 'stair', 'lad', 'basket', 'net', 'fish'].indexOf(sheet) < 0 && sheet !== 'pose') return null;
+  if (['walk', 'walkrod', 'walkbask', 'walknet', 'stair', 'climb', 'basket', 'net', 'fish'].indexOf(sheet) < 0 && sheet !== 'pose') return null;
   if (sheet === 'pose') return BAG_POSE_OK.test(name) ? 'front' : null;
   const m = /^f?(right|left|down|up|dr|dl)\d*$/.exec(name); if (!m) return /^(cast|reel|caught|jump|attack|hurt|crouch|cwalk|land|leap)/.test(name) ? null : 'front';
   return m[1] === 'right' ? 'right' : m[1] === 'left' ? 'left' : m[1] === 'up' ? 'back' : 'front';
@@ -8115,7 +8115,7 @@ function myahPose() {   // (anciennes planches panier / filet / canne supprimée
 }
 function myahPose0() {
   const p = player, f = p.face < 0, t = tool, run = p.anim === 'run';
-  if (IN.on && (IN.climb || IN.bunk)) { const cd = IN.cd || 0, k = Math.floor(time * 5.5) % 4; return { sheet: 'stair', name: 'up' + (cd ? (cd < 0 ? 4 - k : k + 1) : 1), flip: false, lift: 0 }; }   // en descendant : toujours de dos (images de la montée, jouées à l'envers)   // échelle : on voit Myah de dos grimper (ou redescendre à reculons)
+  if (IN.on && (IN.climb || IN.bunk)) { const cd = IN.cd || 0, k = Math.floor(time * 13) % 12; return { sheet: 'climb', name: 'up' + (cd ? (cd < 0 ? 12 - k : k + 1) : 1), flip: false, lift: 0 }; }   // en descendant : toujours de dos (images de la montée, jouées à l'envers)   // échelle : on voit Myah de dos grimper (ou redescendre à reculons)
   if (p.state === 'fishing') {
     const ph = fs.phase; let name = 'cast3';
     if (ph === 'cast') name = pick3(['cast1', 'cast2', 'cast3'], p.fr / 3.4);
