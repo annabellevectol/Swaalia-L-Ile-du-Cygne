@@ -5070,18 +5070,21 @@ function kobTalk() {
 }
 /* ----- le voyage vers l'île Koala se paie : un ticket acheté au Comptoir de Maïmaï (2 fleurs + 2 noix de coco), remis à Zyno ----- */
 const TICKET_IMG = 'assets/spr/ticket_koala.png?v=1';
-function askYN(t, p, yes, no, by, bn) { askQ = { yes, no }; bedAsk = 'quest'; player.mvx = player.mvy = 0; bedBtns(by, bn); $('#bedPickT').textContent = t; $('#bedPickP').textContent = p; $('#bedPick').style.display = 'grid'; }
+function askYN(t, p, yes, no, by, bn, ba, alt) { askQ = { yes, no, alt }; bedAsk = 'quest'; player.mvx = player.mvy = 0; bedBtns(by, bn, ba); $('#bedPickT').textContent = t; $('#bedPickP').textContent = p; $('#bedPick').style.display = 'grid'; }
 function voyGo() {
   if (isSick('pecheur')) { say('Pas de voyage aujourd\'hui : Zyno est au Poste de Soin, il n\'a pas la forme.', 3.8); return false; }   // avec un ticket : on le donne et on part ; sans ticket : on explique où l'acheter
   if ((inv.ticket | 0) > 0) { inv.ticket--; save(); renderHud(); say('Zyno prend ton ticket. En route pour l\'île Koala !', 3); kobTest(); return true; }
   player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket, Myah.', 'Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
 }
 function zynoOptions(q) { player.state = 'talk'; setAnim('idle'); askYN('Zyno, le vieux pêcheur', 'Tu veux voyager vers l\'île Koala, ou discuter ?', () => { bedBtns(); player.state = 'free'; voyGo(); }, () => { bedBtns(); talkTo0(q); }, 'Voyager', 'Discuter'); }
-function maiTicket(o) { player.state = 'talk'; setAnim('idle');
-  askYN('Maïmaï', 'Tu veux un ticket pour l\'île Koala ? Il coûte 2 fleurs et 2 noix de coco.', () => { bedBtns();
+// les livres de la bibliothèque : le premier est offert, les autres s'achètent au comptoir de Maïmaï
+const LIV_PRIX = 2, livOpt = shop => ({ sfx, blip, shop, prix: LIV_PRIX, ic: ICON.shell, n: () => inv.shell | 0, has: k => !!(brSt().liv || {})[k], buy: k => { if ((inv.shell | 0) < LIV_PRIX) return false; inv.shell -= LIV_PRIX; const b = brSt(); (b.liv = b.liv || {})[k] = 1; save(); renderHud(); return true; }, lib: () => !!brSt().pose.biblio, onClose: toyEnd });
+function maiTicket(o) { player.state = 'talk'; setAnim('idle'); const talk = () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, books = () => { bedBtns(); clearInput(); window.livresOpen(livOpt(true)); };
+  if (!kobhakOpen()) return askYN('Maïmaï', 'Veux-tu un livre d\'histoires ? Il coûte ' + LIV_PRIX + ' coquillages.', books, talk, 'Acheter un livre', 'Discuter');
+  askYN('Maïmaï', 'Un ticket pour l\'île Koala coûte 2 fleurs et 2 noix de coco. Un livre d\'histoires coûte ' + LIV_PRIX + ' coquillages.', () => { bedBtns();
     if ((inv.flower | 0) >= 2 && (inv.coconut | 0) >= 2) { inv.flower -= 2; inv.coconut -= 2; inv.ticket = (inv.ticket | 0) + 1; save(); renderHud(); try { sfx.chest && sfx.chest(); } catch (e) {} showTrophy(Object.assign(new Image(), { src: TICKET_IMG }), 'Ticket pour l\'île Koala', 'Donne-le à Zyno, le vieux pêcheur, au ponton.', 6); player.state = 'free'; }
     else openDialog(o.who, ['Il te faut 2 fleurs et 2 noix de coco pour un ticket, ma petite.', 'Reviens quand tu les as cueillies !'], () => { player.state = 'free'; }); },
-    () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, 'Acheter un ticket', 'Discuter'); }
+    () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, 'Acheter un ticket', 'Discuter', 'Acheter un livre', books); }
 function kobTest() {   // accès direct pour tester l'île Kobhak depuis l'île du Cygne (menu parents)
   if (SC === SC_KOBHAK && IN.on) return;
   if (!IN.on) { enterHouse(HOUSES.find(h => h.id === 'boat')); let n = 0; const iv = setInterval(() => { if (SC === SC_BOAT && IN.on && !IN.busy) { clearInterval(iv); voyage(SC_KOBHAK); } else if (++n > 40) clearInterval(iv); }, 300); }
@@ -7014,7 +7017,7 @@ function updateInterior(dt) {
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
-    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (brOffer(pKey(o), o)) { } else if (o === MAI && kobhakOpen()) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (brOffer(pKey(o), o)) { } else if (o === MAI && (kobhakOpen() || o.met)) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
@@ -8770,7 +8773,7 @@ addEventListener('keydown', e => {   // PC : barre espace / Entrée / E = « Oui
   e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return;
   const b = $(yes ? '#bedYes' : '#bedNo'); if (b) b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true }));
 }, true);
-press($('#bedAlt'), () => { actQueued = false; actBlock = time + 5; $('#bedPick').style.display = 'none'; bedBtns(); if (bedAsk === 'boat') enterHouse(HOUSES.find(h => h.id === 'boat')); });
+press($('#bedAlt'), () => { actQueued = false; actBlock = time + 5; $('#bedPick').style.display = 'none'; bedBtns(); if (bedAsk === 'boat') enterHouse(HOUSES.find(h => h.id === 'boat')); else if (bedAsk === 'quest') { const a = askQ; askQ = null; a && a.alt && a.alt(); } });
 press($('#bedNo'), () => {
   actQueued = false; actBlock = time + 5; $('#bedPick').style.display = 'none';
   if (bedAsk === 'crab') { bedBtns(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Tu remets le crabe à l’eau', 3.2); crabChoiceNew = false; save(); return; }
@@ -9744,6 +9747,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
   { k: 'balancelle', g: 'ile', n: 'La balancelle', x: 285, y: 143, h: 84, hy: 1.5, rx: 18, bh: 260, z: ['Les pieds et le banc', 'Le toit', 'Le coussin'], nails: [[.25, .2], [.79, .04], [.93, .24]] },
   { k: 'hotel', g: 'ile', n: 'L\'hôtel à insectes', m: 1, x: 575, y: 331, h: 27, rx: 9, bh: 265, z: ['Le toit', 'Le bois', 'Le papillon'], nails: [[.66, .13], [.1, .36], [.9, .34]] },
 ];
+['theatre', 'poupees', 'biblio'].forEach(k => BR.unshift(BR.splice(BR.findIndex(o => o.k === k), 1)[0]));   // en tête de l'atelier : Myah peut les construire dès le début, sans demande
 const brSc = o => o.in === 'ukai' ? SC_UKAI : o.in === 'care' ? SC_CARE : o.in === 'hall' ? SC_HALL : o.in === 'mus' ? SC_MUS : o.g === 'home' ? SC_HOME : null;   // dans quelle maison il est posé (null = dehors)
 const BR_G = { home: ['Pour ma maison', 'Installé chez moi'], soin: ['Pour le poste de soin', 'Installé au poste de soin'], plage: ['Pour la plage', 'Installé sur la plage'], ile: ['Pour l\'île', 'Installé sur l\'île'] };
 const brSt = () => { let b = mini.br; if (!b || typeof b !== 'object') b = mini.br = {}; b.bois = +b.bois || 0; ['fait', 'donne', 'pose', 'cut'].forEach(k => { if (!b[k] || typeof b[k] !== 'object') b[k] = {}; }); if (b.fait.banc) { b.donne.banc = b.fait.banc; delete b.fait.banc; } if (b.ask && b.ask.k === 'banc') b.ask.k = 'transat'; return b; };   // le banc était pour Zyno, c'est maintenant la chaise longue
@@ -9911,7 +9915,7 @@ const homeToy = () => { if (SC !== SC_HOME || !IN.on || IN.floor !== 1 || IN.lie
 const toyEnd = () => { player.state = 'free'; clearInput(); actBlock = time + .6; };
 const HTOY = {
   poupees: ['la maison de poupées pour jouer', () => window.poupeeOpen({ sfx, blip, load: () => brSt().pou, save: v => { brSt().pou = v; save(); }, onClose: toyEnd })],
-  biblio: ['la bibliothèque pour lire une histoire', () => window.livresOpen({ sfx, blip, onClose: toyEnd })],
+  biblio: ['la bibliothèque pour lire une histoire', () => window.livresOpen(livOpt(false))],
   theatre: ['le théâtre pour voir le spectacle', () => window.theatreOpen({ sfx, blip, onClose: toyEnd })],
 };
 function toyOpen(o) { if (!o || (window.poupeeIsOpen && window.poupeeIsOpen()) || (window.theatreIsOpen && window.theatreIsOpen()) || (window.livresIsOpen && window.livresIsOpen())) return; clearInput(); player.state = 'talk'; setAnim('idle'); try { HTOY[o.k][1](); } catch (e) { toyEnd(); } }
@@ -9933,7 +9937,7 @@ function bricoOpen() {
     const bd = $b('.bd'); cvb = null; $b('.bw span').textContent = brSt().bois;
     if (G.ph === 'menu') {
       const b = brSt(); title('L\'atelier de Myah'); foot(b.bois > 0 ? 'Choisis ce que tu veux fabriquer' : 'Il te faut du bois : mains libres, coupe un arbre fruitier (3 par jour, pour préserver l\'île)');
-      bd.innerHTML = '<div class="gr">' + BR.map((o, i) => { const w = o.sh || o.who, hd = !i ? '<h4>À offrir aux habitants</h4>' : BR[i - 1].g !== o.g ? '<h4>' + BR_G[o.g][0] + '</h4>' : '', TC = o.g ? (b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? [(o.m ? BR_G[o.g][1] : BR_G[o.g][1].replace('Installé', 'Installée')), 'p'] : ['À fabriquer', '']) : b.fait[o.k] ? ['À offrir à ' + w + ' !', 'f'] : b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? ['Offert à ' + w, 'p'] : ['Pour ' + w, '']; let [t, c] = TC; if (b.ask && b.ask.k === o.k && !b.fait[o.k]) { t = '★ ' + w + ' en voudrait ' + (o.m ? 'un' : 'une') + ' !'; c = 'f'; } return hd + '<button class="cd" data-o="' + i + '"><canvas data-k="' + i + '" width="260" height="260"></canvas>' + o.n + '<small class="' + c + '">' + t + '</small></button>'; }).join('') + '</div>';
+      bd.innerHTML = '<div class="gr">' + BR.map((o, i) => { const w = o.sh || o.who, hd = !i || BR[i - 1].g !== o.g ? '<h4>' + (o.g ? BR_G[o.g][0] : 'À offrir aux habitants') + '</h4>' : '', TC = o.g ? (b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? [(o.m ? BR_G[o.g][1] : BR_G[o.g][1].replace('Installé', 'Installée')), 'p'] : ['À fabriquer', '']) : b.fait[o.k] ? ['À offrir à ' + w + ' !', 'f'] : b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? ['Offert à ' + w, 'p'] : ['Pour ' + w, '']; let [t, c] = TC; if (b.ask && b.ask.k === o.k && !b.fait[o.k]) { t = '★ ' + w + ' en voudrait ' + (o.m ? 'un' : 'une') + ' !'; c = 'f'; } return hd + '<button class="cd" data-o="' + i + '"><canvas data-k="' + i + '" width="260" height="260"></canvas>' + o.n + '<small class="' + c + '">' + t + '</small></button>'; }).join('') + '</div>';
       return;
     }
     if (G.ph === 'color') { title('Choisis tes couleurs !'); foot(''); bd.innerHTML = '<div class="st"><canvas></canvas></div><div class="pn"></div>'; panel(); }
