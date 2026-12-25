@@ -3488,7 +3488,7 @@ const BED_SPOT = [838, 288], BED_ANG = -69 * Math.PI / 180;
 
 const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep2.png?v=1'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
 let bedAsk = 'bottom', askQ = null, crabChoiceNew = false;
-function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
+function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; bedBtns(); $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
 const BEDS = { top: { head: [802, 84], k: .95 }, bottom: { head: [802, 186], k: .95 } };
 const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=3';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
 const _shFr = []; function showerSprite() {
@@ -3824,7 +3824,7 @@ const kobZone = { q: null, t: 0 };
 const KOB_SCS = () => [SC_KOBHAK, SC_DISP, SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5];
 const KOB_SCENE_ASSETS = new Map([[SC_DISP, 'assets/dispensaire.png'], [SC_MK1, 'assets/maison_kob1.png'], [SC_MK2, 'assets/maison_kob2.png'], [SC_MK3, 'assets/maison_kob3.jpg'], [SC_MK4, 'assets/phare.jpg'], [SC_MK5, 'assets/boutique_koala.jpg']]);
 const nearPl = () => SC === SC_KOBHAK ? KOB_PL.find(q => dist(IN.x, IN.y, q.spot[0], q.spot[1]) < (q.r || 32)) : null;
-function askDisp(force, q) { q = q || nearPl(); if (!q || bedPickOpen() || IN.busy || (!force && IN.askD && IN.t < IN.askD)) return; if (q.eve && !isEve()) { say(q.eve, 3.4); IN.askD = IN.t + 12; return; } if (q.closed && isEve()) { say(q.closed, 3.6); IN.askD = IN.t + 12; return; } KOB_CUR = q; bedAsk = 'disp'; $('#bedPickT').textContent = 'Entrer'; $('#bedPickP').textContent = 'Veux-tu entrer dans ' + q.txt + ' ?'; $('#bedPick').style.display = 'grid'; }
+function askDisp(force, q) { q = q || nearPl(); if (!q || bedPickOpen() || IN.busy || (!force && IN.askD && IN.t < IN.askD)) return; if (q.eve && !isEve()) { say(q.eve, 3.4); IN.askD = IN.t + 12; return; } if (q.closed && isEve()) { say(q.closed, 3.6); IN.askD = IN.t + 12; return; } KOB_CUR = q; bedAsk = 'disp'; bedBtns(); $('#bedPickT').textContent = 'Entrer'; $('#bedPickP').textContent = 'Veux-tu entrer dans ' + q.txt + ' ?'; $('#bedPick').style.display = 'grid'; }
 /* ----- les habitants de Kobhak (mi-humains, mi-koalas) : planche découpée dans assets/kob_npcs.png ----- */
 const KOB_ATLAS = new Image();
 const KOB_META = {"okai": {"f": [0, 0, 156, 240], "s": [158, 0, 117, 240], "u": [116, 484, 125, 240]}, "bimba": {"f": [422, 0, 148, 240], "s": [571, 0, 134, 240], "u": [0, 484, 114, 240]}, "tobi": {"f": [707, 0, 169, 240], "s": [878, 0, 154, 240], "u": [1033, 0, 169, 240]}, "maia": {"f": [1203, 0, 140, 240], "s": [1345, 0, 110, 240], "u": [1456, 0, 139, 240]}, "tomba": {"f": [0, 242, 166, 240], "s": [167, 242, 127, 240], "u": [296, 242, 162, 240]}, "koki": {"f": [460, 242, 150, 240], "s": [611, 242, 98, 240], "u": [710, 242, 149, 240]}, "nuna": {"f": [861, 242, 152, 240], "s": [1014, 242, 110, 240], "u": [1126, 242, 147, 240]}, "kev": {"f": [260, 484, 146, 240], "s": [410, 484, 111, 240], "u": [525, 484, 140, 240]}};
@@ -4480,7 +4480,7 @@ const MGP = [
 /* ----- dormir dans le lit superposé de la maison perchée (Kobhak) : le temps file jusqu'au matin, comme sur l'île du Cygne ----- */
 const KOB_BED = { head: [612, 250], spot: [585, 352], cam: [640, 240], halo: [570, 268] };
 const kobBedNear = () => SC === SC_MK2 && IN.floor === 1 && !IN.lie && !IN.climb && !IN.bunk && dist(IN.x, IN.y, KOB_BED.spot[0], KOB_BED.spot[1]) < 80;
-function kobBedAct() { if (!kobBedNear() || bedPickOpen()) return false; bedAsk = 'kobbed'; $('#bedPickT').textContent = 'Dormir'; $('#bedPickP').textContent = 'Veux-tu aller dormir dans le lit ?'; $('#bedPick').style.display = 'grid'; return true; }
+function kobBedAct() { if (!kobBedNear() || bedPickOpen()) return false; bedAsk = 'kobbed'; bedBtns(); $('#bedPickT').textContent = 'Dormir'; $('#bedPickP').textContent = 'Veux-tu aller dormir dans le lit ?'; $('#bedPick').style.display = 'grid'; return true; }
 function goToBedKob() { $('#bedPick').style.display = 'none'; swapScene(() => { IN.lie = { bed: 'kob', kob: 1, t: 0 }; IN.bunk = null; IN.zs = null; IN.camY = null; IN.x = KOB_BED.spot[0]; IN.y = KOB_BED.spot[1]; player.dir4 = 'up'; setActLabel('Se lever'); }); }
 
 /* ----- le portant à vêtements de la boutique souvenir (Kobhak) : Myah peut y changer de tenue, comme dans la valise de l'île du Cygne ----- */
@@ -4502,7 +4502,7 @@ function wmPlay(i) {
 }
 function wmStart() { audio(); if (musMaster) musMaster.gain.value = 0; player.dir4 = 'down'; IN.wm = true; $('#wmCf').style.display = 'none'; $('#wmOv').style.display = 'grid'; wmPlay(WM.i); }
 function wmStop() { if (WM.au) WM.au.pause(); WM.playing = false; IN.wm = false; $('#wmOv').style.display = 'none'; musApply(); }
-function wmAct() { if (!wmNear() || bedPickOpen()) return false; bedAsk = 'walkman'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Walkman'; $('#bedPickP').textContent = 'Veux-tu écouter la musique ?'; $('#bedPick').style.display = 'grid'; return true; }
+function wmAct() { if (!wmNear() || bedPickOpen()) return false; bedAsk = 'walkman'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Walkman'; $('#bedPickP').textContent = 'Veux-tu écouter la musique ?'; $('#bedPick').style.display = 'grid'; return true; }
 function wmDraw() {
   if (SC !== SC_MK4 || IN.wm || !WM_IMG.complete || !WM_IMG.naturalWidth) return;   // pendant l'écoute, le walkman est sur Myah
   const w = 96, h = w * WM_IMG.naturalHeight / WM_IMG.naturalWidth; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(WM.x, WM.y, w * .5, 6, 0, 0, TAU); ctx.fill(); ctx.drawImage(WM_IMG, WM.x - w / 2, WM.y - h + 4, w, h); ctx.restore();
@@ -5066,7 +5066,7 @@ function kobTest() {   // accès direct pour tester l'île Kobhak depuis l'île 
 }
 const nearHelm = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, KOB_SPOT[0], KOB_SPOT[1]) < 42;
 const kobhakOpen = () => !storyOn() || endingSeen;   // l'île Kobhak s'ouvre à la fin de l'histoire (Aventure, Défi), et tout de suite en mode libre (Balade)
-function askHelm(force) { if (!kobhakOpen() || bedPickOpen() || IN.busy || (!force && IN.askV && IN.t < IN.askV)) return; bedAsk = 'voyage'; $('#bedPickT').textContent = 'Voyage'; $('#bedPickP').textContent = 'Veux-tu partir pour l\'île Kobhak, l\'île du koala ?'; $('#bedPick').style.display = 'grid'; }
+function askHelm(force) { if (!kobhakOpen() || bedPickOpen() || IN.busy || (!force && IN.askV && IN.t < IN.askV)) return; bedAsk = 'voyage'; bedBtns(); $('#bedPickT').textContent = 'Voyage'; $('#bedPickP').textContent = 'Veux-tu partir pour l\'île Kobhak, l\'île du koala ?'; $('#bedPick').style.display = 'grid'; }
 const VOY_FILE = { map: 'midi', mapx_apm: 'apm', mapx_coucher: 'coucher', mapx_nuit: 'nuit', mapx_lever: 'lever' };
 let voyBusy = false;
 function voyage(dest) {   // fondu, traversée illustrée (selon l'heure du jeu), puis arrivée
@@ -5305,7 +5305,7 @@ const sleepNow = () => isEve() && dayT > .72;
 }
 const nearHatch = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, HATCH_SPOT[0], HATCH_SPOT[1]) < 42;
 function goScene(sc, x, y) { swapScene(() => { setScene(sc); IN.floor = 0; IN.camY = null; IN.dk = null; IN.zs = null; IN.exitArmed = false; IN.x = x; IN.y = y; IN.cool = 1; player.dir4 = sc === SC_CABIN ? 'down' : 'up'; if (sc === SC_BOAT) IN.askH = IN.t + 60; sfx.hop && sfx.hop(); }); }
-function askHatch(force) { if (bedPickOpen() || IN.busy || (!force && IN.askH && IN.t < IN.askH)) return; bedAsk = 'cabin'; $('#bedPickT').textContent = 'Cabine'; $('#bedPickP').textContent = 'Veux-tu descendre dans la cabine ?'; $('#bedPick').style.display = 'grid'; }
+function askHatch(force) { if (bedPickOpen() || IN.busy || (!force && IN.askH && IN.t < IN.askH)) return; bedAsk = 'cabin'; bedBtns(); $('#bedPickT').textContent = 'Cabine'; $('#bedPickP').textContent = 'Veux-tu descendre dans la cabine ?'; $('#bedPick').style.display = 'grid'; }
 const OBS_SKY = {   // [haut du ciel, bas du ciel, force des étoiles, mer]
   map: [[96, 196, 245], [205, 238, 251], 0, [38, 150, 190]],
   mapx_apm: [[126, 190, 230], [246, 222, 160], 0, [60, 150, 170]],
@@ -6697,7 +6697,7 @@ function closeWardrobe(ok) {
   if (ok && JSON.stringify(wd.o) !== JSON.stringify(outfit)) IN.puff = { t: 0, apply: JSON.parse(JSON.stringify(wd.o)) };   // nuage, puis la tenue change
 }
 const puffAmt = () => IN.puff ? Math.sin(Math.PI * clamp(IN.puff.t / 1.5, 0, 1)) : 0;
-function askSleep(which) { bedAsk = which; $('#bedPickT').textContent = 'Dormir'; $('#bedPickP').textContent = 'Veux-tu aller dormir ?'; $('#bedPick').style.display = 'grid'; }
+function askSleep(which) { bedAsk = which; bedBtns(); $('#bedPickT').textContent = 'Dormir'; $('#bedPickP').textContent = 'Veux-tu aller dormir ?'; $('#bedPick').style.display = 'grid'; }
 let askHouse = null;
 const boatFree = () => qState.toto === 'active';   // pendant sa quête, Myah monte sur le bateau sans lui demander
 const BOAT_SPOT = [182, 424], BOAT_HALO = [236, 447];   // le bateau de l'île du Cygne : on le touche depuis le ponton
@@ -6774,13 +6774,13 @@ function musGive() {
     if (e.target.closest('.ok') && sel.size) { e.preventDefault(); sel.forEach(id => { musShownMap()[id] = 1; }); musToday().n += sel.size; save(); ov.style.display = 'none'; try { sfx.star(); } catch (er) {} const n = sel.size;
       openDialog('Yulia', [n > 1 ? 'Merveilleux ! Je les installe tout de suite dans les vitrines.' : 'Merveilleux ! Je l\'installe tout de suite dans sa vitrine.', 'Va voir : ' + (n > 1 ? 'ils sont' : 'il est') + ' déjà exposé' + (n > 1 ? 's' : '') + ' !'], () => { player.state = 'free'; }, JUL.portrait); } };
 }
-function askColl() { bedAsk = 'coll'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Yulia'; $('#bedPickP').textContent = 'Veux-tu voir les objets de la collection ?'; $('#bedPick').style.display = 'grid'; }   // la directrice du musée propose la collection (par catégories)
+function askColl() { bedAsk = 'coll'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Yulia'; $('#bedPickP').textContent = 'Veux-tu voir les objets de la collection ?'; $('#bedPick').style.display = 'grid'; }   // la directrice du musée propose la collection (par catégories)
 function askEnter(h) {
   { const sk = sickClosed[h.id]; if (sk && isSick(sk)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say('C\'est fermé : ' + SICK_WHO[sk] + ' est au Poste de Soin, ' + (sk === 'juliana' || sk === 'maima' ? 'elle' : 'il') + ' n\'a pas la forme.', 3.8); } return; } }   // devant une porte : on demande avant d'entrer ; après « Non », 15 s de tranquillité pour passer devant
   if (denyHouseDuringQuest(h)) return;
   if (closedNow(h)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); } return; }
   if (bedPickOpen() || IN.busy || (h.askUntil && time < h.askUntil)) return;
-  askHouse = h; bedAsk = 'enter'; player.mvx = player.mvy = 0; $('#bedPickT').textContent = 'Veux-tu entrer ?'; $('#bedPickP').textContent = h.name; $('#bedPick').style.display = 'grid';
+  askHouse = h; bedAsk = 'enter'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Veux-tu entrer ?'; $('#bedPickP').textContent = h.name; $('#bedPick').style.display = 'grid';
 }
 function paintBubble() {   // début de partie : bulle sur le petit coffre à mini-jeux (une seule fois, ~20 s ou jusqu'à l'ouverture des mini-jeux)
   if (tutSeen.paint || SC !== SC_HOME || IN.floor !== 1 || IN.lie || IN.bunk || IN.climb || bedPickOpen() || wardOpen() || IN.busy) return;
@@ -6790,7 +6790,7 @@ function paintBubble() {   // début de partie : bulle sur le petit coffre à mi
 }
 function askPaint(force) {   // « Tu veux dessiner ? » oui / non ; 15 s de tranquillité après « Non »
   if (bedPickOpen() || IN.busy || (!force && IN.askP && IN.t < IN.askP)) return;
-  tutDone('paint'); bedAsk = 'paint'; $('#bedPickT').textContent = 'Mini-jeux'; $('#bedPickP').textContent = 'Tu veux jouer ou dessiner ?'; $('#bedPick').style.display = 'grid';
+  tutDone('paint'); bedAsk = 'paint'; bedBtns(); $('#bedPickT').textContent = 'Mini-jeux'; $('#bedPickP').textContent = 'Tu veux jouer ou dessiner ?'; $('#bedPick').style.display = 'grid';
 }
 function mirrorPick() {   // le miroir de la salle de bain : se changer (vestiaire) ou jeu de beauté, menu comme celui des mini-jeux
   let o = document.getElementById('mirPick');
@@ -6800,12 +6800,12 @@ function mirrorPick() {   // le miroir de la salle de bain : se changer (vestiai
 }
 function askTrunk(force) {   // « Veux-tu ouvrir le coffre ? » ; après « Non », on ne reproposera pas avant 15 s (sauf si elle appuie elle-même sur Action)
   if (bedPickOpen() || IN.busy || (!force && IN.askK && IN.t < IN.askK)) return;
-  bedAsk = 'trunk'; $('#bedPickT').textContent = 'Coffre à jeux'; $('#bedPickP').textContent = 'Veux-tu jouer à un mini-jeu ?'; $('#bedPick').style.display = 'grid';
+  bedAsk = 'trunk'; bedBtns(); $('#bedPickT').textContent = 'Coffre à jeux'; $('#bedPickP').textContent = 'Veux-tu jouer à un mini-jeu ?'; $('#bedPick').style.display = 'grid';
 }
 function askClimb(kind) {   // on demande avant de monter / descendre une échelle
   if (bedPickOpen() || IN.busy || IN.climb || (IN.askL && IN.t < IN.askL)) return;
   bedAsk = kind; const up = kind === 'up' || kind === 'bunk';
-  $('#bedPickT').textContent = up ? 'Monter' : 'Descendre'; $('#bedPickP').textContent = up ? 'Veux-tu monter à l\'échelle ?' : 'Veux-tu descendre à l\'échelle ?'; $('#bedPick').style.display = 'grid';
+  bedBtns(); $('#bedPickT').textContent = up ? 'Monter' : 'Descendre'; $('#bedPickP').textContent = up ? 'Veux-tu monter à l\'échelle ?' : 'Veux-tu descendre à l\'échelle ?'; $('#bedPick').style.display = 'grid';
 }
 function bunkClimb() { IN.bunk = { t: 0 }; IN.x = LAD_SPOT[0]; IN.y = LAD_SPOT[1]; player.dir4 = 'up'; setActLabel(''); }   // Myah grimpe l'échelle du lit superposé
 function getUp() {
@@ -8663,7 +8663,7 @@ press($('#bedYes'), () => {
   if (bedAsk === 'boat') { $('#bedPick').style.display = 'none'; bedBtns(); if (kobhakOpen()) voyGo(); else enterHouse(HOUSES.find(h => h.id === 'boat')); return; }
   if (bedAsk === 'kobbed') { $('#bedPick').style.display = 'none'; goToBedKob(); return; }
   if (bedAsk === 'walkman') { $('#bedPick').style.display = 'none'; if (wmNear()) wmStart(); return; }
-  if (bedAsk === 'quest') { $('#bedPick').style.display = 'none'; const a = askQ; askQ = null; a && a.yes(); return; }
+  if (bedAsk === 'quest') { $('#bedPick').style.display = 'none'; bedBtns(); const a = askQ; askQ = null; a && a.yes(); return; }
   if (bedAsk === 'coll') { $('#bedPick').style.display = 'none'; bedBtns(); openColl(); return; }
   if (bedAsk === 'enter') { $('#bedPick').style.display = 'none'; const h = askHouse; askHouse = null; if (h) enterHouse(h); }
   else if (bedAsk === 'paint') { $('#bedPick').style.display = 'none'; IN.askP = IN.t + 15; openMiniMenu(); }
@@ -8744,7 +8744,7 @@ press($('#bedNo'), () => {
   actQueued = false; actBlock = time + 5; $('#bedPick').style.display = 'none';
   if (bedAsk === 'crab') { bedBtns(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Tu remets le crabe à l’eau', 3.2); crabChoiceNew = false; save(); return; }
   if (bedAsk === 'boat') { bedBtns(); return; }
-  if (bedAsk === 'quest') { const a = askQ; askQ = null; a && a.no(); return; }
+  if (bedAsk === 'quest') { bedBtns(); const a = askQ; askQ = null; a && a.no(); return; }
   if (bedAsk === 'enter' && askHouse) { askHouse.askUntil = time + 15; askHouse = null; }
   if (bedAsk === 'cabin') IN.askH = IN.t + 15;
   if (bedAsk === 'voyage') IN.askV = IN.t + 15;
