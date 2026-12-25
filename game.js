@@ -5210,10 +5210,10 @@ function icTouch(q) {
   // Kito reste près de sa maman ; les autres enfants visitent plusieurs lieux et bâtiments de l'île.
   const KITO_BED = { x: 545, y: 463 }, N_KT = Object.assign(mk(KITO_BED.x, KITO_BED.y, gx('kito'), 0, null), { follow: { to: KITO_BED, dx: 0, dy: 0 } });   // le soir, Kito dort sur le lit du bas, fixe
   const N_LU = mk(420, 575, gx('lila'), 0, [[420, 575], [445, 568], [400, 566], [430, 590]]), N_RU = mk(900, 640, gx('romi'), 0, [[900, 640], [915, 625], [880, 655], [925, 648]]);
-  const N_LM = mk(420, 640, gx('lila'), 0, [[420, 640], [445, 660], [400, 630], [430, 680]]), N_RM = mk(372, 660, gx('romi'), 0, [[372, 660], [385, 640], [365, 685], [400, 650]]), N_BM = mk(440, 665, null, 0, [[440, 665], [458, 680], [422, 690], [440, 650]]);
+  const N_LM = mk(268, 672, gx('lila'), 0, [[268, 672], [262, 682], [275, 676], [258, 676]]), N_RM = mk(190, 772, gx('romi'), 0, [[190, 772], [200, 765], [196, 776], [186, 766]]), N_BM = mk(550, 715, null, 0, [[550, 715], [562, 730], [540, 728], [555, 705]]);   // au musée : devant les vitrines, jamais dans le bureau de Yulia
   const NJN = QUESTS.find(q => q.id === 'bleu'), N_NJ = mk(520, 650, NJN, 0, [[520, 650], [560, 690], [480, 620], [540, 600]]);
-  const N_RC = mk(500, 930, gx('romi'), 0, [[500, 930], [520, 940], [490, 955], [515, 920]]), N_BC = mk(690, 930, null, 0, [[690, 930], [710, 945], [680, 960], [700, 915]]);
-  const N_LH = mk(460, 955, gx('lila'), 0, [[460, 955], [480, 940], [450, 975], [490, 960]]), N_RH = mk(510, 930, gx('romi'), 0, [[510, 930], [530, 945], [500, 960], [525, 920]]);
+  const N_RC = mk(545, 965, gx('romi'), 0, [[545, 965], [560, 958], [530, 970], [550, 975]]), N_BC = mk(690, 930, null, 0, [[690, 930], [710, 945], [680, 960], [700, 915]]);
+  const N_LH = mk(345, 775, gx('lila'), 0, [[345, 775], [360, 768], [335, 782], [355, 785]]), N_RH = mk(645, 885, gx('romi'), 0, [[645, 885], [655, 878], [638, 892], [650, 895]]);
   const N_LO = mk(450, 900, gx('lila'), 0, [[450, 900], [475, 920], [430, 930], [460, 875]]), N_BO = mk(600, 900, null, 0, [[600, 900], [620, 920], [580, 930], [610, 875]]);
   [N_BM, N_BC, N_BO].forEach(n => { n.get = () => NJN; });
   const ROOM_KIDS = {
@@ -7218,7 +7218,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
   const drawYur0 = (n0) => { const n = n0 || SC.npc;
-    if (SC === SC_MUS && n === SC_MUS.npc && julDesk()) { const im = JUL_DESK[Math.floor(time * 10) % 30]; if (im.complete && im.naturalWidth) { const h = 100, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.beginPath(); ctx.rect(n.x - 200, n.y - 300, 400, 298); ctx.rect(n.x - 31, n.y - 2, 63, 20); ctx.clip(); ctx.drawImage(im, n.x - w / 2, n.y + 6 - h, w, h); ctx.restore(); /* reculée derrière le bureau : les ailes s'arrêtent au bord du plateau */ } return; }   // Yulia assise à son bureau : on ne voit que son buste
+    if (SC === SC_MUS && n.get() === JUL && julDesk()) { const im = JUL_DESK[Math.floor(time * 10) % 30]; if (im.complete && im.naturalWidth) { const h = 100, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.beginPath(); ctx.rect(n.x - 200, n.y - 300, 400, 298); ctx.rect(n.x - 31, n.y - 2, 63, 20); ctx.clip(); ctx.drawImage(im, n.x - w / 2, n.y + 6 - h, w, h); ctx.restore(); /* reculée derrière le bureau : les ailes s'arrêtent au bord du plateau */ } return; }   // Yulia assise à son bureau : on ne voit que son buste
     ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(n.x, n.y + 3, 30, 10, 0, 0, TAU); ctx.fill(); ctx.restore();
     ctx.save(); ctx.globalAlpha = 1; ctx.translate(n.x, n.y - (n.walk ? Math.abs(Math.sin(time * 8)) * 1.6 : 0)); ctx.scale(IN_K, IN_K); { const o = n.get(); let sp = o.sprite, fl = !!n.fl;
       if (n.walk && o.sprD) {
