@@ -104,8 +104,9 @@
   function talk(p, inc) {   // inc : c'est lui qui appelle
       // décrocher ou appeler : une petite conversation
     const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [pick(LINES.trouvetout)] : [lineOf(p), pick(BYE)];
+    const dm = !night() && p.k && window.brTel ? brTel.lines(p.k) : null; if (dm) { lines.length = 0; lines.push(...dm.t); }   // une quête secondaire de l'atelier
     lines.forEach(t => log(p, t)); close();
-    try { openDialog(p.name, lines, () => { if (p.id === 'trouvetout' && !inc) { who = p; view = 'chat'; ov.style.display = 'flex'; draw(); } }, face(p)); } catch (e) {}
+    try { openDialog(p.name, lines, () => { if (p.id === 'trouvetout' && !inc) { who = p; view = 'chat'; ov.style.display = 'flex'; draw(); } if (dm) { try { player.state = 'free'; } catch (e) {} dm.end(); } }, face(p)); } catch (e) {}
   }
   function onTap(e) {
     const b = e.target.closest('button'); if (!b) { if (e.target === ov && view !== 'ring') close(); return; }
@@ -181,7 +182,7 @@
       if ((dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
       else if (t > nextCall && s.callHalf !== half) {
         const L = people().filter(p => p.k !== s.lastC && !nearby(p));
-        if (L.length) { const p = pick(L); s.lastC = p.k; s.callHalf = half; nextCall = t + 240; ringIn(p); }
+        if (L.length) { const dk = window.brTel && brTel.next(k => people().some(q => q.k === k && !nearby(q))), p = dk ? people().find(q => q.k === dk) : pick(L); s.lastC = p.k; s.callHalf = half; nextCall = t + 240; ringIn(p); }
       }
     }
     badge();
