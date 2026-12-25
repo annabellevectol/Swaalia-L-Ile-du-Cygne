@@ -52,7 +52,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <style>/* carnet des missions (dessins Gemini) */
 #quests{background:none!important;border-style:solid!important;border-color:transparent!important;border-width:70px 28px 38px 54px!important;border-image:url(assets/ui/bloc/page.webp) 150 60 80 115 fill / 70px 28px 38px 54px!important;box-shadow:none!important;padding:0 4px 6px!important;width:min(360px,82vw)!important;color:#5a3a1e;box-sizing:border-box}#quests>*{max-width:100%;box-sizing:border-box}
 #quests .q{position:relative;background:none!important;border-style:solid!important;border-color:transparent;border-width:12px 14px 12px 54px!important;border-radius:0!important;border-image:url(assets/ui/quest/carte.webp) 24 24 24 24 fill / 12px 14px 12px 14px;min-height:30px;align-items:center!important;padding:2px 2px!important;margin:6px 0;font-weight:700}
-#quests .q.qred,#quests .q.qmain{border-image-source:url(assets/ui/quest/carte_active.webp)}
+#quests .q.qred,#quests .q.qmain{border-image:url(assets/ui/quest/carte_active.webp) 24 24 24 24 fill / 12px 14px 12px 14px}#quests .q.qgreen{border-image:url(assets/ui/quest/carte.webp) 24 24 24 24 fill / 12px 14px 12px 14px}
 #quests .q>span:first-child>img[alt=""]{position:absolute;left:-46px;top:50%;transform:translateY(-50%);width:40px!important;height:40px!important;border:2px solid #e6cfa3!important;border-radius:50%!important;background:#fff3d6!important;margin:0!important}
 #quests .q.guide{border-width:6px 30px 10px 40px!important;border-image:url(assets/ui/quest/banniere.webp) 30 120 40 150 fill / 6px 30px 10px 40px;font-weight:800;justify-content:center;min-height:30px}
 #quests .stars{display:inline-flex;gap:2px;margin-left:6px;vertical-align:middle}
@@ -1287,7 +1287,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="dames.js?v=5"></script>
 <script defer src="jeux.js?v=16"></script>
 <script defer src="oie.js?v=8"></script>
-<script defer src="game.js?v=748"></script>
+<script defer src="game.js?v=749"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
