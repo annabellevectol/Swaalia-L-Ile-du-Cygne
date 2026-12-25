@@ -942,6 +942,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <p><span class="tico" data-t="basket"></span> <b>Panier</b> : fruits et fleurs </p>
 <p><span class="tico" data-t="net"></span> <b>Filet</b> à insectes : papillons </p>
 <p><span class="tico" data-t="fish"></span> <b>Canne</b> : poissons (étang et mer)</p>
+<p><span class="tico" data-t="axe"></span> <b>Hache</b> : couper du bois pour l'atelier </p>
 <p><img loading="lazy" class="hico" alt="" src="assets/ico_sac.png"> <b>Sac à dos</b> : ce que tu as ramassé</p>
 <h3>Les commandes</h3>
 <p><b>Téléphone et tablette</b> : glisse le doigt n'importe où pour marcher (plus loin : courir) et <b>tape l'écran</b> pour agir. À la pêche, tiens le <b>bouton de pêche</b> quand le poisson mord. Le <b>bouton du cygne</b> appelle Gaïkin ; une fois dessus, <b>tape l'écran</b> pour voler ou flotter. La <b>bouée</b> en haut à droite te remet sur un chemin libre si Myah est coincée.</p>
@@ -990,6 +991,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   <button class="tool panel" data-tool="basket"><span class="ico"></span><span class="lbl">Panier</span></button>
   <button class="tool panel" data-tool="net"><span class="ico"></span><span class="lbl">Filet</span></button>
   <button class="tool panel" data-tool="fish"><span class="ico"></span><span class="lbl">Canne</span></button>
+  <button class="tool panel" data-tool="axe" style="display:none"><span class="ico"></span><span class="lbl">Hache</span></button>
   <button id="bFly" class="panel flyTool" aria-label="Voler"><img loading="lazy" src="assets/myah/fly/down0.png" alt=""><span class="lbl">Voler</span></button>
   <button id="scopeBtn" class="panel scopeTool" style="display:none" aria-label="Ouvrir la longue-vue"><img loading="lazy" class="scopeIcon" src="assets/icons/longue-vue.webp" alt=""><span class="lbl">Longue-vue</span></button>
 </div>
@@ -1272,8 +1274,8 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="grass.js"></script>
 <script defer src="npcs.js?v=110"></script>
 <div id="flyAsk">🪽 Veux-tu atterrir ici ?<br><button id="flyY">Oui, je me pose</button><button id="flyN">Non, je vole</button></div>
-<script defer src="myah.js?v=15"></script>
-<script defer src="mymask.js?v=11"></script>
+<script defer src="myah.js?v=16"></script>
+<script defer src="mymask.js?v=12"></script>
 <script defer src="sprites.js?v=202"></script>
 <script defer src="art.js"></script>
 <script defer src="beauty.js?v=45"></script>
@@ -1292,7 +1294,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="theatre.js?v=1"></script>
 <script defer src="livres.js?v=8"></script>
 <script defer src="comptoir.js?v=4"></script>
-<script defer src="game.js?v=781"></script>
+<script defer src="game.js?v=782"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>

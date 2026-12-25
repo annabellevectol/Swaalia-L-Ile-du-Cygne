@@ -1598,12 +1598,13 @@ addEventListener('keydown', e => {
   if (e.code === 'Digit1' || e.code === 'Numpad1') setTool(tool === 'basket' ? 'none' : 'basket');
   if (e.code === 'Digit2' || e.code === 'Numpad2') setTool(tool === 'net' ? 'none' : 'net');
   if (e.code === 'Digit3' || e.code === 'Numpad3') setTool(tool === 'fish' ? 'none' : 'fish');
+  if ((e.code === 'Digit5' || e.code === 'Numpad5') && brOpen()) setTool(tool === 'axe' ? 'none' : 'axe');
   if (e.code.startsWith('Arrow')) e.preventDefault();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-const ACT_LBL = { none: ['', 'Action'], basket: ['', 'Cueillir'], net: ['', 'Attraper'], fish: ['', 'Pêcher'] };
+const ACT_LBL = { none: ['', 'Action'], basket: ['', 'Cueillir'], net: ['', 'Attraper'], fish: ['', 'Pêcher'], axe: ['', 'Couper'] };
 const handsFull = () => tool !== 'none';
 const kobHF = () => tool !== 'none' && typeof SC_KOBHAK !== 'undefined' && SC === SC_KOBHAK;   // dans les maisons, les outils sont rangés : coffres et habitants restent accessibles   // île Koala : objet en main = ni habitants, ni animaux, ni lieux (cueillette et pêche restent possibles)   // filet, panier ou canne en main : ni entrée dans un lieu ni discussion alentour (sauf la mallette sur l'île Koala)
 function setTool(t) {
@@ -1615,9 +1616,10 @@ document.querySelectorAll('.tool').forEach(b => {
   const n = b.dataset.tool;
   b.addEventListener('pointerdown', e => { e.stopPropagation(); audio(); setTool(tool === n ? 'none' : n); });
 });
-const ICON_FRAME = { none: ['walk', 'down0'], basket: ['walkbask', 'down2'], net: ['walknet', 'down2'], fish: ['walkrod', 'down7'] };
+const ICON_FRAME = { none: ['walk', 'down0'], basket: ['walkbask', 'down2'], net: ['walknet', 'down2'], fish: ['walkrod', 'down7'], axe: ['walkaxe', 'down1'] };
 function fitToolIcons() {
   document.querySelectorAll('.tool').forEach(b => {
+    if (b.dataset.tool === 'axe') { const i = b.querySelector('.ico'); i.style.background = 'url(assets/brico/hache.webp?v=1) center 30%/62% auto no-repeat'; return; }   // la petite hache dessinée
     const [sh, nm] = ICON_FRAME[b.dataset.tool], i = myIdx[sh][nm], cols = MY[sh].cols, w = b.clientWidth, k = w * .98 / 256, ico = b.querySelector('.ico');
     ico.style.backgroundImage = 'url(' + MY[sh].file + ')'; ico.style.backgroundSize = (cols * 256 * k) + 'px auto';
     ico.style.backgroundPosition = (w / 2 - 128 * k - (i % cols) * 256 * k) + 'px ' + (4 - 22 * k - Math.floor(i / cols) * 256 * k) + 'px';
@@ -2280,6 +2282,7 @@ function doAction() {
     askYN('Monsieur Trouvetout', 'Hou hou ! Que veux-tu faire ?', () => { if (window.telOpen) telOpen('trouvetout'); }, () => { player.state = 'talk'; openDialog('Monsieur Trouvetout', OWL_TALK[Math.floor(Math.random() * OWL_TALK.length)], () => { player.state = 'free'; }); }, 'Faire des achats', 'Discuter');
     return;
   }
+  if (tool === 'axe' && brTreeAct()) return;   // hache en main : on coupe
   // cibles proches : coffre, PNJ, cygne
   let target = null, bd = 1e9;
   for (const q of QUESTS) {
@@ -2306,7 +2309,7 @@ function doAction() {
   }
 
   if (!handsFull() && doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
-  if (tool === 'none' && brTreeAct()) return;   // mains libres près d'un arbre : cueillir ou couper du bois
+  if (tool === 'none' && brOpen() && nearestItem(bananas, player.x, player.y, R_PICK)) { flashTool('axe'); return hint('Pour cueillir, prends le panier. Pour avoir du bois, prends la hache.', 'basket'); }
   if (tool !== 'basket' && !handsFull() && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, prends le panier [panier] (touche 1)', 'basket');   // près des fleurs, sans panier : on le dit, au lieu de proposer d'entrer
   if (!handsFull() && doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
   if (gardenNear()) { faceTo(GX); return openGarden(); }
@@ -2324,9 +2327,10 @@ function doAction() {
     if (butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 70)) return hint('Pour les papillons, il faut le filet [filet] (touche 2)', 'net');
     if (waterNear()) return hint('Pour pêcher, il faut la canne [canne] (touche 3)', 'fish');
     const et = bananas.find(o => o.fruits <= 0 && dist(o.x, o.y, player.x, player.y) < R_PICK + 6);
-    if (et) return brAskCut(et);
+    if (et) { if (brIsCut(et)) return brAskCut(et); if (brOpen()) return hint('Plus de fruits sur cet arbre, ils repoussent. Pour avoir du bois, prends la hache.', 'axe'); return say('Plus de fruits sur cet arbre : ils repoussent !', 3); }
     sfx.no(); return say('Rien à ramasser ici. Cherche les arbres fruitiers ou des fleurs !');
   }
+  if (tool === 'axe') { sfx.no(); return say('Approche-toi d\'un arbre fruitier pour couper du bois.', 3); }
   if (tool === 'net') {
     if (!butterflies.some(b => b.alive && dist(b.x, b.y, player.x, player.y) < 60) && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, il faut le panier [panier] (touche 1)', 'basket');
     act.kind = 'net'; act.done = false; act.got = false; player.state = 'act'; setAnim('net'); sfx.net(); return;
@@ -6416,6 +6420,7 @@ const CLOSED_AT_NIGHT = { museum: 'Le musée Kaïkiti est fermé. Reviens demain
 const closedNow = h => isEve() && !!CLOSED_AT_NIGHT[h.id];
 function enterHouse(h) { floaters.length = 0; sparks.length = 0;   // pas de vieux messages qui traînent en changeant de lieu
   if (handsFull()) { say('Range ton objet pour entrer.', 2.5); return; }
+  if (h.id === 'cabanon' && !brOpen()) { say('L\'atelier est fermé à clé. Il s\'ouvrira quand tu auras sauvé l\'île !', 4); return; }
   if (!h.shop && denyHouseDuringQuest(h)) return;
   if (h.shop && nightAmt() > .3) { say(h.id === 'epicerie' ? 'La boutique est fermée : Kykah est rentrée chez elle. Reviens demain !' : 'La poissonnerie est fermée pour la nuit. Reviens demain !', 3.4); IN.cool = 4; return; }
   if (!h.shop && closedNow(h)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); IN.cool = 4; return; }
@@ -6833,6 +6838,7 @@ function musGive() {
 }
 function askColl() { bedAsk = 'coll'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Yulia'; $('#bedPickP').textContent = 'Veux-tu voir les objets de la collection ?'; $('#bedPick').style.display = 'grid'; }   // la directrice du musée propose la collection (par catégories)
 function askEnter(h) {
+  if (h.id === 'cabanon' && !brOpen()) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say('L\'atelier est fermé à clé. Il s\'ouvrira quand tu auras sauvé l\'île !', 4); } return; }
   { const sk = sickClosed[h.id]; if (sk && isSick(sk)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say('C\'est fermé : ' + SICK_WHO[sk] + ' est au Poste de Soin, ' + (sk === 'juliana' || sk === 'maima' ? 'elle' : 'il') + ' n\'a pas la forme.', 3.8); } return; } }   // devant une porte : on demande avant d'entrer ; après « Non », 15 s de tranquillité pour passer devant
   if (denyHouseDuringQuest(h)) return;
   if (closedNow(h)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say(CLOSED_AT_NIGHT[h.id], 3.4); } return; }
@@ -7837,6 +7843,7 @@ function updateHint() {
     else if (gardenNear()) { hz = { x: GX + 3, y: GY - 6, r: 6, dot: true }; tapT = { x: GX + 3, y: GY - 6 }; t = tutHint('garden', 'Potager 🌱 — ' + (IS_TOUCH ? 'touche le bouton Action' : 'appuie sur Action')); hintAt = [GX, GY - 18]; }
     else if (!DIFF[level].halo && (tool === 'basket' || tool === 'net')) { /* niveau Défi : pas de halo, on cherche soi-même */ }
     else if (tool === 'basket' && (nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK))) { const o = nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK); hz = { x: o.x, y: o.y + 2, r: o.tree ? 11 : 16 }; }   // assez large pour dépasser sous la fleur
+    else if (tool === 'axe' && !brFall) { const o = bananas.filter(o => !brIsCut(o) && dist(o.x, o.y, p.x, p.y) < R_PICK).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0]; if (o) hz = { x: o.x, y: o.y + 2, r: 11 }; }
     else if (tool === 'net') { const b = butterflies.find(b => b.alive && dist(b.x, b.y, p.x, p.y) < 60), fl = MI.flies.find(f => !f.gone && f.life > 1 && dist(f.x, f.y - f.z, p.x, p.y - 8) < 60); if (b) hz = { x: b.x, y: b.y - b.z, r: 11, air: true }; else if (fl) hz = { x: fl.x, y: fl.y - fl.z, r: 11, air: true }; }
     else if (tool === 'fish') { if (time - hintWT > .25) { hintWT = time; hintWaterPt = waterNear(); } if (hintWaterPt && dist(hintWaterPt.x, hintWaterPt.y, p.x, p.y) < 16) { const isW = (x, y) => cell(POND, x, y) === 1 || cell(SEA, x, y) === 1, ring = (x, y) => { for (let a = 0; a < 10; a++) if (!isW(x + Math.cos(a * .628) * 11, y + Math.sin(a * .628) * 5)) return false; return isW(x, y); }; let hp = null, hd = 1e9; for (let oy = -24; oy <= 24; oy += 3) for (let ox = -24; ox <= 24; ox += 3) { const x = hintWaterPt.x + ox, y = hintWaterPt.y + oy, d = Math.hypot(ox, oy); if (d < hd && ring(x, y)) { hd = d; hp = { x, y }; } } if (hp) hz = { x: hp.x, y: hp.y, r: 9 }; else tapT = { x: hintWaterPt.x, y: hintWaterPt.y }; } }
   }
@@ -7857,7 +7864,7 @@ addEventListener('resize', resize); resize();
 const MS = 0.26;   // pixels de carte par pixel de case (Myah ≈ 48 px de haut)
 // Harmonisation des tailles : les planches n'ont pas été dessinées à la même échelle (ancrage = pieds)
 const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(MY[k].names.map(n => [n, .69]))]));   // nouvelle Myah : toutes les images à la même échelle
-{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.climb || {})) FIX.climb[n] = .69 * 1.106; for (const n in FIX.lavabo) FIX.lavabo[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
+{ const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'walkaxe', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.climb || {})) FIX.climb[n] = .69 * 1.106; for (const n in FIX.lavabo) FIX.lavabo[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
 const TABOU = new Image(); TABOU.src = 'assets/myah/tabouret.png?v=1';   // le marchepied des lavabos, posé au sol
 const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=' + (p === 'glass' ? 31 : 29); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
@@ -7923,9 +7930,9 @@ function bagTint(view, col) {   // recolore les parties lilas du sac (la sangle 
 }
 const BAG_POSE_OK = /^(wave|joy|chest|letter|gift|dance|point2?|drum|sleepstand|scope|surprise)$/;
 function bagViewOf(sheet, name) {
-  if (['walk', 'walkrod', 'walkbask', 'walknet', 'stair', 'climb', 'basket', 'net', 'fish'].indexOf(sheet) < 0 && sheet !== 'pose') return null;
+  if (['walk', 'walkrod', 'walkbask', 'walknet', 'walkaxe', 'stair', 'climb', 'basket', 'net', 'fish'].indexOf(sheet) < 0 && sheet !== 'pose') return null;
   if (sheet === 'pose') return BAG_POSE_OK.test(name) ? 'front' : null;
-  const m = /^f?(right|left|down|up|dr|dl)\d*$/.exec(name); if (!m) return /^(cast|reel|caught|jump|attack|hurt|crouch|cwalk|land|leap)/.test(name) ? null : 'front';
+  const m = /^f?(right|left|down|up|dr|dl)\d*$/.exec(name); if (!m) return /^(cast|reel|caught|jump|attack|hurt|crouch|cwalk|land|leap|log)/.test(name) ? null : /^chop/.test(name) ? 'right' : 'front';
   return m[1] === 'right' ? 'right' : m[1] === 'left' ? 'left' : m[1] === 'up' ? 'back' : 'front';
 }
 const _bagPat = {};
@@ -7971,7 +7978,7 @@ const BIJOUX = [   // colliers à acheter : chez Kykah (île du Cygne) et chez K
   { id: 'n_gum', nm: 'Collier de noix d\'eucalyptus', isl: 'kob', shell: 10 }, { id: 'n_kobois', nm: 'Collier petit koala en bois', isl: 'kob', shell: 12 },
   { id: 'n_opale', nm: 'Collier d\'opale', isl: 'kob', shell: 50, leg: 1 }, { id: 'n_koor', nm: 'Collier eucalyptus d\'or', isl: 'kob', shell: 60, leg: 1 }];
 const LUNETTES = [{ id: 'heart', nm: 'Lunettes cœur', shell: 15 }, { id: 'star', nm: 'Lunettes étoiles', shell: 15 }];   // montures qui remplacent les lunettes de Myah (planches redessinées)
-const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=4'; BPIMG[k] = im; });
+const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod', 'walkaxe'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=4'; BPIMG[k] = im; });
 const GLMK = {}; function glMask(id, sh) { if (!id) return null; GLMK[id] = GLMK[id] || {}; if (!GLMK[id][sh]) { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/mk_' + sh + '_glass.png?v=8'; GLMK[id][sh] = im; } const m = GLMK[id][sh]; return m.naturalWidth ? m : null; }
 const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=6'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
 const mySrc = (sh, o) => { if (o) o.glassId = null;   // la couleur de la monture se choisit dans la valise
@@ -8044,14 +8051,14 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
       const pts = v === 'front' ? [x0 + bw * .04, y0 - hh * .2, x0 + bw * .86, y0 + hh * .6] : v === 'right' ? [x0 + bw * .3, y0 - hh * .2, x0 + bw * .7, y0 + hh * .58] : [x0 + bw * .7, y0 - hh * .2, x0 + bw * .3, y0 + hh * .58];
       c.save(); c.globalCompositeOperation = 'source-atop'; c.lineCap = 'butt'; c.beginPath(); c.moveTo(pts[0], pts[1]); c.lineTo(pts[2], pts[3]); c.strokeStyle = '#3a2010'; c.lineWidth = 5; c.stroke(); c.strokeStyle = '#7a4a26'; c.lineWidth = 3.4; c.stroke(); c.restore(); } }
   if (o.neck) drawNeckOnFrame(c, sheet, name, box || (MBOX[sheet] && MBOX[sheet][MY[sheet].names.indexOf(name.replace(/^(f?)d[rl]/, '$1down'))]), o);
-  if (o.bagOn) { const side = /^(right|left)\d/.test(name), pre = side ? c.getImageData(0, 0, 256, 256) : null; drawBagOnFrame(c, sheet, name, box, o);
+  if (o.bagOn) { const side = /^(right|left|chop)\d/.test(name), pre = side ? c.getImageData(0, 0, 256, 256) : null; drawBagOnFrame(c, sheet, name, box, o);
     if (pre) { const cur = c.getImageData(0, 0, 256, 256), p = pre.data, q = cur.data;   // de profil : le bras (peau) repasse devant le sac
       for (let i = 0; i < p.length; i += 4) { if (p[i + 3] < 200) continue; const r = p[i], gg = p[i + 1], b = p[i + 2]; if (r > 70 && r < 190 && gg > 35 && gg < 130 && b > 20 && b < 110 && r - b > 25 && r - gg > 15 && r - gg < 70) { q[i] = r; q[i + 1] = gg; q[i + 2] = b; q[i + 3] = p[i + 3]; } }
       c.putImageData(cur, 0, 0); } }
   if (o.brL || o.brR) drawBraceOnFrame(c, sheet, i, o);
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
-let WRIST = null; fetch('assets/myah/wrist.json?v=2').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
+let WRIST = null; fetch('assets/myah/wrist.json?v=3').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
 const BR_CH = {}; ['koala', 'cygne', 'coq'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/wdico/ch_' + k + '.png?v=1'; BR_CH[k] = im; });
 const BR_LIST = [['jonc', 'Jonc', 6, 0, 'swan'], ['coq', 'Jonc coquillage', 6, 0, 'swan'], ['cygne', 'Jonc cygne', 3, 1, 'swan', { flower: 12 }], ['perles', 'Jonc à perles', 6, 3, 'kob'], ['koala', 'Jonc koala', 3, 0, 'kob', { miel: 12, racine: 1 }]];
 const BR_X = { flower: ['fleurs', () => inv.flower | 0, n => { inv.flower -= n; }], miel: ['fleurs sauvages', () => Object.values(kobD.fls || {}).reduce((a, v) => a + (v | 0), 0), n => { const F = kobD.fls || {}; for (const k of Object.keys(F)) { const t = Math.min(F[k] | 0, n); F[k] -= t; n -= t; if (!n) break; } }], racine: ['souche (racine)', () => kobHS().racine | 0, n => { kobHS().racine -= n; }] };
@@ -8130,7 +8137,7 @@ window.myahBust = function (w = 120, h = 120, z = 1.28) {   // buste de Myah de 
 };
 function myFrame(sheet, name, x, y, flip, lift = 0, scale = 1, cutTop = 0, cutH = 256) {
   let api = false, i; if (apiOn() && /^walk(rod|bask|net)?$/.test(sheet) && myIdx.walk[name] !== undefined) { sheet = 'walk'; api = true; }
-  if (api) { i = apiIdx(name); if (i < 0) return; } else { i = myIdx[sheet][name]; if (i === undefined) return; }
+  if (api) { i = apiIdx(name); if (i < 0) return; } else { i = myIdx[sheet] && myIdx[sheet][name]; if (i === undefined) return; }
   if (FIX[sheet]) scale *= FIX[sheet][name] || 1;
   const cols = MY[sheet].cols, sx = (i % cols) * 256, sy = Math.floor(i / cols) * 256, s = MS * scale;
   ctx.save(); ctx.translate(x, y - lift); ctx.scale(flip ? -1 : 1, 1);
@@ -8181,7 +8188,8 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
     if (dir === 'ru') dir = 'right'; else if (dir === 'lu') dir = 'left';
     bwDir = dir;
   } else bwDir = null;
-  const _tk = tool === 'fish' ? 'walkrod' : tool === 'basket' ? 'walkbask' : tool === 'net' ? 'walknet' : 'walk', N = (MY[_tk] && MY[_tk].nf && MY[_tk].nf[dir]) || (MY.walk.nf && MY.walk.nf[dir]) || 8;
+  if (tool === 'axe') { if (dir === 'dr') dir = 'right'; else if (dir === 'dl') dir = 'left'; }   // hache en main : profil, face et dos
+  const _tk = tool === 'axe' ? 'walkaxe' : tool === 'fish' ? 'walkrod' : tool === 'basket' ? 'walkbask' : tool === 'net' ? 'walknet' : 'walk', N = (MY[_tk] && MY[_tk].nf && MY[_tk].nf[dir]) || (MY.walk.nf && MY.walk.nf[dir]) || 8;
   if (mv && dtw > 0 && dtw < .25) {
     // un cycle complet = 2 pas ≈ 38 px ; dedans, la pièce est agrandie d'un facteur IN_K
     const CYC = { right: 30, left: 30, dr: 28, dl: 28, down: 22, up: 22 }[dir] || 26;   // longueur réelle d'un cycle = deux pas de l'écart des jambes : les pieds ne glissent plus
@@ -8194,7 +8202,7 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
   const ph = Math.floor(bwPh) % N;
   if (!stair && mv && !inn && onStairs(x, y)) stair = true;
   if (stair && mv) { let v = dir === 'dr' ? 'right' : dir === 'dl' ? 'left' : dir; const asc = (player.mvy || 0) <= .15; { const sg = !inn && stairSeg(x, y); if (sg && sg[2] && (player.mvy || 0) <= .05) v = 'up'; else if (sg && (sg[3] || Math.abs(sg[0]) >= Math.abs(sg[1]) * .5)) { const mx = player.mvx || 0; const upL = sg[1] > 0 ? sg[0] > 0 : sg[0] < 0; v = Math.abs(mx) > .15 ? (mx < 0 ? 'left' : 'right') : (upL === asc ? 'left' : 'right'); } }   /* escalier en biais : toujours de profil (montée en miroir), plus de vue de dos */ return { sheet: 'stair', name: v + ((v === 'right' || v === 'left') ? (asc ? 0 : 8) + Math.floor(bwPh / 3) % 8 + 1 : (asc ? 0 : 4) + Math.floor(bwPh / 6) % 4 + 1), flip: false, lift: 0 }; }   // escalier : monter (images 1-4) ou descendre (5-8)
-  const tk = tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
+  const tk = tool === 'axe' ? 'm_walkaxe' : tool === 'fish' ? 'm_walkrod' : tool === 'basket' ? 'm_walkbask' : tool === 'net' ? 'm_walknet' : null, wi = tk && img[tk], sheet = wi && wi.complete && wi.naturalWidth ? tk.slice(2) : 'walk';   // outil en main : même marche, avec les bras et l'objet
   if (false && sheet === 'walkbask' && mv) { const L = BASK_FR[dir] || BASK_FR.down; return { sheet, name: dir + L[Math.floor((bwPh % N) / N * L.length) % L.length], flip: false, lift: Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 }; }   // la planche du panier n'a le panier que sur certaines images : on ne boucle que sur celles-là (plus de clignotement)
   const idl = IDLE_FR[sheet] ? IDLE_FR[sheet][dir === 'left' ? 'right' : dir === 'dl' ? 'dr' : dir] : 0;   // à l'arrêt avec un objet : une image de la nouvelle planche (les anciennes étaient plus ternes)
   return { sheet, name: dir + (mv ? ph + 1 : (idl || 0)), flip: false, lift: mv ? Math.abs(Math.sin(bwPh / N * 2 * Math.PI)) * 1.2 : 0 };   // nouvelle marche : vraies images de face, 3/4, profil et dos (jambes ouvertes) ; image « 0 » = debout les pieds joints
@@ -8206,11 +8214,12 @@ function bareWalk(d4, mv, run, lift, stair) {   // marche « mains vides » : le
 const TIPROD = {"cast1": [125, -105], "cast2": [120, -119], "cast3": [103, -147], "reel1": [88, -162], "reel2": [134, -88], "reel3": [134, -70], "caught1": [134, -72], "caught2": [0, -175], "caught3": [-15, -188]};   // bout de la canne (nouvelles poses de pêche)
 let _idleSince = 0, _wasTalk = false, _waveT = 0;
 function myahPose() {   // (anciennes planches panier / filet / canne supprimées : tout passe par la nouvelle Myah)
-  const o = myahPose0(); if (o.sheet === 'fish' || o.sheet === 'basket' || o.sheet === 'net') return bareWalk(player.dir4 || 'down', false, false, 0); return o;
+  const o = myahPose0(); if (!MY[o.sheet]) return bareWalk(player.dir4 || 'down', false, false, 0); return o;
 }
 function myahPose0() {
   const p = player, f = p.face < 0, t = tool, run = p.anim === 'run';
   if (IN.on && (IN.climb || IN.bunk)) { const cd = IN.cd || 0, k = Math.floor(time * 13) % 12; return { sheet: 'climb', name: 'up' + (cd ? (cd < 0 ? 12 - k : k + 1) : 1), flip: false, lift: 0 }; }   // en descendant : toujours de dos (images de la montée, jouées à l'envers)   // échelle : on voit Myah de dos grimper (ou redescendre à reculons)
+  if (brFall) return img.m_walkaxe && img.m_walkaxe.naturalWidth ? brChopPose() : bareWalk(brFall.side < 0 ? 'left' : 'right', false, false, 0);   // Myah coupe un arbre, puis saute de joie avec sa bûche
   if (p.state === 'fishing') {
     const ph = fs.phase; let name = 'cast3';
     if (ph === 'cast') name = pick3(['cast1', 'cast2', 'cast3'], p.fr / 3.4);
@@ -8235,6 +8244,7 @@ function myahPose0() {
     }
     return { sheet: okS('walknet') ? 'walknet' : 'net', name: u < .2 ? 'ready' : u < .62 ? 'swing' : u < .85 ? (act.got ? 'victory' : 'ready') : 'idle', flip: f, lift: 0 };
   }
+  if (t === 'axe' && p.state === 'free') return bareWalk(p.dir4 || 'down', Math.hypot(p.mvx || 0, p.mvy || 0) > .1, run, 0);
   if (t === 'net' && p.state === 'free' && img.m_walknet && img.m_walknet.complete && img.m_walknet.naturalWidth) return bareWalk(p.dir4 || 'down', Math.hypot(p.mvx || 0, p.mvy || 0) > .1, run, 0);
   if (t === 'basket' && p.state === 'free' && img.m_walkbask && img.m_walkbask.complete && img.m_walkbask.naturalWidth) return bareWalk(p.dir4 || 'down', Math.hypot(p.mvx || 0, p.mvy || 0) > .1, run, 0);
   if (t === 'fish' && p.state === 'free') {
@@ -8259,7 +8269,7 @@ function myahPose0() {
     if (t === 'none') return { sheet: 'pose', name: 'jump', flip: f, lift };
     if (t === 'fish' && img.m_walkrod && img.m_walkrod.complete && img.m_walkrod.naturalWidth) return bareWalk(p.dir4 || 'down', false, false, lift);
     if (t === 'fish') return { sheet: 'fish', name: u < .3 ? 'jump1' : u < .7 ? 'jump2' : 'jump3', flip: f, lift };
-    const wk = t === 'net' ? img.m_walknet : img.m_walkbask; if (wk && wk.complete && wk.naturalWidth) return bareWalk(p.dir4 || 'down', false, false, lift);   // saut avec l'objet en main : même pose que la marche
+    const wk = t === 'axe' ? img.m_walkaxe : t === 'net' ? img.m_walknet : img.m_walkbask; if (wk && wk.complete && wk.naturalWidth) return bareWalk(p.dir4 || 'down', false, false, lift);   // saut avec l'objet en main : même pose que la marche
     if (t === 'net') return { sheet: 'net', name: u < .8 ? 'leap' : 'ready', flip: f, lift };
     return { sheet: 'basket', name: u < .8 ? 'jump' : 'land', flip: f, lift };
   }
@@ -8267,13 +8277,13 @@ function myahPose0() {
     if (!IN.on && onStairs(p.x, p.y)) return bareWalk(p.dir4 || 'down', true, run, 0, true);
     const lift = Math.abs(Math.sin(time * (run ? 12 : 8.5))) * 1.6;
     const okW = k => { const im = img['m_' + k]; return !!(im && im.complete && im.naturalWidth); };
-    if (t === 'none' || (t === 'fish' && okW('walkrod')) || (t === 'basket' && okW('walkbask')) || (t === 'net' && okW('walknet'))) return bareWalk(p.dir4 || 'down', true, run, lift);   // même marche (face, 3/4, profil, dos) avec ou sans objet : plus de changement d'image qui clignote
+    if (t === 'none' || t === 'axe' || (t === 'fish' && okW('walkrod')) || (t === 'basket' && okW('walkbask')) || (t === 'net' && okW('walknet'))) return bareWalk(p.dir4 || 'down', true, run, lift);   // même marche (face, 3/4, profil, dos) avec ou sans objet : plus de changement d'image qui clignote
     if (Math.abs(p.mvy) > Math.abs(p.mvx) * 1.2) return bareWalk(p.mvy > 0 ? 'down' : 'up', true, run, lift);
     if (t === 'fish') return { sheet: 'fish', name: cyc(['walk1', 'walk2', 'walk3', 'walk4'], run ? 12 : 9), flip: f, lift: 0 };
     if (t === 'net') return { sheet: 'net', name: 'walk', flip: f, lift };
     return { sheet: 'basket', name: cyc(['walk1', 'walk2', 'walk3', 'walk2'], run ? 9 : 6), flip: f, lift: 0 };
   }
-  { const wk = { fish: img.m_walkrod, basket: img.m_walkbask, net: img.m_walknet }[t]; if (t === 'none' || (wk && wk.complete && wk.naturalWidth)) return bareWalk(p.dir4 || 'down', false, false, 0); }   // dialogue, scène… avec un outil en main : toujours la nouvelle Myah (plus jamais l'ancienne planche)
+  { const wk = { fish: img.m_walkrod, basket: img.m_walkbask, net: img.m_walknet, axe: img.m_walkaxe }[t]; if (t === 'none' || (wk && wk.complete && wk.naturalWidth)) return bareWalk(p.dir4 || 'down', false, false, 0); }   // dialogue, scène… avec un outil en main : toujours la nouvelle Myah (plus jamais l'ancienne planche)
   return { sheet: t, name: t === 'fish' ? 'f' + (p.dir4 || 'down') + '1' : 'idle', flip: f, lift: 0 };
 }
 /* le petit pont en arc du lac : sa rambarde de devant passe devant Myah, on la voit entre les barreaux */
@@ -8609,7 +8619,7 @@ function startGame(fresh) {
   const rp = !fresh && introSeen && lastPos ? lastPos : null;
   const sp = rp ? (rp.inside ? [rp.x, rp.y] : nearestWalk(rp.x, rp.y)) : nearestWalk(D.start[0], D.start[1]);
   player.x = sp[0]; player.y = sp[1]; player.state = 'free'; player.face = rp && rp.face ? rp.face : 1; setAnim('idle');
-  if (rp && !rp.inside && ['none', 'basket', 'net', 'fish'].includes(rp.tool) && rp.tool !== 'none') setTool(rp.tool);
+  if (rp && !rp.inside && ['none', 'basket', 'net', 'fish'].concat(brOpen() ? ['axe'] : []).includes(rp.tool) && rp.tool !== 'none') setTool(rp.tool);
   if (rp && rp.inside) { const h = HOUSES.find(o => o.id === rp.inside.id); if (h) { HOUSE = h; const kS = rp.inside.ks != null ? KOB_SCS()[rp.inside.ks] : null; if (kS) kobLoad(); setScene(kS || h.scene); IN.prevTool = 'none'; IN.on = true; IN.busy = false; IN.climb = null; IN.floor = rp.inside.floor || 0; IN.camY = null; IN.dk = null; IN.x = rp.inside.x; IN.y = rp.inside.y; IN.cool = 2.5; player.dir4 = 'down'; player.x = h.exit[0]; player.y = h.exit[1]; document.body.classList.add('inside'); } }
   const vw = cv.width / dpr, vh = cv.height / dpr, z = camZ(vw, vh); cam.x = clamp(player.x - vw / 2 / z, 0, Math.max(0, W - vw / z)); cam.y = clamp(player.y - vh / 2 / z, 0, Math.max(0, H - vh / z));
   if (!introSeen) { introSeen = true; player.state = 'talk'; save(true);
@@ -9808,6 +9818,14 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
 ['theatre', 'poupees', 'biblio'].forEach(k => BR.unshift(BR.splice(BR.findIndex(o => o.k === k), 1)[0]));   // en tête de l'atelier : Myah peut les construire dès le début, sans demande
 const brSc = o => o.in === 'ukai' ? SC_UKAI : o.in === 'care' ? SC_CARE : o.in === 'hall' ? SC_HALL : o.in === 'mus' ? SC_MUS : o.g === 'home' ? SC_HOME : null;   // dans quelle maison il est posé (null = dehors)
 const BR_G = { home: ['Pour ma maison', 'Installé chez moi'], soin: ['Pour le poste de soin', 'Installé au poste de soin'], plage: ['Pour la plage', 'Installé sur la plage'], ile: ['Pour l\'île', 'Installé sur l\'île'] };
+// l'atelier et la hache : en Aventure ou en Défi, après la quête principale ; en Balade, tout de suite (une partie où l'atelier a déjà servi le garde)
+const brOpen = () => { if (!storyOn() || endingSeen) return true; const b = mini.br; if (!b) return false; if (b.ok) return true; if (b.bois > 0 || (b.ask && b.ask.vu) || ['fait', 'donne', 'pose'].some(k => b[k] && Object.keys(b[k]).length)) { b.ok = 1; return true; } return false; };
+let brHk = 0;
+function brAxeTick() {   // le bouton de la hache, et le mot d'arrivée
+  if (time < brHk) return; brHk = time + .5; const o = brOpen(), el = document.querySelector('.tool[data-tool="axe"]'), on = o && !(IN.on && SC === SC_KOBHAK); if (el && (el.style.display === 'none') === on) el.style.display = on ? '' : 'none';
+  if (!on && tool === 'axe') setTool('none');
+  if (o && !IN.on && player.state === 'free' && !dlg.open && !cine && !party && !player.mount && !(bubble.t > 0)) { const b = brSt(); if (!b.hache) { b.hache = 1; save(); try { sfx.star(); } catch (e) { } say(storyOn() ? 'Ton atelier est ouvert, et voici ta petite hache ! Avec elle, coupe du bois.' : 'Voici ta petite hache ! Coupe du bois pour fabriquer des objets dans ton atelier.', 7); flashTool('axe'); } }
+}
 const brSt = () => { let b = mini.br; if (!b || typeof b !== 'object') b = mini.br = {}; b.bois = +b.bois || 0; ['fait', 'donne', 'pose', 'cut'].forEach(k => { if (!b[k] || typeof b[k] !== 'object') b[k] = {}; }); if (b.fait.banc) { b.donne.banc = b.fait.banc; delete b.fait.banc; } if (b.ask && b.ask.k === 'banc') b.ask.k = 'transat'; return b; };   // le banc était pour Zyno, c'est maintenant la chaise longue
 const brIm = {}, brImg = n => brIm[n] || (brIm[n] = Object.assign(new Image(), { src: 'assets/brico/' + n + '.webp?v=' + (/^kito_/.test(n) ? 2 : 1) })), brOk = i => i.complete && i.naturalWidth;
 const brCv = {};
@@ -9918,20 +9936,20 @@ const BR_TEL = {
 const brAskDone = o => { renderHud(); say('Nouvelle quête secondaire : ' + o.n + ' ! Il te faut 1 bois et ton atelier.', 5); };
 window.brTel = {
   next(ok) {   // un habitant va appeler : a-t-il une demande ? (renvoie qui appelle)
-    const b = brSt(), dn = mini.dayNo || 0; if (b.ask || party || dn < (b.nx || 0) || (b.der && Math.random() < .35) || (storyOn() && QUESTS.some(o => qState[o.id] === 'active'))) return null;
+    if (!brOpen()) return null; const b = brSt(), dn = mini.dayNo || 0; if (b.ask || party || dn < (b.nx || 0) || (b.der && Math.random() < .35) || (storyOn() && QUESTS.some(o => qState[o.id] === 'active'))) return null;
     const ill = mini.sick && !mini.sick.ok && mini.sick.k, L = BR.filter(o => o.to && !b.fait[o.k] && !b.donne[o.k] && o.k !== b.der && o.to !== ill && ok(BR_TEL[o.k][0])), N = L.filter(o => !b.pose[o.k]), P = N.length ? N : L; if (!P.length) return null;
     const o = P[Math.random() * P.length | 0]; b.ask = { k: o.k }; renderHud(); save(); return BR_TEL[o.k][0];
   },
   lines(k) {   // au téléphone avec k : sa demande, s'il en a une
-    const o = brAsk(), b = brSt(); if (!o || b.ask.vu || BR_TEL[o.k][0] !== k) return null; const T = BR_TEL[o.k]; b.ask.vu = 1; save();
+    if (!brOpen()) return null; const o = brAsk(), b = brSt(); if (!o || b.ask.vu || BR_TEL[o.k][0] !== k) return null; const T = BR_TEL[o.k]; b.ask.vu = 1; save();
     return { t: b.pose[o.k] ? ['Allô Myah, c\'est ' + T[1] + ' ! Tout le monde adore ' + o.a + ' que tu as fabriqué' + (o.m ? '' : 'e') + '.', 'Tu en ferais un' + (o.m ? ' autre' : 'e autre') + ', avec de nouvelles couleurs ?'] : T.slice(2), end: () => brAskDone(o) };
   } };
 function brAskSay(who, npc, free) {   // l'habitant explique ce qu'il aimerait
-  const o = brAsk(), b = brSt(); if (!o || o.to !== who || b.ask.vu || dlg.open || party) return false; b.ask.vu = 1; save();
+  const o = brAsk(), b = brSt(); if (!o || !brOpen() || o.to !== who || b.ask.vu || dlg.open || party) return false; b.ask.vu = 1; save();
   if (!IN.on && npc && npc.x > 0) faceTo(npc.x); player.state = 'talk'; setAnim('idle');
   openDialog(o.who, b.pose[o.k] ? ['Tu te souviens de ' + o.a + ' que tu as fabriqué' + (o.m ? '' : 'e') + ' ? Tout le monde l\'adore !', 'Tu en ferais un' + (o.m ? ' autre' : 'e autre') + ', avec de nouvelles couleurs ?'] : o.dem, () => { free(); brAskDone(o); }, npc && npc.portrait); return true;
 }
-function brAskRow() { const o = brAsk(); if (!o) return ''; const b = brSt(), w = o.sh || o.who, fc = b.ask.vu ? o.to : { plume: 'juliana', rose: 'maman', soleil: 'soigneuse' }[BR_TEL[o.k][0]] || BR_TEL[o.k][0], im = fc === 'chat' ? '' : '<img src="assets/ui/portraits/' + fc + '.webp?v=2" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:8px">';
+function brAskRow() { const o = brAsk(); if (!o || !brOpen()) return ''; const b = brSt(), w = o.sh || o.who, fc = b.ask.vu ? o.to : { plume: 'juliana', rose: 'maman', soleil: 'soigneuse' }[BR_TEL[o.k][0]] || BR_TEL[o.k][0], im = fc === 'chat' ? '' : '<img src="assets/ui/portraits/' + fc + '.webp?v=2" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:8px">';
   return '<div class="q qred"><span style="display:flex;align-items:center">' + im + '<span>' + '<small style="display:block;opacity:.7">Quête secondaire</small>' + (!b.ask.vu ? 'Rappeler ' + BR_TEL[o.k][1] : b.fait[o.k] ? 'Offrir ' + o.a + ' à ' + w : 'Fabriquer ' + o.a + ' pour ' + w) + '</span></span><span class="cnt">' + (!b.ask.vu ? '!' : b.fait[o.k] ? '🎁' : (b.bois > 0 ? 'atelier' : '1 bois')) + '</span></div>'; }
 function brNewDay() { const b = brSt(); delete b.achat; bananas.forEach((t, i) => { if (b.cut['t' + i]) { t.fruits = TREE_MAX; t.alive = true; t.t = 0; } }); b.cut = {}; const L = Object.keys(b.donne); if (!L.length) return; L.forEach(k => { b.pose[k] = b.donne[k]; }); b.donne = {}; const o = BR.find(q => q.k === L[L.length - 1]); if (o) setTimeout(() => say(o.n + (o.m ? ' est installé' : ' est installée') + ' ' + (o.ou || 'sur l\'île') + ' ! 🎁', 5), 2500); save(); }
 function brOffer(who, npc) {   // un cadeau prêt pour cet habitant : on propose de l'offrir ; « Plus tard » : la discussion habituelle
@@ -9948,24 +9966,31 @@ function brAskCut(t) {
   if (brFall) return; const b = brSt(), n = Object.keys(b.cut).length;
   if (brIsCut(t)) return say('Cet arbre a été coupé. Il aura repoussé demain !', 3);
   if (n >= BR_CUT) return say('Déjà 3 arbres coupés aujourd\'hui. On laisse les autres pousser pour préserver l\'île !', 4.5);
-  clearInput(); player.state = 'talk'; setAnim('idle'); const fr = t.alive;
-  askYN('Un arbre fruitier', 'Le couper pour avoir du bois ? (' + n + ' sur ' + BR_CUT + ' aujourd\'hui)', () => { player.state = 'free'; clearInput(); faceTo(t.x); brFall = { t: 0, tree: t, k: 0, side: player.x < t.x ? 1 : -1, fx: [] }; }, () => { player.state = 'free'; clearInput(); if (fr && tool !== 'basket') setTool('basket'); }, 'Couper du bois', fr ? 'Cueillir les fruits' : 'Le laisser');
+  clearInput(); player.state = 'talk'; setAnim('idle');
+  askYN('Un arbre fruitier', 'Le couper pour avoir du bois ? (' + n + ' sur ' + BR_CUT + ' aujourd\'hui)', () => { player.state = 'chop'; clearInput(); player.mvx = player.mvy = 0; const side = player.x < t.x ? 1 : -1, w = [1, -1].map(k => [t.x - side * k * 13, t.y + 2]).find(q => walkable(q[0], q[1])); const sd = w ? (w[0] < t.x ? 1 : -1) : side; player.face = sd; brFall = { t: 0, tree: t, k: 0, side: sd, fx: [], a: [player.x, player.y], w }; }, () => { player.state = 'free'; clearInput(); }, 'Couper du bois', 'Le laisser');
 }
 function brTreeAct() { let t = null, bd = R_PICK; bananas.forEach(o => { const q = dist(o.x, o.y, player.x, player.y); if (q < bd) { bd = q; t = o; } }); if (!t) return false; const f = nearestItem(flowers, player.x, player.y, R_PICK); if (f && dist(f.x, f.y, player.x, player.y) < bd) return false; brAskCut(t); return true; }
 function brTreeStep(dt) {
   const c = (mini.br || {}).cut; if (c) bananas.forEach((t, i) => { if (c['t' + i]) { t.alive = false; t.fruits = 0; t.t = 0; } });
-  const f = brFall; if (!f) return; f.t += dt; const chips = (n, u) => { for (let i = 0; i < n; i++) f.fx.push({ x: f.tree.x, y: f.tree.y - 7, vx: (Math.random() - .5) * 50, vy: -Math.random() * u - 8, t: 0, d: .6 + Math.random() * .4, r: .7 + Math.random() }); };
-  if (f.k < 4 && f.t > f.k * .3) { f.k++; chips(7, 30); blip(f.k % 2 ? 190 : 165, .13, 'sawtooth', .045); }
-  if (f.t > 2.1 && !f.boom) { f.boom = 1; chips(16, 14); blip(90, .25, 'triangle', .14); }
+  brAxeTick();
+  const f = brFall; if (!f) return; f.t += dt; if (f.w && f.t < .5) { const u = clamp(f.t / .25, 0, 1); player.x = f.a[0] + (f.w[0] - f.a[0]) * u; player.y = f.a[1] + (f.w[1] - f.a[1]) * u; } const chips = (n, u) => { for (let i = 0; i < n; i++) f.fx.push({ x: f.tree.x, y: f.tree.y - 7, vx: (Math.random() - .5) * 50, vy: -Math.random() * u - 8, t: 0, d: .6 + Math.random() * .4, r: .7 + Math.random() }); };
+  if (f.k < 3 && f.t > f.k * .7 + .44) { f.k++; chips(7, 30); blip(f.k % 2 ? 190 : 165, .13, 'sawtooth', .045); }
+  if (f.t > 2.9 && !f.boom) { f.boom = 1; chips(16, 14); blip(90, .25, 'triangle', .14); }
   f.fx = f.fx.filter(p => { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 90 * dt; return p.t < p.d; });
-  if (f.t > 3) { const b = brSt(); b.cut['t' + bananas.indexOf(f.tree)] = 1; b.bois++; f.tree.alive = false; f.tree.fruits = 0; f.tree.t = 0; brFall = null; save(); try { sfx.star(); } catch (e) { } say('Bois +1 ! (' + b.bois + ' en réserve) L\'arbre aura repoussé demain.', 4.5); }
+  if (f.t > 5) { if (player.state === 'chop') player.state = 'free'; player.dir4 = 'down'; const b = brSt(); b.cut['t' + bananas.indexOf(f.tree)] = 1; b.bois++; f.tree.alive = false; f.tree.fruits = 0; f.tree.t = 0; brFall = null; save(); try { sfx.star(); } catch (e) { } say('Bois +1 ! (' + b.bois + ' en réserve) L\'arbre aura repoussé demain.', 4.5); }
+}
+function brChopPose() {   // trois coups de hache, l'arbre tombe, puis un saut de joie avec la bûche
+  const f = brFall, S = [0, .08, .16, .25, .36, .43, .55, .63];
+  if (f.t < 2.1) { const u = f.t % .7; let k = 0; while (k < 7 && S[k + 1] <= u) k++; return { sheet: 'walkaxe', name: 'chop' + (k + 1), flip: f.side < 0, lift: 0 }; }
+  if (f.t < 3.2) return { sheet: 'walkaxe', name: f.side < 0 ? 'left0' : 'right0', flip: false, lift: 0 };
+  return { sheet: 'walkaxe', name: 'log' + (1 + Math.min(7, Math.floor((f.t - 3.2) / .2))), flip: false, lift: 0 };
 }
 function brTree(t) {   // la souche (bas du tronc) et l'arbre qui tombe ; vrai si l'arbre est dessiné ici
   const f = brFall && brFall.tree === t ? brFall : null, al = TALT[t.kind]; if ((!f && !brIsCut(t)) || !al) return false;
-  const im = img['t_' + t.kind]; if (!im || !im.complete) return false; const s = al.s.bare, k = al.k, w = s[2], h = s[3], cut = Math.round(h * .86), top = t.y + 1 - (h - cut) * k, cx = t.x + (BR_TX[t.kind] - .5) * w * k, down = f && f.t > 1.2;
+  const im = img['t_' + t.kind]; if (!im || !im.complete) return false; const s = al.s.bare, k = al.k, w = s[2], h = s[3], cut = Math.round(h * .86), top = t.y + 1 - (h - cut) * k, cx = t.x + (BR_TX[t.kind] - .5) * w * k, down = f && f.t > 2;
   drawTinted(im, [s[0], s[1] + cut, w, h - cut], t.x - w * k / 2, top, w * k, (h - cut) * k);
   if (!f || down) { const rx = w * k * .062, nk = 1 - .4 * nightAmt(), col = (r, g, b) => 'rgb(' + [r, g, b].map(v => Math.round(v * nk)).join() + ')', el = (a, b) => { ctx.beginPath(); ctx.ellipse(cx, top, a, b, 0, 0, TAU); }; ctx.fillStyle = col(107, 69, 38); el(rx + .5, rx * .5 + .4); ctx.fill(); ctx.fillStyle = col(237, 199, 135); el(rx - .3, rx * .5 - .2); ctx.fill(); ctx.strokeStyle = col(184, 133, 79); ctx.lineWidth = .35; el(rx * .55, rx * .26); ctx.stroke(); }
-  if (f) { const u = clamp((f.t - 1.2) / .9, 0, 1); ctx.save(); ctx.globalAlpha = f.t > 2.2 ? Math.max(0, 1 - (f.t - 2.2) / .7) : 1; ctx.translate(cx, top); ctx.rotate(down ? f.side * u * u * 1.45 : Math.sin(f.t * 40) * .012); drawTinted(im, [s[0], s[1], w, cut], -BR_TX[t.kind] * w * k, -cut * k, w * k, cut * k); ctx.restore(); f.fx.forEach(p => { ctx.fillStyle = 'rgba(237,199,133,' + (1 - p.t / p.d) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }); }
+  if (f) { const u = clamp((f.t - 2) / .9, 0, 1); ctx.save(); ctx.globalAlpha = f.t > 3 ? Math.max(0, 1 - (f.t - 3) / .7) : 1; ctx.translate(cx, top); ctx.rotate(down ? f.side * u * u * 1.45 : (f.k && f.t < f.k * .7 - .06 ? Math.sin(f.t * 40) * .014 : 0)); drawTinted(im, [s[0], s[1], w, cut], -BR_TX[t.kind] * w * k, -cut * k, w * k, cut * k); ctx.restore(); f.fx.forEach(p => { ctx.fillStyle = 'rgba(237,199,133,' + (1 - p.t / p.d) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }); }
   if (t.front && t.front.length > 2 && !f) mapFront(t.front); return true;
 }
 // la maison de poupées et le théâtre de la chambre (fabriqués à l'atelier) : on les touche pour jouer
@@ -9994,7 +10019,7 @@ function bricoOpen() {
   function layout() {
     const bd = $b('.bd'); cvb = null; $b('.bw span').textContent = brSt().bois;
     if (G.ph === 'menu') {
-      const b = brSt(); title('L\'atelier de Myah'); foot(b.bois > 0 ? 'Choisis ce que tu veux fabriquer' : 'Il te faut du bois : mains libres, coupe un arbre fruitier (3 par jour, pour préserver l\'île)');
+      const b = brSt(); title('L\'atelier de Myah'); foot(b.bois > 0 ? 'Choisis ce que tu veux fabriquer' : 'Il te faut du bois : prends ta hache et coupe un arbre fruitier (3 par jour, pour préserver l\'île)');
       bd.innerHTML = '<div class="gr">' + BR.map((o, i) => { const w = o.sh || o.who, hd = !i || BR[i - 1].g !== o.g ? '<h4>' + (o.g ? BR_G[o.g][0] : 'À offrir aux habitants') + '</h4>' : '', TC = o.g ? (b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? [(o.m ? BR_G[o.g][1] : BR_G[o.g][1].replace('Installé', 'Installée')), 'p'] : ['À fabriquer', '']) : b.fait[o.k] ? ['À offrir à ' + w + ' !', 'f'] : b.donne[o.k] ? ['Installé demain', 'd'] : b.pose[o.k] ? ['Offert à ' + w, 'p'] : ['Pour ' + w, '']; let [t, c] = TC; if (b.ask && b.ask.k === o.k && !b.fait[o.k]) { t = '★ ' + w + ' en voudrait ' + (o.m ? 'un' : 'une') + ' !'; c = 'f'; } return hd + '<button class="cd" data-o="' + i + '"><canvas data-k="' + i + '" width="260" height="260"></canvas>' + o.n + '<small class="' + c + '">' + t + '</small></button>'; }).join('') + '</div>';
       return;
     }
