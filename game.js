@@ -9721,7 +9721,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
     merci: ['C\'est toi qui as fabriqué cette mangeoire ? Ma chérie, je suis si fière de toi !', 'Je la mets près du potager. Demain, les oiseaux viendront nous dire bonjour !'] },
   { k: 'niche', dem: ['Sukah gratte une planche et te regarde avec de grands yeux…', 'On dirait qu\'il voudrait une petite niche bien à lui !'], n: 'La niche de Sukah', a: 'la niche', to: 'chat', who: 'Sukah', x: 667, y: 326, h: 32, rx: 12, bh: 230, z: ['Le toit', 'La patte et le coussin', 'Le bois'], nails: [[.62, .24], [.12, .72], [.9, .71]],
     merci: ['Sukah renifle la petite niche… Il ronronne très fort ! Elle lui plaît !', 'Demain, elle sera installée près du puits.'] },
-  { k: 'transat', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force de pêcher debout au bout du quai.', 'Tu me fabriquerais une chaise longue, dans ton atelier ?'], n: 'La chaise longue', a: 'la chaise longue', to: 'pecheur', who: 'Zyno', x: 146, y: 431, h: 33, rx: 11, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]],
+  { k: 'transat', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force de pêcher debout au bout du quai.', 'Tu me fabriquerais une chaise longue, dans ton atelier ?'], n: 'La chaise longue', a: 'la chaise longue', to: 'pecheur', who: 'Zyno', x: 157, y: 427, h: 33, rx: 11, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]],
     merci: ['Ho ho ! Une chaise longue rien que pour moi !', 'Je l\'installe au bout du quai, face à la mer. Je vais pêcher comme un roi !'] },
   { k: 'cheval', dem: ['Kito fait « Dada ! Dada ! » en sautant sur place.', 'Il aimerait un cheval à bascule ! Tu peux en fabriquer un dans ton atelier.'], n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', in: 'ukai', fl: 0, x: 345, y: 650, h: 66, rx: 26, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
     merci: ['Dada ! Dada ! Kito tape dans ses mains et rit aux éclats.', 'Demain, son petit cheval l\'attendra à la maison Ukaï.'] },
@@ -9781,9 +9781,9 @@ const brZyn = q => { const c = q.npc === 'pecheur' && !IN.on && !party && brSt()
 function brZynDraw(q, c) {
   const o = BR.find(b => b.k === 'transat'), k = q.h / 558.6, sp = brSprite('transat', 3, c, 'w'), S = .38, W = 1545 * S, H = 1470 * S, X = 262 - 830 * S, Y = 296 - 1165 * S, b = Math.sin(time * 1.5) * 1.2;
   shadow(o.x, o.y - 2, o.rx * 1.35); ctx.save(); ctx.translate(o.x - 210 * k, o.y - 462 * k); ctx.scale(k, k);
-  { const tx = X + 6 * S, ty = Y + 232 * S + b, fx = tx - 58, fy = 478 + Math.sin(time * 1.9) * 5;   // le fil et le bouchon qui danse sur l'eau
+  { const tx = X + 6 * S, ty = Y + 232 * S + b, fx = tx - 120, fy = 500 + Math.sin(time * 1.9) * 5;   // le fil et le bouchon qui danse sur l'eau
     ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(fx, fy + 6, 20 + 6 * Math.sin(time * 1.9), 7, 0, 0, TAU); ctx.stroke();
-    ctx.strokeStyle = 'rgba(250,250,245,.85)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - 50, ty + 110, fx, fy - 12); ctx.stroke();
+    ctx.strokeStyle = 'rgba(250,250,245,.85)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - 95, ty + 130, fx, fy - 12); ctx.stroke();
     ctx.lineWidth = 2; ctx.strokeStyle = '#4a2e1c'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, Math.PI); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e2402f'; ctx.beginPath(); ctx.arc(fx, fy, 10, Math.PI, TAU); ctx.fill(); ctx.stroke(); }
   ctx.drawImage(brImg('zyno_aile'), X, Y + b, W, H); ctx.drawImage(sp, 0, 0, 421, 462); ctx.drawImage(brImg('zyno_assis'), X, Y + b, W, H);
   ctx.beginPath(); [[202, 268], [202, 303], [222, 312], [262, 296], [345, 258], [350, 232], [330, 226]].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.clip(); ctx.drawImage(sp, 0, 0, 421, 462); ctx.restore();   // l'accoudoir passe devant lui
