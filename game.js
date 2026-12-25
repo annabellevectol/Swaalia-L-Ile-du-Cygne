@@ -7191,6 +7191,7 @@ function renderInterior(vw, vh) {
   else if (SC === SC_HOME && imgSdb.complete && imgSdb.naturalWidth) { ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }   // à l'étage on voit la salle de bain fermée
   if (SC === SC_UKAI && imgUkSdb.complete && imgUkSdb.naturalWidth) { const a = IN.floor === 0 ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 1; if (a > .01) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgUkSdb, UK_SDB_BOX[0], UK_SDB_BOX[1]); ctx.restore(); } }
   if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); drawTrunkOpen(); brHome(); }
+  if (SC === SC_UKAI || SC === SC_CARE) brHome();
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
   const drawYur0 = (n0) => { const n = n0 || SC.npc;
@@ -7355,6 +7356,7 @@ function renderInterior(vw, vh) {
     if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit) decoFront(ctx, IN.x, IN.y, IN.floor);   // sous la douche aussi : les vitres repassent devant Myah et ses ailes
     if (dk && npcShown && SC.npc && !SC.npc.sit) decoFront(ctx, SC.npc.x, SC.npc.y, 0);   // Miraaï passe aussi derrière les meubles
     if (dk && npcShown && window.__kitoS && SC_HOME.npcs().includes(window.__kitoS)) drawYur(window.__kitoS);   // Kito et son perroquet restent posés sur le canapé, jamais cachés par lui
+    if ((SC === SC_UKAI || SC === SC_CARE) && !IN.climb && !IN.sit && !IN.lie) { brHome(IN.x, IN.y, IN.floor); if (npcShown && IN.floor === 0) (SC.npcs ? SC.npcs() : SC.npc ? [SC.npc] : []).forEach(n => { if (!n.up && !(n.y > IN.y && Math.abs(n.x - IN.x) < 60)) brHome(n.x, n.y, 0); }); }
     if (SC === SC_HOME && !IN.lie && !IN.bunk && !IN.climb && !IN.sit) { brHome(IN.x, IN.y, IN.floor); if (npcShown) SC_HOME.npcs().forEach(n => { if (!(n.y > IN.y && Math.abs(n.x - IN.x) < 60)) brHome(n.x, n.y, 0); }); }   // ce que Myah a fabriqué passe devant ceux qui sont derrière
     if (SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb) {   // à l'étage : barres et barreaux des rambardes devant Myah, on la voit entre les barreaux
       ctx.save(); ctx.beginPath(); RAILS.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip(); ctx.drawImage(imgIn, 0, 0); ctx.restore(); return;
@@ -9699,15 +9701,15 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
     merci: ['Sukah renifle la petite niche… Il ronronne très fort ! Elle lui plaît !', 'Demain, elle sera installée près du puits.'] },
   { k: 'banc', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force d\'attendre debout sur la plage.', 'Tu me fabriquerais un banc, dans ton atelier ?'], n: 'Le banc de plage', a: 'le banc de plage', m: 1, to: 'pecheur', who: 'Zyno', x: 230, y: 381, h: 23, rx: 10, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]],
     merci: ['Ho ho ! Un banc rien que pour moi ? Mes vieilles jambes te remercient, moussaillon !', 'Je le pose sur la plage, près du ponton. Demain, on pourra s\'y asseoir !'] },
-  { k: 'cheval', dem: ['Kito fait « Dada ! Dada ! » en sautant sur place.', 'Il aimerait un cheval à bascule ! Tu peux en fabriquer un dans ton atelier.'], n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', x: 320, y: 408, h: 19, rx: 8, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
-    merci: ['Dada ! Dada ! Kito tape dans ses mains et rit aux éclats.', 'Demain, son petit cheval l\'attendra sur la plage.'] },
+  { k: 'cheval', dem: ['Kito fait « Dada ! Dada ! » en sautant sur place.', 'Il aimerait un cheval à bascule ! Tu peux en fabriquer un dans ton atelier.'], n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', in: 'ukai', fl: 0, x: 345, y: 650, h: 66, rx: 26, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
+    merci: ['Dada ! Dada ! Kito tape dans ses mains et rit aux éclats.', 'Demain, son petit cheval l\'attendra à la maison Ukaï.'] },
   { k: 'jardiniere', dem: ['Bonjour Myah ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'], n: 'La jardinière fleurie', a: 'la jardinière fleurie', to: 'soigneuse', who: 'Lulia', x: 331, y: 253, h: 19, rx: 9, bh: 235, z: ['Le bac', 'Les fleurs', 'Les petites fleurs'], nails: [[.09, .45], [.4, .58], [.92, .38]],
     merci: ['Quelle jolie jardinière ! Les couleurs sont si gaies, merci Myah !', 'Je la mets devant le poste de soin. Demain, elle accueillera tout le monde !'] },
   // pour la maison de Myah (home : x, y, étage dans la maison ; flip : tourné vers la pièce) : posé tout de suite
   { k: 'poupees', g: 'home', n: 'La maison de poupées', x: 992, y: 298, fl: 1, flip: 1, h: 92, rx: 33, bh: 270, z: ['Le toit', 'Les murs', 'Les fenêtres et la porte'], nails: [[.42, .03], [.72, .14], [.94, .4]] },
   { k: 'theatre', g: 'home', n: 'Le théâtre de marionnettes', m: 1, x: 1086, y: 326, fl: 1, flip: 1, h: 112, rx: 34, bh: 290, z: ['Le cadre', 'Les rideaux', 'Les étoiles'], nails: [[.1, .15], [.36, .3], [.9, .12]] },
   { k: 'biblio', g: 'home', n: 'La bibliothèque cygne', x: 1166, y: 333, fl: 1, flip: 1, h: 82, rx: 26, bh: 280, ex: 0, z: ['Le cygne', 'Le bec', 'L\'intérieur'], nails: [[.08, .42], [.34, .47], [.87, .36]] },
-  { k: 'porte', g: 'home', n: 'Le portemanteau arbre', m: 1, x: 835, y: 606, fl: 0, h: 112, rx: 20, bh: 300, z: ['L\'arbre', 'Les feuilles', 'Les oiseaux'], nails: [[.27, .25], [.5, .17], [.8, .26]] },
+  { k: 'porte', g: 'soin', in: 'care', n: 'Le portemanteau arbre', m: 1, x: 425, y: 668, fl: 0, h: 178, rx: 30, bh: 300, z: ['L\'arbre', 'Les feuilles', 'Les oiseaux'], nails: [[.27, .25], [.5, .17], [.8, .26]] },
   // pour la plage et pour l'île : installé le lendemain
   { k: 'transat', g: 'plage', n: 'Le transat', m: 1, x: 276, y: 400, h: 22, rx: 9, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]] },
   { k: 'cabine', g: 'plage', n: 'La cabine de plage', x: 202, y: 362, h: 45, rx: 16, bh: 265, z: ['Les murs', 'Le toit', 'La porte et l\'étoile'], nails: [[.66, .16], [.08, .4], [.92, .36]] },
@@ -9716,7 +9718,8 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
   { k: 'hotel', g: 'ile', n: 'L\'hôtel à insectes', m: 1, x: 575, y: 331, h: 27, rx: 9, bh: 265, z: ['Le toit', 'Le bois', 'Le papillon'], nails: [[.66, .13], [.1, .36], [.9, .34]] },
   { k: 'moulin', g: 'ile', n: 'Le petit moulin', m: 1, x: 803, y: 131, h: 50, rx: 13, bh: 295, z: ['La tour', 'Le toit', 'Les ailes'], nails: [[.42, .1], [.14, .33], [.72, .34]] },
 ];
-const BR_G = { home: ['Pour ma maison', 'Installé chez moi'], plage: ['Pour la plage', 'Installé sur la plage'], ile: ['Pour l\'île', 'Installé sur l\'île'] };
+const brSc = o => o.in === 'ukai' ? SC_UKAI : o.in === 'care' ? SC_CARE : o.g === 'home' ? SC_HOME : null;   // dans quelle maison il est posé (null = dehors)
+const BR_G = { home: ['Pour ma maison', 'Installé chez moi'], soin: ['Pour le poste de soin', 'Installé au poste de soin'], plage: ['Pour la plage', 'Installé sur la plage'], ile: ['Pour l\'île', 'Installé sur l\'île'] };
 const brSt = () => { let b = mini.br; if (!b || typeof b !== 'object') b = mini.br = {}; b.bois = +b.bois || 0; ['fait', 'donne', 'pose', 'cut'].forEach(k => { if (!b[k] || typeof b[k] !== 'object') b[k] = {}; }); return b; };
 const brIm = {}, brImg = n => brIm[n] || (brIm[n] = Object.assign(new Image(), { src: 'assets/brico/' + n + '.webp?v=1' })), brOk = i => i.complete && i.naturalWidth;
 const brCv = {};
@@ -9751,16 +9754,16 @@ const BR_PAP = [['#ffd23f', 0], ['#ff9ec4', 2.1], ['#8fd0ff', 4.2]];
 function brPaps(x, y, h) {   // l'hôtel à insectes attire trois petits papillons, le jour
   if (nightAmt() > .4) return; BR_PAP.forEach(([c, p]) => { const t = time * .55 + p, bx = x + Math.cos(t) * 15 + Math.sin(t * 2.3) * 4, by = y - h * .75 + Math.sin(t * 1.7) * 9, f = .25 + .75 * Math.abs(Math.sin(time * 9 + p)); ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(t) * .4); ctx.fillStyle = c; ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = .25; [-1, 1].forEach(d => { ctx.beginPath(); ctx.ellipse(d * 1.25 * f, -.6, 1.3 * f, 1.5, d * .4, 0, TAU); ctx.ellipse(d * f, .9, .9 * f, 1, -d * .4, 0, TAU); ctx.fill(); ctx.stroke(); }); ctx.fillStyle = '#4a2e1c'; ctx.fillRect(-.25, -1.5, .5, 3); ctx.restore(); });
 }
-function brWorld(items, inV) { const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && o.g !== 'home' && inV(o.x, o.y)) items.push({ y: o.y, draw() { if (!brSprite(o.k === 'moulin' ? 'moulinb' : o.k, 3, null, 'w')) return; shadow(o.x, o.y - 1, o.rx * 1.1); if (o.k === 'moulin') brMill(c, o.x, o.y, o.h); else brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, o.h); if (o.k === 'hotel') brPaps(o.x, o.y, o.h); } }); }); }
+function brWorld(items, inV) { const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && !brSc(o) && inV(o.x, o.y)) items.push({ y: o.y, draw() { if (!brSprite(o.k === 'moulin' ? 'moulinb' : o.k, 3, null, 'w')) return; shadow(o.x, o.y - 1, o.rx * 1.1); if (o.k === 'moulin') brMill(c, o.x, o.y, o.h); else brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, o.h); if (o.k === 'hotel') brPaps(o.x, o.y, o.h); } }); }); }
 // dans la maison de Myah : (x, y, fl) donnés = seulement ce qui est devant la personne
 function brHome(x, y, fl) {
   const P = (mini.br || {}).pose; if (!P) return; let up = 0;
-  BR.forEach(o => { const c = o.g === 'home' && P[o.k]; if (!c || (fl != null && (o.fl !== fl || o.y <= y || y < o.y - o.h - 10 || Math.abs(x - o.x) > o.rx + 45))) return; const sp = brSprite(o.k, 3, c, 'w'); if (!sp) return; up |= o.fl;
+  BR.forEach(o => { const c = brSc(o) === SC && P[o.k]; if (!c || (fl != null && (o.fl !== fl || o.y <= y || y < o.y - o.h - 10 || Math.abs(x - o.x) > o.rx + 45))) return; const sp = brSprite(o.k, 3, c, 'w'); if (!sp) return; up |= o.fl && SC === SC_HOME;
     ctx.save(); if (fl == null) { ctx.fillStyle = 'rgba(30,18,8,.22)'; ctx.beginPath(); ctx.ellipse(o.x, o.y - o.rx * .3, o.rx * 1.1, o.rx * .42, 0, 0, TAU); ctx.fill(); } ctx.translate(o.x, o.y); if (o.flip) ctx.scale(-1, 1); brPut(ctx, sp, 0, 0, o.h); ctx.restore(); });
   if (up && fl == null) { ctx.save(); ctx.beginPath(); RAILS.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip(); ctx.drawImage(imgIn, 0, 0); ctx.restore(); }
 }
-const brHBlk = (x, y) => { const P = SC === SC_HOME && (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (o.g !== 'home' || !P[o.k] || o.fl !== IN.floor) return false; const e = (a, b) => ((a - o.x) / (o.rx * 1.05)) ** 2 + ((b - o.y + o.rx * .3) / (o.rx * .5)) ** 2, d = e(x, y); return d < 1 && d < e(IN.x, IN.y); }); };
-window.__brBlk = (x, y) => { const p = player; if (IN.on || p.mount || Math.abs(x - p.x) + Math.abs(y - p.y) > 40) return false; const P = (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (!P[o.k] || o.g === 'home') return false; const e = (a, b) => ((a - o.x) / o.rx) ** 2 + ((b - o.y + 1) / (o.rx * .45)) ** 2, d = e(x, y); return d < 1 && d < e(p.x, p.y); }); };
+const brHBlk = (x, y) => { const P = (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (brSc(o) !== SC || !P[o.k] || o.fl !== IN.floor) return false; const e = (a, b) => ((a - o.x) / (o.rx * 1.05)) ** 2 + ((b - o.y + o.rx * .3) / (o.rx * .5)) ** 2, d = e(x, y); return d < 1 && d < e(IN.x, IN.y); }); };
+window.__brBlk = (x, y) => { const p = player; if (IN.on || p.mount || Math.abs(x - p.x) + Math.abs(y - p.y) > 40) return false; const P = (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (!P[o.k] || brSc(o)) return false; const e = (a, b) => ((a - o.x) / o.rx) ** 2 + ((b - o.y + 1) / (o.rx * .45)) ** 2, d = e(x, y); return d < 1 && d < e(p.x, p.y); }); };
 // de temps en temps, un habitant demande un objet de l'atelier (une seule demande à la fois, deux jours de repos entre deux)
 const brAsk = () => { const a = (mini.br || {}).ask; return a && BR.find(o => o.k === a.k) || null; };
 // la demande arrive pendant un appel : la personne qui téléphone (Zyno, Yurii, Kito et Sukah n'appellent pas eux-mêmes, quelqu'un le fait pour eux)
@@ -9855,7 +9858,7 @@ function bricoOpen() {
       return;
     }
     if (G.ph === 'color') { title('Choisis tes couleurs !'); foot(''); bd.innerHTML = '<div class="st"><canvas></canvas></div><div class="pn"></div>'; panel(); }
-    else { title({ saw: 'Scie la planche !', nail: 'Plante les clous !', paint: 'Passe la peinture !', done: 'Bravo Myah !' }[G.ph]); foot({ saw: 'Glisse le doigt dans un sens, puis dans l\'autre', nail: 'Touche pour taper avec le marteau', paint: 'Frotte pour peindre', done: (G.o.g === 'home' ? 'C\'est installé chez toi' + (G.o.fl ? ', à l\'étage' : '') + ' !' : G.o.g ? 'Demain, ce sera installé ' + (G.o.g === 'plage' ? 'sur la plage' : 'sur l\'île') + ' !' : 'Va l\'offrir à ' + (G.o.sh || G.o.who) + ' !') + ' Touche pour continuer' }[G.ph]); bd.innerHTML = '<div class="st"><canvas></canvas></div>'; }
+    else { title({ saw: 'Scie la planche !', nail: 'Plante les clous !', paint: 'Passe la peinture !', done: 'Bravo Myah !' }[G.ph]); foot({ saw: 'Glisse le doigt dans un sens, puis dans l\'autre', nail: 'Touche pour taper avec le marteau', paint: 'Frotte pour peindre', done: (G.o.g === 'home' ? 'C\'est installé chez toi' + (G.o.fl ? ', à l\'étage' : '') + ' !' : G.o.g ? 'Demain, ce sera installé ' + (G.o.g === 'soin' ? 'au poste de soin' : G.o.g === 'plage' ? 'sur la plage' : 'sur l\'île') + ' !' : 'Va l\'offrir à ' + (G.o.sh || G.o.who) + ' !') + ' Touche pour continuer' }[G.ph]); bd.innerHTML = '<div class="st"><canvas></canvas></div>'; }
     cvb = bd.querySelector('canvas'); g = cvb.getContext('2d'); size();
   }
   function size() { if (!cvb) return; const r = cvb.parentNode.getBoundingClientRect(), w = Math.min(r.width - 8, (r.height - 4) * 4 / 3), h = w * .75, q = Math.min(2, devicePixelRatio || 1); if (Math.abs((cvb._w || 0) - w) < 1) return; cvb._w = w; cvb.style.width = w + 'px'; cvb.style.height = h + 'px'; cvb.width = Math.round(w * q); cvb.height = Math.round(h * q); S = cvb.width / 640; }
