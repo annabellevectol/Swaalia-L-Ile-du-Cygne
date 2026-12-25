@@ -9802,7 +9802,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
     merci: ['Quelle jolie jardinière ! Les couleurs sont si gaies, merci Myah !', 'Je la mets devant le poste de soin. Demain, elle accueillera tout le monde !'] },
   { k: 'barque', dem: ['Myah, la grande caisse en bois, tout en haut du musée, est bien vide.', 'Tu me fabriquerais une petite barque fleurie à poser dessus, dans ton atelier ?'], n: 'La barque fleurie', a: 'la barque fleurie', to: 'juliana', who: 'Yulia', in: 'mus', tb: 1, ou: 'au musée', x: 398, y: 318, h: 40, rx: 16, fl: 1, bh: 230, ex: 2, z: ['La coque', 'Le bord', 'Les fleurs'], nails: [[.1, .5], [.9, .08], [.55, .45]],
     merci: ['Oh, une petite barque pleine de fleurs ! Elle est adorable, merci Myah !', 'Je la pose tout en haut, sur la grande caisse en bois. Monte la voir demain !'] },
-  { k: 'moulin', dem: ['Bonjour ma petite Myah ! Il manque quelque chose de gai sur le comptoir de la mairie.', 'Tu me fabriquerais un petit moulin dont les ailes tournent, dans ton atelier ?'], n: 'Le petit moulin', a: 'le petit moulin', m: 1, to: 'maima', who: 'Maïmaï', in: 'hall', tb: 1, ou: 'sur le comptoir de Maïmaï', x: 581, y: 714, h: 70, wx: .84, rx: 20, fl: 0, bh: 295, z: ['La tour', 'Le toit', 'Les ailes'], nails: [[.42, .1], [.14, .33], [.72, .34]],
+  { k: 'moulin', dem: ['Bonjour ma petite Myah ! Il manque quelque chose de gai sur mon comptoir.', 'Tu me fabriquerais un petit moulin dont les ailes tournent, dans ton atelier ?'], n: 'Le petit moulin', a: 'le petit moulin', m: 1, to: 'maima', who: 'Maïmaï', in: 'hall', tb: 1, ou: 'sur le comptoir de Maïmaï', x: 581, y: 714, h: 70, wx: .84, rx: 20, fl: 0, bh: 295, z: ['La tour', 'Le toit', 'Les ailes'], nails: [[.42, .1], [.14, .33], [.72, .34]],
     merci: ['Un petit moulin avec des ailes qui tournent ! Quelle merveille, ma petite Myah !', 'Je le pose sur mon comptoir. Viens le voir tourner demain !'] },
   // pour la maison de Myah (home : x, y, étage dans la maison ; flip : tourné vers la pièce) : posé tout de suite
   { k: 'poupees', g: 'home', n: 'La maison de poupées', x: 992, y: 298, fl: 1, flip: 1, h: 92, rx: 33, bh: 270, z: ['Le toit', 'Les murs', 'Les fenêtres et la porte'], nails: [[.42, .03], [.72, .14], [.94, .4]] },
@@ -9932,7 +9932,7 @@ const BR_TEL = {
   cheval: ['kykah', 'Kykah', 'Allô Myah, c\'est Kykah ! Kito crie « Dada ! Dada ! » toute la journée.', 'Tu lui fabriquerais un cheval à bascule, dans ton atelier ?'],
   jardiniere: ['soleil', 'Lulia', 'Bonjour Myah, ici Lulia ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'],
   barque: ['plume', 'Yulia', 'Coucou Myah, c\'est Yulia ! La grande caisse en bois, tout en haut du musée, est bien vide.', 'Tu me fabriquerais une petite barque fleurie à poser dessus, dans ton atelier ?'],
-  moulin: ['maima', 'Maïmaï', 'Coucou Myah, c\'est Maïmaï ! Il manque quelque chose de gai sur le comptoir de la mairie.', 'Tu me fabriquerais un petit moulin dont les ailes tournent, dans ton atelier ?'] };
+  moulin: ['maima', 'Maïmaï', 'Coucou Myah, c\'est Maïmaï ! Il manque quelque chose de gai sur mon comptoir.', 'Tu me fabriquerais un petit moulin dont les ailes tournent, dans ton atelier ?'] };
 const brAskDone = o => { renderHud(); say('Nouvelle quête secondaire : ' + o.n + ' ! Il te faut 1 bois et ton atelier.', 5); };
 window.brTel = {
   next(ok) {   // un habitant va appeler : a-t-il une demande ? (renvoie qui appelle)
