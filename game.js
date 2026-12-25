@@ -7013,6 +7013,7 @@ function updateInterior(dt) {
     else if (kobAmbNet()) { }
     else if (!kobHF() && nearHelm() && kobhakOpen()) askHelm(true);
     else if (!kobHF() && nearTrunk()) askTrunk(true);
+    else if (!kobHF() && homeToy()) toyOpen(homeToy());
     else if (!kobHF() && nearBunkLadder()) bunkClimb();
     else if (!kobHF() && nearShower()) showerOn();
     else if (nearSeat()) sitDown(nearSeat());
@@ -7036,7 +7037,8 @@ function tapSpots() {
   if (SC === SC_CABIN && IN.floor === 0 && !handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70)
     L.push({ id: 'cabin_exit', x: IN_EXIT[0], y: IN_EXIT[1], go: () => { actQueued = false; if (!handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 70) leavePlace(); } });
   if (SC === SC_HOME && !npcClose()) HANG_SLOTS.forEach(s => { if (s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70) L.push({ id: 'hang_' + s.id, x: (s.z[0] + s.z[2]) / 2, y: (s.z[1] + s.z[3]) / 2, go: () => { tutDone('hang'); actQueued = false; hangEdOpen(s); } }); });
-  if (SC === SC_HOME && IN.floor === 1) { if (nearTrunk()) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
+  if (SC === SC_HOME && IN.floor === 1) { BR.forEach(o => { if (HTOY[o.k] && ((mini.br || {}).pose || {})[o.k] && homeToy() && dist(IN.x, IN.y, o.x, o.y + 14) < 130) L.push({ id: o.k, big: 1, x: o.x, y: o.y - o.h * .45, go: () => { actQueued = false; toyOpen(o); } }); });
+    if (nearTrunk()) L.push({ id: 'trunk', x: 699, y: 196, go: () => { tutDone('trunk'); actQueued = false; askTrunk(true); } });
     if (dist(IN.x, IN.y, BED_SPOT[0], BED_SPOT[1]) < 110) L.push({ id: 'bedlow', x: 844, y: 222, go: () => { actQueued = false; askSleep('bottom'); } });   // la couchette du bas : se coucher sans monter
     if (dist(IN.x, IN.y, LAD_SPOT[0], LAD_SPOT[1] + 36) < 110) L.push({ id: 'bunklad', x: 857, y: 144, go: () => { actQueued = false; bunkClimb(); } });   // l'échelle du lit : monter à la couchette du haut
     // le chevalet est dans le coffre à jeux : plus d'auréole ici
@@ -7253,6 +7255,7 @@ function renderInterior(vw, vh) {
     if (bedPickOpen() || wardOpen() || IN.busy || IN.puff || IN.sit || IN.wash || IN.shower) return;
     let x, y, t, kind = null; const tap = IS_TOUCH ? 'Touche' : 'Clique sur';
     if (nearTrunk()) { kind = 'trunk'; x = TRUNK_SPOT[0]; y = TRUNK_SPOT[1] - 130 - 45 / (IN.zs || 1); t = tap + ' le coffre pour jouer'; }
+    else if (homeToy()) { const o = homeToy(); x = o.x; y = o.y - o.h - 14 - 20 / (IN.zs || 1); t = tap + ' ' + HTOY[o.k][0]; }
     else if (nearPaint()) { x = PAINT_SPOT[0]; y = PAINT_SPOT[1] - 130 - 45 / (IN.zs || 1); t = 'Mini-jeux'; }
     else if (nearScope()) { kind = 'scope'; const hl = SCOPE_HL[nearScope() - 1]; x = hl[0]; y = hl[1] - 60; t = tap + ' la longue vue pour regarder'; }
     else if (nearTbl()) { kind = 'tbl'; x = TBL_C[0]; y = TBL_C[1] - 70; t = tap + ' la table basse pour y poser un trésor ou un bocal'; }
@@ -9701,8 +9704,8 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
   { k: 'jardiniere', dem: ['Bonjour Myah ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'], n: 'La jardinière fleurie', a: 'la jardinière fleurie', to: 'soigneuse', who: 'Lulia', x: 331, y: 253, h: 19, rx: 9, bh: 235, z: ['Le bac', 'Les fleurs', 'Les petites fleurs'], nails: [[.09, .45], [.4, .58], [.92, .38]],
     merci: ['Quelle jolie jardinière ! Les couleurs sont si gaies, merci Myah !', 'Je la mets devant le poste de soin. Demain, elle accueillera tout le monde !'] },
   // pour la maison de Myah (home : x, y, étage dans la maison ; flip : tourné vers la pièce) : posé tout de suite
-  { k: 'poupees', g: 'home', n: 'La maison de poupées', x: 1000, y: 292, fl: 1, flip: 1, h: 66, rx: 24, bh: 270, z: ['Le toit', 'Les murs', 'Les fenêtres et la porte'], nails: [[.42, .03], [.72, .14], [.94, .4]] },
-  { k: 'theatre', g: 'home', n: 'Le théâtre de marionnettes', m: 1, x: 1085, y: 320, fl: 1, flip: 1, h: 86, rx: 26, bh: 290, z: ['Le cadre', 'Les rideaux', 'Les étoiles'], nails: [[.1, .15], [.36, .3], [.9, .12]] },
+  { k: 'poupees', g: 'home', n: 'La maison de poupées', x: 992, y: 298, fl: 1, flip: 1, h: 92, rx: 33, bh: 270, z: ['Le toit', 'Les murs', 'Les fenêtres et la porte'], nails: [[.42, .03], [.72, .14], [.94, .4]] },
+  { k: 'theatre', g: 'home', n: 'Le théâtre de marionnettes', m: 1, x: 1086, y: 326, fl: 1, flip: 1, h: 112, rx: 34, bh: 290, z: ['Le cadre', 'Les rideaux', 'Les étoiles'], nails: [[.1, .15], [.36, .3], [.9, .12]] },
   { k: 'biblio', g: 'home', n: 'La bibliothèque cygne', x: 1166, y: 333, fl: 1, flip: 1, h: 82, rx: 26, bh: 280, ex: 0, z: ['Le cygne', 'Le bec', 'L\'intérieur'], nails: [[.08, .42], [.34, .47], [.87, .36]] },
   { k: 'porte', g: 'home', n: 'Le portemanteau arbre', m: 1, x: 835, y: 606, fl: 0, h: 112, rx: 20, bh: 300, z: ['L\'arbre', 'Les feuilles', 'Les oiseaux'], nails: [[.27, .25], [.5, .17], [.8, .26]] },
   // pour la plage et pour l'île : installé le lendemain
@@ -9821,6 +9824,14 @@ function brTree(t) {   // la souche (bas du tronc) et l'arbre qui tombe ; vrai s
   if (f) { const u = clamp((f.t - 1.2) / .9, 0, 1); ctx.save(); ctx.globalAlpha = f.t > 2.2 ? Math.max(0, 1 - (f.t - 2.2) / .7) : 1; ctx.translate(cx, top); ctx.rotate(down ? f.side * u * u * 1.45 : Math.sin(f.t * 40) * .012); drawTinted(im, [s[0], s[1], w, cut], -BR_TX[t.kind] * w * k, -cut * k, w * k, cut * k); ctx.restore(); f.fx.forEach(p => { ctx.fillStyle = 'rgba(237,199,133,' + (1 - p.t / p.d) + ')'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, TAU); ctx.fill(); }); }
   if (t.front && t.front.length > 2 && !f) mapFront(t.front); return true;
 }
+// la maison de poupées et le théâtre de la chambre (fabriqués à l'atelier) : on les touche pour jouer
+const homeToy = () => { if (SC !== SC_HOME || !IN.on || IN.floor !== 1 || IN.lie || IN.bunk || IN.climb || IN.sit) return null; const P = (mini.br || {}).pose || {}; let b = null, bd = 85; BR.forEach(o => { if (!HTOY[o.k] || !P[o.k]) return; const d = dist(IN.x, IN.y, o.x, o.y + 14); if (d < bd) { bd = d; b = o; } }); return b; };   // le jouet fabriqué le plus proche de Myah
+const toyEnd = () => { player.state = 'free'; clearInput(); actBlock = time + .6; };
+const HTOY = {
+  poupees: ['la maison de poupées pour jouer', () => window.poupeeOpen({ sfx, blip, load: () => brSt().pou, save: v => { brSt().pou = v; save(); }, onClose: toyEnd })],
+  theatre: ['le théâtre pour voir le spectacle', () => window.theatreOpen({ sfx, blip, onClose: toyEnd })],
+};
+function toyOpen(o) { if (!o || (window.poupeeIsOpen && window.poupeeIsOpen()) || (window.theatreIsOpen && window.theatreIsOpen())) return; clearInput(); player.state = 'talk'; setAnim('idle'); try { HTOY[o.k][1](); } catch (e) { toyEnd(); } }
 let BRG = null;
 function bricoOpen() {
   if (BRG) return; clearInput(); player.state = 'talk'; setAnim('idle');
