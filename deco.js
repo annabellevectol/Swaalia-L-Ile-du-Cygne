@@ -56,10 +56,10 @@
     return s;
   }
   window.decoState = () => st;
-  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.slots && st.slots.coffre && !['cj0', 'cj1', 'cj2'].includes(st.slots.coffre.m)) st.slots.coffre.m = 'cj0'; if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
+  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.slots && st.slots.coffre && !['cj0', 'cj1', 'cj2'].includes(st.slots.coffre.m)) st.slots.coffre.m = 'cj0'; if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; S.forEach(q => { const m = (st.slots[q.id] || {}).m; if (m) st.own['m:' + m] = 1; }); Object.values(st.rooms || {}).forEach(R => ['mur', 'sol'].forEach(t => { if (R && R[t] > 0) st.own[t + ':' + R[t]] = 1; })); render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
   window.decoState = () => st;
-  const owned = k => free() || (st.own && st.own[k]);
+  const owned = k => !!(st.own && st.own[k]);   // en balade comme en aventure : seulement ce que Myah a
 
   // ---------- rendu ----------
   let CEN = null, base, ram, rooms, lum, medW = {}, medF = {}, wallR, floorR;
@@ -187,6 +187,7 @@
     s.textContent += '#dcOv .bub{position:absolute;inset:0;pointer-events:none}#dcOv .bb{pointer-events:auto;position:absolute;width:30px;height:30px;margin:-30px 0 0 -15px;border:0;border-radius:50%;background:#ffffffd9;padding:3px;box-shadow:0 2px 5px #0005;animation:dcF 2.4s ease-in-out infinite}#dcOv .bb img{width:100%;height:100%}#dcOv .bb[data-empty]{background:#ffffff70}#dcOv .bb[data-empty] img{opacity:.5}@keyframes dcF{50%{transform:translateY(-4px)}}'
       + '#dcOv .bt{position:absolute;left:8px;bottom:8px;width:46px;height:46px;border:0;border-radius:50%;background:#fff;padding:6px;box-shadow:0 2px 6px #0006}#dcOv .bt img{width:100%}#dcOv .hint{display:flex;justify-content:center;padding:30px}#dcOv .hint img{width:70px;opacity:.5;animation:dcF 2s ease-in-out infinite}#dcOv .tag img{width:44px;height:44px}';
     s.textContent += '#dcOv .tHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;width:min(88vw,380px);background:#fffaf2;border-radius:20px;padding:14px;box-shadow:0 6px 20px #0006;display:none;flex-direction:column;align-items:center;gap:10px;text-align:center;font:15px "Trebuchet MS",sans-serif;color:#3d2a55}#dcOv .tHint>img{width:90px}#dcOv .tHint span{display:flex;gap:10px}#dcOv .tHint button{border:0;border-radius:20px;padding:8px 16px;font:800 15px "Trebuchet MS",sans-serif;background:#e4d6fa;color:#4b2a7a;display:flex;align-items:center;gap:6px}#dcOv .tHint button img{width:26px}';
+    s.textContent += '#dcOv .hd2{display:flex;align-items:center;gap:10px;padding:8px 10px 4px;color:#4b2a7a;font-size:19px}#dcOv .bt2{width:44px;height:44px;border:0;border-radius:50%;background:#e4d6fa;color:#4b2a7a;font:800 30px/38px sans-serif;padding:0;flex:none}#dcOv .tb2{display:flex;gap:6px;padding:4px 10px 6px}#dcOv .tb2 button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:3px solid #e6d3a8;border-radius:16px;background:#fffaf0;color:#4b2a7a;font:800 13px "Trebuchet MS",sans-serif}#dcOv .tb2 img{height:30px}#dcOv .tb2 .on,#dcOv .lcc button.on{border-color:#a982d6;background:#efe6fb}#dcOv .tl{padding:8px 14px 0;font-weight:800;color:#4b2a7a;font-size:14px}#dcOv .lcc .tx{width:80px;height:64px;object-fit:cover;border-radius:12px}#dcOv .vd{font:400 44px/60px sans-serif;color:#b07a9a}#dcOv .lcc .tv{background:#f3e9ff;border-style:dashed;border-color:#a982d6}#dcOv .rw.cl2 .sw{width:48px;height:48px}#dcOv .bt{display:none!important}#dcOv .body{scrollbar-width:none}#dcOv .body::-webkit-scrollbar{display:none}';
     document.head.appendChild(s);
   }
   function drawPrev() { const c = ui.querySelector('.pv canvas'); if (!c || !window.DECO_CV) return; c.width = BW / 2; c.height = BH / 2; const g = c.getContext('2d'); g.drawImage(window.DECO_CV, 0, 0, BW / 2, BH / 2);
@@ -195,90 +196,81 @@
     if (ui.querySelector('.bub')) bubbles(); }
   function zonesOf(m) { if (KZ[m]) return KZ[m]; if (/^(cuis|frigo|range)/.test(m)) return ZONED.includes(m) ? [4] : [1]; return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
   const ZI = { 1: m => m.startsWith('lit') ? 'drap' : m.startsWith('canap') || m.startsWith('table') ? 'coussin' : 'couleur', 2: () => 'coussin', 3: () => 'rideau', 4: () => 'bois' };
-  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=4', price: PRICE_CAT[q.cat] || PRICE.m, wait: st.wait && st.wait[k] }); })); return L; };   // ce que Monsieur Trouvetout peut livrer
+  const NTX = { mur: 17, sol: 21 }, mine = q => q.ms.filter(m => owned('m:' + m) || (st.slots[q.id] || {}).m === m);
+  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=4', price: PRICE_CAT[q.cat] || PRICE.m, wait: st.wait && st.wait[k] }); })); ['mur', 'sol'].forEach(t => { for (let i = 1; i < NTX[t]; i++) { const k = t + ':' + i; if (!owned(k)) L.push({ key: k, cat: t, th: D + t + '/' + i + '_t.jpg', price: PRICE.t, wait: st.wait && st.wait[k] }); } }); return L; };   // ce que Monsieur Trouvetout peut livrer
   window.decoOrder = (key, half) => { const it = window.decoCatalog().find(x => x.key === key), p0 = (it && it.price) || PRICE.m, p = half ? p0.map(v => Math.ceil(v / 2)) : p0; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
   window.decoGrant = key => { st.own[key] = 1; if (st.wait) delete st.wait[key]; try { save(); } catch (e) {} if (ui && ui.style.display === 'flex') draw(); };
   window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));
   function hint(first) {   // bulle d'aide : on commande les meubles chez Monsieur Trouvetout
     let h = ui.querySelector('.tHint'); if (!h) { h = document.createElement('div'); h.className = 'tHint'; ui.appendChild(h); }
-    h.innerHTML = '<img src="assets/tel/trouvetout_r.webp?v=2" alt=""><div>' + (first ? '<b>Décore ta maison !</b> Touche un meuble, un mur ou un sol, puis choisis son modèle, sa texture et ses couleurs. ' : '') + 'Ce meuble, tu peux le commander à <b>Monsieur Trouvetout</b> avec le téléphone de ton sac !</div><span><button data-th="call"><img src="assets/tel/n_appel.webp" alt=""> Appeler</button><button data-th="ok">Plus tard</button></span>';
+    h.innerHTML = '<img src="assets/tel/trouvetout_r.webp?v=2" alt=""><div>' + (first ? '<b>Décore ta maison !</b> Touche un meuble, un mur ou un sol, puis choisis son modèle, sa texture et ses couleurs. ' : '') + 'De nouveaux meubles, murs et sols t\'attendent chez <b>Monsieur Trouvetout</b>. Appelle-le avec le téléphone de ton sac !</div><span><button data-th="call"><img src="assets/tel/n_appel.webp" alt=""> Appeler</button><button data-th="ok">Plus tard</button></span>';
     h.style.display = 'flex';
   }
-  function buy(key, t) {
-    if (owned(key)) return true;
-    if (key.startsWith('m:') && window.telOpen) { hint(); return false; }   // les meubles se commandent par téléphone const p = PRICE[t];
-    if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) { flash(); return false; }
-    inv.coconut -= p[0]; inv.shell -= p[1]; st.own[key] = 1; try { save(); } catch (e) {} return true;
-  }
-  function flash() { const b = ui.querySelector('.bal'); b.style.background = '#f7c7c7'; setTimeout(() => b.style.background = '', 500); }
+  function buy(key) { if (owned(key)) return true; hint(); return false; }   // tout se commande chez Monsieur Trouvetout
   function draw() {
     const B = ui.querySelector('.body'); let h = '';
-    ui.querySelector('.bal').innerHTML = free() ? '' : ic('coco') + (inv.coconut | 0) + ' ' + ic('coquillage') + (inv.shell | 0);
-    ui.querySelector('.bal').style.display = free() ? 'none' : '';
+    ui.querySelector('.bal').style.display = 'none';
     bubbles();
-    if (!sel) {   // liste par catégorie : de grandes cartes faciles à toucher, sans viser les bulles
-      const NM = { lit: 'Chambre', canape: 'Salon', table: 'Tables', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lumières', mur: 'Murs', sol: 'Sols' };
+    const ask = '<button data-sh="1" class="tv"><img src="assets/tel/trouvetout_r.webp?v=2" alt=""><span>Trouver d\'autres modèles</span></button>';
+    if (!sel) {   // liste par catégorie : seulement ce que Myah a déjà
       h = '<div class="lct">' + CATS.map(k => '<button data-lc="' + k + '" class="' + (k === lc ? 'on' : '') + '">' + ic(k) + '<span>' + NM[k] + '</span></button>').join('') + '</div><div class="lcc">';
-      if (lc === 'mur' || lc === 'sol') { for (const r of [1, 2, 3]) if (CEN && (lc === 'mur' ? CEN.w[r] : CEN.f[r])) h += '<button data-ps="' + lc + '" data-pr="' + r + '">' + ic(lc) + '<span>' + NM[lc] + ' ' + r + '</span></button>'; }
-      else S.filter(q => q.cat === lc && !(q.fix && q.cat !== 'lit')).forEach((q, i) => { const c = st.slots[q.id] || {}, m = c.m || (q.opt ? null : q.ms[0]); h += '<button data-pk="' + q.id + '">' + (m ? th(m) : ic(lc)) + '<span>' + (FNAME[q.id] || NM[lc] + ' ' + (i + 1)) + '</span></button>'; });
-      B.innerHTML = h + '</div>'; return; }
-    if (cat === 'mur' || cat === 'sol') {
-      const R = st.rooms[room] || (st.rooms[room] = {}), tk = cat === 'mur' ? 'mur' : 'sol', ck = cat === 'mur' ? 'mc' : 'sc';
-      h += '<div class="rw"><span class="tag">' + ic(tk) + '</span></div>';
-      h += '<div class="rw big"><button data-tex="-1" class="no' + (R[tk] == null ? ' on' : '') + '">○</button>' + Array.from({ length: tk === 'sol' ? 21 : 17 }, (_, i) => { const key = tk + ':' + i, lk = i > 0 && !owned(key); return '<button data-tex="' + i + '" class="' + (R[tk] === i ? 'on' : '') + '"><img src="' + D + tk + '/' + i + '_t.jpg" alt="">' + (lk ? '<span class="lk">' + ic('cadenas') + price('t') + '</span>' : '') + '</button>'; }).join('') + '</div>';
-      h += palRow('tc', R[ck], R[ck] == null ? 2 : 1);
-    } else {
-      const L = S.filter(q => q.cat === cat); if (!slot || slot.cat !== cat) { slot = L[0]; zone = null; }
-      const c = st.slots[slot.id];
-      if (false) h += '<div class="rw">' + L.map(q => { const m = st.slots[q.id].m || q.ms[0]; return '<button data-slot="' + q.id + '" class="' + (q === slot ? 'on' : '') + '">' + th(m) + '</button>'; }).join('') + '</div>';
-      if (slot.ms.length > 1 || slot.opt) h += '<div class="rw big">' + (slot.opt ? '<button data-m="" class="no' + (!c.m ? ' on' : '') + '">○</button>' : '') + slot.ms.map((m, i) => { const key = 'm:' + m, lk = (i || slot.buy) && !owned(key); return '<button data-m="' + m + '" class="' + (c.m === m ? 'on' : '') + '">' + th(m) + (lk ? '<span class="lk">' + ic('cadenas') + price('m') + '</span>' : '') + '</button>'; }).join('') + '</div>';
-      if (c.m) {
-        const zs = zonesOf(c.m); if (!zs.includes(zone)) zone = zs[0];
-        if (zs.length > 1) h += '<div class="rw">' + zs.map(z => '<button data-zone="' + z + '" class="' + (z === zone ? 'on' : '') + '">' + ic(ZI[z](c.m)) + '</button>').join('') + '</div>';
-        const zc = (c.z || {})[zone] || {};
-        if (zone === 4) { h += '<div class="rw big"><button data-w="-1" class="no' + (zc.w == null && zc.c == null ? ' on' : '') + '">○</button>' + Array.from({ length: 16 }, (_, i) => '<button data-w="' + i + '" class="' + (zc.w === i ? 'on' : '') + '"><img src="' + D + 'bois/' + i + '_t.jpg" alt=""></button>').join('') + '</div>';
-          h += palRow('c', zc.c, 0); }
-        else {
-          h += palRow('c', zc.c, zc.c == null && zc.p == null && zc.f == null ? 2 : 1);
-          if (ZONED.includes(c.m)) { h += '<div class="rw big">' + Array.from({ length: 5 }, (_, i) => '<button data-f="' + i + '" class="' + (zc.f === i ? 'on' : '') + '"><img src="' + D + 'tissu/' + i + '_t.jpg" alt=""></button>').join('') + '</div>'; h += '<div class="rw">' + Array.from({ length: 24 }, (_, i) => '<button data-p="' + i + '" class="' + (zc.p === i ? 'on' : '') + '" style="background:url(assets/patterns.jpg) ' + (-(i % 4) * 64) + 'px ' + (-Math.floor(i / 4) * 64) + 'px/256px 384px"></button>').join('') + '</div>';
-            if (zc.p != null) h += '<div class="sz"><button data-s="-1">−</button>' + ic('taille') + '<button data-s="1">+</button></div>'; }
-        }
+      if (lc === 'mur' || lc === 'sol') { for (const r of [1, 2, 3]) if (CEN && (lc === 'mur' ? CEN.w[r] : CEN.f[r])) h += '<button data-ps="' + lc + '" data-pr="' + r + '">' + ic(ROOM_IC[r]) + '<span>' + RNM[r] + '</span></button>'; }
+      else S.filter(q => q.cat === lc && !(q.fix && q.cat !== 'lit') && mine(q).length).forEach(q => { const m = (st.slots[q.id] || {}).m; h += '<button data-pk="' + q.id + '"' + (m ? '' : ' style="opacity:.6"') + '>' + th(m || mine(q)[0]) + '<span>' + (FNAME[q.id] || NM[lc]) + '</span></button>'; });
+      B.innerHTML = h + ask + '</div>'; return; }
+    // un meuble, un mur ou un sol : une seule chose à la fois, avec des onglets
+    const tabs = [], surf = cat === 'mur' || cat === 'sol', tl = t => '<div class="tl">' + t + '</div>';
+    let c = null, zs = []; const R = surf ? st.rooms[room] || (st.rooms[room] = {}) : null, ck = cat === 'mur' ? 'mc' : 'sc';
+    if (surf) tabs.push(['m', cat, 'Modèle'], ['c', 'couleur', 'Couleur']);
+    else { c = st.slots[slot.id]; if (mine(slot).length + (slot.opt ? 1 : 0) > 1) tabs.push(['m', slot.cat, 'Modèle']); if (c.m) { zs = zonesOf(c.m); zs.forEach(z => { const n = ZI[z](c.m); tabs.push(['z' + z, n, ZNM[n]]); }); } }
+    if (!tabs.some(t => t[0] === tab)) tab = tabs.length ? tabs[0][0] : ''; if (tab[0] === 'z') zone = +tab.slice(1);
+    h += '<div class="hd2"><button class="bt2" data-bk="1" aria-label="Retour">‹</button><b>' + (surf ? (cat === 'mur' ? 'Les murs : ' : 'Le sol : ') + RNM[room].toLowerCase() : FNAME[slot.id] || NM[cat]) + '</b></div>';
+    if (tabs.length > 1) h += '<div class="tb2">' + tabs.map(t => '<button data-tab="' + t[0] + '" class="' + (t[0] === tab ? 'on' : '') + '">' + ic(t[1]) + '<span>' + t[2] + '</span></button>').join('') + '</div>';
+    if (tab === 'm' && surf) h += '<div class="lcc"><button data-tex="-1" class="' + (R[cat] == null ? 'on' : '') + '"><i class="vd">○</i><span>Tout simple</span></button>' + Array.from({ length: NTX[cat] }, (_, i) => i && !owned(cat + ':' + i) ? '' : '<button data-tex="' + i + '" class="' + (R[cat] === i ? 'on' : '') + '"><img class="tx" src="' + D + cat + '/' + i + '_t.jpg" alt=""></button>').join('') + ask + '</div>';
+    else if (tab === 'm') h += '<div class="lcc">' + mine(slot).map(m => '<button data-m="' + m + '" class="' + (c.m === m ? 'on' : '') + '">' + th(m) + '</button>').join('') + (slot.opt ? '<button data-m="" class="' + (!c.m ? 'on' : '') + '"><i class="vd">○</i><span>Ranger</span></button>' : '') + ask + '</div>';
+    else if (tab === 'c') h += colors('tc', R[ck]);
+    else if (tab[0] === 'z') {
+      const zc = (c.z || {})[zone] || {};
+      if (zone === 4) h += tl('Bois') + '<div class="rw big"><button data-w="-1" class="no' + (zc.w == null && zc.c == null ? ' on' : '') + '">○</button>' + Array.from({ length: 16 }, (_, i) => '<button data-w="' + i + '" class="' + (zc.w === i ? 'on' : '') + '"><img src="' + D + 'bois/' + i + '_t.jpg" alt=""></button>').join('') + '</div>' + tl('Couleurs') + colors('c', zc.c, 1);
+      else {
+        h += tl('Couleurs') + colors('c', zc.c, 0, zc.c == null && zc.p == null && zc.f == null);
+        if (ZONED.includes(c.m)) { h += tl('Tissus') + '<div class="rw big">' + Array.from({ length: 5 }, (_, i) => '<button data-f="' + i + '" class="' + (zc.f === i ? 'on' : '') + '"><img src="' + D + 'tissu/' + i + '_t.jpg" alt=""></button>').join('') + '</div>' + tl('Motifs') + '<div class="rw">' + Array.from({ length: 24 }, (_, i) => '<button data-p="' + i + '" class="' + (zc.p === i ? 'on' : '') + '" style="background:url(assets/patterns.jpg) ' + (-(i % 4) * 64) + 'px ' + (-Math.floor(i / 4) * 64) + 'px/256px 384px"></button>').join('') + '</div>';
+          if (zc.p != null) h += '<div class="sz"><button data-s="-1">−</button>' + ic('taille') + '<button data-s="1">+</button></div>'; }
       }
     }
+    if (!tabs.length) h += '<div class="lcc">' + ask + '</div>';
     B.innerHTML = h;
+  }
+  const NM = { lit: 'Chambre', canape: 'Salon', table: 'Tables', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lumières', mur: 'Murs', sol: 'Sols' }, RNM = { 1: 'Chambre', 2: 'Salon et cuisine', 3: 'Salle de bain' }, ZNM = { drap: 'Draps', coussin: 'Coussins', couleur: 'Couleur', rideau: 'Rideaux', bois: 'Bois' };
+  const FEW = [12, 38, 0, 5, 3, 10, 1, 45, 7, 2, 4, 21, 22, 18]; let more = false, tab = 'm';   // 14 couleurs d'abord, toutes les autres derrière « + »
+  function colors(at, cur, noNone, none) {
+    if (more) return palRow(at, cur, noNone ? 0 : (none == null ? cur == null : none) ? 2 : 1);
+    const L = cur != null && !FEW.includes(cur) ? [cur].concat(FEW) : FEW;
+    return '<div class="rw cl2">' + (noNone ? '' : '<button data-' + at + '="-1" class="sw no' + ((none == null ? cur == null : none) ? ' on' : '') + '">○</button>') + L.map(i => '<button data-' + at + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '<button data-more="1" class="sw no">+</button></div>';
   }
   let sel = false, lc = 'lit';
   function pvMap() { const c = ui.querySelector('.pv canvas'), pv = ui.querySelector('.pv'); const r = c.getBoundingClientRect(), p = pv.getBoundingClientRect(); return { k: r.width / BW, ox: r.left - p.left + pv.scrollLeft, oy: r.top - p.top + pv.scrollTop, r }; }
-  function bubbles() {
-    const L = ui.querySelector('.bub'); if (!L) return; if (sel) { L.innerHTML = ''; ui.querySelector('.bt').style.display = ''; return; }
-    ui.querySelector('.bt').style.display = 'none';
-    const M = pvMap(); if (!M.k) { L.innerHTML = ''; return; } let h = '';
-    const BB = [], put = (x, y, n, a) => BB.push({ x: M.ox + x * M.k, y: M.oy + y * M.k, n, a });
-    for (const q of S) { const c = st.slots[q.id] || {}; if (q.fix && q.cat !== 'lit') continue; const o = PLACED.find(p => p.q === q);
-      if (o && q.cat === 'lampe' && !['lampeArc', 'lampeTb', 'appl0', 'sus0'].includes(q.id)) continue; if (o) put(q.x, q.y - o.h - 8, q.cat, 'data-pk="' + q.id + '"'); else if (q.opt && q.cat !== 'lampe') put(q.x, q.y - 40, q.cat, 'data-pk="' + q.id + '" data-empty="1"'); }
-    if (CEN) for (const r of [1, 2, 3]) { if (CEN.w[r]) put(CEN.w[r][0], CEN.w[r][1] - 30, 'mur', 'data-ps="mur" data-pr="' + r + '"'); if (CEN.f[r]) put(CEN.f[r][0] + 40, CEN.f[r][1], 'sol', 'data-ps="sol" data-pr="' + r + '"'); }
-    for (let it = 0; it < 40; it++) for (let i = 0; i < BB.length; i++) for (let j = i + 1; j < BB.length; j++) { const A = BB[i], C = BB[j], dx = C.x - A.x, dy = C.y - A.y, d = Math.hypot(dx, dy) || 1; if (d < 44) { const p = (44 - d) / 2, ux = dx / d, uy = dy / d; A.x -= ux * p; A.y -= uy * p; C.x += ux * p; C.y += uy * p; } }
-    for (const b of BB) h += '<button class="bb" ' + b.a + ' style="left:' + b.x + 'px;top:' + b.y + 'px">' + ic(b.n) + '</button>';
-    L.innerHTML = h;
-  }
+  function bubbles() {}   // plus de bulles : on touche directement le meuble, le mur ou le sol
   function pickAt(ev) {
     const M = pvMap(), x = (ev.clientX - M.r.left) / M.k, y = (ev.clientY - M.r.top) / M.k; if (x < 0 || y < 0 || x >= BW || y >= BH) return false;
     let best = null, ba = 1e9; for (const o of PLACED) { const q = o.q; if (x > q.x - q.w / 2 && x < q.x + q.w / 2 && y > q.y - o.h && y < q.y + 4) { const a = q.w * o.h; if (a < ba) { ba = a; best = q; } } }
     if (best) { choose(best.id); return true; }
     const i = (y | 0) * BW + (x | 0); if (floorR && floorR[i]) { chooseS('sol', floorR[i]); return true; } if (wallR && wallR[i]) { chooseS('mur', wallR[i]); return true; } return false;
   }
-  function choose(id) { slot = S.find(q => q.id === id); cat = slot.cat; zone = null; sel = true; zoomTo(slot.x, slot.y - 40); }
+  function choose(id) { slot = S.find(q => q.id === id); cat = slot.cat; zone = null; tab = 'm'; more = false; sel = true; zoomTo(slot.x, slot.y - 40); }
   function zoomTo(x, y) { try { const pv = ui.querySelector('.pv'), c = pv.querySelector('canvas'); pv.classList.add('zm'); const k = c.getBoundingClientRect().width / BW; pv.scrollTo({ left: Math.max(0, x * k - pv.clientWidth / 2), top: Math.max(0, y * k - pv.clientHeight / 2), behavior: 'smooth' }); } catch (e) {} }   // zoom sur le meuble choisi
   function unzoom() { try { const pv = ui.querySelector('.pv'); pv.classList.remove('zm'); pv.scrollTo({ top: 0 }); } catch (e) {} }   // la vue se centre sur le meuble choisi
-  function chooseS(k, r) { cat = k; room = r; sel = true; slot = null; const p = CEN && (k === 'mur' ? CEN.w[r] : CEN.f[r]); if (p) zoomTo(p[0], p[1]); }
+  function chooseS(k, r) { cat = k; room = r; tab = 'm'; more = false; sel = true; slot = null; const p = CEN && (k === 'mur' ? CEN.w[r] : CEN.f[r]); if (p) zoomTo(p[0], p[1]); }
   function onTap(e) {
     if (e.target.closest('.pv') && !e.target.closest('button')) { if (pickAt(e)) { draw(); drawPrev(); } return; }
-    { const b0 = e.target.closest('button'); if (b0 && b0.classList.contains('bt')) { sel = false; slot = null; unzoom(); draw(); drawPrev(); return; }
+    { const b0 = e.target.closest('button'); if (b0 && (b0.classList.contains('bt') || b0.dataset.bk)) { sel = false; slot = null; unzoom(); draw(); drawPrev(); return; }
       if (b0 && b0.dataset.pk) { choose(b0.dataset.pk); draw(); drawPrev(); return; } if (b0 && b0.dataset.ps) { chooseS(b0.dataset.ps, +b0.dataset.pr); draw(); drawPrev(); return; } }
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if (b.classList.contains('cl')) { close(); return; }
     if (d.th) { ui.querySelector('.tHint').style.display = 'none'; if (d.th === 'call') { close(); window.telOpen && window.telOpen('trouvetout'); } return; }
     if (d.lc) { lc = d.lc; return draw(); }
+    if (d.sh) return hint();
+    if (d.tab) { tab = d.tab; more = false; ui.querySelector('.body').scrollTop = 0; return draw(); }
+    if (d.more) { more = true; return draw(); }
     if (d.pg) { pg = d.pg; } else if (d.cat) { cat = d.cat; slot = null; zone = null; }
     else if (d.room) room = +d.room;
     else if (d.slot) { slot = S.find(q => q.id === d.slot); zone = null; }
@@ -286,11 +278,11 @@
     else {
       if (d.tex != null || d.tc != null) {
         const R = st.rooms[room] || (st.rooms[room] = {}), tk = cat === 'mur' ? 'mur' : 'sol', ck = cat === 'mur' ? 'mc' : 'sc';
-        if (d.tex != null) { const v = +d.tex; if (v < 0) delete R[tk]; else { if (v > 0 && !buy(tk + ':' + v, 't')) return draw(); R[tk] = v; } }
+        if (d.tex != null) { const v = +d.tex; if (v < 0) delete R[tk]; else { if (v > 0 && !buy(tk + ':' + v)) return draw(); R[tk] = v; } }
         else { const v = +d.tc; if (v < 0) delete R[ck]; else R[ck] = v; }
       } else {
         const c = st.slots[slot.id];
-        if (d.m != null) { if (d.m && (slot.ms.indexOf(d.m) > 0 || slot.buy) && !buy('m:' + d.m, 'm')) return draw(); c.m = d.m || null; c.z = {}; }
+        if (d.m != null) { if (d.m && (slot.ms.indexOf(d.m) > 0 || slot.buy) && !buy('m:' + d.m)) return draw(); c.m = d.m || null; c.z = {}; }
         else { const z = c.z || (c.z = {}), zc = z[zone] || (z[zone] = {});
           if (d.w != null) { if (+d.w < 0) { delete zc.w; delete zc.c; } else zc.w = +d.w; }
           if (d.c != null) { delete zc.p; if (+d.c < 0) { delete zc.c; delete zc.f; delete zc.w; } else zc.c = +d.c; }
@@ -312,7 +304,7 @@
       ui.innerHTML = '<div class="pv"><canvas></canvas><div class="bub"></div><button class="bt" aria-label="Bulles">' + ic('decorer') + '</button><div class="bal"></div><button class="ok cl" aria-label="Valider">' + ic('ok') + '</button></div><div class="body"></div>';
       document.body.appendChild(ui); ui.addEventListener('click', onTap); addEventListener('resize', () => { if (ui.style.display === 'flex') bubbles(); });
     }
-    sel = false; slot = null; ui.style.display = 'flex'; draw(); if (!st.tuto && !free()) { st.tuto = 1; hint(true); try { save(); } catch (e) {} } drawPrev(); if (!ready) render();
+    sel = false; slot = null; ui.style.display = 'flex'; draw(); if (!st.tuto) { st.tuto = 1; hint(true); try { save(); } catch (e) {} } drawPrev(); if (!ready) render();
     if (window.__decoErr) { const e = document.createElement('div'); e.style.cssText = 'font-size:12px;color:#a33;padding:6px'; e.textContent = 'Erreur : ' + window.__decoErr; ui.querySelector('.body').prepend(e); }
   };
   window.decoOpen = () => !!ui && ui.style.display === 'flex';
