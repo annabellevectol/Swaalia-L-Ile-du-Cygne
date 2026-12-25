@@ -6301,7 +6301,7 @@ const SC_EPI = Object.assign({}, SC_CARE, { npcs: undefined, img: imgEpi, W: 129
   shopAt: [640, 620, 130], shopGo: () => { const e = EXTRAS.find(x => x.key === 'kykah'); kykahShop(e, () => { player.state = 'free'; }); },
 });
 const FISH_SHOP = [{ k: 'fish', img: 'poisson', nm: 'Poisson frais du jour', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }, { k: 'crab', img: 'crabe', nm: 'Crabe', pay: 'shell', payN: 'coquillages', n: 2, get: 1 }];
-const SC_POI = Object.assign({}, SC_EPI, { img: imgPoi, H: 830,
+const SC_POI = Object.assign({}, SC_EPI, { img: imgPoi, H: 830, K: 6,
   floors: [[[130, 590], [300, 520], [420, 470], [640, 405], [810, 420], [940, 430], [1190, 595], [1000, 690], [800, 780], [640, 830], [560, 800], [300, 690]], [[0, 0], [2, 0], [0, 2]]],
   blocks: [   // réglé par Annabelle dans l'outil des zones
     [[935, 405], [1180, 470], [1180, 600], [1040, 665], [960, 630], [935, 530]],   // le comptoir
