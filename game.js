@@ -736,7 +736,8 @@ function miniWorldUpdate(dt, ns) {
       if (a.flash) { a.flash.t -= dt; if (a.flash.t <= 0) a.flash = null; }
       if (a.catch) { a.tx = a.x; a.ty = a.y; a.catch.t += dt; if (a.hidden || dist(a.x, a.y, player.x, player.y) > 60) a.catch = null; else if (a.catch.t > a.catch.T) { a.catch = null; a.hidden = true; a.cyc = 12 + Math.random() * 8; burst(a.x, a.y - 4, 6, ['#e8d6a0', '#f6ecc8'], false); say('🦀 Le crabe s\'est échappé !', 2.4); } }
     }
-    if (a.id === 'chat') a.hidden = isEve();   // le soir, Sukah dort dans la maison Ukaï
+    if (a.id === 'chat') catNap(a, dt);
+    if (a.id === 'chat') a.hidden = isEve() || !!a.nap;   // le soir, Sukah dort dans la maison Ukaï
     if (a.id === 'tortue') a.rot = -.2;   // la tortue est fixe, dans cette position
     if (a.id === 'singe') {   // Jukii dort le soir devant le poste de soin, et retourne dans sa jungle le matin
       const wantSleep = a.asleep ? ns > .3 : ns > .55;
@@ -749,7 +750,8 @@ function miniWorldUpdate(dt, ns) {
       if (near && !a.was && a.react <= 0 && time > (a.nextReact || 0)) { a.nextReact = time + 25 + Math.random() * 30; if (Math.random() < .3) { a.react = 1.5; a.face = player.x > a.x ? 1 : -1; blip(a.snd[0], .1, 'triangle', .07); blip(a.snd[1], .14, 'triangle', .06, .12); burst(a.x, a.y - a.h, 5, ['#ffd27a', '#fff'], false); } }   // il ne réagit pas à chaque passage : une fois de temps en temps seulement
       a.was = near;
     }
-    if (dist(a.x, a.y, a.tx, a.ty) > 1.5) { const d = dist(a.x, a.y, a.tx, a.ty), sp = (a.id === 'tortue' ? 6 : a.id === 'crabe' ? 14 : 12) * dt, nx = a.x + (a.tx - a.x) / d * sp, ny = a.y + (a.ty - a.y) / d * sp; if (walkable(nx, ny)) { a.x = nx; a.y = ny; if (Math.abs(a.tx - a.x) > .5) a.face = a.tx > a.x ? 1 : -1; } else { a.tx = a.x; a.ty = a.y; } }
+    if (a.go) { }
+    else if (dist(a.x, a.y, a.tx, a.ty) > 1.5) { const d = dist(a.x, a.y, a.tx, a.ty), sp = (a.id === 'tortue' ? 6 : a.id === 'crabe' ? 14 : 12) * dt, nx = a.x + (a.tx - a.x) / d * sp, ny = a.y + (a.ty - a.y) / d * sp; if (walkable(nx, ny)) { a.x = nx; a.y = ny; if (Math.abs(a.tx - a.x) > .5) a.face = a.tx > a.x ? 1 : -1; } else { a.tx = a.x; a.ty = a.y; } }
     else if (a.wait <= 0) { const pet = a.id === 'chat' || a.id === 'singe'; a.wait = pet ? 2.5 + Math.random() * 4 : 3 + Math.random() * 6;
       if (Math.random() < (pet ? .85 : .6)) for (let k = 0; k < (pet ? 10 : 1); k++) { const x = a.hx + (Math.random() - .5) * 60, y = a.hy + (Math.random() - .5) * 36, d = dist(a.x, a.y, x, y);   // le chat et le singe cherchent un petit trajet libre pour se promener
         let ok = walkable(x, y) && (!pet || d > 10); for (let s = 1; ok && pet && s < 6; s++) ok = walkable(a.x + (x - a.x) * s / 6, a.y + (y - a.y) * s / 6);
@@ -763,6 +765,24 @@ function drawCrab(a) {   // le crabe a plusieurs poses : marche, pinces levées 
   ctx.save(); ctx.globalAlpha = a.flash ? .95 : .78; ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.ellipse(a.x, a.y, w * .4, 3, 0, 0, TAU); ctx.fill();
   ctx.translate(a.x, a.y - bob - (a.flash && a.flash.p === 4 ? Math.sin(Math.min(1, (1.1 - a.flash.t) * 2) * Math.PI) * 6 : 0)); if ((k === 0 || k === 3) && a.face < 0) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore();
   if (a.catch) { const bw = 40, bx = a.x - bw / 2, by = a.y - h - 10; ctx.save(); ctx.fillStyle = 'rgba(40,30,20,.75)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 6); ctx.fillStyle = '#7ddc6a'; ctx.fillRect(bx + bw * crZone()[0], by, bw * (crZone()[1] - crZone()[0]), 4); ctx.fillStyle = '#fff'; ctx.fillRect(bx + bw * u - 1.5, by - 2, 3.4, 8); ctx.restore(); }
+}
+// quand sa niche est installée, Sukah y va faire la sieste de temps en temps
+const CAT_WAY = [[622, 320], [622, 337], [678, 337]];   // il contourne les pierres et le puits pour arriver devant sa niche
+function catNap(a, dt) {
+  if (!(mini.br && mini.br.pose && mini.br.pose.niche) || isEve()) { if (a.nap || a.go) { a.nap = a.go = 0; a.x = a.tx = a.hx; a.y = a.ty = a.hy; } a.napT = undefined; return; }
+  if (a.napT === undefined) a.napT = 12 + Math.random() * 20; a.napT -= dt;
+  if (a.go) {
+    const L = a.go === 1 ? CAT_WAY : [...CAT_WAY].reverse().slice(1).concat([[a.hx, a.hy]]), q = L[a.wp], d = dist(a.x, a.y, q[0], q[1]), sp = 15 * dt; a.goT += dt; a.wait = 1; a.tx = q[0]; a.ty = q[1];
+    if (d < 2 || a.goT > 9) { a.goT = 0; a.x = q[0]; a.y = q[1]; if (++a.wp >= L.length) { a.nap = a.go === 1 ? 1 : 0; a.go = 0; a.napT = 60 + Math.random() * 50; a.tx = a.x; a.ty = a.y; } return; }
+    let g = Math.atan2(q[1] - a.y, q[0] - a.x); const k = [0, .7, -.7, 1.4, -1.4].find(v => walkable(a.x + Math.cos(g + v) * sp, a.y + Math.sin(g + v) * sp)); if (k === undefined) return;
+    g += k; a.x += Math.cos(g) * sp; a.y += Math.sin(g) * sp; if (Math.abs(q[0] - a.x) > 1) a.face = q[0] > a.x ? 1 : -1; return;
+  }
+  if (a.napT <= 0 && !(a.eatT > time) && a.heart <= 0 && !document.getElementById('offer')) { a.go = a.nap ? 2 : 1; a.goT = 0; a.wp = 0; a.wait = 1; if (a.nap) { a.nap = 0; [a.x, a.y] = CAT_WAY[2]; } }
+}
+function catNicheDraw(o) {   // la tête et les pattes dépassent sur le seuil ; repère : les pixels de l'image de la niche (412 x 446)
+  const im = CHAT_Z[(n => n < 30 ? n : 58 - n)(Math.floor(time * 8) % 58)]; if (!im.naturalWidth) return; const k = o.h / 446, P = [[238, 353], [238, 250], [246, 224], [264, 207], [286, 203], [304, 214], [313, 236], [313, 300], [345, 305], [345, 372], [238, 372]];
+  ctx.save(); ctx.translate(o.x - 206 * k, o.y - o.h); ctx.scale(k, k); ctx.beginPath(); P.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.clip(); ctx.translate(321, 259); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, 165, 95); ctx.restore();
+  const u = time * .45 % 1; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#4b2a7a'; ctx.lineWidth = .8; ctx.font = 'bold ' + (4 + u * 3) + 'px "Trebuchet MS",sans-serif'; ctx.strokeText('z', o.x + 9 + u * 5, o.y - 14 - u * 14); ctx.fillText('z', o.x + 9 + u * 5, o.y - 14 - u * 14); ctx.restore();
 }
 function catFeed() { const c = MI.animals.find(a => a.id === 'chat'); if (c) { c.eatT = time + 5.4; c.tx = c.x; c.ty = c.y; } }   /* à brancher : quand Myah donne des croquettes à Sukah */
 function drawCat(a) {   // Sukah : marche, puis mange ses croquettes à l'arrêt
@@ -1011,6 +1031,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
     if (bi && (bi.kind === 'shell' || bi.kind === 'flower') && tool !== 'basket' && !fishNow) { hint(bi.kind === 'shell' ? 'Pour les coquillages, prends le panier [panier] (touche 1)' : 'Pour les fleurs, prends le panier [panier] (touche 1)', 'basket'); return true; }
     if (bi && !fishNow) { const c = COLL.find(o => o.id === bi.id), isNew = !coll[bi.id]; coll[bi.id] = true; if (bi.id === 'hu') { MI['huGap' + bi.hu] = time + 45; const pe = Math.random() < .5; if (pe) inv.perle = (inv.perle | 0) + 1; renderHud(); save(); setTimeout(() => showTrophy('assets/spr/' + (pe ? 'huitre_open' : 'huitre') + '.png', 'Huître perlière', pe ? 'Une perle ! Elle va dans ton sac.' : 'Pas de perle cette fois, juste de la belle nacre.'), 50); } else if (bi.kind === 'shell') { if (bi.id === 'sh5') inv.perle = (inv.perle | 0) + 1; else { inv.shell++; spAdd('shell', 's' + String(bi.id).replace(/\D/g, '')); } renderHud(); save(); MI.shGap = time + 8; } MI.items = MI.items.filter(o => o !== bi); faceTo(bi.x); burst(bi.x, bi.y - 8, 12, ['#fff', '#ffe9a0', '#cfeaff'], true); blip(760, .1, 'sine', .08); blip(1140, .14, 'sine', .07, .08); say((isNew ? '✨ Nouveau ! ' : 'Déjà dans ta collection : ') + (c ? c.name : 'trouvaille'), 3.2); if (c) showTrophy(trophyImgColl(c.id), c.name, isNew ? 'Nouveau dans ta collection !' : c.desc); save(); return true; }
     if (crabAction()) return true;
+    { const ct = MI.animals.find(a => a.id === 'chat'), nc = BR.find(b => b.k === 'niche'); if (ct && ct.nap && dist(nc.x + 6, nc.y, p.x, p.y) < 26) { if (brOffer('chat')) return true; faceTo(nc.x); say(['Chut… Sukah fait la sieste dans sa niche.', 'Sukah ronronne en dormant. Il adore sa niche !'][Math.random() * 2 | 0], 3); blip(170, .3, 'triangle', .05); burst(nc.x + 8, nc.y - 16, 4, ['#ff8fc4', '#ffd0e6'], false); return true; } }   // on laisse dormir le chat
     let an = null, bd3 = 34; for (const a of MI.animals) { if (a.hidden) continue; const d = dist(a.x, a.y - a.h / 2, p.x, p.y - 12); if (d < bd3 && !(fishNow && d > 20)) { bd3 = d; an = a; } }
     if (an && an.id === 'singe' && handsFull()) an = null;   // mains occupées : l'action sert à cueillir, pas à parler à Jukii
     if (an && an.id === 'chat' && brOffer('chat')) return true;   // la niche de Sukah
@@ -8414,8 +8435,9 @@ function render() {
       }
     } });
     if (!isSick(q.npc)) items.push({ y: q.y, draw() {
+      const zy = brZyn(q); if (zy) brZynDraw(q, zy); else {
       shadow(q.x, q.y, q.h * .26);
-      ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(q), q.x, q.y, time, false); ctx.restore(); postMark(q);
+      ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(q), q.x, q.y, time, false); ctx.restore(); } postMark(q);
       const st = qState[q.id]; if (level === 'balade' || !unlocked(q) || (st === 'done')) return;
       if (st === 'new' && storyOn() && q !== QUESTS.find(o => qState[o.id] !== 'done')) return;   // '!' seulement pour la prochaine quête, dans l'ordre
       const ready = st === 'active' && hasAll(q);
@@ -9697,10 +9719,10 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
     merci: ['Une cabane à oiseaux ! Oh, merci Myah, elle est magnifique !', 'Je l\'installe près de l\'observatoire. Passe la voir demain !'] },
   { k: 'mangeoire', dem: ['Ma chérie, les petits oiseaux tournent autour du potager : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'], n: 'La mangeoire', a: 'la mangeoire', to: 'maman', who: 'Miraaï, ta maman', sh: 'Maman', x: 284, y: 163, h: 36, rx: 5, bh: 300, z: ['Le toit', 'Les graines', 'Le bois'], nails: [[.62, .16], [.16, .42], [.86, .43]],
     merci: ['C\'est toi qui as fabriqué cette mangeoire ? Ma chérie, je suis si fière de toi !', 'Je la mets près du potager. Demain, les oiseaux viendront nous dire bonjour !'] },
-  { k: 'niche', dem: ['Sukah gratte une planche et te regarde avec de grands yeux…', 'On dirait qu\'il voudrait une petite niche bien à lui !'], n: 'La niche de Sukah', a: 'la niche', to: 'chat', who: 'Sukah', x: 667, y: 324, h: 24, rx: 9, bh: 230, z: ['Le toit', 'La patte et le coussin', 'Le bois'], nails: [[.62, .24], [.12, .72], [.9, .71]],
+  { k: 'niche', dem: ['Sukah gratte une planche et te regarde avec de grands yeux…', 'On dirait qu\'il voudrait une petite niche bien à lui !'], n: 'La niche de Sukah', a: 'la niche', to: 'chat', who: 'Sukah', x: 667, y: 326, h: 32, rx: 12, bh: 230, z: ['Le toit', 'La patte et le coussin', 'Le bois'], nails: [[.62, .24], [.12, .72], [.9, .71]],
     merci: ['Sukah renifle la petite niche… Il ronronne très fort ! Elle lui plaît !', 'Demain, elle sera installée près du puits.'] },
-  { k: 'banc', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force d\'attendre debout sur la plage.', 'Tu me fabriquerais un banc, dans ton atelier ?'], n: 'Le banc de plage', a: 'le banc de plage', m: 1, to: 'pecheur', who: 'Zyno', x: 230, y: 381, h: 23, rx: 10, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]],
-    merci: ['Ho ho ! Un banc rien que pour moi ? Mes vieilles jambes te remercient, moussaillon !', 'Je le pose sur la plage, près du ponton. Demain, on pourra s\'y asseoir !'] },
+  { k: 'transat', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force de pêcher debout au bout du quai.', 'Tu me fabriquerais une chaise longue, dans ton atelier ?'], n: 'La chaise longue', a: 'la chaise longue', to: 'pecheur', who: 'Zyno', x: 146, y: 431, h: 33, rx: 11, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]],
+    merci: ['Ho ho ! Une chaise longue rien que pour moi !', 'Je l\'installe au bout du quai, face à la mer. Je vais pêcher comme un roi !'] },
   { k: 'cheval', dem: ['Kito fait « Dada ! Dada ! » en sautant sur place.', 'Il aimerait un cheval à bascule ! Tu peux en fabriquer un dans ton atelier.'], n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', in: 'ukai', fl: 0, x: 345, y: 650, h: 66, rx: 26, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
     merci: ['Dada ! Dada ! Kito tape dans ses mains et rit aux éclats.', 'Demain, son petit cheval l\'attendra à la maison Ukaï.'] },
   { k: 'jardiniere', dem: ['Bonjour Myah ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'], n: 'La jardinière fleurie', a: 'la jardinière fleurie', to: 'soigneuse', who: 'Lulia', x: 331, y: 253, h: 19, rx: 9, bh: 235, z: ['Le bac', 'Les fleurs', 'Les petites fleurs'], nails: [[.09, .45], [.4, .58], [.92, .38]],
@@ -9711,7 +9733,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
   { k: 'biblio', g: 'home', n: 'La bibliothèque cygne', x: 1166, y: 333, fl: 1, flip: 1, h: 82, rx: 26, bh: 280, ex: 0, z: ['Le cygne', 'Le bec', 'L\'intérieur'], nails: [[.08, .42], [.34, .47], [.87, .36]] },
   { k: 'porte', g: 'soin', in: 'care', n: 'Le portemanteau arbre', m: 1, x: 425, y: 668, fl: 0, h: 178, rx: 30, bh: 300, z: ['L\'arbre', 'Les feuilles', 'Les oiseaux'], nails: [[.27, .25], [.5, .17], [.8, .26]] },
   // pour la plage et pour l'île : installé le lendemain
-  { k: 'transat', g: 'plage', n: 'Le transat', m: 1, x: 276, y: 400, h: 22, rx: 9, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]] },
+  { k: 'banc', g: 'plage', n: 'Le banc de plage', m: 1, x: 230, y: 381, h: 23, rx: 10, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]] },
   { k: 'cabine', g: 'plage', n: 'La cabine de plage', x: 202, y: 362, h: 45, rx: 16, bh: 265, z: ['Les murs', 'Le toit', 'La porte et l\'étoile'], nails: [[.66, .16], [.08, .4], [.92, .36]] },
   { k: 'barque', g: 'plage', n: 'La barque fleurie', x: 432, y: 444, h: 25, rx: 13, bh: 230, ex: 2, z: ['La coque', 'Le bord', 'Les fleurs'], nails: [[.1, .5], [.9, .08], [.55, .45]] },
   { k: 'balancelle', g: 'ile', n: 'La balancelle', x: 662, y: 374, h: 35, rx: 14, bh: 260, z: ['Les pieds et le banc', 'Le toit', 'Le coussin'], nails: [[.25, .2], [.79, .04], [.93, .24]] },
@@ -9720,7 +9742,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
 ];
 const brSc = o => o.in === 'ukai' ? SC_UKAI : o.in === 'care' ? SC_CARE : o.g === 'home' ? SC_HOME : null;   // dans quelle maison il est posé (null = dehors)
 const BR_G = { home: ['Pour ma maison', 'Installé chez moi'], soin: ['Pour le poste de soin', 'Installé au poste de soin'], plage: ['Pour la plage', 'Installé sur la plage'], ile: ['Pour l\'île', 'Installé sur l\'île'] };
-const brSt = () => { let b = mini.br; if (!b || typeof b !== 'object') b = mini.br = {}; b.bois = +b.bois || 0; ['fait', 'donne', 'pose', 'cut'].forEach(k => { if (!b[k] || typeof b[k] !== 'object') b[k] = {}; }); return b; };
+const brSt = () => { let b = mini.br; if (!b || typeof b !== 'object') b = mini.br = {}; b.bois = +b.bois || 0; ['fait', 'donne', 'pose', 'cut'].forEach(k => { if (!b[k] || typeof b[k] !== 'object') b[k] = {}; }); if (b.fait.banc) { b.donne.banc = b.fait.banc; delete b.fait.banc; } if (b.ask && b.ask.k === 'banc') b.ask.k = 'transat'; return b; };   // le banc était pour Zyno, c'est maintenant la chaise longue
 const brIm = {}, brImg = n => brIm[n] || (brIm[n] = Object.assign(new Image(), { src: 'assets/brico/' + n + '.webp?v=1' })), brOk = i => i.complete && i.naturalWidth;
 const brCv = {};
 function brSprite(k, step, c, slot) {   // l'objet, colorié (une image gardée par emplacement) ; couleurs : numéros de la palette de la maison, null = d'origine
@@ -9754,7 +9776,19 @@ const BR_PAP = [['#ffd23f', 0], ['#ff9ec4', 2.1], ['#8fd0ff', 4.2]];
 function brPaps(x, y, h) {   // l'hôtel à insectes attire trois petits papillons, le jour
   if (nightAmt() > .4) return; BR_PAP.forEach(([c, p]) => { const t = time * .55 + p, bx = x + Math.cos(t) * 15 + Math.sin(t * 2.3) * 4, by = y - h * .75 + Math.sin(t * 1.7) * 9, f = .25 + .75 * Math.abs(Math.sin(time * 9 + p)); ctx.save(); ctx.translate(bx, by); ctx.rotate(Math.sin(t) * .4); ctx.fillStyle = c; ctx.strokeStyle = '#5a3a22'; ctx.lineWidth = .25; [-1, 1].forEach(d => { ctx.beginPath(); ctx.ellipse(d * 1.25 * f, -.6, 1.3 * f, 1.5, d * .4, 0, TAU); ctx.ellipse(d * f, .9, .9 * f, 1, -d * .4, 0, TAU); ctx.fill(); ctx.stroke(); }); ctx.fillStyle = '#4a2e1c'; ctx.fillRect(-.25, -1.5, .5, 3); ctx.restore(); });
 }
-function brWorld(items, inV) { const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && !brSc(o) && inV(o.x, o.y)) items.push({ y: o.y, draw() { if (!brSprite(o.k === 'moulin' ? 'moulinb' : o.k, 3, null, 'w')) return; shadow(o.x, o.y - 1, o.rx * 1.1); if (o.k === 'moulin') brMill(c, o.x, o.y, o.h); else brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, o.h); if (o.k === 'hotel') brPaps(o.x, o.y, o.h); } }); }); }
+// Zyno pêche assis dans sa chaise longue, au bout du quai (repère : les pixels de l'image de la chaise, 421 x 462)
+const brZyn = q => { const c = q.npc === 'pecheur' && !IN.on && !party && brSt().pose.transat; return c && q.x === 140 && q.y === 425 && !q._in && !isSick('pecheur') && brOk(brImg('zyno_assis')) && brOk(brImg('zyno_aile')) && brOk(brImg('transat_3')) ? c : null; };
+function brZynDraw(q, c) {
+  const o = BR.find(b => b.k === 'transat'), k = q.h / 558.6, sp = brSprite('transat', 3, c, 'w'), S = .38, W = 1545 * S, H = 1470 * S, X = 262 - 830 * S, Y = 296 - 1165 * S, b = Math.sin(time * 1.5) * 1.2;
+  shadow(o.x, o.y - 2, o.rx * 1.35); ctx.save(); ctx.translate(o.x - 210 * k, o.y - 462 * k); ctx.scale(k, k);
+  { const tx = X + 6 * S, ty = Y + 232 * S + b, fx = tx - 58, fy = 478 + Math.sin(time * 1.9) * 5;   // le fil et le bouchon qui danse sur l'eau
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(fx, fy + 6, 20 + 6 * Math.sin(time * 1.9), 7, 0, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(250,250,245,.85)'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(tx, ty); ctx.quadraticCurveTo(tx - 50, ty + 110, fx, fy - 12); ctx.stroke();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#4a2e1c'; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, Math.PI); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#e2402f'; ctx.beginPath(); ctx.arc(fx, fy, 10, Math.PI, TAU); ctx.fill(); ctx.stroke(); }
+  ctx.drawImage(brImg('zyno_aile'), X, Y + b, W, H); ctx.drawImage(sp, 0, 0, 421, 462); ctx.drawImage(brImg('zyno_assis'), X, Y + b, W, H);
+  ctx.beginPath(); [[202, 268], [202, 303], [222, 312], [262, 296], [345, 258], [350, 232], [330, 226]].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.clip(); ctx.drawImage(sp, 0, 0, 421, 462); ctx.restore();   // l'accoudoir passe devant lui
+}
+function brWorld(items, inV) { const zy = brZyn(QUESTS.find(q => q.id === 'toto')); const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && !brSc(o) && !(zy && o.k === 'transat') && inV(o.x, o.y)) items.push({ y: o.y, draw() { if (!brSprite(o.k === 'moulin' ? 'moulinb' : o.k, 3, null, 'w')) return; shadow(o.x, o.y - 1, o.rx * 1.1); if (o.k === 'moulin') brMill(c, o.x, o.y, o.h); else brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, o.h); if (o.k === 'niche' && MI.animals.some(a => a.id === 'chat' && a.nap)) catNicheDraw(o); if (o.k === 'hotel') brPaps(o.x, o.y, o.h); } }); }); }
 // dans la maison de Myah : (x, y, fl) donnés = seulement ce qui est devant la personne
 function brHome(x, y, fl) {
   const P = (mini.br || {}).pose; if (!P) return; let up = 0;
@@ -9771,7 +9805,7 @@ const BR_TEL = {
   nichoir: ['plume', 'Yulia', 'Coucou Myah, c\'est Yulia ! Yurii s\'inquiète : les oiseaux de l\'observatoire n\'ont pas de maison pour la nuit.', 'Tu pourrais lui fabriquer une cabane à oiseaux, dans ton atelier ?'],
   mangeoire: ['rose', 'Maman', 'Ma chérie, c\'est Maman ! Les petits oiseaux tournent autour du potager : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'],
   niche: ['rose', 'Maman', 'Ma puce, c\'est Maman ! Sukah s\'est encore endormi dans mon panier à linge…', 'Si tu lui fabriquais une petite niche bien à lui, dans ton atelier ?'],
-  banc: ['maima', 'Maïmaï', 'Coucou Myah, c\'est Maïmaï ! Ce pauvre Zyno a mal aux jambes, à force d\'attendre debout sur la plage.', 'Tu pourrais lui fabriquer un banc, dans ton atelier ?'],
+  transat: ['maima', 'Maïmaï', 'Coucou Myah, c\'est Maïmaï ! Ce pauvre Zyno a mal aux jambes, à force de pêcher debout au bout du quai.', 'Tu pourrais lui fabriquer une chaise longue, dans ton atelier ?'],
   cheval: ['kykah', 'Kykah', 'Allô Myah, c\'est Kykah ! Kito crie « Dada ! Dada ! » toute la journée.', 'Tu lui fabriquerais un cheval à bascule, dans ton atelier ?'],
   jardiniere: ['soleil', 'Lulia', 'Bonjour Myah, ici Lulia ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'] };
 const brAskDone = o => { renderHud(); say('Nouvelle quête secondaire : ' + o.n + ' ! Il te faut 1 bois et ton atelier.', 5); };
