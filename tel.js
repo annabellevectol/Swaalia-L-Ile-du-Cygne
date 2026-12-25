@@ -1,6 +1,6 @@
 // Le téléphone de Myah : commandes chez Monsieur Trouvetout, appels et messages des habitants
 (function () {
-  const T = 'assets/tel/', LIV = 90;   // délai de livraison d'un colis (secondes de jeu réel)
+  const T = 'assets/tel/';
   const ic = (n, c) => '<img src="' + T + n + '.webp' + (n === 'ico_tel' ? '?v=3' : '') + '" alt=""' + (c ? ' class="' + c + '"' : '') + '>';
   const st = () => (window.decoTel && decoTel()) || null;
   const night = () => { try { return nightAmt() > .3; } catch (e) { return false; } };
@@ -49,8 +49,9 @@
       + '#telOv .bd2>*{flex-shrink:0}#telOv .bd2,#telOv .bd2 *{touch-action:pan-y}#telOv .cat .promo{position:absolute;top:2px;left:2px;background:#e8503a;color:#fff;border-radius:8px;font:800 10px sans-serif;padding:1px 4px}#telOv .sbr{position:absolute;right:4.2%;top:19%;bottom:16%;width:6px;border-radius:6px;background:#efe3f5;pointer-events:none}#telOv .sbr i{position:absolute;left:0;right:0;border-radius:6px;background:#8a5cc4}#telOv .bd2{padding-right:10px}#telOv .bd2::-webkit-scrollbar{width:6px;display:block}#telOv .bd2::-webkit-scrollbar-thumb{background:#4b2a7a;border-radius:6px}'
       + '#telOv .bu{max-width:82%;padding:8px 12px;border-radius:16px;font:15px "Trebuchet MS",sans-serif;line-height:1.3;color:#3d2a55;background:#fff}#telOv .bu.me{align-self:flex-end;background:#e4d6fa}'
       + '#telOv .ft{position:absolute;left:8%;right:8%;bottom:3.5%;height:8%;display:flex;justify-content:center;align-items:center;gap:14px}#telOv .ft button,#telOv .ac{border:0;background:none;border-radius:50%;width:50px;height:50px;padding:0;box-shadow:none}#telOv .ft img,#telOv .ac img{width:100%;height:100%;object-fit:contain}'
+      + '#telOv .cat .su{position:absolute;left:3px;right:3px;bottom:3px;background:#6cc070;color:#fff;border-radius:9px;font:800 12px "Trebuchet MS",sans-serif;padding:5px 0}#telOv .sty{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}#telOv .sty button{border:0;background:#fffaf2;border-radius:12px;padding:4px}#telOv .sty img{width:100%;border-radius:9px;display:block}#telOv .sty span{display:block;font:800 13px "Trebuchet MS",sans-serif;color:#7a5a8f;padding:3px 0 1px}#telOv .big{width:100%;border-radius:14px;display:block}'
       + '#telOv .cat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#telOv .cat button{position:relative;border:0;background:#fffaf2;border-radius:12px;padding:4px;aspect-ratio:1}#telOv .cat button img.t{width:100%;height:58%;object-fit:contain}#telOv .cat .cn{display:block;font:800 11px "Trebuchet MS",sans-serif;color:#7a5a8f;line-height:1.1}#telOv .cat .pr{display:flex;justify-content:center;gap:2px;font:800 12px sans-serif;color:#4b2a7a;align-items:center}#telOv .cat .pr img{width:16px;height:16px}#telOv .cat .wt{position:absolute;inset:0;background:#fffaf2cc;border-radius:12px;display:flex;align-items:center;justify-content:center}#telOv .cat .wt img{width:50%}'
-      + '#telOv .cl{position:absolute;right:-6px;top:-6px;width:46px;height:46px;border:0;border-radius:50%;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a;font:800 22px sans-serif;color:#4b2a7a;box-shadow:0 2px 6px #0005}'
+      + '#telOv .cl{position:absolute;z-index:4;right:-6px;top:-6px;width:46px;height:46px;border:0;border-radius:50%;background:#fff8ea;box-shadow:0 0 0 3px #c9a35a;font:800 22px sans-serif;color:#4b2a7a;box-shadow:0 2px 6px #0005}'
       + '#telOv .cv{position:absolute;left:31%;width:38%;top:17.1%;aspect-ratio:1;border-radius:50%;overflow:hidden}#telOv .cv img{width:100%;height:100%;object-fit:cover}#telOv .nm{position:absolute;left:18%;right:18%;top:43%;height:7%;overflow:hidden;white-space:nowrap;display:flex;align-items:center;justify-content:center;font:800 15px "Trebuchet MS",sans-serif;color:#4b2a7a}'
       + '#telOv .yes,#telOv .no{position:absolute;top:56.2%;width:27%;aspect-ratio:1;border:0;border-radius:50%;background:none;z-index:2;touch-action:manipulation}#telOv .yes{left:15.1%}#telOv .no{left:57.9%}#telOv .yes,#telOv .no{padding:0}#telOv .yes img,#telOv .no img{width:100%;height:100%;display:block}#telOv .yes{animation:tlY 1s ease-in-out infinite}@keyframes tlY{50%{transform:scale(1.08)}}'
       + '#telToast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 14px);transform:translateX(-50%);z-index:63;display:none;align-items:center;gap:10px;background:#fffaf2;border-radius:30px;padding:6px 16px 6px 6px;font:700 15px "Trebuchet MS",sans-serif;color:#4b2a7a;box-shadow:0 3px 10px #0004}#telToast img{width:44px;height:44px}#telToast.ring{cursor:pointer;box-shadow:0 0 0 3px #7ac77a,0 3px 10px #0004}#telToast.ring img{animation:tlR .5s ease-in-out infinite}@keyframes tlR{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg) scale(1.08)}}@media (max-height:480px){#telOv .wn{font-size:11px}#telOv .bu{font-size:12px;padding:5px 9px}#telOv .ct{margin:3px 6px;padding:3px 6px;gap:6px}#telOv .ct .et{font-size:12px;min-width:0;padding:2px 0}#telOv .ct .et small{font-size:9px}#telOv .ct img,#telOv .ct img[src*="portraits/"]{width:34px;height:34px}#telOv .hd .ac{width:26px;height:26px;right:21%;top:60%}#telOv .wn{left:29%;right:39%}#telOv .wn small{display:none}#telOv .wn{font-size:10px}#telOv .cat{grid-template-columns:repeat(2,minmax(0,1fr))}#telOv .cl{width:36px;height:36px}}';
@@ -69,8 +70,13 @@
   function badge() { const s = st(); const bag = document.getElementById('bagB'); if (!bag || !s) return; let b = bag.querySelector('.telBd'); if (!b) { b = document.createElement('img'); b.className = 'telBd'; b.alt = ''; b.style.cssText = 'position:absolute;right:-6px;top:-6px;width:28px;height:28px;pointer-events:none'; if (getComputedStyle(bag).position === 'static') bag.style.position = 'relative'; bag.appendChild(b); } const n = s.inbox.length + (s.parcels || []).length; if ((s.parcels || []).length) s.inbox.unshift({ k: 'colis', who: 'x', t: '' }), s.inbox.shift(); b.style.display = n ? '' : 'none'; if (n) b.src = T + ((s.parcels || []).length ? 'n_colis' : s.inbox[0].k === 'appel' ? 'n_appel' : 'n_msg') + '.webp'; }
   const close = () => { ov.style.display = 'none'; ring = null; try { player.state = player.state === 'tel' ? 'free' : player.state; } catch (e) {} };
 
+  // le catalogue de Monsieur Trouvetout : une collection complète par style, avec la maison meublée en photo
+  const STY = [[3, 'Coquillage'], [4, 'Hibiscus'], [5, 'Lagon'], [6, 'Nuit étoilée'], [0, 'Bambou'], [1, 'Bois flotté'], [2, 'Bois sombre']];
+  const PN = { litd: 'Grand lit', lits: 'Lit superposé', chev: 'Table de nuit', canap: 'Canapé', table: 'Table', tb: 'Table basse', cuis: 'Cuisinière', plan: 'Évier', range: 'Buffet', frigo: 'Frigo', lav: 'Lavabo', wc: 'Toilettes', dch: 'Douche', lp: 'Petite lampe', lad: 'Grande lampe', app: 'Applique', sus: 'Suspension', cj: 'Coffre' };
+  let sty = null, sure = '', note = '';
+  const cell = c => '<button ' + (c.own ? 'data-own="1" style="opacity:.75"' : 'data-buy="' + c.key + '"') + '><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + (c.own ? '<span style="color:#4a9a55">À toi !</span>' : '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1]) + '</div>' + (!c.own && isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : sure === c.key ? '<span class="su">Acheter ?</span>' : '') + '</button>';
   function draw() {
-    const s = st(); if (!s) return; let h = '';
+    const s = st(); if (!s) return; let h = ''; const o2 = ov.querySelector('.bd2'), keep = o2 && ov.dataset.v === view + sty ? o2.scrollTop : 0; ov.dataset.v = view + sty;
     if (view === 'ring') {
       h = '<div class="ph call"><div class="cv"><img src="' + face(ring) + '" alt=""></div><div class="nm">' + ring.name + '</div><button class="yes" data-a="yes" aria-label="Décrocher">' + ic('btn_oui') + '</button><button class="no" data-a="no" aria-label="Raccrocher">' + ic('btn_non') + '</button></div>';
       ov.innerHTML = h; return;
@@ -82,21 +88,26 @@
       s.inbox.slice().reverse().forEach(m => { h += '<div class="bu">' + ic(m.k === 'colis' ? 'n_colis' : m.k === 'appel' ? 'n_appel' : 'n_msg', 'mi').replace('<img', '<img style="width:24px;vertical-align:middle;margin-right:6px"') + m.t + '</div>'; });
       [TROUVE].concat(people()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
       h += '</div>';
+    } else if (view === 'style') {
+      const L = window.decoStyle ? decoStyle(sty) : [], n = L.filter(c => c.own).length;
+      h += '<img class="pp" src="' + face(TROUVE) + '" alt=""><b class="wn">' + STY.find(o => o[0] === sty)[1] + '</b><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2"><img class="big" src="' + T + 'style_' + sty + '.webp" alt=""><div class="bu"' + (note ? ' style="position:sticky;top:0;z-index:3;box-shadow:0 2px 8px #0003"' : '') + '>' + (note || (n === L.length ? 'Bravo ! Tu as toute la collection !' : 'Tu as ' + n + ' meuble' + (n > 1 ? 's' : '') + ' sur ' + L.length + '. Trois achats par jour, livrés le lendemain !')) + '</div><div class="cat">' + L.map(cell).join('') + '</div></div>';
     } else {
       h += '<img class="pp" src="' + face(who) + '" alt=""><b class="wn">' + nm2(who.name) + '</b><button class="ac" data-a="call" aria-label="Appeler">' + ic('n_appel') + '</button><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2">';
       (s.log && s.log[who.id] || []).forEach(m => { h += '<div class="bu' + (m.me ? ' me' : '') + '">' + m.t + '</div>'; });
       if (who.id === 'trouvetout') {
         const L0 = (window.decoCatalog && decoCatalog()) || [], dn = (window.mini && mini.dayNo) | 0, rk = c => { let x = dn * 7919; for (const ch of c.key) x = (x * 31 + ch.charCodeAt(0)) % 100003; return (x * 48271 + 11) % 99991; };
-        const vary = l => { const n = {}; return l.map(c => { const f = (c.m || '').replace(/I?\d$/, ''); return [n[f] = (n[f] || 0) + 1, c]; }).sort((a, b) => a[0] - b[0]).map(o => o[1]); };   // des meubles tous différents d'abord
-        const ne = L0.filter(c => !c.wait).sort((a, b) => rk(a) - rk(b)), tx = c => c.cat === 'mur' || c.cat === 'sol', L = L0.filter(c => c.wait).concat(vary(ne.filter(c => !tx(c))).slice(0, 9), ne.filter(tx).slice(0, 3));   // ce soir : 9 meubles et 3 murs ou sols, qui changent chaque jour
+        const TY = { lp: 'lampe', lad: 'lampe', app: 'lampe', sus: 'lampe', litd: 'lit', lits: 'lit', tb: 'table' }, ty = c => { const f = (c.m || c.cat).replace(/I?\d$/, ''); return TY[f] || f; };   // le type d'objet : lampe, lit, table, douche…
+        const wt = L0.filter(c => c.wait), vu = {}; wt.forEach(c => { vu[ty(c)] = 1; });
+        const ne = L0.filter(c => !c.wait).sort((a, b) => rk(a) - rk(b)).filter(c => { const t = ty(c); if (vu[t]) return false; return vu[t] = 1; }), tx = c => c.cat === 'mur' || c.cat === 'sol', L = wt.concat(ne.filter(c => !tx(c)).slice(0, Math.max(0, 7 - wt.length)), ne.filter(tx));   // ce soir, au hasard : jamais deux fois le même type d'objet
         if (L.length) h += '<div class="bu">Hou hou ! Voici mes trouvailles de ce soir. Demain, il y en aura d\'autres !</div>';
         if (!L.length) h += '<div class="bu">Tu as déjà tous mes meubles ! Reviens plus tard, hou hou !</div>';
-        else { h += '<div class="cat">'; L.forEach(c => { h += '<button data-buy="' + c.key + '"><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1] + '</div>' + (isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>'; }); h += '</div>'; }
+        else h += '<div class="cat">' + L.map(cell).join('') + '</div>';
+        h += '<div class="bu">Et voici mes collections. Touche une maison pour voir tous ses meubles !</div><div class="sty">' + STY.map(([n, l]) => '<button data-sty="' + n + '"><img src="' + T + 'style_' + n + '.webp" alt=""><span>' + l + '</span></button>').join('') + '</div>';
       }
       h += '</div><button class="snd" data-a="msg" aria-label="Envoyer un message"></button>';
     }
     ov.innerHTML = h + '</div>';
-    const b2 = ov.querySelector('.bd2'); if (b2 && view === 'chat' && who.id !== 'trouvetout') b2.scrollTop = b2.scrollHeight;
+    const b2 = ov.querySelector('.bd2'); if (b2 && view === 'chat' && who.id !== 'trouvetout') b2.scrollTop = b2.scrollHeight; else if (b2) b2.scrollTop = keep;
     if (b2) { const ph = ov.querySelector('.ph'), r = document.createElement('div'), th = document.createElement('i'); r.className = 'sbr'; r.appendChild(th); ph.appendChild(r); const up = () => { const k = b2.clientHeight / b2.scrollHeight; r.style.display = k < .99 ? '' : 'none'; th.style.height = Math.max(12, k * 100) + '%'; th.style.top = (b2.scrollTop / b2.scrollHeight * 100) + '%'; }; b2.addEventListener('scroll', up); setTimeout(up, 50); up(); }   // barre de défilement toujours visible (iPhone)
   }
   function log(p, t, me) { const s = st(); s.log = s.log || {}; (s.log[p.id] = s.log[p.id] || []).push({ t, me: !!me }); if (s.log[p.id].length > 60) s.log[p.id].shift(); }
@@ -114,7 +125,8 @@
     const d = b.dataset, s = st();
     if (d.a === 'x') return close();
     if (d.a === 'open') { close(); return openParcel(); }
-    if (d.a === 'back') { view = 'list'; return draw(); }
+    if (d.a === 'back') { sure = note = ''; view = view === 'style' ? 'chat' : 'list'; return draw(); }
+    if (d.sty) { sure = note = ''; sty = +d.sty; view = 'style'; return draw(); }
     if (d.who) { who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
     if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p, true); }
     if (d.a === 'no') { const p = ring; log(p, 'Appel manqué'); close(); return; }
@@ -126,9 +138,11 @@
     }
     if (d.buy) {
       const L = decoCatalog(), c = L.find(x => x.key === d.buy); if (!c || c.wait) return;
-      const dn = (window.mini && mini.dayNo) | 0; if (s.day !== dn) { s.day = dn; s.bought = 0; } if ((s.bought | 0) >= 3) { log(TROUVE, 'Hou hou ! Trois colis par jour, c\'est tout ce que mon bateau peut porter. Reviens demain !'); return draw(); }
-      if (!decoOrder(c.key, isPromo(c))) { log(TROUVE, 'Il te manque des noix de coco ou des coquillages. Reviens quand tu en auras assez !'); return draw(); }
-      s.bought = (s.bought | 0) + 1; s.orders.push({ key: c.key, th: c.th, cat: c.cat, at: now() + LIV }); log(TROUVE, 'Commande notée ! Le colis arrive très vite par le bateau.'); try { renderHud(); save(); } catch (er) {} return draw();
+      if (sure !== c.key) { sure = c.key; note = ''; return draw(); } sure = '';   // on confirme avant d'acheter
+      const say2 = x => { log(TROUVE, x); note = x; };
+      const dn = (window.mini && mini.dayNo) | 0; if (s.day !== dn) { s.day = dn; s.bought = 0; } if ((s.bought | 0) >= 3) { say2('Hou hou ! Trois colis par jour, c\'est tout ce que mon bateau peut porter. Reviens demain !'); return draw(); }
+      if (!decoOrder(c.key, isPromo(c))) { say2('Il te manque des noix de coco ou des coquillages. Reviens quand tu en auras assez !'); return draw(); }
+      s.bought = (s.bought | 0) + 1; s.orders.push({ key: c.key, th: c.th, cat: c.cat, day: dn }); say2('Commande notée ! Le colis arrivera demain par le bateau.'); try { renderHud(); save(); } catch (er) {} return draw();
     }
   }
 
@@ -171,8 +185,9 @@
     btn.style.display = 'none'; if (!s || !playing) return;
     const t = now();
     try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if (s.papaWk == null) s.papaWk = wk; if (s.papaWk !== wk && !night()) { s.papaWk = wk; const p = people().find(q => q.k === 'kahn'); if (p) { inv.fish = (inv.fish || 0) + 1; log(p, 'Ma puce, je t\'ai gardé un beau poisson, il est dans ton sac. C\'est cadeau ! Bisous.'); s.inbox.push({ k: 'msg', who: p.id, t: 'Papa t\'a gardé un poisson' }); badge(); toast('n_msg', 'Papa t\'a gardé un poisson !'); try { renderHud(); save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : Papa garde un poisson gratuit pour Myah
-    s.orders.filter(o => o.at <= t).forEach(o => { (s.parcels || (s.parcels = [])).push({ key: o.key, th: o.th, cat: o.cat }); toast('n_colis', 'Un colis est arrivé ! Touche pour l\'ouvrir'); });
-    s.orders = s.orders.filter(o => o.at > t);
+    const ok = o => o.day != null ? ((window.mini && mini.dayNo) | 0) !== o.day : o.at <= t;   // le colis arrive le jour suivant
+    s.orders.filter(ok).forEach(o => { (s.parcels || (s.parcels = [])).push({ key: o.key, th: o.th, cat: o.cat }); toast('n_colis', 'Un colis est arrivé ! Touche pour l\'ouvrir'); });
+    s.orders = s.orders.filter(o => !ok(o));
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
     if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }
     try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if (!s.promo || s.promo.wk !== wk) { const L = (window.decoCatalog && decoCatalog()) || []; if (L.length && !busy && !night()) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 4); s.promo = { wk, keys: K }; log(TROUVE, 'Hou hou ! Les promos de la semaine : 4 meubles à moitié prix dans mon catalogue. Viens vite voir !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Les promos de la semaine de Monsieur Trouvetout' }); toast('n_msg', 'Promos de la semaine !'); try { save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : 4 meubles à moitié prix
