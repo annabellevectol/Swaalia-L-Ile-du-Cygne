@@ -5078,13 +5078,13 @@ function voyGo() {
 }
 function zynoOptions(q) { player.state = 'talk'; setAnim('idle'); askYN('Zyno, le vieux pêcheur', 'Tu veux voyager vers l\'île Koala, ou discuter ?', () => { bedBtns(); player.state = 'free'; voyGo(); }, () => { bedBtns(); talkTo0(q); }, 'Voyager', 'Discuter'); }
 // les livres de la bibliothèque : le premier est offert, les autres s'achètent au comptoir de Maïmaï
-const LIV_PRIX = 2, livOpt = shop => ({ sfx, blip, shop, prix: LIV_PRIX, ic: ICON.shell, n: () => inv.shell | 0, has: k => !!(brSt().liv || {})[k], buy: k => { if ((inv.shell | 0) < LIV_PRIX) return false; inv.shell -= LIV_PRIX; const b = brSt(); (b.liv = b.liv || {})[k] = 1; save(); renderHud(); return true; }, lib: () => !!brSt().pose.biblio, onClose: toyEnd });
+const LIV_PRIX = 2, livOpt = shop => ({ puz: shop ? PUZZLES.filter(z => z.shop).map(z => ({ k: z.id, t: z.name, c: z.shop, img: z.ghost, puz: 1 })) : [], sfx, blip, shop, prix: LIV_PRIX, ic: ICON.shell, n: () => inv.shell | 0, has: k => !!(brSt().liv || {})[k] || !!(brSt().puz || {})[k], buy: (k, puz) => { if ((inv.shell | 0) < LIV_PRIX) return false; inv.shell -= LIV_PRIX; const b = brSt(), q = puz ? 'puz' : 'liv'; (b[q] = b[q] || {})[k] = 1; save(); renderHud(); return true; }, lib: () => !!brSt().pose.biblio, onClose: toyEnd });
 function maiTicket(o) { player.state = 'talk'; setAnim('idle'); const talk = () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, books = () => { bedBtns(); clearInput(); window.livresOpen(livOpt(true)); };
-  if (!kobhakOpen()) return askYN('Maïmaï', 'Veux-tu un livre d\'histoires ? Il coûte ' + LIV_PRIX + ' coquillages.', books, talk, 'Acheter un livre', 'Discuter');
-  askYN('Maïmaï', 'Un ticket pour l\'île Koala coûte 2 fleurs et 2 noix de coco. Un livre d\'histoires coûte ' + LIV_PRIX + ' coquillages.', () => { bedBtns();
+  if (!kobhakOpen()) return askYN('Maïmaï', 'Veux-tu un livre d\'histoires ou un puzzle ? Chacun coûte ' + LIV_PRIX + ' coquillages.', books, talk, 'Livres et puzzles', 'Discuter');
+  askYN('Maïmaï', 'Un ticket pour l\'île Koala coûte 2 fleurs et 2 noix de coco. Un livre ou un puzzle coûte ' + LIV_PRIX + ' coquillages.', () => { bedBtns();
     if ((inv.flower | 0) >= 2 && (inv.coconut | 0) >= 2) { inv.flower -= 2; inv.coconut -= 2; inv.ticket = (inv.ticket | 0) + 1; save(); renderHud(); try { sfx.chest && sfx.chest(); } catch (e) {} showTrophy(Object.assign(new Image(), { src: TICKET_IMG }), 'Ticket pour l\'île Koala', 'Donne-le à Zyno, le vieux pêcheur, au ponton.', 6); player.state = 'free'; }
     else openDialog(o.who, ['Il te faut 2 fleurs et 2 noix de coco pour un ticket, ma petite.', 'Reviens quand tu les as cueillies !'], () => { player.state = 'free'; }); },
-    () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, 'Acheter un ticket', 'Discuter', 'Acheter un livre', books); }
+    () => { bedBtns(); openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, o.lines), () => { player.state = 'free'; }); }, 'Acheter un ticket', 'Discuter', 'Livres et puzzles', books); }
 function kobTest() {   // accès direct pour tester l'île Kobhak depuis l'île du Cygne (menu parents)
   if (SC === SC_KOBHAK && IN.on) return;
   if (!IN.on) { enterHouse(HOUSES.find(h => h.id === 'boat')); let n = 0; const iv = setInterval(() => { if (SC === SC_BOAT && IN.on && !IN.busy) { clearInterval(iv); voyage(SC_KOBHAK); } else if (++n > 40) clearInterval(iv); }, 300); }
@@ -6040,17 +6040,37 @@ const PUZZLES = [
   { id: 'carte', name: 'La carte', n: 12, H: 551, TH: 309, p: [[0, 0, 290, 238], [247, 0, 292, 238], [496, 0, 253, 238], [706, 0, 290, 186], [0, 181, 251, 189], [208, 181, 292, 241], [457, 181, 331, 189], [745, 129, 251, 241], [0, 313, 290, 238], [247, 365, 253, 186], [457, 313, 292, 238], [706, 313, 290, 238]], ghost: 'assets/puzzle/carte.webp', src: i => 'assets/puzzle/p' + i + '.png', txt: 'La carte de l\'île' },
   { id: 'cygne', name: 'Le cygne de glace', n: 24, H: 548, TH: 600, p: [[4, 20, 216, 118], [165, 17, 168, 174], [278, 2, 274, 136], [497, 2, 168, 136], [610, 0, 221, 138], [776, 0, 217, 138], [0, 83, 167, 245], [112, 136, 274, 192], [331, 83, 168, 192], [444, 83, 221, 192], [610, 83, 221, 245], [776, 83, 215, 192], [0, 273, 167, 139], [112, 273, 274, 139], [331, 220, 221, 245], [497, 220, 168, 192], [610, 273, 221, 139], [776, 220, 220, 192], [0, 357, 167, 191], [112, 357, 274, 189], [331, 410, 168, 137], [444, 357, 221, 189], [610, 357, 221, 189], [776, 357, 220, 190]], ghost: 'assets/puzzle/cygne_ghost.jpg', sheet: 'assets/puzzle/cygne_sheet.png', sz: [[216,118],[168,174],[274,136],[168,136],[221,138],[217,138],[167,245],[274,192],[168,192],[221,192],[221,245],[215,192],[167,139],[274,139],[221,245],[168,192],[221,139],[220,192],[167,191],[274,189],[168,137],[221,189],[221,189],[220,190]], src: i => PUZZLES[1].urls[i], txt: 'Le cygne de glace' },
   { id: 'colibri', name: 'Le colibri', n: 24, H: 549, TH: 600, p: [[5, 20, 215, 172], [165, 16, 221, 176], [331, 2, 221, 190], [497, 2, 221, 136], [663, 0, 168, 192], [776, 0, 214, 192], [0, 136, 220, 193], [165, 136, 221, 193], [331, 136, 168, 193], [444, 83, 221, 192], [610, 136, 274, 139], [829, 136, 165, 139], [0, 274, 167, 139], [112, 274, 221, 139], [278, 274, 274, 139], [497, 221, 168, 192], [610, 221, 221, 192], [776, 221, 220, 246], [0, 358, 220, 191], [165, 358, 221, 190], [331, 358, 221, 189], [497, 358, 168, 189], [610, 358, 221, 189], [776, 411, 220, 138]], ghost: 'assets/puzzle/colibri_ghost.jpg', sheet: 'assets/puzzle/colibri_sheet.png', sz: [[215,172],[221,176],[221,190],[221,136],[168,192],[214,192],[220,193],[221,193],[168,193],[221,192],[274,139],[165,139],[167,139],[221,139],[274,139],[168,192],[221,192],[220,246],[220,191],[221,190],[221,189],[168,189],[221,189],[220,138]], src: i => PUZZLES[2].urls[i], txt: 'Le colibri' }];
+// les puzzles du comptoir de Maïmaï (2 coquillages) : 20 pièces classiques, découpées dans les dessins des livres
+[['pcygnes', 'Les cygnes du lac', 'canard_6', 743, '#3f7fb5'], ['pours', 'La famille ours', 'boucle_6', 745, '#8a5a34'], ['pcochons', 'La maison en briques', 'cochons_3', 743, '#c0503a'], ['ptortue', 'La tortue a gagné', 'tortue_6', 743, '#5f8f3a'], ['pnavet', 'Le gros navet', 'navet_5', 743, '#8a4fa3'], ['pfleurs', 'Le bouquet de fleurs', 'chaperon_3', 743, '#b8323a']].forEach(([id, name, im, h, c]) => {
+  const C = 5, R = 4, W = 996, H = Math.round(996 * h / 900), cw = W / C, ch = H / R, t = 46, src = 'assets/livres/' + im + '.webp?v=1', p = [];
+  for (let r = 0; r < R; r++) for (let q = 0; q < C; q++) { const x = Math.max(0, Math.round(q * cw - t)), y = Math.max(0, Math.round(r * ch - t)); p.push([x, y, Math.min(W, Math.round((q + 1) * cw + t)) - x, Math.min(H, Math.round((r + 1) * ch + t)) - y]); }
+  const Z = { id, name, n: C * R, H, TH: 700, C, R, p, ghost: src, sheet: src, src: i => Z.urls[i], txt: name, shop: c, cut: true }; PUZZLES.push(Z);
+});
+function puzCut(Z, im) {   // découpe classique : un bouton d'un côté, un creux de l'autre
+  const W = 996, cw = W / Z.C, ch = Z.H / Z.R, S = Math.min(cw, ch), sg = (a, b, k) => ((a * 7 + b * 13 + k * 5 + Z.id.length) * 31 >> 2) % 2 ? 1 : -1;
+  const side = (g, x0, y0, x1, y1, s) => {   // un bord, de (x0,y0) à (x1,y1) ; s : 0 droit, ±1 bouton
+    if (!s) return g.lineTo(x1, y1); const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, P = (a, b) => { const u = L / 2 + a * S, v = b * S * s; return [x0 + ux * u - uy * v, y0 + uy * u + ux * v]; }, B = (a, b, c) => g.bezierCurveTo(...P(...a), ...P(...b), ...P(...c));
+    g.lineTo(...P(-.16, 0)); B([-.07, 0], [-.04, .02], [-.065, .07]); B([-.15, .13], [-.1, .21], [0, .21]); B([.1, .21], [.15, .13], [.065, .07]); B([.04, .02], [.07, 0], [.16, 0]); g.lineTo(x1, y1); };
+  return Z.p.map((m, i) => { const q = i % Z.C, r = (i / Z.C) | 0, c = document.createElement('canvas'); c.width = m[2]; c.height = m[3]; const g = c.getContext('2d'); g.translate(-m[0], -m[1]);
+    const x0 = q * cw, y0 = r * ch, x1 = x0 + cw, y1 = y0 + ch; g.beginPath(); g.moveTo(x0, y0);
+    side(g, x0, y0, x1, y0, r ? sg(q, r, 1) : 0); side(g, x1, y0, x1, y1, q < Z.C - 1 ? sg(q + 1, r, 2) : 0); side(g, x1, y1, x0, y1, r < Z.R - 1 ? -sg(q, r + 1, 1) : 0); side(g, x0, y1, x0, y0, q ? -sg(q, r, 2) : 0); g.closePath();
+    g.save(); g.clip(); g.drawImage(im, 0, 0, W, Z.H); g.lineWidth = 5; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke(); g.restore(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(70,45,20,.75)'; g.stroke(); return c.toDataURL('image/png'); });
+}
+const puzHas = Z => !Z.shop || !!(brSt().puz || {})[Z.id];
+function puzPick() {   // les puzzles à Myah ; les autres sont chez Maïmaï
+  $('#zPick').innerHTML = PUZZLES.map((Z, k) => puzHas(Z) ? '<button data-k="' + k + '"' + (k === PUZ.cur ? ' class="on"' : '') + '>' + ({ carte: '🗺️ ', cygne: '🦢 ', colibri: '🐦 ' }[Z.id] || '🧩 ') + Z.name + '</button>' : '').join('') + (PUZZLES.every(puzHas) ? '' : '<p style="flex-basis:100%;margin:0;text-align:center;font-weight:700;font-size:15px">D\'autres puzzles au comptoir de Maïmaï !</p>');
+}
 const PUZ = { W: 996, H: 551, BH: 551, TH: 309, cur: 0, p: PUZZLES[0].p, pieces: [], done: 0, t0: 0, key: SAVE_KEY + '-puzBest', drag: null, guide: (() => { try { return localStorage.getItem(SAVE_KEY + '-puzGuide') !== '0'; } catch (e) { return true; } })() };
 const puzKey = () => PUZ.key + (PUZ.cur ? '-' + PUZZLES[PUZ.cur].id : '') + (PUZ.guide ? '' : '-sans');   // un record par niveau
 const puzOpen = () => $('#puzzle').style.display === 'block';
 window.__puz = PUZ;
 function puzLevelUi() { $('#zBoard').classList.toggle('noguide', !PUZ.guide); $('#zG1').classList.toggle('on', PUZ.guide); $('#zG0').classList.toggle('on', !PUZ.guide); }
 function puzSlice(Z, then) {   // les pièces de ce puzzle sont dans une seule planche : on les découpe une fois
-  const im = new Image(); im.onload = () => { Z.urls = Z.sz.map((d, i) => { const c = document.createElement('canvas'); c.width = d[0]; c.height = d[1]; c.getContext('2d').drawImage(im, (i % 6) * 276, ((i / 6) | 0) * 248, d[0], d[1], 0, 0, d[0], d[1]); return c.toDataURL('image/png'); }); then(); }; im.src = Z.sheet;
+  const im = new Image(); im.onload = () => { if (Z.cut) { Z.urls = puzCut(Z, im); return then(); } Z.urls = Z.sz.map((d, i) => { const c = document.createElement('canvas'); c.width = d[0]; c.height = d[1]; c.getContext('2d').drawImage(im, (i % 6) * 276, ((i / 6) | 0) * 248, d[0], d[1], 0, 0, d[0], d[1]); return c.toDataURL('image/png'); }); then(); }; im.onerror = () => { Z.loading = false; }; im.src = Z.sheet;
 }
 function puzStart() {
   const Z = PUZZLES[PUZ.cur]; if (Z.sheet && !Z.urls) { if (!Z.loading) { Z.loading = true; puzSlice(Z, () => { Z.loading = false; if (puzOpen() && PUZZLES[PUZ.cur] === Z) puzStart(); }); } return; } PUZ.p = Z.p; PUZ.BH = Z.H; PUZ.TH = Z.TH; PUZ.n = Z.n;
-  const B = $('#zBoard'); B.style.aspectRatio = PUZ.W + '/' + (Z.H + Z.TH); $('#zTray').style.height = (Z.TH / (Z.H + Z.TH) * 100) + '%'; $('#zGhost').src = Z.ghost; $('#zTitle').textContent = '🧩 Puzzle : ' + Z.name; $('#zPick').querySelectorAll('button').forEach((x, k) => x.classList.toggle('on', k === PUZ.cur));
+  const B = $('#zBoard'); B.style.aspectRatio = PUZ.W + '/' + (Z.H + Z.TH); $('#zTray').style.height = (Z.TH / (Z.H + Z.TH) * 100) + '%'; $('#zGhost').src = Z.ghost; $('#zTitle').textContent = '🧩 Puzzle : ' + Z.name; puzPick();
    B.classList.remove('done'); puzLevelUi(); $('#zWin').style.display = 'none'; B.querySelectorAll('.zp').forEach(e => e.remove());
   const TOT = PUZ.BH + PUZ.TH; PUZ.pieces = []; PUZ.done = 0; PUZ.t0 = Date.now();
   const ord = PUZ.p.map((_, i) => i); for (let i = ord.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ord[i], ord[j]] = [ord[j], ord[i]]; }
@@ -6059,7 +6079,7 @@ function puzStart() {
     const pw = m[2] / PUZ.W * 100, ph = m[3] / TOT * 100; el.style.width = pw + '%';
     const tx = m[0] / PUZ.W * 100, ty = m[1] / TOT * 100;   // place juste
     let sx = Math.random() * (100 - pw), sy = (PUZ.BH + 8) / TOT * 100 + Math.random() * Math.max(0, PUZ.TH / TOT * 100 - ph - 2);
-    if (Z.n > 12) { const k = ord[i], col = k % 6, row = (k / 6) | 0; sx = Math.max(0, Math.min(100 - pw, col * (100 - pw) / 5 + (Math.random() - .5) * 3)); sy = (PUZ.BH + 8) / TOT * 100 + row * (PUZ.TH / TOT * 100 - ph - 2) / 3 + (Math.random() - .5) * 2; }
+    if (Z.n > 12) { const nc = Z.C || 6, k = ord[i], col = k % nc, row = (k / nc) | 0; sx = Math.max(0, Math.min(100 - pw, col * (100 - pw) / (nc - 1) + (Math.random() - .5) * 3)); sy = (PUZ.BH + 8) / TOT * 100 + row * (PUZ.TH / TOT * 100 - ph - 2) / 3 + (Math.random() - .5) * 2; }
     el.style.left = sx + '%'; el.style.top = sy + '%'; el.style.zIndex = 5 + i;
     const pc = { el, i, tx, ty, ok: false }; PUZ.pieces.push(pc);
     el.addEventListener('pointerdown', e => { if (pc.ok) return; e.preventDefault(); el.setPointerCapture(e.pointerId); const r = B.getBoundingClientRect(); PUZ.drag = { pc, dx: (e.clientX - r.left) / r.width * 100 - parseFloat(el.style.left), dy: (e.clientY - r.top) / r.height * 100 - parseFloat(el.style.top) }; el.classList.add('drag'); PUZ.z = (PUZ.z || 40) + 1; el.style.zIndex = PUZ.z; });
@@ -6086,7 +6106,7 @@ function puzWin() {
 }
 function openPuzzle() { if (puzOpen()) return; prefetch(MG_FILES.puz2); player.mvx = player.mvy = 0; setAnim('idle'); puzStart(); $('#puzzle').style.display = 'block'; }
 function closePuzzle() { $('#puzzle').style.display = 'none'; actQueued = false; }
-setTimeout(() => { [['#zG1', true], ['#zG0', false]].forEach(([s, v]) => $(s).addEventListener('click', () => { if (PUZ.guide === v) return; PUZ.guide = v; try { localStorage.setItem(SAVE_KEY + '-puzGuide', v ? '1' : '0'); } catch (e) {} puzStart(); })); $('#zPick').querySelectorAll('button').forEach((b, k) => b.addEventListener('click', () => { if (PUZ.cur === k) return; PUZ.cur = k; puzStart(); })); $('#zX').addEventListener('click', closePuzzle); $('#zAgain').addEventListener('click', puzStart); $('#mmPuz').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openPuzzle(); }); }, 0);
+setTimeout(() => { [['#zG1', true], ['#zG0', false]].forEach(([s, v]) => $(s).addEventListener('click', () => { if (PUZ.guide === v) return; PUZ.guide = v; try { localStorage.setItem(SAVE_KEY + '-puzGuide', v ? '1' : '0'); } catch (e) {} puzStart(); })); $('#zPick').addEventListener('click', e => { const b = e.target.closest('button'), k = b ? +b.dataset.k : PUZ.cur; if (PUZ.cur === k) return; PUZ.cur = k; puzStart(); }); $('#zX').addEventListener('click', closePuzzle); $('#zAgain').addEventListener('click', puzStart); $('#mmPuz').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openPuzzle(); }); }, 0);
 
 /* ================= longue vue de l'observatoire ================= */
 const SCOPE_SPOTS = [[290, 782], [665, 792]], SCOPE_HL = [[215, 690], [740, 700]];   // SCOPE_HL : l'auréole d'interaction, sur le pied de la longue-vue
