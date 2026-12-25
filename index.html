@@ -746,6 +746,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   #zBoard.done #zGhost{opacity:1}
   #zBoard.noguide:not(.done) #zGhost{opacity:0}
   #zPick{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px 8px}#zPick button{font:inherit;font-weight:800;font-size:15px;padding:7px 14px;border-radius:999px;border:2px solid #c9a35a;background:#fffaf0;color:#5a3a12;cursor:pointer}#zPick button.on{background:#ffe9b0;border-color:#8a5a22}
+  #zNb{display:flex;gap:8px;justify-content:center;margin:4px 0 6px}#zNb button{font:inherit;font-weight:800;font-size:15px;padding:7px 14px;border-radius:999px;border:2px solid #c9a35a;background:#fffaf0;color:#4b2a7a;cursor:pointer}#zNb button.on{background:#d3efd0;border-color:#4f8f4a}
   #zLevel{display:flex;gap:8px;justify-content:center;margin:4px 0 6px}
   #zLevel button{font:inherit;font-weight:800;font-size:15px;padding:7px 16px;border-radius:999px;border:2px solid #c9a35a;background:#fffaf0;color:#4b2a7a;cursor:pointer}
   #zLevel button.on{background:#e4d6fa}
@@ -1119,7 +1120,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   <div id="tPad"><button id="tL" aria-label="Gauche"></button><button id="tRot" aria-label="Tourner"></button><button id="tD" aria-label="Descendre"></button><button id="tR" aria-label="Droite"></button></div>
   <div id="tMsg"><div class="tp" id="tPanel"><h2 id="tMT"></h2><p id="tMS"></p></div><div id="tMenu"><button class="tgo" id="tmCont">Continuer</button><button class="tgo" id="tmAgain">Recommencer</button><button class="tgo" id="tmList">Menu mini-jeux</button><button class="tgo" id="tmQuit">Quitter la partie</button></div><div id="tMBtns"><button class="tgo" id="tGo"></button><button class="tgo" id="tQuit"></button></div></div>
 </div>
-<div id="puzzle"><div class="pTop"><button id="zX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b id="zTitle">🧩 Puzzle</b></div><div id="zInfo"></div><div id="zPick"><button class="on">🗺️ La carte</button><button>🦢 Le cygne de glace</button><button>🐦 Le colibri</button></div><div id="zLevel"><button id="zG1" class="on">🌫️ Avec guide</button><button id="zG0">⭐ Sans guide</button></div><div id="zBoard"><img loading="lazy" id="zGhost" src="assets/puzzle/carte.webp" alt=""><div id="zTray"></div></div><div id="zWin"><div class="big" id="zWinT"></div><button id="zAgain" class="pb big" style="margin:10px auto">🔄 Rejouer</button></div></div>
+<div id="puzzle"><div class="pTop"><button id="zX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b id="zTitle">🧩 Puzzle</b></div><div id="zInfo"></div><div id="zPick"><button class="on">🗺️ La carte</button><button>🦢 Le cygne de glace</button><button>🐦 Le colibri</button></div><div id="zLevel"><button id="zG1" class="on">🌫️ Avec guide</button><button id="zG0">⭐ Sans guide</button></div><div id="zNb"><button data-n="12">12 pièces</button><button data-n="20">20 pièces</button><button data-n="30">30 pièces</button></div><div id="zBoard"><img loading="lazy" id="zGhost" src="assets/puzzle/carte.webp" alt=""><div id="zTray"></div></div><div id="zWin"><div class="big" id="zWinT"></div><button id="zAgain" class="pb big" style="margin:10px auto">🔄 Rejouer</button></div></div>
 <div id="rythme"><div class="pTop"><button id="rX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b>🥁 Rythme avec Kykah</b></div><div id="rMsg"></div><div id="rInfo"></div><div id="rStage"><div id="rChefW"><img loading="lazy" id="rChef" src="assets/rythme/chef.webp" alt=""><img loading="lazy" id="rGlow" src="assets/rythme/glow.png" alt=""></div><div id="rGrid"></div><div id="rMyah"></div></div><button id="rBtn" class="pb big">▶ Commencer</button></div>
 <div id="memory"><div class="pTop mTop"><button id="mX" class="wdRound" title="Fermer" aria-label="Fermer">✕</button><b>🃏 Memory de l'île</b></div><div id="mInfo"></div><div id="mGrid"></div><div id="mWin"><div class="big" id="mWinT"></div><button id="mAgain" class="pb big" style="margin:10px auto">🔄 Rejouer</button></div></div>
 <div id="scope"><canvas id="scopeCv"></canvas><button id="scopeX" class="wdRound" title="Fermer" aria-label="Fermer la longue vue">✕</button><button class="scArr" id="scU" data-d="u" aria-label="Haut">▲</button><button class="scArr" id="scD" data-d="d" aria-label="Bas">▼</button><button class="scArr" id="scL" data-d="l" aria-label="Gauche">◀</button><button class="scArr" id="scR" data-d="r" aria-label="Droite">▶</button><div id="scopeHint">Glisse pour regarder autour</div></div>
@@ -1289,8 +1290,9 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="oie.js?v=8"></script>
 <script defer src="poupee.js?v=1"></script>
 <script defer src="theatre.js?v=1"></script>
-<script defer src="livres.js?v=5"></script>
-<script defer src="game.js?v=768"></script>
+<script defer src="livres.js?v=7"></script>
+<script defer src="comptoir.js?v=3"></script>
+<script defer src="game.js?v=770"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
