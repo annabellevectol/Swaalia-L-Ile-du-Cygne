@@ -3339,7 +3339,7 @@ function commute(dt) {
       continue;
     }
     const tgt = want ? houseOf(want).door : [n.hx, n.hy], tkey = want || 'home';
-    if (!want && !n._route && (dist(n.x, n.y, n.hx, n.hy) < (n.postOut ? 3 : 30) || ((n.kb || n.nw) && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
+    if (!want && !n._route && (n._sit || dist(n.x, n.y, n.hx, n.hy) < (n.postOut || n._seat ? 3 : 30) || ((n.kb || n.nw) && !n._seat && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
     if (want && n.nw) n.nw = null;
     if (want && n.kb) { if (n.kb.st === 'toPier' || n.kb.st === 'toStall') n.moving = false; n.kb = null; n.carry = false; }
     if (n._rt !== tkey) {
@@ -3410,12 +3410,13 @@ function kahnBeach(n, dt) {   // il va au ponton mains libres, revient avec une 
   const st = Math.min(d, 6 * dt); n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
 }
 function updateNpcs(dt) {
-  if (party) { ALLNPC().forEach(n => { n.moving = false; n.sprite.bob = (Math.sin(time * 4 + (n.x || 0) * .37) * .5 + .5) * 1.6; }); return; }   // la fête : tout le monde reste autour de la table et danse un peu
-  commute(dt);
+  if (party) { for (const k in BR_SIT) if (BR_SIT[k].on) sitRelease(BR_SIT[k]); ALLNPC().forEach(n => { n.moving = false; n.sprite.bob = (Math.sin(time * 4 + (n.x || 0) * .37) * .5 + .5) * 1.6; }); return; }   // la fête : tout le monde reste autour de la table et danse un peu
+  sitUpdate(); commute(dt);
   const all = ALLNPC(), p = player;
   for (const n of all) {
     if (n._away) { n.moving = false; continue; }
     if (n._route || (!n.follow && n._rt)) { n.sprite.bob = 0; continue; }   // en route : géré par commute()
+    if (n._seat) { n.sprite.bob = 0; n.moving = false; continue; }   // il s'assoit (ou attend à côté du siège)
     n.sprite.bob = 0;   // à l'arrêt : posé au sol, plus de rebond (les persos ne flottent plus)
     if (n.sprD) for (const k in n.sprD) n.sprD[k].bob = 0;
     if (n.follow) {   // le bébé suit sa maman, toujours à côté d'elle
@@ -5250,7 +5251,7 @@ function icTouch(q) {
   };   // le soir, Nijan et Kahn sont rentrés à la maison
   const nearestN = L => L.length ? L.reduce((a, b) => dist(IN.x, IN.y, a.x, a.y) <= dist(IN.x, IN.y, b.x, b.y) ? a : b) : null;
   Object.assign(N_LU, { x: 860, y: 308, wp: null, up: true, fl: true });   // le soir, Lila est à l'étage de la maison Ukaï, près du petit lit vert
-  SC_UKAI.all = () => { const L = []; if (gx('poggi')._in === 'ukai') L.push(N_P); if (gx('kykah')._in === 'ukai') L.push(N_K); const kk = gx('kito')._in === 'ukai' && gx('kykah')._in === 'ukai' && !sleepNow(); N_K.get = kk ? () => KYK_K : KYK_GET; if (gx('kito')._in === 'ukai' && !kk) L.push(N_KT); /* le soir, Kykah garde Kito dans ses bras jusqu'au coucher */ if (gx('lila')._in === 'ukai') L.push(N_LU); if (gx('romi')._in === 'ukai') L.push(N_RU); return L; };
+  SC_UKAI.all = () => { const L = []; if (gx('poggi')._in === 'ukai') L.push(N_P); if (gx('kykah')._in === 'ukai') L.push(N_K); const kk = gx('kito')._in === 'ukai' && gx('kykah')._in === 'ukai' && !sleepNow(); const kh = kitoHorse(); N_K.get = kk && !kh ? () => KYK_K : KYK_GET; if (gx('kito')._in === 'ukai' && !kk && !kh) L.push(N_KT); /* le soir, Kykah garde Kito dans ses bras jusqu'au coucher */ if (gx('lila')._in === 'ukai') L.push(N_LU); if (gx('romi')._in === 'ukai') L.push(N_RU); return L; };
   SC_UKAI.npcs = () => { const up = IN.floor === 1 || (IN.climb && IN.climb.u > .5); return SC_UKAI.all().filter(n => !!n.up === !!up); };   // Lila passe la soirée à l'étage, les autres en bas
   Object.defineProperty(SC_HOME, 'npc', { configurable: true, get: () => nearestN(SC_HOME.npcs()) });
   Object.defineProperty(SC_UKAI, 'npc', { configurable: true, get: () => nearestN(SC_UKAI.npcs()) });
@@ -7377,7 +7378,7 @@ function renderInterior(vw, vh) {
     if (dk && !IN.lie && !IN.bunk && !IN.climb && !IN.sit) decoFront(ctx, IN.x, IN.y, IN.floor);   // sous la douche aussi : les vitres repassent devant Myah et ses ailes
     if (dk && npcShown && SC.npc && !SC.npc.sit) decoFront(ctx, SC.npc.x, SC.npc.y, 0);   // Miraaï passe aussi derrière les meubles
     if (dk && npcShown && window.__kitoS && SC_HOME.npcs().includes(window.__kitoS)) drawYur(window.__kitoS);   // Kito et son perroquet restent posés sur le canapé, jamais cachés par lui
-    if ((SC === SC_UKAI || SC === SC_CARE) && !IN.climb && !IN.sit && !IN.lie) { brHome(IN.x, IN.y, IN.floor); if (npcShown && IN.floor === 0) (SC.npcs ? SC.npcs() : SC.npc ? [SC.npc] : []).forEach(n => { if (!n.up && !(n.y > IN.y && Math.abs(n.x - IN.x) < 60)) brHome(n.x, n.y, 0); }); }
+    if ((SC === SC_UKAI || SC === SC_CARE) && !IN.climb && !IN.sit && !IN.lie) { brHome(IN.x, IN.y, IN.floor); if (npcShown && IN.floor === 0) (SC.all ? SC.all() : SC.npcs ? SC.npcs() : SC.npc ? [SC.npc] : []).forEach(n => { if (!n.up && !(n.y > IN.y && Math.abs(n.x - IN.x) < 60)) brHome(n.x, n.y, 0); }); }
     if (SC === SC_HOME && !IN.lie && !IN.bunk && !IN.climb && !IN.sit) { brHome(IN.x, IN.y, IN.floor); if (npcShown) SC_HOME.npcs().forEach(n => { if (!(n.y > IN.y && Math.abs(n.x - IN.x) < 60)) brHome(n.x, n.y, 0); }); }   // ce que Myah a fabriqué passe devant ceux qui sont derrière
     if (SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb) {   // à l'étage : barres et barreaux des rambardes devant Myah, on la voit entre les barreaux
       ctx.save(); ctx.beginPath(); RAILS.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip(); ctx.drawImage(imgIn, 0, 0); ctx.restore(); return;
@@ -8435,7 +8436,7 @@ function render() {
       }
     } });
     if (!isSick(q.npc)) items.push({ y: q.y, draw() {
-      const zy = brZyn(q); if (zy) brZynDraw(q, zy); else {
+      const zy = brZyn(q); if (zy) brZynDraw(q, zy); else if (!sitShown(q)) {
       shadow(q.x, q.y, q.h * .26);
       ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(q), q.x, q.y, time, false); ctx.restore(); } postMark(q);
       const st = qState[q.id]; if (level === 'balade' || !unlocked(q) || (st === 'done')) return;
@@ -8446,7 +8447,7 @@ function render() {
   });
   if (owlHere() && inV(STAND_H.x, STAND_H.y) && STAND_H.im.naturalWidth) items.push({ y: STAND_H.y, draw() { const w = STAND_H.w, h = w * STAND_H.im.naturalHeight / STAND_H.im.naturalWidth; ctx.save(); ctx.translate(STAND_H.x, STAND_H.y); ctx.rotate(STAND_H.r * Math.PI / 180); if (STAND_H.fl) ctx.scale(-1, 1); ctx.drawImage(STAND_H.im, -w / 2, -h * .93, w, h); ctx.restore(); } });   // le stand du hibou, seulement ses soirs
   if (owlHere() && inV(HIB.x, HIB.y)) items.push({ y: HIB.y, draw() { owlStep(); const im = HIB_F[HIB.dir][HIB.walk ? Math.floor(time * 12) % 30 : 0]; shadow(HIB.x, HIB.y, HIB.h * .26); if (im.complete && im.naturalWidth) { const h = HIB.h, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.translate(HIB.x, HIB.y); if (HIB.fl) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); } } });   // Monsieur Trouvetout, le soir sur la plage
-  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && items.push({ y: e.y, draw() { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(e), e.x, e.y, time, false); ctx.restore(); postMark(e); if (e.key === 'kahn' && e.y < 373) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
+  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && items.push({ y: e.y, draw() { if (!sitShown(e)) { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(e), e.x, e.y, time, false); ctx.restore(); } postMark(e); if (e.key === 'kahn' && e.y < 373) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
   if (!IN.on && inV(GX, GY - 40) && gd.some(p => p.c >= 0) && gd.every(p => p.c < 0 || gStage(p) === 4)) items.push({ y: GY + 400, draw() { const bob = Math.sin(time * 3) * 2.2, cx = GX + 3, cy = GY - 32 + bob; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.fillStyle = '#3fbf5a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 4.5, cy + .4); ctx.lineTo(cx - 1.2, cy + 3.8); ctx.lineTo(cx + 5, cy - 3.3); ctx.stroke(); ctx.restore(); } });
   for (const j of jarsL()) { if (j.at === 'bag' || j.at === 'tbl') continue; const n = ALLNPC().find(o => npcKeyOf(o) === j.at); if (!n || !(n.hx > 0) || !inV(n.hx + 16, n.hy)) continue; items.push({ y: n.hy + 3, draw() { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(n.hx + 16, n.hy + 2, 6, 2.2, 0, 0, 7); ctx.fill(); ctx.translate(n.hx + 16 - 9, n.hy + 2 - 22); jarDraw(ctx, j, 18, 22, time); ctx.restore(); } }); }
   butterflies.forEach(b => b.alive && inV(b.x, b.y) && items.push({ y: b.y + 30, draw() {
@@ -9723,7 +9724,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
     merci: ['Sukah renifle la petite niche… Il ronronne très fort ! Elle lui plaît !', 'Demain, elle sera installée près du puits.'] },
   { k: 'transat', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force de pêcher debout au bout du quai.', 'Tu me fabriquerais une chaise longue, dans ton atelier ?'], n: 'La chaise longue', a: 'la chaise longue', to: 'pecheur', who: 'Zyno', x: 157, y: 427, h: 33, rx: 11, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]],
     merci: ['Ho ho ! Une chaise longue rien que pour moi !', 'Je l\'installe au bout du quai, face à la mer. Je vais pêcher comme un roi !'] },
-  { k: 'cheval', dem: ['Kito fait « Dada ! Dada ! » en sautant sur place.', 'Il aimerait un cheval à bascule ! Tu peux en fabriquer un dans ton atelier.'], n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', in: 'ukai', fl: 0, x: 345, y: 650, h: 66, rx: 26, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
+  { k: 'cheval', dem: ['Kito fait « Dada ! Dada ! » en sautant sur place.', 'Il aimerait un cheval à bascule ! Tu peux en fabriquer un dans ton atelier.'], n: 'Le cheval à bascule', a: 'le cheval à bascule', m: 1, to: 'kito', who: 'Kito', in: 'ukai', fl: 0, x: 345, y: 652, h: 72, rx: 28, bh: 225, z: ['La selle', 'La crinière', 'Le bois'], nails: [[.26, .14], [.45, .54], [.84, .72]],
     merci: ['Dada ! Dada ! Kito tape dans ses mains et rit aux éclats.', 'Demain, son petit cheval l\'attendra à la maison Ukaï.'] },
   { k: 'jardiniere', dem: ['Bonjour Myah ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'], n: 'La jardinière fleurie', a: 'la jardinière fleurie', to: 'soigneuse', who: 'Lulia', x: 331, y: 253, h: 19, rx: 9, bh: 235, z: ['Le bac', 'Les fleurs', 'Les petites fleurs'], nails: [[.09, .45], [.4, .58], [.92, .38]],
     merci: ['Quelle jolie jardinière ! Les couleurs sont si gaies, merci Myah !', 'Je la mets devant le poste de soin. Demain, elle accueillera tout le monde !'] },
@@ -9733,10 +9734,10 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
   { k: 'biblio', g: 'home', n: 'La bibliothèque cygne', x: 1166, y: 333, fl: 1, flip: 1, h: 82, rx: 26, bh: 280, ex: 0, z: ['Le cygne', 'Le bec', 'L\'intérieur'], nails: [[.08, .42], [.34, .47], [.87, .36]] },
   { k: 'porte', g: 'soin', in: 'care', n: 'Le portemanteau arbre', m: 1, x: 425, y: 668, fl: 0, h: 178, rx: 30, bh: 300, z: ['L\'arbre', 'Les feuilles', 'Les oiseaux'], nails: [[.27, .25], [.5, .17], [.8, .26]] },
   // pour la plage et pour l'île : installé le lendemain
-  { k: 'banc', g: 'plage', n: 'Le banc de plage', m: 1, x: 230, y: 381, h: 23, rx: 10, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]] },
+  { k: 'banc', g: 'plage', n: 'Le banc de plage', m: 1, x: 294, y: 404, h: 32, rx: 13, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]] },
   { k: 'cabine', g: 'plage', n: 'La cabine de plage', x: 202, y: 362, h: 45, rx: 16, bh: 265, z: ['Les murs', 'Le toit', 'La porte et l\'étoile'], nails: [[.66, .16], [.08, .4], [.92, .36]] },
   { k: 'barque', g: 'plage', n: 'La barque fleurie', x: 432, y: 444, h: 25, rx: 13, bh: 230, ex: 2, z: ['La coque', 'Le bord', 'Les fleurs'], nails: [[.1, .5], [.9, .08], [.55, .45]] },
-  { k: 'balancelle', g: 'ile', n: 'La balancelle', x: 662, y: 374, h: 35, rx: 14, bh: 260, z: ['Les pieds et le banc', 'Le toit', 'Le coussin'], nails: [[.25, .2], [.79, .04], [.93, .24]] },
+  { k: 'balancelle', g: 'ile', n: 'La balancelle', x: 662, y: 380, h: 72, hy: 1.35, rx: 21, bh: 260, z: ['Les pieds et le banc', 'Le toit', 'Le coussin'], nails: [[.25, .2], [.79, .04], [.93, .24]] },
   { k: 'hotel', g: 'ile', n: 'L\'hôtel à insectes', m: 1, x: 575, y: 331, h: 27, rx: 9, bh: 265, z: ['Le toit', 'Le bois', 'Le papillon'], nails: [[.66, .13], [.1, .36], [.9, .34]] },
   { k: 'moulin', g: 'ile', n: 'Le petit moulin', m: 1, x: 803, y: 131, h: 50, rx: 13, bh: 295, z: ['La tour', 'Le toit', 'Les ailes'], nails: [[.42, .1], [.14, .33], [.72, .34]] },
 ];
@@ -9764,6 +9765,7 @@ function brPrev(k, c) {   // le choix des couleurs : le bois nu, avec seulement 
     q.globalCompositeOperation = 'destination-in'; q.drawImage(z, 0, 0, W, H); g.drawImage(t, 0, 0); });
   brCv.prev = { id, cv: cv2 }; return cv2;
 }
+const brTall = (g, o, x, y, f) => { if (!o.hy) return f(o.h); g.save(); g.translate(x, y); g.scale(1, o.hy); g.translate(-x, -y); f(o.h / o.hy); g.restore(); };   // un objet rehaussé (la balancelle, pour que Romi tienne sous le toit)
 function brPut(g, sp, x, y, h, a) { if (!sp) return 0; const w = h * (sp.naturalWidth || sp.width) / (sp.naturalHeight || sp.height); g.save(); if (a != null) g.globalAlpha *= a; g.drawImage(sp, x - w / 2, y - h, w, h); g.restore(); return w; }
 // le moulin : la tour, puis les ailes qui tournent (vues de trois quarts : le cercle est un peu écrasé)
 function brMill(c, x, y, h) {
@@ -9788,12 +9790,41 @@ function brZynDraw(q, c) {
   ctx.drawImage(brImg('zyno_aile'), X, Y + b, W, H); ctx.drawImage(sp, 0, 0, 421, 462); ctx.drawImage(brImg('zyno_assis'), X, Y + b, W, H);
   ctx.beginPath(); [[202, 268], [202, 303], [222, 312], [262, 296], [345, 258], [350, 232], [330, 226]].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.clip(); ctx.drawImage(sp, 0, 0, 421, 462); ctx.restore();   // l'accoudoir passe devant lui
 }
-function brWorld(items, inV) { const zy = brZyn(QUESTS.find(q => q.id === 'toto')); const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && !brSc(o) && !(zy && o.k === 'transat') && inV(o.x, o.y)) items.push({ y: o.y, draw() { if (!brSprite(o.k === 'moulin' ? 'moulinb' : o.k, 3, null, 'w')) return; shadow(o.x, o.y - 1, o.rx * 1.1); if (o.k === 'moulin') brMill(c, o.x, o.y, o.h); else brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, o.h); if (o.k === 'niche' && MI.animals.some(a => a.id === 'chat' && a.nap)) catNicheDraw(o); if (o.k === 'hotel') brPaps(o.x, o.y, o.h); } }); }); }
+// de temps en temps, des habitants viennent à pied s'asseoir : Lila et Nijan sur le banc de la plage, Romi sur la balancelle
+const BR_SIT = { banc: { who: ['lila', 'frere'], at: [[287, 410], [302, 409]], im: 'duo_banc' }, balancelle: { who: ['romi'], at: [[670, 384]], im: 'romi_bal' } };
+const sitN = k => ALLNPC().find(n => (n.key || n.npc) === k);
+function sitRelease(S) { S.who.forEach(k => { const n = sitN(k); if (n && n._seat) { n.hx = n._hx; n.hy = n._hy; n._seat = 0; n._sit = false; n._route = null; n._rt = null; n._go = 0; n.nw = null; n.moving = false; n.wait = 1; } }); S.on = 0; S.full = false; S.t = time + 50 + Math.random() * 60; }
+function sitUpdate() {
+  for (const k in BR_SIT) {
+    const S = BR_SIT[k], L = S.who.map(sitN), ok = !!brSt().pose[k] && !isEve() && !cine && L.every((n, i) => n && !isSick(S.who[i]) && !commDest(n) && !n._in && !n._away && n.x > -100) && !(L[1] && storyOn() && qState[L[1].id] === 'active');
+    if (S.t === undefined) S.t = time + 6 + Math.random() * 20;
+    if (!S.on) { if (ok && time > S.t && L.every(n => !n._route)) { S.on = time; S.full = false; L.forEach((n, i) => { n._hx = n.hx; n._hy = n.hy; [n.hx, n.hy] = S.at[i]; n._seat = k; n._sit = false; n._rt = null; n._route = null; n._go = time; n.nw = null; n.moving = false; }); } continue; }
+    if (!ok || (S.full ? time > S.end : time - S.on > 150)) { sitRelease(S); continue; }
+    L.forEach((n, i) => { const q = S.at[i]; if (n._sit) return; if (dist(n.x, n.y, q[0], q[1]) < 4 || (time - S.on > 3 && !npcOnScreen(n.x, n.y) && !npcOnScreen(q[0], q[1]))) { n.x = q[0]; n.y = q[1]; n._sit = true; n._route = null; n._rt = null; n.moving = false; } });
+    if (!S.full && L.every(n => n._sit)) { S.full = true; S.end = time + 70 + Math.random() * 50; }
+  }
+}
+const sitShown = n => { const S = n._sit && BR_SIT[n._seat]; return !!(S && S.full && brOk(brImg(S.im)) && brOk(brImg(n._seat + '_3'))); };   // il est dessiné avec son siège
+// quelqu'un d'assis sur l'objet o ; repères : les pixels de l'image du siège. s = taille, a = point d'assise sur le personnage, p = point d'assise sur le siège
+const SIT_P = { banc: { s: .35, a: [756, 1104], p: [212, 290], w: 426, h: 485, W: 1506, H: 1707 }, balancelle: { s: .225, a: [488, 1115], p: [262, 358 * 1.35], w: 425, h: 514 * 1.35, W: 1160, H: 1668 }, cheval: { s: .3, a: [664, 1262], p: [268, 150], w: 444, h: 438, W: 1319, H: 1691 } };
+function brSit(o, sp, im, x, y) {
+  const q = SIT_P[o.k], i = brImg(im), k = o.h / q.h, W = q.W * q.s, H = q.H * q.s, X = q.p[0] - q.a[0] * q.s, Y = q.p[1] - q.a[1] * q.s; if (!brOk(i)) { brPut(ctx, sp, x, y, o.h); return; }
+  ctx.save(); ctx.translate(x - q.w * k / 2, y - o.h); ctx.scale(k, k);
+  if (o.k === 'cheval') { ctx.translate(215, 520); ctx.rotate(Math.sin(time * 3) * .075); ctx.translate(-215, -520); }   // le cheval se balance
+  if (o.k === 'cheval' && brOk(brImg('kito_jambe'))) ctx.drawImage(brImg('kito_jambe'), X, Y, W, H);   // l'autre jambe passe derrière le cheval
+  ctx.drawImage(sp, 0, 0, q.w, q.h); let dx = 0;
+  if (o.k === 'balancelle') { dx = Math.sin(time * 1.6) * 5;   // le siège bouge doucement, le cadre reste immobile
+    ctx.save(); ctx.beginPath(); [[148, 222], [255, 205], [330, 150], [322, 262], [362, 290], [366, 370], [205, 442], [176, 400]].forEach((v, j) => j ? ctx.lineTo(v[0], v[1] * 1.35) : ctx.moveTo(v[0], v[1] * 1.35)); ctx.closePath(); ctx.clip(); ctx.drawImage(sp, dx, dx * .35, q.w, q.h); ctx.restore(); }
+  ctx.drawImage(i, X + dx, Y + dx * .35 + (o.k === 'banc' ? Math.sin(time * 1.4) * 1.2 : 0), W, H); ctx.restore();
+  if (o.k === 'balancelle') [0, .5].forEach((v, j) => { const u = (time * .35 + v) % 1; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = j ? '#7a4fc0' : '#e2609a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.font = 'bold 9px sans-serif'; const nx = x + 16 + Math.sin(u * 6 + j * 2) * 4, ny = y - o.h * .72 - u * 18; ctx.strokeText(j ? '♫' : '♪', nx, ny); ctx.fillText(j ? '♫' : '♪', nx, ny); ctx.restore(); });
+}
+const kitoHorse = () => SC === SC_UKAI && !!brSt().pose.cheval && !sleepNow() && brOk(brImg('kito_cheval')) && brOk(brImg('cheval_3')) && EXTRAS.some(e => e.key === 'kito' && e._in === 'ukai');   // le soir, Kito joue sur son cheval jusqu'au coucher
+function brWorld(items, inV) { const zy = brZyn(QUESTS.find(q => q.id === 'toto')); const P = brSt().pose; BR.forEach(o => { const c = P[o.k]; if (c && !brSc(o) && !(zy && o.k === 'transat') && inV(o.x, o.y)) items.push({ y: o.y, draw() { if (!brSprite(o.k === 'moulin' ? 'moulinb' : o.k, 3, null, 'w')) return; shadow(o.x, o.y - 1, o.rx * 1.1); if (o.k === 'moulin') brMill(c, o.x, o.y, o.h); else if (BR_SIT[o.k] && BR_SIT[o.k].full) brSit(o, brSprite(o.k, 3, c, 'w'), BR_SIT[o.k].im, o.x, o.y); else brTall(ctx, o, o.x, o.y, h => brPut(ctx, brSprite(o.k, 3, c, 'w'), o.x, o.y, h)); if (o.k === 'niche' && MI.animals.some(a => a.id === 'chat' && a.nap)) catNicheDraw(o); if (o.k === 'hotel') brPaps(o.x, o.y, o.h); } }); }); }
 // dans la maison de Myah : (x, y, fl) donnés = seulement ce qui est devant la personne
 function brHome(x, y, fl) {
   const P = (mini.br || {}).pose; if (!P) return; let up = 0;
   BR.forEach(o => { const c = brSc(o) === SC && P[o.k]; if (!c || (fl != null && (o.fl !== fl || o.y <= y || y < o.y - o.h - 10 || Math.abs(x - o.x) > o.rx + 45))) return; const sp = brSprite(o.k, 3, c, 'w'); if (!sp) return; up |= o.fl && SC === SC_HOME;
-    ctx.save(); if (fl == null) { ctx.fillStyle = 'rgba(30,18,8,.22)'; ctx.beginPath(); ctx.ellipse(o.x, o.y - o.rx * .3, o.rx * 1.1, o.rx * .42, 0, 0, TAU); ctx.fill(); } ctx.translate(o.x, o.y); if (o.flip) ctx.scale(-1, 1); brPut(ctx, sp, 0, 0, o.h); ctx.restore(); });
+    ctx.save(); if (fl == null) { ctx.fillStyle = 'rgba(30,18,8,.22)'; ctx.beginPath(); ctx.ellipse(o.x, o.y - o.rx * .3, o.rx * 1.1, o.rx * .42, 0, 0, TAU); ctx.fill(); } ctx.translate(o.x, o.y); if (o.flip) ctx.scale(-1, 1); if (o.k === 'cheval' && kitoHorse()) brSit(o, sp, 'kito_cheval', 0, 0); else brPut(ctx, sp, 0, 0, o.h); ctx.restore(); });
   if (up && fl == null) { ctx.save(); ctx.beginPath(); RAILS.forEach(r => { ctx.moveTo(r[0][0], r[0][1]); for (let i = 1; i < r.length; i++) ctx.lineTo(r[i][0], r[i][1]); ctx.closePath(); }); ctx.clip(); ctx.drawImage(imgIn, 0, 0); ctx.restore(); }
 }
 const brHBlk = (x, y) => { const P = (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (brSc(o) !== SC || !P[o.k] || o.fl !== IN.floor) return false; const e = (a, b) => ((a - o.x) / (o.rx * 1.05)) ** 2 + ((b - o.y + o.rx * .3) / (o.rx * .5)) ** 2, d = e(x, y); return d < 1 && d < e(IN.x, IN.y); }); };
