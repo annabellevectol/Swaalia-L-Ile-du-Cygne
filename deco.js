@@ -1,50 +1,50 @@
 // Déco de la maison de Myah : murs, sols, meubles et couleurs, rendus dans l'image du décor (imgIn)
 (function () {
   const D = 'assets/deco/', BW = 1376, BH = 768;
+  const NS = k => ['I2', 'I0', 'I1', 'I3', 'I4', 'I5', 'I6'].map(i => k + i);   // styles : bois sombre, bambou, bois gris, coquillage, hibiscus, lagon, nuit étoilée
   // emplacements : position fixe ; le joueur choisit le modèle (m) et ses couleurs
   const S = [
-    { id: 'cuisson', def: 1, cat: 'cuisine', x: 203, y: 605, w: 188, k: 1.5, h: 0.783, ms: ['cuisI2', 'cuisI0', 'cuisI1'] },
-    { id: 'frigo', opt: 1, buy: 1, cat: 'cuisine', x: 331, y: 553, w: 96, ms: ['frigoI2', 'frigoI0', 'frigoI1'] },
-    { id: 'meuble', opt: 1, buy: 1, cat: 'cuisine', x: 509, y: 559, w: 151, k: 1, h: 0.92, f: 1, ms: ['rangeI2', 'rangeI0', 'rangeI1'] },
-    { id: 'evier', def: 1, cat: 'cuisine', x: 466, y: 584, w: 181, k: -2.5, h: 1.04, f: 1, ms: ['planI2', 'planI0', 'planI1'] },
-    { id: 'meuble2', opt: 1, buy: 1, cat: 'cuisine', x: 669, y: 561, w: 151, k: 1, h: 0.91, ms: ['rangeI2', 'rangeI0', 'rangeI1'] },
-    { id: 'lampeArc', opt: 1, buy: 1, cat: 'lampe', x: 595, y: 564, w: 48, f: 1, ms: ['ladI2', 'ladI0', 'ladI1'] },
-    { id: 'coffre', def: 1, cat: 'lit', x: 699, y: 233, w: 66, ms: ['cj0', 'cj1', 'cj2'] },   // coffres à jeux (coquillage offert, bambou et écailles à acheter)
-    { id: 'douche', def: 1, cat: 'douche', x: 937, y: 590, w: 206, k: -5, h: 1.05, ms: ['dchI2', 'dchI0', 'dchI1'] },
-    { id: 'chev1', opt: 1, buy: 1, cat: 'lit', x: 771, y: 230, w: 56, k: -4, h: 1.071, f: 1, ms: ['chevI2', 'chevI0', 'chevI1'] },
-    { id: 'litE', def: 1, cat: 'lit', x: 863, y: 283, w: 157, k: -1, h: 0.916, f: 1, ms: ['litsI2', 'litsI0', 'litsI1'] },
-    { id: 'table', def: 1, cat: 'table', x: 414, y: 712, w: 194, k: 1.5, h: 0.96, ms: ['tableI2', 'tableI0', 'tableI1'] },
-    { id: 'canapD', def: 1, cat: 'canape', x: 667, y: 761, w: 206, f: 1, ms: ['canapI2', 'canapI0', 'canapI1'] },
-    { id: 'tbasse', def: 1, cat: 'table', x: 573, y: 819, w: 165, k: -0.5, h: 0.88, ms: ['tbI2', 'tbI0', 'tbI1'] },
-    { id: 'lavabo', def: 1, cat: 'douche', x: 1108, y: 600, w: 154, k: -8, h: 1, f: 1, ms: ['lavI2', 'lavI0', 'lavI1'] },
-    { id: 'lampeTb', opt: 1, buy: 1, cat: 'lampe', x: 547, y: 722, w: 29, h: 1.03, on: 'tbasse', ms: ['lpI2', 'lpI0', 'lpI1'] },
-    { id: 'wc', def: 1, cat: 'douche', x: 1216, y: 613, w: 74, k: -3.5, ms: ['wcI2', 'wcI0', 'wcI1'] },
-    { id: 'litP', def: 1, cat: 'lit', x: 509, y: 297, w: 220, r: 0.6, k: -4, f: 1, ms: ['litdI2', 'litdI0', 'litdI1'] },
-    { id: 'chev2', opt: 1, buy: 1, cat: 'lit', x: 629, y: 267, w: 54, k: -1.5, h: 1.082, f: 1, ms: ['chevI2', 'chevI0', 'chevI1'] },
-    { id: 'lampeLad', opt: 1, buy: 1, cat: 'lampe', x: 947, y: 271, w: 40, h: 1.03, ms: ['ladI2', 'ladI0', 'ladI1'] },
-    { id: 'lampeCh1', opt: 1, buy: 1, cat: 'lampe', x: 770, y: 170, w: 28, on: 'chev1', ms: ['lpI2', 'lpI0', 'lpI1'] },
-    { id: 'lampeCh2', opt: 1, buy: 1, cat: 'lampe', x: 625, y: 213, w: 28, on: 'chev2', ms: ['lpI2', 'lpI0', 'lpI1'] },
-    { id: 'appl0', opt: 1, buy: 1, cat: 'lampe', x: 246, y: 385, w: 40, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
-    { id: 'appl1', opt: 1, buy: 1, cat: 'lampe', x: 154, y: 417, w: 42, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
-    { id: 'appl2', opt: 1, buy: 1, cat: 'lampe', x: 346, y: 358, w: 40, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
-    { id: 'appl3', opt: 1, buy: 1, cat: 'lampe', x: 845, y: 428, w: 38, k: 5, h: 1.03, f: 0, ms: ['appI2', 'appI0', 'appI1'] },
-    { id: 'appl4', opt: 1, buy: 1, cat: 'lampe', x: 1240, y: 452, w: 38, k: 5, h: 1.03, f: 1, ms: ['appI2', 'appI0', 'appI1'] },
-    { id: 'sus0', opt: 1, buy: 1, cat: 'lampe', x: 326, y: 54, w: 62, f: 1, ms: ['susI2', 'susI0', 'susI1'] },
-    { id: 'sus1', opt: 1, buy: 1, cat: 'lampe', x: 1034, y: 53, w: 62, ms: ['susI2', 'susI0', 'susI1'] },
+    { id: 'cuisson', def: 1, cat: 'cuisine', x: 203, y: 605, w: 188, k: 1.5, h: 0.783, ms: NS('cuis') },
+    { id: 'frigo', opt: 1, buy: 1, cat: 'cuisine', x: 331, y: 553, w: 96, ms: NS('frigo') },
+    { id: 'meuble', opt: 1, buy: 1, cat: 'cuisine', x: 509, y: 559, w: 151, k: 1, h: 0.92, f: 1, ms: NS('range') },
+    { id: 'evier', def: 1, cat: 'cuisine', x: 466, y: 584, w: 181, k: -2.5, h: 1.04, f: 1, ms: NS('plan') },
+    { id: 'meuble2', opt: 1, buy: 1, cat: 'cuisine', x: 669, y: 561, w: 151, k: 1, h: 0.91, ms: NS('range') },
+    { id: 'lampeArc', opt: 1, buy: 1, cat: 'lampe', x: 595, y: 564, w: 48, f: 1, ms: NS('lad') },
+    { id: 'coffre', def: 1, cat: 'lit', x: 699, y: 233, w: 66, ms: ['cj0', 'cj1', 'cj2', 'cj3', 'cj4', 'cj5', 'cj6'] },   // coffres à jeux (coquillage offert, bambou et écailles à acheter)
+    { id: 'douche', def: 1, cat: 'douche', x: 937, y: 590, w: 206, k: -5, h: 1.05, ms: NS('dch') },
+    { id: 'chev1', opt: 1, buy: 1, cat: 'lit', x: 771, y: 230, w: 56, k: -4, h: 1.071, f: 1, ms: NS('chev') },
+    { id: 'litE', def: 1, cat: 'lit', x: 863, y: 283, w: 157, k: -1, h: 0.916, f: 1, ms: NS('lits') },
+    { id: 'table', def: 1, cat: 'table', x: 414, y: 712, w: 194, k: 1.5, h: 0.96, ms: NS('table') },
+    { id: 'canapD', def: 1, cat: 'canape', x: 667, y: 761, w: 206, f: 1, ms: NS('canap') },
+    { id: 'tbasse', def: 1, cat: 'table', x: 573, y: 819, w: 165, k: -0.5, h: 0.88, ms: NS('tb') },
+    { id: 'lavabo', def: 1, cat: 'douche', x: 1108, y: 600, w: 154, k: -8, h: 1, f: 1, ms: NS('lav') },
+    { id: 'lampeTb', opt: 1, buy: 1, cat: 'lampe', x: 547, y: 722, w: 29, h: 1.03, on: 'tbasse', ms: NS('lp') },
+    { id: 'wc', def: 1, cat: 'douche', x: 1216, y: 613, w: 74, k: -3.5, ms: NS('wc') },
+    { id: 'litP', def: 1, cat: 'lit', x: 509, y: 297, w: 220, r: 0.6, k: -4, f: 1, ms: NS('litd') },
+    { id: 'chev2', opt: 1, buy: 1, cat: 'lit', x: 629, y: 267, w: 54, k: -1.5, h: 1.082, f: 1, ms: NS('chev') },
+    { id: 'lampeLad', opt: 1, buy: 1, cat: 'lampe', x: 947, y: 271, w: 40, h: 1.03, ms: NS('lad') },
+    { id: 'lampeCh1', opt: 1, buy: 1, cat: 'lampe', x: 770, y: 170, w: 28, on: 'chev1', ms: NS('lp') },
+    { id: 'lampeCh2', opt: 1, buy: 1, cat: 'lampe', x: 625, y: 213, w: 28, on: 'chev2', ms: NS('lp') },
+    { id: 'appl0', opt: 1, buy: 1, cat: 'lampe', x: 246, y: 385, w: 40, k: 5, h: 1.03, f: 0, ms: NS('app') },
+    { id: 'appl1', opt: 1, buy: 1, cat: 'lampe', x: 154, y: 417, w: 42, k: 5, h: 1.03, f: 0, ms: NS('app') },
+    { id: 'appl3', opt: 1, buy: 1, cat: 'lampe', x: 845, y: 428, w: 38, k: 5, h: 1.03, f: 0, ms: NS('app') },
+    { id: 'appl4', opt: 1, buy: 1, cat: 'lampe', x: 1240, y: 452, w: 38, k: 5, h: 1.03, f: 1, ms: NS('app') },
+    { id: 'sus0', opt: 1, buy: 1, cat: 'lampe', x: 326, y: 54, w: 62, f: 1, ms: NS('sus') },
+    { id: 'sus1', opt: 1, buy: 1, cat: 'lampe', x: 1034, y: 53, w: 62, ms: NS('sus') },
   ];
   const FL = {};
-  const HM = { dchI0: .886, dchI1: .886 };   // douches bambou et bois gris : même hauteur que celle en rotin
-  const WM = {"cuisI0": 0.867, "planI0": 0.61, "frigoI0": 0.881, "rangeI0": 0.952}, OFF = { cuisI0: [20, 14] };   // collection bambou : même hauteur que le bois sombre
-  const ZONED = ["appI0", "appI1", "appI2", "canapI0", "canapI1", "canapI2", "chevI0", "chevI1", "chevI2", "cuisI0", "cuisI1", "cuisI2", "dchI0", "dchI1", "dchI2", "frigoI0", "frigoI1", "frigoI2", "ladI0", "ladI1", "ladI2", "lavI0", "lavI1", "lavI2", "litdI0", "litdI1", "litdI2", "litsI0", "litsI1", "litsI2", "lpI0", "lpI1", "lpI2", "planI0", "planI1", "planI2", "rangeI0", "rangeI1", "rangeI2", "susI0", "susI1", "susI2", "tableI0", "tableI1", "tableI2", "tbI0", "tbI1", "tbI2", "wcI0", "wcI1", "wcI2"];
-  const KZ = {"planI0": [4], "planI1": [4, 1], "planI2": [4, 1], "frigoI0": [4], "frigoI1": [4], "frigoI2": [4, 1], "rangeI0": [4], "rangeI1": [4, 1], "rangeI2": [4, 1], "cuisI0": [4], "cuisI1": [4, 1], "cuisI2": [4, 1], "canapI0": [4, 1, 2], "canapI1": [4, 1, 2], "canapI2": [4, 1, 2], "litsI0": [4, 1, 2], "litsI1": [4, 1, 2], "litsI2": [4, 1, 2], "litdI0": [4, 1, 2], "litdI1": [4, 1, 2], "litdI2": [4, 1, 2], "dchI0": [4], "dchI1": [4, 1], "dchI2": [4, 1], "lavI0": [4, 1], "lavI1": [4, 1], "lavI2": [4, 1], "wcI0": [4], "wcI1": [4], "wcI2": [4, 1], "tableI0": [4, 1], "tableI1": [4, 1], "tableI2": [4, 1], "tbI0": [4], "tbI1": [4], "tbI2": [4, 1], "chevI0": [4], "chevI1": [4, 1], "chevI2": [4], "susI0": [4, 1], "susI1": [4], "susI2": [4], "lpI0": [4, 1], "lpI1": [4, 1], "lpI2": [4, 1], "appI0": [4, 1], "appI1": [4], "appI2": [4], "ladI0": [4], "ladI1": [4], "ladI2": [4, 1]};
+  const HM = { dchI0: .886, dchI1: .886, dchI3: .886, dchI4: .886, dchI5: .886, dchI6: .886, rangeI3: .93, rangeI4: .895, rangeI5: .93, rangeI6: .93 };   // douches bambou et bois gris : même hauteur que celle en rotin
+  const WM = {"cuisI0": 0.867, "planI0": 0.549, "frigoI0": 0.881, "rangeI0": 0.952, "litdI3": 1.016, "litsI3": 1.005, "chevI3": 1.043, "canapI3": 1.049, "tableI3": 1.035, "tbI3": 1.008, "cuisI3": 0.855, "planI3": 0.58, "rangeI3": 0.99, "frigoI3": 0.929, "lavI3": 1.028, "wcI3": 1.0, "dchI3": 1.018, "lpI3": 1.193, "ladI3": 1.106, "appI3": 0.932, "susI3": 0.949, "cj3": 0.974, "litdI4": 1.031, "litsI4": 1.044, "chevI4": 1.043, "canapI4": 1.029, "tableI4": 1.032, "tbI4": 0.997, "cuisI4": 0.864, "planI4": 0.586, "rangeI4": 1.038, "frigoI4": 0.992, "lavI4": 1.035, "wcI4": 1.012, "dchI4": 1.015, "lpI4": 1.193, "ladI4": 1.201, "appI4": 1.165, "susI4": 0.98, "cj4": 0.98, "litdI5": 1.043, "litsI5": 1.02, "chevI5": 1.036, "canapI5": 1.032, "tableI5": 1.029, "tbI5": 1.006, "cuisI5": 0.88, "planI5": 0.577, "rangeI5": 0.99, "frigoI5": 0.997, "lavI5": 1.024, "wcI5": 0.992, "dchI5": 1.037, "lpI5": 1.052, "ladI5": 1.05, "appI5": 0.88, "susI5": 0.723, "cj5": 0.983, "litdI6": 1.034, "litsI6": 1.024, "chevI6": 1.065, "canapI6": 1.058, "tableI6": 1.043, "tbI6": 1.011, "cuisI6": 0.874, "planI6": 0.581, "rangeI6": 1.006, "frigoI6": 0.955, "lavI6": 1.035, "wcI6": 0.996, "dchI6": 1.024, "lpI6": 1.199, "ladI6": 1.114, "appI6": 1.034, "susI6": 0.916, "cj6": 0.98}, OFF = { cuisI0: [20, 14], cuisI3: [20, 14], cuisI4: [20, 14], cuisI5: [20, 14], cuisI6: [20, 14] };   // collection bambou : même hauteur que le bois sombre
+  const ZONED = ["appI0", "appI1", "appI2", "canapI0", "canapI1", "canapI2", "chevI0", "chevI1", "chevI2", "cuisI0", "cuisI1", "cuisI2", "dchI0", "dchI1", "dchI2", "frigoI0", "frigoI1", "frigoI2", "ladI0", "ladI1", "ladI2", "lavI0", "lavI1", "lavI2", "litdI0", "litdI1", "litdI2", "litsI0", "litsI1", "litsI2", "lpI0", "lpI1", "lpI2", "planI0", "planI1", "planI2", "rangeI0", "rangeI1", "rangeI2", "susI0", "susI1", "susI2", "tableI0", "tableI1", "tableI2", "tbI0", "tbI1", "tbI2", "wcI0", "wcI1", "wcI2", "litdI6", "litsI6", "chevI6", "canapI6", "tableI6", "tbI6", "cuisI6", "planI6", "rangeI6", "frigoI6", "lavI6", "wcI6", "dchI6", "lpI6", "ladI6", "appI6", "susI6", "cj6", "litdI5", "litsI5", "chevI5", "canapI5", "tableI5", "tbI5", "cuisI5", "planI5", "rangeI5", "frigoI5", "lavI5", "wcI5", "dchI5", "lpI5", "ladI5", "appI5", "susI5", "cj5", "litdI4", "litsI4", "chevI4", "canapI4", "tableI4", "tbI4", "cuisI4", "planI4", "rangeI4", "frigoI4", "lavI4", "wcI4", "dchI4", "lpI4", "ladI4", "appI4", "susI4", "cj4", "litdI3", "litsI3", "chevI3", "canapI3", "tableI3", "tbI3", "cuisI3", "planI3", "rangeI3", "frigoI3", "lavI3", "wcI3", "dchI3", "lpI3", "ladI3", "appI3", "susI3", "cj3"];
+  const KZ = {"planI0": [4], "planI1": [4, 1], "planI2": [4, 1], "frigoI0": [4], "frigoI1": [4], "frigoI2": [4, 1], "rangeI0": [4], "rangeI1": [4, 1], "rangeI2": [4, 1], "cuisI0": [4], "cuisI1": [4, 1], "cuisI2": [4, 1], "canapI0": [4, 1, 2], "canapI1": [4, 1, 2], "canapI2": [4, 1, 2], "litsI0": [4, 1, 2], "litsI1": [4, 1, 2], "litsI2": [4, 1, 2], "litdI0": [4, 1, 2], "litdI1": [4, 1, 2], "litdI2": [4, 1, 2], "dchI0": [4], "dchI1": [4, 1], "dchI2": [4, 1], "lavI0": [4, 1], "lavI1": [4, 1], "lavI2": [4, 1], "wcI0": [4], "wcI1": [4], "wcI2": [4, 1], "tableI0": [4, 1], "tableI1": [4, 1], "tableI2": [4, 1], "tbI0": [4], "tbI1": [4], "tbI2": [4, 1], "chevI0": [4], "chevI1": [4, 1], "chevI2": [4], "susI0": [4, 1], "susI1": [4], "susI2": [4], "lpI0": [4, 1], "lpI1": [4, 1], "lpI2": [4, 1], "appI0": [4, 1], "appI1": [4], "appI2": [4], "ladI0": [4, 1], "ladI1": [4, 1], "ladI2": [4, 1], "litdI6": [4, 1, 2], "litsI6": [4, 1, 2], "chevI6": [4], "canapI6": [4, 1, 2], "tableI6": [4, 1], "tbI6": [4], "cuisI6": [4], "planI6": [4], "rangeI6": [4], "frigoI6": [4], "lavI6": [4], "wcI6": [4], "dchI6": [4], "lpI6": [4, 1], "ladI6": [4, 1], "appI6": [4], "susI6": [4], "cj6": [4], "litdI5": [4, 1, 2], "litsI5": [4, 1, 2], "chevI5": [4], "canapI5": [4, 1, 2], "tableI5": [4, 1], "tbI5": [4], "cuisI5": [4], "planI5": [4], "rangeI5": [4], "frigoI5": [4], "lavI5": [4], "wcI5": [4], "dchI5": [4], "lpI5": [4, 1], "ladI5": [4, 1], "appI5": [4], "susI5": [4], "cj5": [4], "litdI4": [4, 1, 2], "litsI4": [4, 1, 2], "chevI4": [4], "canapI4": [4, 1, 2], "tableI4": [4, 1], "tbI4": [4], "cuisI4": [4], "planI4": [4], "rangeI4": [4], "frigoI4": [4], "lavI4": [4], "wcI4": [4], "dchI4": [4], "lpI4": [4, 1], "ladI4": [4, 1], "appI4": [4], "susI4": [4], "cj4": [4], "litdI3": [4, 1, 2], "litsI3": [4, 1, 2], "chevI3": [4], "canapI3": [4, 1, 2], "tableI3": [4, 1], "tbI3": [4], "cuisI3": [4], "planI3": [4], "rangeI3": [4], "frigoI3": [4], "lavI3": [4], "wcI3": [4], "dchI3": [4], "lpI3": [4, 1], "ladI3": [4, 1], "appI3": [4], "susI3": [4], "cj3": [4]};
   const PAL = ['#f2bcc8', '#aed3c0', '#bccff2', '#f8e08a', '#d6bdec', '#f6cba8', '#ece8df', '#9fbfd4', '#e8a0a0', '#8fb98a', '#b89a78', '#6f7fa8', '#f4efe6', '#efe4cc', '#e0d3bc', '#d6c29a', '#a89a8a', '#c9c9c6', '#4a4d50', '#2e2b2a', '#d9b98c', '#c08a4e', '#7a5233', '#6b2e22', '#c0643c', '#a0522d', '#d4a23a', '#c08a2e', '#a3b49a', '#7d8450', '#3e5b3a', '#2f6b70', '#5b7fa6', '#2c3e5c', '#d9a9a6', '#6e2335', '#9c7ba6', '#6b4c7a', '#ffd1dc', '#ffb7c5', '#ffdab9', '#ffe5b4', '#fff5ba', '#e2f0cb', '#c1e1c1', '#b5ead7', '#aee6e6', '#bde0fe', '#a2c4f2', '#c7ceea', '#d7c4f0', '#e0bbe4', '#cdb4db', '#f1cbff', '#e63946', '#ff006e', '#ff5d8f', '#ff7f11', '#ffbe0b', '#ffe600', '#8ac926', '#06d6a0', '#00b4d8', '#3a86ff', '#1d3fbb', '#8338ec', '#9b30ff', '#b5179e', '#7209b7', '#d100d1'];
   const PG = { cl: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], pa: [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], vi: [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69] }; let pg = 'cl';
   const palRow = (attr, cur, none) => '<div class="rw pgt">' + ['cl', 'pa', 'vi'].map(k => '<button data-pg="' + k + '" class="' + (k === pg ? 'on' : '') + '" style="background:linear-gradient(90deg,' + PAL[PG[k][3]] + ' 33%,' + PAL[PG[k][8]] + ' 33% 66%,' + PAL[PG[k][PG[k].length - 4]] + ' 66%)"></button>').join('') + '</div><div class="rw">' + (none ? '<button data-' + attr + '="-1" class="sw no' + (none === 2 ? ' on' : '') + '">○</button>' : '') + PG[pg].map(i => '<button data-' + attr + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '</div>';
   window.decoPal = { PAL, row: palRow, page: k => { pg = k; } };   // la même palette pour l'atelier (game.js)
   const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol'];
-  const FNAME = { cuisson: 'Petit four', frigo: 'Frigo frisquet', meuble: 'Placard coco', evier: 'Évier', meuble2: 'Étagère', coffre: 'Coffre aux trésors', douche: 'Douche', lavabo: 'Lavabo', wc: 'Toilettes', chev1: 'Table de nuit', chev2: 'Petite table de nuit', litE: 'Lit perché', litP: 'Lit nuage', table: 'Table à goûter', tbasse: 'Table basse', canapD: 'Canapé doudou', lampeArc: 'Grande lampe', lampeTb: 'Lampe lune', lampeLad: 'Lampe de l\'échelle', lampeCh1: 'Lampe dodo', lampeCh2: 'Lampe câlin', appl0: 'Applique étoile', appl1: 'Applique coquillage', appl2: 'Applique vague', appl3: 'Applique corail', appl4: 'Applique perle', sus0: 'Suspension soleil', sus1: 'Suspension nuage' };   // petits noms des meubles
+  const FNAME = { cuisson: 'Petit four', frigo: 'Frigo frisquet', meuble: 'Placard coco', evier: 'Évier', meuble2: 'Étagère', coffre: 'Coffre aux trésors', douche: 'Douche', lavabo: 'Lavabo', wc: 'Toilettes', chev1: 'Table de nuit', chev2: 'Petite table de nuit', litE: 'Lit perché', litP: 'Lit nuage', table: 'Table à goûter', tbasse: 'Table basse', canapD: 'Canapé doudou', lampeArc: 'Grande lampe', lampeTb: 'Lampe lune', lampeLad: 'Lampe de l\'échelle', lampeCh1: 'Lampe dodo', lampeCh2: 'Lampe câlin', appl0: 'Applique étoile', appl1: 'Applique coquillage', appl3: 'Applique corail', appl4: 'Applique perle', sus0: 'Suspension soleil', sus1: 'Suspension nuage' };   // petits noms des meubles
   const ROOM_IC = { 1: 'lit', 2: 'canape', 3: 'douche' };
-  const PRICE = { m: [3, 4], t: [2, 3] }, PRICE_CAT = { lampe: [1, 2], table: [2, 3], cuisine: [3, 4], douche: [3, 4], lit: [4, 5], canape: [4, 6] };   // le prix dépend du meuble   // [noix de coco, coquillages]
+  const PRICE = { m: [3, 4], t: [2, 3] }, PRICE_F = { app: [1, 1], lp: [1, 2], lad: [2, 2], sus: [2, 3], chev: [2, 2], tb: [2, 3], wc: [2, 4], cj: [3, 3], range: [3, 4], table: [3, 5], plan: [4, 4], lav: [4, 5], frigo: [4, 6], cuis: [5, 6], canap: [5, 7], dch: [6, 7], lits: [6, 8], litd: [7, 9] }, PRICE_S = { 0: [0, 0], 1: [0, 0], 2: [1, 0], 3: [1, 2], 4: [1, 1], 5: [0, 2], 6: [2, 2] }, priceOf = (m, cat) => { const a = /^([a-z]+?)I?(\d)$/.exec(m), f = a && PRICE_F[a[1]], s = a && PRICE_S[a[2]]; return f ? [f[0] + s[0], f[1] + s[1]] : PRICE_CAT[cat] || PRICE.m; }, PRICE_CAT = { lampe: [1, 2], table: [2, 3], cuisine: [3, 4], douche: [3, 4], lit: [4, 5], canape: [4, 6] };   // le prix dépend du meuble   // [noix de coco, coquillages]
   let st = null, ready = false, busy = false, again = false;
   const IM = {}, ZD = {};
   const load = src => IM[src] || (IM[src] = new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; }));
@@ -56,16 +56,16 @@
     return s;
   }
   window.decoState = () => st;
-  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.slots && st.slots.coffre && !['cj0', 'cj1', 'cj2'].includes(st.slots.coffre.m)) st.slots.coffre.m = 'cj0'; if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; S.forEach(q => { const m = (st.slots[q.id] || {}).m; if (m) st.own['m:' + m] = 1; }); Object.values(st.rooms || {}).forEach(R => ['mur', 'sol'].forEach(t => { if (R && R[t] > 0) st.own[t + ':' + R[t]] = 1; })); render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
+  window.decoLoad = o => { st = o && (o.v === 1 || o.v === 2 || o.v === 3) ? o : fresh(); if (st.slots && st.slots.coffre && !/^cj[0-6]$/.test(st.slots.coffre.m)) st.slots.coffre.m = 'cj0'; if (st.v === 1) { st.v = 2; ['lavabo', 'wc'].forEach(k => { if (st.slots[k] && !st.slots[k].m) st.slots[k].m = S.find(q => q.id === k).ms[0]; }); } S.forEach(q => { const c = st.slots[q.id]; if (!c || (c.m && !q.ms.includes(c.m))) st.slots[q.id] = { m: q.def ? q.ms[0] : null, z: {} }; if (!q.buy) st.own['m:' + q.ms[0]] = 1; }); st.v = 3; S.forEach(q => { const m = (st.slots[q.id] || {}).m; if (m) st.own['m:' + m] = 1; }); Object.values(st.rooms || {}).forEach(R => ['mur', 'sol'].forEach(t => { if (R && R[t] > 0) st.own[t + ':' + R[t]] = 1; })); render(); };   // anciennes parties : les anciens meubles laissent la place à la collection par défaut
   window.decoHas = id => !st || !!(st.slots[id] || {}).m;
   window.decoState = () => st;
   const owned = k => !!(st.own && st.own[k]);   // en balade comme en aventure : seulement ce que Myah a
 
   // ---------- rendu ----------
-  let CEN = null, base, ram, rooms, lum, medW = {}, medF = {}, wallR, floorR;
+  let CEN = null, base, ram, ech, rooms, lum, medW = {}, medF = {}, wallR, floorR;
   async function prep() {
     if (base) return true;
-    const [b, r, rm] = await Promise.all([load(D + 'maison_vide.webp?v=4'), load(D + 'rambarde.webp?v=2'), load(D + 'rooms.png?v=3')]);
+    const [b, r, rm, ec] = await Promise.all([load(D + 'maison_vide.webp?v=5'), load(D + 'rambarde.webp?v=2'), load(D + 'rooms.png?v=3'), load(D + 'echelle.webp')]); ech = ec;
     if (!b || !rm) return false;
     const c = document.createElement('canvas'); c.width = BW; c.height = BH; const g = c.getContext('2d', { willReadFrequently: true });
     g.drawImage(b, 0, 0, BW, BH); base = g.getImageData(0, 0, BW, BH);
@@ -97,30 +97,37 @@
     }
   }
   async function sprite(q, cfg) {   // le meuble avec ses couleurs (tissu, coussins, rideaux, bois)
-    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=6'); if (!im) return null;
+    const m = cfg.m, im = await load(D + 'm/' + m + '.webp?v=7'); if (!im) return null;
     const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height; const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
     const z = cfg.z || {}; if (!Object.keys(z).length) return cv;
-    let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=5'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
+    let Z = null; if (ZONED.includes(m)) { const zi = await load(D + 'm/' + m + '_z.png?v=6'); if (zi) { const c2 = document.createElement('canvas'); c2.width = im.width; c2.height = im.height; const g2 = c2.getContext('2d', { willReadFrequently: true }); g2.drawImage(zi, 0, 0, im.width, im.height); Z = g2.getImageData(0, 0, im.width, im.height).data; } }
     const d = g.getImageData(0, 0, im.width, im.height), a = d.data, W = im.width, k = W / q.w;
     const P = {}; for (const zk of [1, 2, 3, 4]) { const c = z[zk]; if (!c) continue; if (c.p != null) P[zk] = await patData(c.p, Math.max(6, Math.round((c.s || 22) * k))); if (c.w != null) P[zk] = await texData('bois', c.w); if (c.f != null) P[zk] = await texData('tissu', c.f); }
     let ref4 = 150; if (Z && z[4] && z[4].w != null) { const v = []; for (let i = 0; i < a.length; i += 28) if (Math.round(Z[i] / 60) === 4) v.push((a[i] + a[i + 1] + a[i + 2]) / 3); v.sort((x, y) => x - y); ref4 = v[v.length >> 1] || 150; }
-    const RF = {}; if (Z) for (const zk of [1, 2, 3, 4]) { if (!z[zk]) continue; const v = []; for (let i = 0; i < a.length; i += 28) if (a[i + 3] > 10 && Math.round(Z[i] / 60) === zk) v.push((a[i] + a[i + 1] + a[i + 2]) / 3); v.sort((x, y) => x - y); RF[zk] = Math.max(40, v[Math.floor(v.length * .7)] || 235); }   // clarté de référence par zone : les coussins sombres prennent aussi la couleur
+    const RF = {}, VV = {}; if (Z) { for (let i = 0; i < a.length; i += 28) { const zv = Z[i]; if (a[i + 3] > 10 && zv && z[Math.round(zv / 60)]) (VV[zv] || (VV[zv] = [])).push((a[i] + a[i + 1] + a[i + 2]) / 3); } for (const zv in VV) { const v = VV[zv].sort((x, y) => x - y); RF[zv] = Math.max(40, v[Math.floor(v.length * .7)] || 235); } }   // clarté de référence par zone : les coussins sombres prennent aussi la couleur
     for (let i = 0, n = 0; i < a.length; i += 4, n++) {
       if (a[i + 3] < 10) continue; const R = a[i], G = a[i + 1], B = a[i + 2], mx = Math.max(R, G, B), mn = Math.min(R, G, B);
       const zone = Z ? Math.round(Z[i] / 60) : ((R + G + B) / 3 > 75 ? 1 : 0); const c = z[zone]; if (!zone || !c) continue;
       const l = (R + G + B) / 3, x = n % W, y = (n / W) | 0, T = P[zone];
-      if ((zone === 4 && c.w != null || c.f != null) && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = zone === 4 ? l / ref4 : Math.min(1.12, l / (RF[zone] || 235)); if (c.c != null) { const col = hex(PAL[c.c]), tl = (T.d[q2] + T.d[q2 + 1] + T.d[q2 + 2]) / 600; a[i] = col[0] * tl * f * 1.25; a[i + 1] = col[1] * tl * f * 1.25; a[i + 2] = col[2] * tl * f * 1.25; } else { a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; } }
-      else if (c.p != null && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = l / 235; a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; }
-      else if (c.c != null) { const col = hex(PAL[c.c]); if (Z) { const f = Math.min(1.12, l / (RF[zone] || 235)); a[i] = col[0] * f; a[i + 1] = col[1] * f; a[i + 2] = col[2] * f; } else { const f = Math.min(1.15, l / 190), k = .72; a[i] = R * (1 - k) + col[0] * f * k; a[i + 1] = G * (1 - k) + col[1] * f * k; a[i + 2] = B * (1 - k) + col[2] * f * k; } }
+      if ((zone === 4 && c.w != null || c.f != null) && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = zone === 4 ? l / ref4 : Math.min(1.12, l / ((Z && RF[Z[i]]) || 235)); if (c.c != null) { const col = hex(PAL[c.c]), tl = (T.d[q2] + T.d[q2 + 1] + T.d[q2 + 2]) / 600; a[i] = col[0] * tl * f * 1.25; a[i + 1] = col[1] * tl * f * 1.25; a[i + 2] = col[2] * tl * f * 1.25; } else { a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; } }
+      else if (c.p != null && T) { const q2 = ((y % T.h) * T.w + (x % T.w)) * 4, f = Math.min(1.12, l / ((Z && RF[Z[i]]) || 235)); a[i] = T.d[q2] * f; a[i + 1] = T.d[q2 + 1] * f; a[i + 2] = T.d[q2 + 2] * f; }
+      else if (c.c != null) { const col = hex(PAL[c.c]); if (Z) { const f = Math.min(1.12, l / ((Z && RF[Z[i]]) || 235)); a[i] = col[0] * f; a[i + 1] = col[1] * f; a[i + 2] = col[2] * f; } else { const f = Math.min(1.15, l / 190), k = .72; a[i] = R * (1 - k) + col[0] * f * k; a[i + 1] = G * (1 - k) + col[1] * f * k; a[i + 2] = B * (1 - k) + col[2] * f * k; } }
     }
     g.putImageData(d, 0, 0); return cv;
+  }
+  async function bedWood(cv, m) {   // le lit sans ses draps ni ses coussins (d'après les zones de couleur)
+    const zi = await load(D + 'm/' + m + '_z.png?v=6'), c = document.createElement('canvas'), w = c.width = cv.width, h = c.height = cv.height, g = c.getContext('2d', { willReadFrequently: true });
+    let Z = null; if (zi) { g.drawImage(zi, 0, 0, w, h); Z = g.getImageData(0, 0, w, h).data; g.clearRect(0, 0, w, h); }
+    g.drawImage(cv, 0, 0); const d = g.getImageData(0, 0, w, h), a = d.data, pale = !/I[35]$/.test(m);
+    for (let i = 0; i < a.length; i += 4) { const zn = Z ? Math.round(Z[i] / 60) : 0; if (zn === 1 || zn === 2) { a[i + 3] = 0; continue; } if (zn === 4 && !pale) continue; const mx = Math.max(a[i], a[i + 1], a[i + 2]), mn = Math.min(a[i], a[i + 1], a[i + 2]); if (pale && mx - mn < 22 && mx > 60) a[i + 3] = 0; }
+    g.putImageData(d, 0, 0); return c;
   }
   function place(g, q, cv, m) {
     const w = q.w * (WM[m] || 1), h = w * cv.height / cv.width * (q.h || 1) * (HM[m] || 1), fl = !!q.f !== !!FL[m], o = OFF[m] || [0, 0];
     g.save(); g.translate(q.x + o[0], q.y + o[1]); if (q.r) g.rotate(q.r * Math.PI / 180); if (q.k) g.transform(1, Math.tan(q.k * Math.PI / 180), 0, 1, 0, 0); g.scale(fl ? -1 : 1, 1);
     g.drawImage(cv, -w / 2, -h, w, h); g.restore();
   }
-  const DFR = { dchI2: [[[0, .12], [.31, .3], [.31, .8], [0, .66]], [[.51, .36], [1, .09], [1, .73], [.51, .9]]], dchI0: [[[0, .2], [.27, .3], [.27, .87], [0, .76]], [[.74, .3], [1, .22], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
+  const DFN = [[[.03, .22], [.25, .32], [.25, .87], [.03, .77]], [[.75, .32], [.97, .22], [.97, .77], [.75, .87]]], DFR = { dchI3: DFN, dchI4: DFN, dchI5: DFN, dchI6: DFN, dchI2: [[[0, .12], [.31, .3], [.31, .8], [0, .66]], [[.51, .36], [1, .09], [1, .73], [.51, .9]]], dchI0: [[[0, .2], [.27, .3], [.27, .87], [0, .76]], [[.74, .3], [1, .22], [1, .76], [.74, .87]]], dchI1: [[[0, .18], [.13, .22], [.13, .82], [0, .76]], [[.57, .3], [.9, .26], [.9, .84], [.57, .88]]] };   // devant de la douche : vitres, rideau, panneaux
   function frontOf(cv, m) { const P = DFR[m]; if (!P) return null; const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; const g = c.getContext('2d'); g.beginPath(); P.forEach(q => q.forEach(([x, y], i) => i ? g.lineTo(x * c.width, y * c.height) : g.moveTo(x * c.width, y * c.height))); g.fill(); g.globalCompositeOperation = 'source-in'; g.drawImage(cv, 0, 0); if (m !== 'dchI1') { const im = g.getImageData(0, 0, c.width, c.height), d = im.data; for (let i = 3; i < d.length; i += 4) if (d[i] < 230) d[i] *= .4; g.putImageData(im, 0, 0); } return c; }   // la vitre reste claire : on voit Myah derrière
   window.decoSlots = () => S; window.decoTrunk = () => { const q = S.find(o => o.id === 'coffre'), c = st && st.slots.coffre; return { q, m: (c && c.m) || 'cj0' }; };
   const LVM = { lavI0: { c: [108, 82], p: [[42, -7], [183, -7], [183, 63], [158, 122], [138, 132], [120, 135], [115, 150], [77, 160], [42, 136]] }, lavI1: { c: [120, 92], p: [[35, -7], [210, -7], [210, 117], [198, 117], [186, 126], [172, 126], [142, 134], [138, 132], [134, 126], [131, 123], [127, 124], [125, 128], [124, 134], [126, 139], [122, 144], [100, 153], [90, 161], [78, 166], [74, 185], [35, 183]] }, lavI2: { c: [104, 93], p: [[21, -7], [182, -7], [182, 117], [34, 187], [21, 187]] } };   // le miroir au-dessus du lavabo (contour dans le dessin du meuble)
@@ -132,7 +139,8 @@
     g.save(); g.beginPath(); g.rect(-9, -9, cv.width + 18, cv.height + 18); way(); g.closePath(); g.clip('evenodd'); g.drawImage(cv, 0, 0); g.restore(); return c;
   }
   const LOFT = [[795, 300], [1000, 290], [1290, 290], [1290, 361], [1113, 449], [795, 335]];   // l'étage au-dessus du lavabo, jusqu'au bas de la poutre
-  function overFloor(g, bare) { g.save(); g.beginPath(); LOFT.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.drawImage(bare, 0, 0); g.restore(); }
+  function overFloor(g, bare, P = LOFT) { g.save(); g.beginPath(); P.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.drawImage(bare, 0, 0); g.restore(); }
+  const ETAGE = [[420, 250], [760, 250], [760, 324], [700, 300], [692, 300], [596, 336], [420, 276]];   // la poutre de l'étage au-dessus des buffets : elle en cache le haut
   let PLACED = [];
   window.decoFront = (g, x, y, floor) => {   // les meubles devant Myah (leur pied est plus bas qu'elle) repassent par-dessus
     for (const o of PLACED) { const q = o.q; if (o.fl !== floor || q.cat === 'lampe' || q.cat === 'cuisine' || (q.cat === 'douche' && q.id !== 'douche') || q.cat === 'lit') continue;
@@ -146,14 +154,13 @@
       const out = new ImageData(new Uint8ClampedArray(base.data), BW, BH); await surfaces(out.data);
       const cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; const g = cv.getContext('2d'); g.putImageData(out, 0, 0); const bare = document.createElement('canvas'); bare.width = BW; bare.height = BH; bare.getContext('2d').drawImage(cv, 0, 0);
       const FR = [];
-      for (const q of S) { const c = st.slots[q.id]; if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; let sp = await sprite(q, c); if (sp && q.id === 'lavabo') sp = lowMirror(sp, c.m); if (sp) { place(g, q, sp, c.m); if (q.id === 'lavabo') overFloor(g, bare); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1) * (HM[c.m] || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
+      for (const q of S) { const c = st.slots[q.id]; if (ech && q.id === 'canapD') g.drawImage(ech, 670, 270, 120, 330); /* l'échelle : devant le buffet, derrière le canapé */ if (!c || !c.m) continue; if (q.on && !(st.slots[q.on] || {}).m) continue; let sp = await sprite(q, c); if (sp && q.id === 'lavabo') sp = lowMirror(sp, c.m); if (sp) { place(g, q, sp, c.m); if (q.id === 'lavabo') overFloor(g, bare); if (q.id === 'meuble' || q.id === 'meuble2') overFloor(g, bare, ETAGE); FR.push({ q, sp, m: c.m, h: q.w * sp.height / sp.width * (q.h || 1) * (HM[c.m] || 1), fl: q.y < 400 ? 1 : 0, fr: q.id === 'douche' ? frontOf(sp, c.m) : null }); } }
       PLACED = FR; if (window.__decoBlocks) window.__decoBlocks(FR.filter(o => !o.fl && !o.q.on && o.q.cat !== 'lampe' && o.q.id !== 'douche').map(o => { const q = o.q, w = q.w * (WM[o.m] || 1), cn = q.cat === 'canape', tb = q.id === 'table', x0 = q.x - w / 2 + (cn ? -6 : tb ? 0 : 10), x1 = q.x + w / 2 - (cn ? -6 : tb ? 0 : 10), d = cn ? Math.min(o.h * 1.2, w * .66) : tb ? o.h * .56 : Math.min(o.h * .7, w * .45), y1 = q.y - 4, y0 = q.y - d; return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }));   // le pied de chaque meuble posé bloque le passage
       { const o = FR.find(o => o.q.id === 'douche'), P = o && DFR[o.m]; if (P && window.__decoShower) { const q = o.q, w = q.w * (WM[o.m] || 1), s2 = w / o.sp.width, hk = o.h / o.sp.height, wx = x => q.x + (x * o.sp.width - o.sp.width / 2) * s2, wy = y => q.y - (o.sp.height - y * o.sp.height) * hk; window.__decoShower(P.map(p => { const a = p[3], b = p[2]; return [[wx(a[0]), wy(a[1]) - 9], [wx(b[0]), wy(b[1]) - 9], [wx(b[0]), wy(b[1]) + 3], [wx(a[0]), wy(a[1]) + 3]]; })); } }   // les panneaux du devant de la douche bloquent : on entre par l'ouverture
       if (ram) g.drawImage(ram, 0, 0, BW, BH);
       { const fc = document.createElement('canvas'); fc.width = BW; fc.height = BH; const fg = fc.getContext('2d');   // le bois des lits seul (sans draps) : redessiné devant les dormeurs, on les voit à travers l'échelle et les montants
-        FR.filter(o => o.q.id === 'litP' || o.q.id === 'litE').forEach(o => place(fg, o.q, o.sp, o.m));
-        const fd = fg.getImageData(0, 0, BW, BH), fa = fd.data; for (let i = 0; i < fa.length; i += 4) { if (!fa[i + 3]) continue; const mx = Math.max(fa[i], fa[i + 1], fa[i + 2]), mn = Math.min(fa[i], fa[i + 1], fa[i + 2]); if (mx - mn < 22 && mx > 60) fa[i + 3] = 0; }
-        fg.putImageData(fd, 0, 0); window.DECO_BEDFR = fc; }
+        for (const o of FR) if (o.q.id === 'litP' || o.q.id === 'litE') place(fg, o.q, await bedWood(o.sp, o.m), o.m);
+        window.DECO_BEDFR = fc; }
       window.DECO_CV = cv; ready = true;
       const im = window.__imgIn; if (im) await new Promise(res => { im.onload = () => res(); im.onerror = () => { window.__decoErr = 'image finale refusée'; res(); }; try { im.src = cv.toDataURL('image/jpeg', .9); } catch (er) { window.__decoErr = 'export : ' + er.message; res(); } });
       if (ui && ui.style.display === 'flex') drawPrev();
@@ -165,7 +172,7 @@
   // ---------- menu « Décorer » ----------
   let ui, cat = 'lit', slot = null, room = 1, zone = null, mode = 'c';
   const ic = n => '<img src="assets/ui/deco/' + n + '.png" alt="">';
-  const th = m => '<img src="' + D + 'm/t_' + m + '.webp?v=4" alt="">';
+  const th = m => '<img src="' + D + 'm/t_' + m + '.webp?v=5" alt="">';
   const price = t => '<i class="pr">' + ic('coco') + PRICE[t][0] + ' ' + ic('coquillage') + PRICE[t][1] + '</i>';
   function css() {
     const s = document.createElement('style');
@@ -197,7 +204,7 @@
   function zonesOf(m) { if (KZ[m]) return KZ[m]; if (/^(cuis|frigo|range)/.test(m)) return ZONED.includes(m) ? [4] : [1]; return ZONED.includes(m) ? (m.startsWith('lit') ? [4, 1, 2].concat(m === 'lit1' ? [3] : []) : m.startsWith('canap') ? [4, 1, 2] : [4, 1]) : [1]; }
   const ZI = { 1: m => m.startsWith('lit') ? 'drap' : m.startsWith('canap') || m.startsWith('table') ? 'coussin' : 'couleur', 2: () => 'coussin', 3: () => 'rideau', 4: () => 'bois' };
   const NTX = { mur: 17, sol: 21 }, mine = q => q.ms.filter(m => owned('m:' + m) || (st.slots[q.id] || {}).m === m);
-  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=4', price: PRICE_CAT[q.cat] || PRICE.m, wait: st.wait && st.wait[k] }); })); ['mur', 'sol'].forEach(t => { for (let i = 1; i < NTX[t]; i++) { const k = t + ':' + i; if (!owned(k)) L.push({ key: k, cat: t, th: D + t + '/' + i + '_t.jpg', price: PRICE.t, wait: st.wait && st.wait[k] }); } }); return L; };   // ce que Monsieur Trouvetout peut livrer
+  window.decoCatalog = () => { if (!st) return []; const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { const k = 'm:' + m; if (seen[k] || q.fix || owned(k)) return; seen[k] = 1; L.push({ key: k, m, cat: q.cat, th: D + 'm/t_' + m + '.webp?v=5', price: priceOf(m, q.cat), wait: st.wait && st.wait[k] }); })); ['mur', 'sol'].forEach(t => { for (let i = 1; i < NTX[t]; i++) { const k = t + ':' + i; if (!owned(k)) L.push({ key: k, cat: t, th: D + t + '/' + i + '_t.jpg', price: [2 + i % 3, 2 + (i * 7) % 4], wait: st.wait && st.wait[k] }); } }); return L; };   // ce que Monsieur Trouvetout peut livrer
   window.decoOrder = (key, half) => { const it = window.decoCatalog().find(x => x.key === key), p0 = (it && it.price) || PRICE.m, p = half ? p0.map(v => Math.ceil(v / 2)) : p0; if ((inv.coconut | 0) < p[0] || (inv.shell | 0) < p[1]) return false; inv.coconut -= p[0]; inv.shell -= p[1]; (st.wait || (st.wait = {}))[key] = 1; try { save(); } catch (e) {} return true; };
   window.decoGrant = key => { st.own[key] = 1; if (st.wait) delete st.wait[key]; try { save(); } catch (e) {} if (ui && ui.style.display === 'flex') draw(); };
   window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));

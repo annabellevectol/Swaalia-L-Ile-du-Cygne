@@ -6476,7 +6476,7 @@ const TRUNK_SPOT = [699, 236];   // le coffre à jeux, au pied du grand lit
 const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 60;   // zone fixe autour de la malle (plus de zone agrandie par le zoom, qui allait jusqu'au lit superposé)   // la bulle « Changer de tenue » et Action marchent même depuis le haut de l'escalier
 const TRUNK_OPEN = ['cjo0', 'cjo1', 'cjo2'].map(n => Object.assign(new Image(), { src: 'assets/deco/m/' + n + '.webp' })), TRUNK_RW = [681 / 677, 711 / 697, 704 / 671];
 function drawTrunkOpen() {   // Myah tout près du coffre à jeux : on le dessine ouvert, avec ses jeux dedans
-  if (SC !== SC_HOME || IN.floor !== 1 || !window.decoTrunk || !(nearTrunk() || bedAsk === 'paint')) return; const t = window.decoTrunk(), i = +String(t.m).slice(2) || 0, im = TRUNK_OPEN[i]; if (!im.complete || !im.naturalWidth) return;
+  if (SC !== SC_HOME || IN.floor !== 1 || !window.decoTrunk || !(nearTrunk() || bedAsk === 'paint')) return; const t = window.decoTrunk(), i = +String(t.m).slice(2) || 0, im = TRUNK_OPEN[i]; if (!im || !im.complete || !im.naturalWidth) return;
   const w = t.q.w * TRUNK_RW[i], h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, t.q.x - t.q.w / 2, t.q.y - h, w, h);
 }
 const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30;   // la question qui s'ouvre toute seule : tout près du coffre
@@ -6515,7 +6515,7 @@ const nearWash = () => (SC === SC_HOME || SC === SC_UKAI) && IN.floor === 0 && !
 function sitDown(t) { IN.sit = { seat: t, t: 0 }; player.dir4 = t.dir; player.face = t.dir === 'left' ? -1 : 1; setActLabel('Se lever'); }
 function standUp() { const t = IN.sit && IN.sit.seat; IN.sit = null; if (t) { IN.x = t.ap[0]; IN.y = t.ap[1]; } setActLabel(''); }
 function washOn(w) { IN.wash = { w, t: 0 }; IN.x = w.x; IN.y = w.y; player.dir4 = 'left'; player.face = -1; waterStart(); setActLabel('Fermer l\'eau'); }
-const TAPS = { lavI2: [1116, 484, 492], lavI0: [1114, 472, 491], lavI1: [1111, 477, 486], planI2: [463, 456, 474], planI0: [469, 453, 472], planI1: [465, 462, 474] };   // bout du robinet et fond de la vasque, par modèle
+const TAPS = { lavI2: [1116, 484, 492], lavI0: [1114, 472, 491], lavI1: [1111, 477, 486], planI2: [463, 456, 474], planI0: [469, 466, 483], planI1: [465, 462, 474], planI3: [467, 449, 472], planI4: [465, 449, 476], planI5: [467, 450, 475], planI6: [468, 445, 477], lavI3: [1111, 464, 482], lavI4: [1110, 460, 484], lavI5: [1112, 462, 486], lavI6: [1110, 460, 486] };   // bout du robinet et fond de la vasque, par modèle
 function washWater() {   // l'eau coule du robinet, avec des ronds et des bulles
   const w = IN.wash && IN.wash.w; if (!w) return; const sl = (window.decoState && decoState() || {}).slots || {}, m = w.sc ? null : (sl[w.id === 'bath' ? 'lavabo' : 'evier'] || {}).m, [x, y, z] = TAPS[m] || [w.tap[0], w.tap[1], w.basin[1]], T = IN.t;
   ctx.save(); ctx.lineCap = 'round';
@@ -7477,7 +7477,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_HOME && IN.floor === 0) {   // douche : l'eau coule, l'illustration de Myah dans son nuage, gouttes et éclaboussures
     const sh = IN.shower, st = ease(IN.steam || 0);
     if (sh || st > .01) {
-      const dm = (((window.decoState && decoState() || {}).slots || {}).douche || {}).m, [hx, hy] = dm === 'dchI0' ? [911, 433] : dm === 'dchI1' ? [910, 441] : SHOWER.head, wx = (hx + SHOWER.x * 2) / 3 - hx, fy = SHOWER.y - 2, run = sh ? Math.min(1, sh.t / .4) : Math.max(0, st), T = IN.t;
+      const dm = (((window.decoState && decoState() || {}).slots || {}).douche || {}).m, [hx, hy] = dm === 'dchI0' || /^dchI[3-6]$/.test(dm) ? [911, 433] : dm === 'dchI1' ? [910, 441] : SHOWER.head, wx = (hx + SHOWER.x * 2) / 3 - hx, fy = SHOWER.y - 2, run = sh ? Math.min(1, sh.t / .4) : Math.max(0, st), T = IN.t;
       ctx.save(); ctx.lineCap = 'round';
       // 1) l'eau, derrière le nuage : filets qui ondulent + gouttes qui tombent à des vitesses différentes
       for (let i = 0; i < 16; i++) {
