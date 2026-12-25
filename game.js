@@ -5404,7 +5404,7 @@ const HANG_SHAPE = { coeur: { w: 140, h: 132, o: [19, 21, 121, 108] }, portrait:
 const HANG_SLOTS = [   // zones des murs : le centre du cadre se glisse dans [x0, y0, x1, y1] (image de la maison, 1375 × 768) ; floor = étage où Myah doit se trouver
   { id: 'lit', name: 'Au-dessus du grand lit', floor: 1, z: [430, 72, 540, 118], ds: 'portrait' },
   { id: 'm1', name: 'Le salon, mur du fond', floor: 0, z: [398, 308, 438, 352], ds: 'ovale' },
-  { id: 'm2', name: 'Le salon, près de la cuisine', floor: 0, z: [326, 322, 354, 388], ds: 'coeur' },
+  { id: 'm2', name: 'Le salon, près de la cuisine', floor: 0, z: [326, 318, 354, 348], ds: 'coeur' },
 ];
 HANG_SHAPE.coeur.dy = -4; HANG_SHAPE.ovale.dy = -.5;
 const HANG_W = { coeur: 52, portrait: 50, paysage: 56, ovale: 42, rond: 46 };
@@ -5435,7 +5435,7 @@ const hangPhotoReady = idbPhotoAll(HANG_PHOTO_KEY).then(rows => {
   paintLoadHung();
 }).catch(error => { hangPhotoLoadError = new Error('Impossible de lire les photos enregistrées sur cet appareil' + (error && error.message ? ' : ' + error.message : '.')); });
 function paintLoadHung() {
-  hangList().forEach(p => { if (p.hung === true) p.hung = 'lit'; if (p.hung && !hangZone(p.hung)) p.hung = false; if (p.hung) { const z = hangZone(p.hung); if (!HANG_SHAPE[p.hs]) p.hs = z.ds; if (!isFinite(p.hx)) { p.hx = (z.z[0] + z.z[2]) / 2; p.hy = (z.z[1] + z.z[3]) / 2; } } });
+  hangList().forEach(p => { if (p.hung === true) p.hung = 'lit'; if (p.hung && !hangZone(p.hung)) p.hung = false; if (p.hung) { const z = hangZone(p.hung); if (!HANG_SHAPE[p.hs]) p.hs = z.ds; if (!isFinite(p.hx)) { p.hx = (z.z[0] + z.z[2]) / 2; p.hy = (z.z[1] + z.z[3]) / 2; } if (p.hung === 'm2' && p.hy > z.z[3]) p.hy = 333; /* le cadre ne touche plus le frigo */ } });
   PNT.hang = {};
   for (const s of HANG_SLOTS) {
     const p = hangList().find(q => q.hung === s.id); if (!p) continue;
