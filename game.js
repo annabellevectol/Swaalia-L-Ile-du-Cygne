@@ -9829,9 +9829,10 @@ const homeToy = () => { if (SC !== SC_HOME || !IN.on || IN.floor !== 1 || IN.lie
 const toyEnd = () => { player.state = 'free'; clearInput(); actBlock = time + .6; };
 const HTOY = {
   poupees: ['la maison de poupées pour jouer', () => window.poupeeOpen({ sfx, blip, load: () => brSt().pou, save: v => { brSt().pou = v; save(); }, onClose: toyEnd })],
+  biblio: ['la bibliothèque pour lire une histoire', () => window.livresOpen({ sfx, blip, onClose: toyEnd })],
   theatre: ['le théâtre pour voir le spectacle', () => window.theatreOpen({ sfx, blip, onClose: toyEnd })],
 };
-function toyOpen(o) { if (!o || (window.poupeeIsOpen && window.poupeeIsOpen()) || (window.theatreIsOpen && window.theatreIsOpen())) return; clearInput(); player.state = 'talk'; setAnim('idle'); try { HTOY[o.k][1](); } catch (e) { toyEnd(); } }
+function toyOpen(o) { if (!o || (window.poupeeIsOpen && window.poupeeIsOpen()) || (window.theatreIsOpen && window.theatreIsOpen()) || (window.livresIsOpen && window.livresIsOpen())) return; clearInput(); player.state = 'talk'; setAnim('idle'); try { HTOY[o.k][1](); } catch (e) { toyEnd(); } }
 let BRG = null;
 function bricoOpen() {
   if (BRG) return; clearInput(); player.state = 'talk'; setAnim('idle');
