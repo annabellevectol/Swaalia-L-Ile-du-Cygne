@@ -32,6 +32,20 @@
       'L\'hiver arriva. La neige tombait, et l\'étang commençait à geler.\nLe petit canard avait froid et se sentait bien seul. Il se cacha dans les herbes et ferma les yeux.\n« Tiens bon, se disait-il. Après l\'hiver, il y a toujours le printemps. »',
       'Et le printemps revint, avec ses fleurs et son soleil.\nLe petit canard s\'approcha de l\'eau et se pencha. Quelle surprise ! Dans le reflet, il n\'y avait plus de canard gris. Il y avait un grand oiseau blanc, au long cou gracieux.\n« C\'est moi ? Mais… je suis un cygne ! »',
       'Trois beaux cygnes nagèrent vers lui. « Bienvenue parmi nous ! »\nAu bord de l\'eau, des enfants applaudissaient : « Regardez le nouveau, comme il est beau ! »\nLe cygne était si heureux ! Il n\'avait jamais été vilain. Il était seulement différent, et il avait enfin trouvé sa famille.'] },
+    { k: 'tortue', t: 'Le Lièvre et la Tortue', a: 'd\'après Jean de La Fontaine', c: '#7a8a2e', p: [
+      'Il était une fois un lièvre très rapide, et très fier de l\'être.\nUn jour, il croisa une tortue qui avançait tout doucement. « Que tu es lente ! se moqua-t-il. Arriveras-tu avant la nuit ? »\nLa tortue sourit : « Faisons une course. Je parie que j\'arriverai avant toi ! »',
+      'Le lièvre éclata de rire, mais il accepta.\nTous les animaux de la forêt vinrent voir la course : le blaireau, le hérisson, les hiboux, les écureuils et les souris.\n« À vos marques… Prêts ?… Partez ! »',
+      'Zou ! Le lièvre fila comme le vent, dans un nuage de poussière.\nBien vite, la tortue ne fut plus qu\'un petit point derrière lui.\n« C\'est trop facile ! » se dit le lièvre.\nLa tortue, elle, avançait un pas après l\'autre, sans se presser.',
+      'Le lièvre avait tellement d\'avance qu\'il s\'arrêta sous un grand chêne.\n« J\'ai tout mon temps. Une petite sieste, et je repars ! »\nIl s\'allongea sur la mousse, ferma les yeux… et s\'endormit profondément.',
+      'Pendant ce temps, la tortue marchait toujours. Un pas, puis un autre, et encore un autre.\nElle avait chaud, elle était fatiguée, mais elle ne s\'arrêtait pas.\nElle passa devant le lièvre endormi et continua son chemin, tout doucement.',
+      'Quand le lièvre se réveilla, il courut de toutes ses forces. Trop tard ! La tortue franchissait la ligne d\'arrivée sous les bravos.\n« Tu as gagné, dit le lièvre. Je ne me moquerai plus jamais. »\nLa tortue lui répondit : « Rien ne sert de courir, il faut partir à point ! »'] },
+    { k: 'navet', t: 'Le Gros Navet', a: 'conte traditionnel', c: '#8a4f9e', cv: 5, p: [
+      'Au printemps, un grand-père planta une petite graine de navet dans son potager.\n« Pousse, petit navet, pousse ! Deviens gros et bien sucré ! »\nChaque jour, il l\'arrosait et lui parlait gentiment. Son chien et son chat lui tenaient compagnie.',
+      'Le navet poussa, poussa, poussa…\nUn matin, le grand-père n\'en crut pas ses yeux : le navet était énorme !\n« Oh là là ! Je n\'en ai jamais vu d\'aussi gros ! Il y a de quoi faire de la soupe pour tout le monde ! »',
+      'Le grand-père attrapa les feuilles et tira.\nOh ! Hisse ! Il tira encore, de toutes ses forces.\nMais le navet ne bougea pas d\'un poil.\n« Je n\'y arriverai pas tout seul », soupira-t-il.',
+      'Alors il appela la grand-mère. La grand-mère tira le grand-père, le grand-père tira le navet. Oh ! Hisse ! Rien ne bougea.\nLa grand-mère appela la petite fille. La petite fille tira la grand-mère, la grand-mère tira le grand-père, le grand-père tira le navet…\nMais le navet restait bien planté !',
+      'Le chien vint aider, puis le chat. Toujours rien !\n« Et moi ? » dit la petite souris. « Tu es bien petite… mais viens vite ! »\nTous ensemble : oh ! hisse ! Et… POP ! Le navet sortit de terre, et tout le monde tomba à la renverse en riant.',
+      'Le soir, il y eut une grande marmite de soupe bien chaude, et chacun en mangea un bon bol. La petite souris eut même droit à son assiette !\n« Même les plus petits comptent, dit le grand-père. Tous ensemble, on est plus forts. »'] },
   ];
   let G = null;
   window.livresIsOpen = () => !!G;
