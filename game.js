@@ -1338,7 +1338,7 @@ function tintTree(im) {   // cocotiers et manguiers : feuillage / tronc / contou
 function mapFront(P) {   // redessine la carte (heure du jour comprise) dans un polygone, par-dessus ce qui vient d'être dessiné
   const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.floor(Math.min(...xs)) - 1, y0 = Math.floor(Math.min(...ys)) - 1, w = Math.ceil(Math.max(...xs)) - x0 + 2, h = Math.ceil(Math.max(...ys)) - y0 + 2, dst = dayState();
   ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
-  const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W; ctx.globalAlpha = al; ctx.drawImage(im, x0 * k, y0 * k, w * k, h * k, x0, y0, w, h); ctx.globalAlpha = 1; return true; };
+  const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W; ctx.globalAlpha = al; ctx.drawImage(im, x0 * k, y0 * k, w * k, h * k, x0, y0, w, h); brCoin(n, k); ctx.globalAlpha = 1; return true; };
   if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u); ctx.restore();
 }
 function drawTree(tr) {
@@ -8394,7 +8394,7 @@ function render() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   const dst = dayState();
   { const vx = Math.max(0, cam.x), vy = Math.max(0, cam.y), ex = Math.min(W, cam.x + vw / cam.z), ey = Math.min(H, cam.y + vh / cam.z);
-    const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W; ctx.globalAlpha = al; ctx.drawImage(im, vx * k, vy * k, (ex - vx) * k, (ey - vy) * k, vx, vy, ex - vx, ey - vy); ctx.globalAlpha = 1; return true; };
+    const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W; ctx.globalAlpha = al; ctx.drawImage(im, vx * k, vy * k, (ex - vx) * k, (ey - vy) * k, vx, vy, ex - vx, ey - vy); brCoin(n, k); ctx.globalAlpha = 1; return true; };
     if (ex > vx && ey > vy) { if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u); } }
   const vL = cam.x - 70, vR = cam.x + vw / cam.z + 70, vT = cam.y - 120, vB = cam.y + vh / cam.z + 70, inV = (x, y) => x > vL && x < vR && y > vT && y < vB;
 
@@ -9719,8 +9719,8 @@ function hsl2rgb(h, s, l) { h /= 360; const f = (p, q, t) => { if (t < 0) t += 1
 const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur ; z : parties à colorier ; nails : où vont les clous
   { k: 'nichoir', dem: ['Myah ! Les oiseaux de l\'observatoire n\'ont pas de maison pour la nuit.', 'Tu pourrais leur fabriquer une cabane à oiseaux, dans ton atelier ?'], n: 'La cabane à oiseaux', a: 'la cabane à oiseaux', to: 'gardien', who: 'Yurii', x: 733, y: 128, h: 38, rx: 5, bh: 300, z: ['Le toit', 'Les étoiles', 'Le bois'], nails: [[.62, .16], [.16, .42], [.86, .43]],
     merci: ['Une cabane à oiseaux ! Oh, merci Myah, elle est magnifique !', 'Je l\'installe près de l\'observatoire. Passe la voir demain !'] },
-  { k: 'mangeoire', dem: ['Ma chérie, les petits oiseaux tournent autour du potager : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'], n: 'La mangeoire', a: 'la mangeoire', to: 'maman', who: 'Miraaï, ta maman', sh: 'Maman', x: 284, y: 163, h: 36, rx: 5, bh: 300, z: ['Le toit', 'Les graines', 'Le bois'], nails: [[.62, .16], [.16, .42], [.86, .43]],
-    merci: ['C\'est toi qui as fabriqué cette mangeoire ? Ma chérie, je suis si fière de toi !', 'Je la mets près du potager. Demain, les oiseaux viendront nous dire bonjour !'] },
+  { k: 'mangeoire', dem: ['Ma chérie, les petits oiseaux tournent autour du bassin : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'], n: 'La mangeoire', a: 'la mangeoire', to: 'maman', who: 'Miraaï, ta maman', sh: 'Maman', x: 381, y: 225, h: 36, rx: 4, bh: 300, z: ['Le toit', 'Les graines', 'Le bois'], nails: [[.62, .16], [.16, .42], [.86, .43]],
+    merci: ['C\'est toi qui as fabriqué cette mangeoire ? Ma chérie, je suis si fière de toi !', 'Je la mets près du bassin. Demain, les oiseaux viendront nous dire bonjour !'] },
   { k: 'niche', dem: ['Sukah gratte une planche et te regarde avec de grands yeux…', 'On dirait qu\'il voudrait une petite niche bien à lui !'], n: 'La niche de Sukah', a: 'la niche', to: 'chat', who: 'Sukah', x: 667, y: 326, h: 32, rx: 12, bh: 230, z: ['Le toit', 'La patte et le coussin', 'Le bois'], nails: [[.62, .24], [.12, .72], [.9, .71]],
     merci: ['Sukah renifle la petite niche… Il ronronne très fort ! Elle lui plaît !', 'Demain, elle sera installée près du puits.'] },
   { k: 'transat', dem: ['Ho ho, moussaillon ! Mes vieilles jambes fatiguent, à force de pêcher debout au bout du quai.', 'Tu me fabriquerais une chaise longue, dans ton atelier ?'], n: 'La chaise longue', a: 'la chaise longue', to: 'pecheur', who: 'Zyno', x: 157, y: 427, h: 33, rx: 11, bh: 235, z: ['La toile', 'Le coussin', 'Le bois'], nails: [[.63, .07], [.94, .15], [.56, .6]],
@@ -9738,7 +9738,7 @@ const BR = [   // to : l'habitant ; x, y : emplacement sur l'île ; h : hauteur 
   { k: 'banc', g: 'plage', n: 'Le banc de plage', m: 1, flip: 1, x: 418, y: 420, h: 32, rx: 13, bh: 230, z: ['L\'assise et le dossier', 'Les pieds', 'Le poisson'], nails: [[.08, .3], [.34, .78], [.92, .56]] },
   { k: 'cabine', g: 'plage', n: 'La cabine de plage', x: 202, y: 362, h: 45, rx: 16, bh: 265, z: ['Les murs', 'Le toit', 'La porte et l\'étoile'], nails: [[.66, .16], [.08, .4], [.92, .36]] },
   { k: 'barque', g: 'plage', n: 'La barque fleurie', x: 432, y: 444, h: 25, rx: 13, bh: 230, ex: 2, z: ['La coque', 'Le bord', 'Les fleurs'], nails: [[.1, .5], [.9, .08], [.55, .45]] },
-  { k: 'balancelle', g: 'ile', n: 'La balancelle', x: 683, y: 395, h: 84, hy: 1.5, rx: 18, bh: 260, z: ['Les pieds et le banc', 'Le toit', 'Le coussin'], nails: [[.25, .2], [.79, .04], [.93, .24]] },
+  { k: 'balancelle', g: 'ile', n: 'La balancelle', x: 285, y: 143, h: 84, hy: 1.5, rx: 18, bh: 260, z: ['Les pieds et le banc', 'Le toit', 'Le coussin'], nails: [[.25, .2], [.79, .04], [.93, .24]] },
   { k: 'hotel', g: 'ile', n: 'L\'hôtel à insectes', m: 1, x: 575, y: 331, h: 27, rx: 9, bh: 265, z: ['Le toit', 'Le bois', 'Le papillon'], nails: [[.66, .13], [.1, .36], [.9, .34]] },
   { k: 'moulin', g: 'ile', n: 'Le petit moulin', m: 1, x: 803, y: 131, h: 50, rx: 13, bh: 295, z: ['La tour', 'Le toit', 'Les ailes'], nails: [[.42, .1], [.14, .33], [.72, .34]] },
 ];
@@ -9792,7 +9792,7 @@ function brZynDraw(q, c) {
   ctx.beginPath(); [[202, 268], [202, 303], [222, 312], [262, 296], [345, 258], [350, 232], [330, 226]].forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.clip(); ctx.drawImage(sp, 0, 0, 421, 462); ctx.restore();   // l'accoudoir passe devant lui
 }
 // de temps en temps, des habitants viennent à pied s'asseoir : Lila et Nijan sur le banc de la plage, Romi sur la balancelle
-const BR_SIT = { banc: { who: ['lila', 'frere'], at: [[410, 428], [401, 422]], im: 'duo_banc' }, balancelle: { who: ['romi'], at: [[689, 402]], im: 'romi_bal' } };
+const BR_SIT = { banc: { who: ['lila', 'frere'], at: [[410, 428], [401, 422]], im: 'duo_banc' }, balancelle: { who: ['romi'], at: [[275, 150]], im: 'romi_bal' } };
 const sitN = k => ALLNPC().find(n => (n.key || n.npc) === k);
 function sitRelease(S) { S.who.forEach(k => { const n = sitN(k); if (n && n._seat) { n.hx = n._hx; n.hy = n._hy; n._seat = 0; n._sit = false; n._route = null; n._rt = null; n._go = 0; n.nw = null; n.moving = false; n.wait = 1; } }); S.on = 0; S.full = false; S.t = time + 50 + Math.random() * 60; }
 function sitUpdate() {
@@ -9800,7 +9800,7 @@ function sitUpdate() {
     const S = BR_SIT[k], L = S.who.map(sitN), ok = !!brSt().pose[k] && !isEve() && !cine && L.every((n, i) => n && !isSick(S.who[i]) && !commDest(n) && !n._in && !n._away && n.x > -100) && !(L[1] && storyOn() && qState[L[1].id] === 'active');
     if (S.t === undefined) S.t = time + 6 + Math.random() * 20;
     if (!S.on) { if (ok && time > S.t && L.every(n => !n._route)) { S.on = time; S.full = false; L.forEach((n, i) => { n._hx = n.hx; n._hy = n.hy; [n.hx, n.hy] = S.at[i]; n._seat = k; n._sit = false; n._rt = null; n._route = null; n._go = time; n.nw = null; n.moving = false; }); } continue; }
-    if (!ok || (S.full ? time > S.end : time - S.on > 150)) { sitRelease(S); continue; }
+    if (!ok || (S.full ? time > S.end : time - S.on > 240)) { sitRelease(S); continue; }
     L.forEach((n, i) => { const q = S.at[i]; if (n._sit) return; if (dist(n.x, n.y, q[0], q[1]) < 4 || (time - S.on > 3 && !npcOnScreen(n.x, n.y) && !npcOnScreen(q[0], q[1]))) { n.x = q[0]; n.y = q[1]; n._sit = true; n._route = null; n._rt = null; n.moving = false; } });
     if (!S.full && L.every(n => n._sit)) { S.full = true; S.end = time + 70 + Math.random() * 50; }
   }
@@ -9820,6 +9820,8 @@ function brSit(o, sp, im, x, y) {
   if (o.k === 'balancelle') [0, .5].forEach((v, j) => { const u = (time * .35 + v) % 1; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = j ? '#7a4fc0' : '#e2609a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.font = 'bold 9px sans-serif'; const nx = x + 16 + Math.sin(u * 6 + j * 2) * 4, ny = y - o.h * .72 - u * 18; ctx.strokeText(j ? '♫' : '♪', nx, ny); ctx.fillText(j ? '♫' : '♪', nx, ny); ctx.restore(); });
 }
 const kitoHorse = () => SC === SC_UKAI && !!brSt().pose.cheval && !sleepNow() && brOk(brImg('kito_cheval')) && brOk(brImg('cheval_3')) && EXTRAS.some(e => e.key === 'kito' && e._in === 'ukai');   // le soir, Kito joue sur son cheval jusqu'au coucher
+// quand la balancelle est installée près du potager, l'abri dessiné sur la carte laisse place à des buissons (une image par moment de la journée)
+function brCoin(n, k) { if (!((mini.br || {}).pose || {}).balancelle) return; const i = brImg('coin_' + n.replace('mapx_', 'map_')); if (brOk(i)) ctx.drawImage(i, 620 / k, 230 / k, 300 / k, 200 / k); }
 // l'ombre collée aux pieds : les points où chaque objet touche le sol (gauche, devant, droite), en fraction de son image
 const FOOT = { banc: [.08, .86, .35, .985, .93, .76], balancelle: [.07, .85, .4, .98, .93, .79], cheval: [.08, .82, .34, .98, .9, .72], niche: [.04, .83, .49, .98, .97, .81], cabine: [.05, .84, .41, .985, .94, .8], barque: [.12, .82, .5, .98, .88, .77], hotel: [.1, .87, .42, .985, .89, .82], moulin: [.04, .92, .5, .985, .83, .9], jardiniere: [.05, .86, .41, .985, .94, .8], transat: [.07, .82, .43, .985, .95, .72], porte: [.17, .91, .5, .99, .85, .91], poupees: [.04, .86, .37, .985, .9, .79], theatre: [.09, .88, .4, .985, .94, .83], biblio: [.06, .87, .39, .985, .95, .82], nichoir: [.38, .97, .5, .99, .62, .97], mangeoire: [.38, .97, .5, .99, .62, .97] };
 function brFoot(o, sp, x, y, a = .2) {
@@ -9842,7 +9844,7 @@ const brAsk = () => { const a = (mini.br || {}).ask; return a && BR.find(o => o.
 // la demande arrive pendant un appel : la personne qui téléphone (Zyno, Yurii, Kito et Sukah n'appellent pas eux-mêmes, quelqu'un le fait pour eux)
 const BR_TEL = {
   nichoir: ['plume', 'Yulia', 'Coucou Myah, c\'est Yulia ! Yurii s\'inquiète : les oiseaux de l\'observatoire n\'ont pas de maison pour la nuit.', 'Tu pourrais lui fabriquer une cabane à oiseaux, dans ton atelier ?'],
-  mangeoire: ['rose', 'Maman', 'Ma chérie, c\'est Maman ! Les petits oiseaux tournent autour du potager : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'],
+  mangeoire: ['rose', 'Maman', 'Ma chérie, c\'est Maman ! Les petits oiseaux tournent autour du bassin : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'],
   niche: ['rose', 'Maman', 'Ma puce, c\'est Maman ! Sukah s\'est encore endormi dans mon panier à linge…', 'Si tu lui fabriquais une petite niche bien à lui, dans ton atelier ?'],
   transat: ['maima', 'Maïmaï', 'Coucou Myah, c\'est Maïmaï ! Ce pauvre Zyno a mal aux jambes, à force de pêcher debout au bout du quai.', 'Tu pourrais lui fabriquer une chaise longue, dans ton atelier ?'],
   cheval: ['kykah', 'Kykah', 'Allô Myah, c\'est Kykah ! Kito crie « Dada ! Dada ! » toute la journée.', 'Tu lui fabriquerais un cheval à bascule, dans ton atelier ?'],
