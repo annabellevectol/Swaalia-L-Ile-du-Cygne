@@ -7604,7 +7604,7 @@ function update(dt) {
   QUESTS.forEach(q => { if (q.opening) { q.chestOpen = Math.min(1, q.chestOpen + dt * 2.2); if (q.chestOpen >= 1) { q.opening = false; setTimeout(() => finishChest(q), 250); q.opening = 'wait'; } } });
 
   // monde : objets immobiles (réapparition), poissons, cygnes, papillons
-  brTreeStep(dt); brAskTick(dt);
+  brTreeStep(dt);
   for (const b of bananas) if (b.fruits <= 0 && !brIsCut(b)) { b.t += dt; if (b.t >= TREE_WAIT) { b.fruits = TREE_MAX; b.alive = true; b.t = 0; } }
   for (const f of flowers) if (!f.alive) { f.t += dt; if (f.t > 12) f.alive = true; }
   lakeSync(dt);
@@ -9716,20 +9716,32 @@ function brWorld(items, inV) { const P = brSt().pose; BR.forEach(o => { const c 
 window.__brBlk = (x, y) => { const p = player; if (IN.on || p.mount || Math.abs(x - p.x) + Math.abs(y - p.y) > 40) return false; const P = (mini.br || {}).pose; if (!P) return false; return BR.some(o => { if (!P[o.k]) return false; const e = (a, b) => ((a - o.x) / o.rx) ** 2 + ((b - o.y + 1) / (o.rx * .45)) ** 2, d = e(x, y); return d < 1 && d < e(p.x, p.y); }); };
 // de temps en temps, un habitant demande un objet de l'atelier (une seule demande à la fois, deux jours de repos entre deux)
 const brAsk = () => { const a = (mini.br || {}).ask; return a && BR.find(o => o.k === a.k) || null; };
-let brAskT = 0;
-function brAskTick(dt) {
-  if (!started || IN.on || cine || dlg.open || player.state !== 'free' || isEve() || party || bedPickOpen()) return; if ((brAskT += dt) < 25) return; brAskT = 20;
-  const b = brSt(), dn = mini.dayNo || 0; if (b.ask || dn < (b.nx || 0) || (storyOn() && QUESTS.some(o => qState[o.id] === 'active'))) return;
-  const ill = mini.sick && !mini.sick.ok && mini.sick.k, L = BR.filter(o => !b.fait[o.k] && !b.donne[o.k] && o.k !== b.der && o.to !== ill), N = L.filter(o => !b.pose[o.k]), P = N.length ? N : L; if (!P.length) return;
-  const o = P[Math.random() * P.length | 0]; b.ask = { k: o.k }; renderHud(); save(); say(o.to === 'chat' ? 'Sukah a l\'air de vouloir quelque chose… Va le voir !' : (o.sh || o.who) + ' a quelque chose à te demander. Va lui parler !', 5);
-}
+// la demande arrive pendant un appel : la personne qui téléphone (Zyno, Yurii, Kito et Sukah n'appellent pas eux-mêmes, quelqu'un le fait pour eux)
+const BR_TEL = {
+  nichoir: ['plume', 'Yulia', 'Coucou Myah, c\'est Yulia ! Yurii s\'inquiète : les oiseaux de l\'observatoire n\'ont pas de maison pour la nuit.', 'Tu pourrais lui fabriquer une cabane à oiseaux, dans ton atelier ?'],
+  mangeoire: ['rose', 'Maman', 'Ma chérie, c\'est Maman ! Les petits oiseaux tournent autour du potager : je crois qu\'ils ont faim.', 'Tu veux bien me fabriquer une mangeoire, dans ton atelier ?'],
+  niche: ['rose', 'Maman', 'Ma puce, c\'est Maman ! Sukah s\'est encore endormi dans mon panier à linge…', 'Si tu lui fabriquais une petite niche bien à lui, dans ton atelier ?'],
+  banc: ['maima', 'Maïmaï', 'Coucou Myah, c\'est Maïmaï ! Ce pauvre Zyno a mal aux jambes, à force d\'attendre debout sur la plage.', 'Tu pourrais lui fabriquer un banc, dans ton atelier ?'],
+  cheval: ['kykah', 'Kykah', 'Allô Myah, c\'est Kykah ! Kito crie « Dada ! Dada ! » toute la journée.', 'Tu lui fabriquerais un cheval à bascule, dans ton atelier ?'],
+  jardiniere: ['soleil', 'Lulia', 'Bonjour Myah, ici Lulia ! L\'entrée du poste de soin est un peu triste.', 'Tu me fabriquerais une jardinière fleurie, dans ton atelier ?'] };
+const brAskDone = o => { renderHud(); say('Nouvelle quête secondaire : ' + o.n + ' ! Il te faut 1 bois et ton atelier.', 5); };
+window.brTel = {
+  next(ok) {   // un habitant va appeler : a-t-il une demande ? (renvoie qui appelle)
+    const b = brSt(), dn = mini.dayNo || 0; if (b.ask || party || dn < (b.nx || 0) || (b.der && Math.random() < .35) || (storyOn() && QUESTS.some(o => qState[o.id] === 'active'))) return null;
+    const ill = mini.sick && !mini.sick.ok && mini.sick.k, L = BR.filter(o => !b.fait[o.k] && !b.donne[o.k] && o.k !== b.der && o.to !== ill && ok(BR_TEL[o.k][0])), N = L.filter(o => !b.pose[o.k]), P = N.length ? N : L; if (!P.length) return null;
+    const o = P[Math.random() * P.length | 0]; b.ask = { k: o.k }; renderHud(); save(); return BR_TEL[o.k][0];
+  },
+  lines(k) {   // au téléphone avec k : sa demande, s'il en a une
+    const o = brAsk(), b = brSt(); if (!o || b.ask.vu || BR_TEL[o.k][0] !== k) return null; const T = BR_TEL[o.k]; b.ask.vu = 1; save();
+    return { t: b.pose[o.k] ? ['Allô Myah, c\'est ' + T[1] + ' ! Tout le monde adore ' + o.a + ' que tu as fabriqué' + (o.m ? '' : 'e') + '.', 'Tu en ferais un' + (o.m ? ' autre' : 'e autre') + ', avec de nouvelles couleurs ?'] : T.slice(2), end: () => brAskDone(o) };
+  } };
 function brAskSay(who, npc, free) {   // l'habitant explique ce qu'il aimerait
   const o = brAsk(), b = brSt(); if (!o || o.to !== who || b.ask.vu || dlg.open || party) return false; b.ask.vu = 1; save();
   if (!IN.on && npc && npc.x > 0) faceTo(npc.x); player.state = 'talk'; setAnim('idle');
-  openDialog(o.who, b.pose[o.k] ? ['Tu te souviens de ' + o.a + ' que tu as fabriqué' + (o.m ? '' : 'e') + ' ? Tout le monde l\'adore !', 'Tu en ferais un' + (o.m ? ' autre' : 'e autre') + ', avec de nouvelles couleurs ?'] : o.dem, () => { free(); renderHud(); say('Nouvelle mission : ' + o.n + ' ! Il te faut 1 bois et ton atelier.', 5); }, npc && npc.portrait); return true;
+  openDialog(o.who, b.pose[o.k] ? ['Tu te souviens de ' + o.a + ' que tu as fabriqué' + (o.m ? '' : 'e') + ' ? Tout le monde l\'adore !', 'Tu en ferais un' + (o.m ? ' autre' : 'e autre') + ', avec de nouvelles couleurs ?'] : o.dem, () => { free(); brAskDone(o); }, npc && npc.portrait); return true;
 }
-function brAskRow() { const o = brAsk(); if (!o) return ''; const b = brSt(), w = o.sh || o.who, im = o.to === 'chat' ? '' : '<img src="assets/ui/portraits/' + o.to + '.webp?v=2" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:8px">';
-  return '<div class="q qred"><span style="display:flex;align-items:center">' + im + '<span>' + (!b.ask.vu ? (o.to === 'chat' ? 'Va voir Sukah' : 'Va parler à ' + w) : b.fait[o.k] ? 'Offrir ' + o.a + ' à ' + w : 'Fabriquer ' + o.a + ' pour ' + w) + '</span></span><span class="cnt">' + (!b.ask.vu ? '!' : b.fait[o.k] ? '🎁' : (b.bois > 0 ? 'atelier' : '1 bois')) + '</span></div>'; }
+function brAskRow() { const o = brAsk(); if (!o) return ''; const b = brSt(), w = o.sh || o.who, fc = b.ask.vu ? o.to : { plume: 'juliana', rose: 'maman', soleil: 'soigneuse' }[BR_TEL[o.k][0]] || BR_TEL[o.k][0], im = fc === 'chat' ? '' : '<img src="assets/ui/portraits/' + fc + '.webp?v=2" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;object-position:top;background:#fff3d6;border:2px solid #e6cfa3;flex:none;margin-right:8px">';
+  return '<div class="q qred"><span style="display:flex;align-items:center">' + im + '<span>' + '<small style="display:block;opacity:.7">Quête secondaire</small>' + (!b.ask.vu ? 'Rappeler ' + BR_TEL[o.k][1] : b.fait[o.k] ? 'Offrir ' + o.a + ' à ' + w : 'Fabriquer ' + o.a + ' pour ' + w) + '</span></span><span class="cnt">' + (!b.ask.vu ? '!' : b.fait[o.k] ? '🎁' : (b.bois > 0 ? 'atelier' : '1 bois')) + '</span></div>'; }
 function brNewDay() { const b = brSt(); bananas.forEach((t, i) => { if (b.cut['t' + i]) { t.fruits = TREE_MAX; t.alive = true; t.t = 0; } }); b.cut = {}; const L = Object.keys(b.donne); if (!L.length) return; L.forEach(k => { b.pose[k] = b.donne[k]; }); b.donne = {}; const o = BR.find(q => q.k === L[L.length - 1]); if (o) setTimeout(() => say(o.n + (o.m ? ' est installé' : ' est installée') + ' sur l\'île ! 🎁', 5), 2500); save(); }
 function brOffer(who, npc) {   // un cadeau prêt pour cet habitant : on propose de l'offrir ; « Plus tard » : la discussion habituelle
   const o = BR.find(q => q.to === who), b = brSt(); if (!o || !b.fait[o.k] || (npc && npc._brNo > time) || bedPickOpen() || dlg.open) return brAskSay(who, npc, () => { player.state = 'free'; clearInput(); });
