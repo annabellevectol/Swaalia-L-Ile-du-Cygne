@@ -87,7 +87,7 @@
       (s.log && s.log[who.id] || []).forEach(m => { h += '<div class="bu' + (m.me ? ' me' : '') + '">' + m.t + '</div>'; });
       if (who.id === 'trouvetout') {
         const L0 = (window.decoCatalog && decoCatalog()) || [], dn = (window.mini && mini.dayNo) | 0, rk = c => { let x = dn * 7919; for (const ch of c.key) x = (x * 31 + ch.charCodeAt(0)) % 100003; return x; };
-        const L = L0.filter(c => c.wait).concat(L0.filter(c => !c.wait).sort((a, b) => rk(a) - rk(b)).slice(0, 8));   // ce soir : 8 trouvailles, qui changent chaque jour
+        const ne = L0.filter(c => !c.wait).sort((a, b) => rk(a) - rk(b)), tx = c => c.cat === 'mur' || c.cat === 'sol', L = L0.filter(c => c.wait).concat(ne.filter(c => !tx(c)).slice(0, 6), ne.filter(tx).slice(0, 3));   // ce soir : 6 meubles et 3 murs ou sols, qui changent chaque jour
         if (L.length) h += '<div class="bu">Hou hou ! Voici mes trouvailles de ce soir. Demain, il y en aura d\'autres !</div>';
         if (!L.length) h += '<div class="bu">Tu as déjà tous mes meubles ! Reviens plus tard, hou hou !</div>';
         else { h += '<div class="cat">'; L.forEach(c => { h += '<button data-buy="' + c.key + '"><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1] + '</div>' + (isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>'; }); h += '</div>'; }
@@ -132,8 +132,8 @@
   }
 
   // ---------- ouverture des colis ----------
-  const CATS = { lit: 'Chambre', canape: 'Salon', table: 'Table', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lampe' };
-  const CATN = { lit: 'un nouveau meuble pour la chambre', canape: 'un nouveau canapé', table: 'une nouvelle table', cuisine: 'un nouveau meuble de cuisine', douche: 'un nouveau meuble de salle de bain', lampe: 'une nouvelle lampe' };
+  const CATS = { lit: 'Chambre', canape: 'Salon', table: 'Table', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lampe', mur: 'Mur', sol: 'Sol' };
+  const CATN = { lit: 'un nouveau meuble pour la chambre', canape: 'un nouveau canapé', table: 'une nouvelle table', cuisine: 'un nouveau meuble de cuisine', douche: 'un nouveau meuble de salle de bain', lampe: 'une nouvelle lampe', mur: 'un nouveau mur', sol: 'un nouveau sol' };
   function openParcel() {
     setup(); const s = st(); if (!s || !s.parcels || !s.parcels.length) return; document.getElementById('telToast').style.display = 'none';
     let pv = document.getElementById('telPar');
