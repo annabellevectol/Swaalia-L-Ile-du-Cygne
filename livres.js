@@ -79,6 +79,7 @@
       if (h && !o.shop) { sfx('pick'); G.b = b; G.n = 0; show(); return; }
       if (h) return msg(b.puz ? 'Tu as déjà ce puzzle, il est dans le coffre des mini-jeux.' : 'Tu as déjà ce livre, il est dans ta bibliothèque.');
       if (!o.shop) { sfx('no'); return msg('Ce livre s\'achète au comptoir de Maïmaï : ' + o.prix(b.k) + ' coquillages.'); }
+      if (o.left() < 1) { sfx('no'); return msg('Déjà 2 achats aujourd\'hui. Reviens demain !'); }   // deux achats par jour au comptoir
       if (o.n() < o.prix(b.k)) { sfx('no'); return msg('Il te faut ' + o.prix(b.k) + ' coquillages. Cherche sur la plage !'); }
       ask(b, y);
     }
