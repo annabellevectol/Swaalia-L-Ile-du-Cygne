@@ -5783,7 +5783,7 @@ function chromaCanvas(sc) {   // transforme le vert pur de l'image en transparen
 
 
 /* ================= peinture libre (le coffre près du lit superposé) ================= */
-const PAINT_SPOT = [985, 318], PAINT_KEY = SAVE_KEY + '-paintings';
+const PAINT_SPOT = [1082, 352], PAINT_KEY = SAVE_KEY + '-paintings';
 const nearPaint = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && dist(IN.x, IN.y, PAINT_SPOT[0], PAINT_SPOT[1]) < 34 / (IN.zs || 1);
 const paintOpen = () => $('#paint').style.display === 'block';
 const PAINT_COLS = ['#f9a8c9', '#ffb5a7', '#ffd6a5', '#fdf0a6', '#c8f0b0', '#a8e6cf', '#a8dcf0', '#b8c8f8', '#d4b8f4', '#f4b8e4', '#e8d8c0', '#d9d9e3'];   // pastels
