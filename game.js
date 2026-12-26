@@ -632,7 +632,7 @@ function resetState() {
   try { chal = null; renderChal(); } catch (e) { }
   TRE.e = {}; TRE.ld = false;
   kobPick = {}; kobNew = {}; kobQ = 0; vetS = {}; vetAdv = {}; vetRnd = {}; try { vetApplyRnd(); } catch (e) {} kobKoa = {}; kobRx = {}; kobD = { acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }; kobSick = true; try { kobHud(); } catch (e) {}
-  phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [], br: null });
+  phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [], br: null, ile: null });
 }
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
@@ -914,6 +914,7 @@ function kobPlace() {
 }
 function kobPlaceAt(ks, x, y) {   // nom du lieu pour l'écran des sauvegardes (île aux Koalas)
   if (ks === 0) { const z = KOB_ZONES.find(q => x >= q[2][0] && x <= q[2][2] && y >= q[2][1] && y <= q[2][3]); return 'À ' + (z ? z[1] : 'L\'Île aux Koalas'); }
+  if (ks === 7) return 'Sur mon île';
   const sc = KOB_SCS()[ks], n = sc && KOB_INN().get(sc); return n ? 'À ' + n : 'Sur l\'île aux Koalas';
 }
 function kobPillTick() {   // pastille du lieu sur l'île Koala ; et on retient qu'elle est venue (l'onglet Île Koala des astuces reste visible ensuite)
@@ -923,7 +924,7 @@ function kobPillTick() {   // pastille du lieu sur l'île Koala ; et on retient 
 }
 function miniUpdate(dt) {
   { const INN = { home: 'La maison de Myah', care: 'Le Poste de Soin', hall: 'Le Comptoir de Maïmaï', museum: 'Le Musée Kaïkiti', boat: 'Le Bateau', obs: "L'Observatoire", ukai: 'Maison Ukaï' };
-    const pl = !started || player.state === 'dead' ? null : IN.on ? (HOUSE ? ['in_' + HOUSE.id, INN[HOUSE.id] || HOUSE.name || 'Dans une maison'] : null) : placeAt(player.x, player.y), id = pl ? pl[0] : null;   // bulle « lieu » quand on change d'endroit
+    const pl = !started || player.state === 'dead' ? null : IN.on ? (SC === SC_ILE ? ['mon_ile', ileNom()] : HOUSE ? ['in_' + HOUSE.id, INN[HOUSE.id] || HOUSE.name || 'Dans une maison'] : null) : placeAt(player.x, player.y), id = pl ? pl[0] : null;   // bulle « lieu » quand on change d'endroit
     if (id !== PLC.id) { PLC.id = id; if (id && PLC.ready) { const el = $('#placeB'); el.textContent = '📍 ' + pl[1]; el.classList.add('show'); clearTimeout(PLC.tm); PLC.tm = setTimeout(() => el.classList.remove('show'), 4500); } PLC.ready = true; } }
   const p = player, ns = nightAmt(); miniWorldUpdate(dt, ns); miniPropsUpdate(dt, ns);
   // lucioles : elles flottent autour de Myah, sur la terre ferme, la nuit
@@ -2141,7 +2142,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
   $('#quests').innerHTML = emoFix(ntabsHtml('q') + '<div class="nbC">' + t + '</div>');
   }
   $('#bSwan').classList.toggle('on', mountUnlocked || level === 'balade');
-  $('#bFly').classList.toggle('on', wingsOk()); $('#bFly').classList.toggle('kob', IN.on && SC === SC_KOBHAK && IN.floor === 0);
+  $('#bFly').classList.toggle('on', wingsOk()); $('#bFly').classList.toggle('kob', IN.on && isK() && IN.floor === 0);
   const act = QUESTS.filter(q => qState[q.id] === 'active').length + QUESTS.filter(q => qState[q.id] === 'done' && !opened[q.id]).length;
   { const sn = $('#scrN'); sn.textContent = act || '!'; sn.classList.toggle('show', act > 0); }
 }
@@ -2269,7 +2270,7 @@ function doAction() {
   if (player.state === 'fishing') { fishPress(); return; }
   if (player.mount) { if (player.mount === 'wings') say('Touche « Voler » pour te poser', 2.4); else summon(); return; }   // sur Gaïkin : Action = descendre (plus de bouton Cygne)
   if (player.state !== 'free') return;
-  if (IN.on && SC === SC_KOBHAK && tool === 'fish' && kobFishAct()) return;   // canne en main sur l'île du Koala
+  if (IN.on && isK() && tool === 'fish' && kobFishAct()) return;   // canne en main sur l'île du Koala
   if (postAct() || tamaAct()) return;
 
   if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
@@ -3085,7 +3086,7 @@ function flyTint(im) {   // Myah en vol avec la tenue du vestiaire : la salopett
 function wingsToggle() {
   const p = player; if (cine || dlg.open || !wingsOk()) return;
   if (IN.on) {   // sur l'île aux Koalas (dehors)
-    if (SC !== SC_KOBHAK || IN.floor !== 0 || CARE || IN.hive) return;
+    if (!isK() || IN.floor !== 0 || CARE || IN.hive || IN.dv) return; if (IN.sw) { say('Sors de l\'eau pour t\'envoler !', 2.5); return; }
     if (IN.wf) { IN.wf.altT = 0; IN.wf.land = true; sfx.hop(); return; }
     IN.wf = { alt: 0, altT: 34 * SC.K, land: false, fd: 'down', wT: time }; IN.smoke = time; sfx.mount && sfx.mount(); say('🪽 Myah s\'envole ! Touche « Voler » pour te poser.', 3); return;
   }
@@ -3717,6 +3718,200 @@ const SC_KOBHAK = Object.assign({}, SC_BOAT, {
   ],
   exit: KOB_EXIT,
 });
+/* ================= Mon île : l'île de Myah, à décorer de A à Z (version web seulement) =================
+   La carte (assets/ile) suit le cycle jour / nuit ; on pose des objets, on pêche, on nage et on plonge du ponton. Sauvegarde : mini.ile */
+const ILE_S = .688, ilP = L => L.map(q => [q[0] * ILE_S, q[1] * ILE_S]);   // tracés relevés sur l'image réduite à 2000 px de large
+const ILE_IMG = {}, ILE_N = {}, ILE_X = 100, ILE_Y = 58;   // ILE_X, ILE_Y : la mer continue un peu au-delà de l'image
+function ileLoad() {
+  if (ILE_IMG.map) return;
+  [['map', 'midi'], ['mapx_apm', 'apm'], ['mapx_coucher', 'coucher'], ['mapx_nuit', 'nuit'], ['mapx_lever', 'lever']].forEach(([k, f]) => { ILE_IMG[k] = Object.assign(new Image(), { src: 'assets/ile/' + f + '.jpg?v=1' }); });
+  SC_ILE.img = ILE_IMG.map; [['d', 15], ['f', 12], ['u', 15], ['p', 15]].forEach(([k, n]) => { ILE_N[k] = Array.from({ length: n }, (_, i) => Object.assign(new Image(), { src: 'assets/ile/n/' + k + i + '.webp?v=1' })); });
+}
+const ILE_BEACH = [[1440, 865], [1300, 920], [1150, 965], [1000, 985], [850, 975], [700, 935], [560, 885], [520, 868]], ILE_WEST = [[455, 840], [430, 810], [395, 750], [378, 680]];
+const ILE_LAND = ilP([[300, 545], [330, 485], [385, 440], [420, 375], [520, 355], [620, 325], [700, 298], [880, 278], [1060, 288], [1180, 300], [1300, 325], [1420, 355], [1480, 390], [1600, 400], [1680, 440], [1700, 480], [1755, 505], [1765, 530], [1710, 590], [1700, 640], [1645, 690], [1600, 712], [1500, 735], [1440, 785], [1300, 798], [1230, 824], [1330, 842]].concat(ILE_BEACH, [[345, 962], [298, 935]], ILE_WEST, [[440, 685], [520, 668], [430, 625], [320, 585]]));
+const ILE_OUT = ilP([[175, 550], [215, 490], [240, 440], [320, 420], [345, 395], [380, 345], [460, 310], [470, 250], [560, 260], [680, 235], [860, 255], [1060, 255], [1240, 225], [1420, 275], [1500, 275], [1610, 385], [1720, 425], [1785, 500], [1815, 545], [1745, 640], [1800, 745], [1675, 830], [1620, 865], [1480, 865]].concat(ILE_BEACH, [[345, 965], [298, 935]], ILE_WEST, [[370, 662], [270, 645], [190, 600]]));
+const ILE_POND = ilP([[1300, 470], [1330, 505], [1290, 535], [1200, 555], [1165, 590], [1185, 630], [1250, 665], [1330, 685], [1430, 688], [1530, 665], [1555, 630], [1545, 605], [1600, 570], [1655, 540], [1655, 500], [1620, 465], [1550, 440], [1440, 425], [1340, 445]]);
+const ILE_PIER = ilP([[455, 838], [522, 868], [345, 964], [297, 936]]), ILE_TIP = [322 * ILE_S, 944 * ILE_S];
+const SC_ILE = Object.assign({}, SC_KOBHAK, { img: { complete: false, naturalWidth: 0 }, W: 1376, H: 774, K: 1.4, kob: false, floors: [ILE_LAND], blocks: [ILE_POND], exit: [-999, -999], ile: true });
+const isK = () => SC === SC_KOBHAK || SC === SC_ILE;   // les deux îles où l'on se promène « dehors »
+const ileOpen = () => kobhakOpen() && (!storyOn() || kobQ >= 5);   // en Aventure et en Défi : quand les koalas sont guéris ; en Balade : tout de suite
+const ileSt = () => { let b = mini.ile; if (!b || typeof b !== 'object') b = mini.ile = {}; if (!Array.isArray(b.o)) b.o = []; b.o = b.o.filter(o => o && ILO[o.k] && isFinite(o.x) && isFinite(o.y)); return b; };
+const ileNom = () => (mini.ile && mini.ile.nom) || 'Mon île';
+const ILE_FISH = [[0, 1400, 545], [3, 1500, 600], [2, 1330, 620], [5, 1560, 500], [1, 640, 965], [4, 820, 1020], [5, 1060, 1025], [2, 1260, 985]].map(([k, x, y], i) => ({ k, x: x * ILE_S, y: y * ILE_S, bx: x * ILE_S, by: y * ILE_S, ph: i * 1.3, state: 'swim', cool: 0, t: 0, dir: 1 }));
+const kbF = () => SC === SC_ILE ? ILE_FISH : kobBeachFish;
+/* ----- les objets : t = 'b' (atelier, trois zones à peindre), 'i' (image, avec des modèles), 'a' (arbre), 'p' (dessiné par le jeu, une couleur) ----- */
+const ILO = {
+  coco: { g: 0, n: 'Cocotier', t: 'a', im: 'assets/coco3.png?v=1', c: [0, 0, 457, 535], h: 112, r: 9 }, mangue: { g: 0, n: 'Manguier', t: 'a', im: 'assets/mango3.png?v=1', c: [0, 0, 468, 538], h: 104, r: 10 }, banane: { g: 0, n: 'Bananier', t: 'a', im: 'assets/plantain_1.png', h: 96, r: 9 },
+  buisson: { g: 0, n: 'Buisson', t: 'i', v: ['bush0', 'bush1', 'bush2'].map(n => 'assets/spr/' + n + '.png'), h: 36, r: 15 }, fleur: { g: 0, n: 'Fleur', t: 'i', v: [1, 5, 6, 4, 0, 2, 3, 7, 8].map(n => 'assets/spr/flower' + n + '.png'), h: 24 },
+  jardiniere: { g: 0, n: 'Jardinière', t: 'b', h: 32, r: 14 }, barque: { g: 0, n: 'Barque fleurie', t: 'b', h: 44, r: 20 },
+  dalle: { g: 1, n: 'Dalle', t: 'p', h: 17, sol: 1, col: '#c9c3b8' }, planches: { g: 1, n: 'Chemin de bois', t: 'p', h: 25, sol: 1, col: '#c89a62' }, barriere: { g: 1, n: 'Barrière', t: 'p', h: 34, r: 18, col: '#f0e3cd' }, lampe: { g: 1, n: 'Lampadaire', t: 'p', h: 66, r: 5, col: '#9a6a3f', lum: [.62, .4] },
+  arche: { g: 1, n: 'Arche fleurie', t: 'i', v: ['assets/fete/cy_arche.png', 'assets/fete/kob_arche.png'], h: 86 },
+  banc: { g: 2, n: 'Banc', t: 'b', h: 42, r: 17 }, transat: { g: 2, n: 'Chaise longue', t: 'b', h: 42, r: 15 }, cabine: { g: 2, n: 'Cabine', t: 'b', h: 72, r: 24 },
+  balancelle: { g: 2, n: 'Balancelle', t: 'b', h: 84, r: 25, at: 1 }, moulin: { g: 2, n: 'Moulin', t: 'b', h: 90, r: 20, at: 1 }, hotel: { g: 2, n: 'Hôtel à insectes', t: 'b', h: 46, r: 15, at: 1 }, niche: { g: 2, n: 'Niche', t: 'b', h: 40, r: 17, at: 1 }, nichoir: { g: 2, n: 'Cabane à oiseaux', t: 'b', h: 52, r: 6, at: 1 }, mangeoire: { g: 2, n: 'Mangeoire', t: 'b', h: 50, r: 6, at: 1 }, cheval: { g: 2, n: 'Cheval à bascule', t: 'b', h: 38, r: 16, at: 1 },
+  feu: { g: 3, n: 'Feu de camp', t: 'i', v: ['assets/fete/cy_feu.png'], h: 38, r: 18, lum: [.5, .45], feu: 1 }, fanions: { g: 3, n: 'Fanions', t: 'i', v: ['assets/fete/cy_fanions.png', 'assets/fete/kob_fanions.png'], h: 74 }, ballons: { g: 3, n: 'Ballons', t: 'i', v: ['assets/fete/cy_ballons.png', 'assets/fete/kob_ballons.png'], h: 78, r: 6 }, stand: { g: 3, n: 'Stand', t: 'i', v: ['assets/fete/cy_stand.png', 'assets/fete/kob_stand.png'], h: 80, r: 22 }, table: { g: 3, n: 'Table de fête', t: 'i', v: ['assets/fete/cy_table.png', 'assets/fete/kob_table.png'], h: 50, r: 24 }, couronne: { g: 3, n: 'Couronne', t: 'i', v: ['assets/fete/cy_couronne.png', 'assets/fete/kob_couronne.png'], h: 62, r: 5 },
+};
+const ILO_G = ['Nature', 'Chemins', 'Meubles', 'Fête'], ILE_MAX = 80, ilIm = {}, ilImg = s => ilIm[s] || (ilIm[s] = Object.assign(new Image(), { src: s }));
+const iloDeco = k => { const b = mini.br || {}; return !ILO[k].at || ['fait', 'donne', 'pose'].some(q => b[q] && b[q][k]); };   // les objets de l'atelier : il faut en avoir déjà fabriqué un
+const ilCol = c => typeof c === 'number' ? (window.decoPal ? decoPal.PAL : [])[c] : c;
+function ilShade(c, k) { const n = parseInt(String(c).slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * k))); return 'rgb(' + f(n >> 16) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')'; }
+function ilDraw(k, col) {   // les objets dessinés par le jeu, dans le style de la carte (contour brun, ombre douce)
+  const c = document.createElement('canvas'), g = c.getContext('2d'), P = (L, f) => { g.beginPath(); L.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.fillStyle = f; g.fill(); g.stroke(); }, sz = (w, h) => { c.width = w; c.height = h; g.lineJoin = g.lineCap = 'round'; g.lineWidth = 4; g.strokeStyle = '#4b3222'; };
+  if (k === 'dalle') { sz(260, 120); const E = (dy, f) => { g.beginPath(); for (let i = 0; i <= 16; i++) { const a = i / 16 * TAU, r = 1 + .07 * Math.sin(a * 3 + 1) + .04 * Math.cos(a * 5); g[i ? 'lineTo' : 'moveTo'](130 + Math.cos(a) * 114 * r, 54 + dy + Math.sin(a) * 44 * r); } g.closePath(); g.fillStyle = f; g.fill(); g.stroke(); }; E(10, ilShade(col, .68)); E(0, col); g.lineWidth = 3; g.strokeStyle = ilShade(col, .78); g.beginPath(); g.moveTo(70, 40); g.lineTo(96, 52); g.lineTo(90, 70); g.moveTo(170, 74); g.lineTo(192, 60); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(126, 48, 84, 28, 0, 3.5, 4.8); g.stroke(); }
+  if (k === 'planches') { sz(300, 170); for (let i = 0; i < 4; i++) { const x = 10 + i * 46, y = 74 + i * 21, f = ilShade(col, [1, .93, 1.04, .96][i]); P([[x, y], [x + 92, y - 62], [x + 134, y - 43], [x + 42, y + 19]].map(q => [q[0], q[1] + 7]), ilShade(col, .6)); P([[x, y], [x + 92, y - 62], [x + 134, y - 43], [x + 42, y + 19]], f); g.save(); g.lineWidth = 2; g.strokeStyle = ilShade(col, .76); g.beginPath(); g.moveTo(x + 28, y - 8); g.lineTo(x + 74, y - 39); g.moveTo(x + 52, y - 8); g.lineTo(x + 108, y - 45); g.stroke(); g.restore(); } }
+  if (k === 'barriere') { sz(300, 220); const D = ilShade(col, .74), rail = y => { P([[20, y + 62], [280, y], [280, y + 24], [20, y + 86]], col); g.save(); g.lineWidth = 2.5; g.strokeStyle = D; g.beginPath(); g.moveTo(60, y + 66); g.lineTo(240, y + 22); g.stroke(); g.restore(); }, post = (x, y) => { P([[x + 24, y + 12], [x + 34, y + 6], [x + 34, y + 116], [x + 24, y + 122]], D); P([[x, y + 12], [x + 12, y - 6], [x + 24, y + 12], [x + 24, y + 122], [x, y + 122]], col); }; rail(42); rail(84); post(16, 90); post(122, 65); post(232, 38); }
+  if (k === 'lampe') { sz(150, 330); const D = ilShade(col, .72); P([[52, 40], [68, 40], [68, 318], [52, 318]], col); P([[62, 44], [68, 44], [68, 316], [62, 316]], D); P([[44, 304], [76, 304], [80, 322], [40, 322]], col); g.lineWidth = 15; g.strokeStyle = '#4b3222'; g.beginPath(); g.moveTo(60, 46); g.quadraticCurveTo(64, 14, 100, 22); g.stroke(); g.lineWidth = 8; g.strokeStyle = col; g.stroke(); g.lineWidth = 3; g.strokeStyle = '#4b3222'; g.beginPath(); g.moveTo(100, 26); g.lineTo(100, 44); g.stroke(); g.lineWidth = 4; P([[84, 46], [116, 46], [124, 60], [76, 60]], col); const q = g.createLinearGradient(0, 60, 0, 112); q.addColorStop(0, '#fff6cf'); q.addColorStop(1, '#ffd873'); P([[79, 60], [121, 60], [115, 110], [85, 110]], q); P([[82, 110], [118, 110], [112, 120], [88, 120]], col); }
+  return c;
+}
+const ilCv = new Map();
+function ilSprite(o, night) {   // l'image de l'objet, à ses couleurs ; night : assombrie comme la carte
+  const d = ILO[o.k], id = o.k + '|' + (o.c || []).join() + '|' + (o.v | 0); let s = ilCv.get(id);
+  if (!s) {
+    let im, c = d.c;
+    if (d.t === 'b') { const C = [0, 1, 2].map(i => o.c && o.c[i] != null ? o.c[i] : null); [1, 2, 3].forEach(i => { if (C[i - 1] != null) brImg(o.k + '_z' + i); }); im = brSprite(o.k, 3, C, 'ile'); if (!im || (C.some(v => v != null) && [1, 2, 3].some(i => C[i - 1] != null && !brOk(brImg(o.k + '_z' + i))))) return im || null; }
+    else if (d.t === 'p') im = ilDraw(o.k, ilCol(o.c && o.c[0] != null ? o.c[0] : d.col) || d.col);
+    else { im = ilImg(d.t === 'a' ? d.im : d.v[(o.v | 0) % d.v.length]); if (!brOk(im)) return null; }
+    const w0 = c ? c[2] : im.naturalWidth || im.width, h0 = c ? c[3] : im.naturalHeight || im.height, k = Math.min(1, 340 / h0); s = document.createElement('canvas'); s.width = Math.max(1, Math.round(w0 * k)); s.height = Math.max(1, Math.round(h0 * k)); const g = s.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, c ? c[0] : 0, c ? c[1] : 0, w0, h0, 0, 0, s.width, s.height);
+    if (ilCv.size > 160) ilCv.clear(); ilCv.set(id, s);
+  }
+  if (!night) return s; const q = ilTint(); if (!q) return s; if (s._t !== q) { const n = s._n || (s._n = document.createElement('canvas')), g = (n.width = s.width, n.height = s.height, n.getContext('2d')); g.drawImage(s, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0, 0, n.width, n.height); s._t = q; } return s._n;
+}
+const ilTint = () => { const t = dayState().tint, a = Math.round(Math.min(.62, (t[3] || 0) * 1.35) * 20) / 20; return a < .05 ? '' : 'rgba(' + [0, 1, 2].map(i => Math.round(t[i] / 12) * 12).join() + ',' + a + ')'; };
+const ilH = o => ILO[o.k].h * (o.s || 1), ilBox = o => { const s = ilSprite(o), h = ilH(o); return [s ? h * s.width / s.height : h, h]; };
+function ilPut(o, al) {
+  const d = ILO[o.k], s = ilSprite(o, true); if (!s) return; const h = ilH(o), w = h * s.width / s.height, y = o.y + (d.sol ? h / 2 : 0); ctx.save(); if (al) ctx.globalAlpha = al;
+  if (!d.sol && d.r) { const r = d.r * (o.s || 1) * 1.15; ctx.fillStyle = 'rgba(20,35,15,.2)'; ctx.beginPath(); ctx.ellipse(o.x, o.y - 1, r, r * .36, 0, 0, TAU); ctx.fill(); }
+  ctx.translate(o.x, y); if (o.f) ctx.scale(-1, 1); if (d.t === 'a') ctx.transform(1, 0, Math.sin(time * 1.2 + o.x) * .012, 1, 0, 0); if (o.k === 'ballons') ctx.transform(1, 0, Math.sin(time * 1.1 + o.x) * .03, 1, 0, 0); ctx.drawImage(s, -w / 2, -h + (d.sol ? 0 : 2), w, h); ctx.restore();
+}
+function ilLum(o) {   // feu de camp et lampadaires : ils éclairent quand la nuit tombe
+  const d = ILO[o.k], n = nightAmt(); if (!d.lum || n < .05) return; const [w, h] = ilBox(o), x = o.x + (d.lum[0] - .5) * w * (o.f ? -1 : 1), y = o.y - h * (1 - d.lum[1]), R = (d.feu ? 88 : 62) * (o.s || 1) * (1 + .05 * Math.sin(time * (d.feu ? 9 : 2) + o.x)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 2, x, y, R); g.addColorStop(0, 'rgba(255,196,96,' + .5 * n + ')'); g.addColorStop(.4, 'rgba(255,170,70,' + .2 * n + ')'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); ctx.restore();
+}
+/* ----- marcher, nager, plonger ----- */
+const ilWater = (x, y) => x > 20 - ILE_X && x < 1356 + ILE_X && y > 150 && y < 758 + ILE_Y && (!inPoly(ILE_OUT, x, y) || inPoly(ILE_POND, x, y));
+const ilGround = (x, y) => inPoly(ILE_LAND, x, y) && !inPoly(ILE_POND, x, y);
+const ilShore = (x, y) => (y > 690 * ILE_S && x > 362 * ILE_S && x < 1450 * ILE_S && !inPoly(ILE_PIER, x, y)) || (x > 1140 * ILE_S && x < 1215 * ILE_S && y > 545 * ILE_S && y < 660 * ILE_S);   // la plage, et la petite rive de sable du bassin
+const ilSolid = (x, y, L) => L.some(o => { const r = (ILO[o.k].r || 0) * (o.s || 1); if (!r) return false; const f = (px, py) => ((px - o.x) / r) ** 2 + ((py - o.y + r * .12) / (r * .42)) ** 2; return f(x, y) < 1 && f(x, y) < f(IN.x, IN.y); });   // on peut toujours s'en éloigner
+const ILE_TR = [[110, 700], [150, 905], [235, 1010], [1400, 1050], [1690, 905], [1915, 700], [175, 385], [1830, 345], [760, 1080]].map(q => [q[0] * ILE_S, q[1] * ILE_S]);
+const ilTr = () => { const b = ileSt(), d = mini.dayNo | 0; if (!b.tr || b.tr.d !== d) b.tr = { d, g: [] }; return !ilTenue() ? [] : [0, 3, 6].map(i => (i + d) % 9).filter(i => !b.tr.g.includes(i)); };   // trois coquillages par jour, sous l'eau
+const ilTenue = () => !!(mini.ile && mini.ile.plongee);   // la tenue de plongée (à venir) : sans elle, on reste à la surface et le fond de la mer ne se voit pas
+let ILD = null;   // le mode décoration
+const ilAmPier = () => !IN.sw && inPoly(ILE_PIER, IN.x, IN.y);
+function ilPierAsk() { if (IN.dv || bedPickOpen()) return; askYN('Le ponton', 'Que veux-tu faire ?', () => { bedBtns(); ilDive(); }, () => { bedBtns(); }, 'Plonger', 'Rester ici', 'Prendre le bateau', () => { bedBtns(); voyage(SC_BOAT); }); }
+function ilDive() { setTool('none'); IN.dv = { t: 0, x: IN.x, y: IN.y }; player.face = 1; player.dir4 = 'right'; sfx.hop && sfx.hop(); }
+const ilSplash = (x, y) => { sfx.splash && sfx.splash(); IN.spl = { x, y, t: 0 }; };
+function ileStep(dt, ix, iy, mag, run, moving) {
+  const p = player, act = actQueued; actQueued = false; if (IN.spl && (IN.spl.t += dt) > .9) IN.spl = null;
+  if (!mini.ile || !mini.ile.vu) { if (!IN.busy && IN.t > (IN.ilT || (IN.ilT = IN.t + 1.2))) { ileSt().vu = 1; save(); ilNommer(true); } }
+  if (IN.dv) { const d = IN.dv; d.t += dt; p.mvx = p.mvy = 0; const u = clamp((d.t - .55) / .85, 0, 1); IN.x = d.x + (410 * ILE_S - d.x) * u; IN.y = d.y + (1012 * ILE_S - d.y) * u; if (d.t > 1.35 && !d.s) { d.s = 1; ilSplash(IN.x, IN.y); } if (d.t > 1.75) { IN.dv = null; IN.sw = { un: 1.1, dir: 'down', ph: 0 }; } return; }
+  if (!IN.sw && !ilGround(IN.x, IN.y)) { if (ilWater(IN.x, IN.y)) IN.sw = { un: 0, dir: 'down', ph: 0 }; else { IN.x = 560; IN.y = 560; } }
+  if (IN.sw) {
+    const s = IN.sw, sp = (run ? 62 : 44) * mag; s.ph += dt * (moving ? 11 : 5); s.mv = moving; if (s.un > 0) s.un -= dt;
+    if (moving) { s.dir = Math.abs(iy) > Math.abs(ix) * 1.2 ? (iy > 0 ? 'down' : 'up') : 'side';
+      const go = (nx, ny) => { if (ilWater(nx, ny)) { IN.x = nx; IN.y = ny; return true; } if (ilGround(nx, ny) && ilShore(nx, ny) && !ilSolid(nx, ny, ileSt().o)) { IN.x = nx; IN.y = ny; IN.sw = null; ilSplash(nx, ny); return true; } return false; };
+      { const fx = IN.x + ix * 12, fy = IN.y + iy * 12; if ((fx < 20 - ILE_X || fx > 1356 + ILE_X || fy < 150 || fy > 758 + ILE_Y) && time > (IN.loin || 0)) { IN.loin = time + 7; say('N\'allons pas plus loin que le récif !', 3); } }
+      if (!go(IN.x + ix * sp * dt, IN.y + iy * sp * dt) && !go(IN.x + ix * sp * dt, IN.y)) go(IN.x, IN.y + iy * sp * dt); }
+    if (act && IN.sw && !ilTenue()) say('Il te faut une tenue de plongée pour aller au fond de l\'eau.', 3.5);
+    else if (act && IN.sw && s.un <= 0) { s.un = 2.6; ilSplash(IN.x, IN.y); }
+    if (IN.sw && s.un > 0) for (const i of ilTr()) if (dist(IN.x, IN.y, ILE_TR[i][0], ILE_TR[i][1]) < 48) { ileSt().tr.g.push(i); inv.shell = (inv.shell | 0) + 1; save(); renderHud(); sfx.pick && sfx.pick(); say('Un coquillage au fond de l\'eau ! Tu en as ' + inv.shell + '.', 3.2); break; }
+    return;
+  }
+  if (moving) {
+    const sp = (run ? 54 : 37) * SC.K * .85 * mag, L = ileSt().o.filter(o => ILO[o.k].r && Math.abs(o.x - IN.x) < 80), ok = (x, y) => ilGround(x, y) && !ilSolid(x, y, L), x0 = IN.x, y0 = IN.y, nx = x0 + ix * sp * dt, ny = y0 + iy * sp * dt;
+    if (ok(nx, y0)) IN.x = nx; if (ok(IN.x, ny)) IN.y = ny;
+    if (IN.x === x0 && IN.y === y0) {
+      const wx = x0 + ix * 9, wy = y0 + iy * 9;
+      if (ilWater(wx, wy) && ilShore(x0, y0) && !inPoly(ILE_PIER, x0, y0)) { if (tool === 'fish') return; setTool('none'); IN.x = wx; IN.y = wy; IN.sw = { un: 0, dir: 'down', ph: 0 }; ilSplash(wx, wy); if (!ileSt().nag) { ileSt().nag = 1; save(); say('Myah nage ! Reviens sur le sable pour sortir de l\'eau.', 4.5); } return; }
+      const L0 = sp * dt * .9, a0 = Math.atan2(iy, ix); for (const da of [.5, -.5, 1, -1, 1.35, -1.35]) { const tx = x0 + Math.cos(a0 + da) * L0, ty = y0 + Math.sin(a0 + da) * L0; if (ok(tx, ty)) { IN.x = tx; IN.y = ty; break; } }
+    }
+  }
+  if (act) { if (tool === 'fish' && kobFishAct()) return; if (ilAmPier()) return ilPierAsk(); if (kobFishAct()) return; say(tool === 'fish' ? 'Approche-toi de l\'eau pour pêcher.' : 'Touche la petite maison pour décorer ton île !', 3); }
+}
+const ilFrame = (L, i) => { const im = L && L[((i % L.length) + L.length) % L.length]; return im && im.complete && im.naturalWidth ? ilWear(im) : null; }, ilW = new Map();
+function ilWear(im) {   // la salopette prend la couleur choisie dans la valise
+  const o = outfit && outfit.overall; if (!o) return im; const id = im.src + Math.round(o.h) + '/' + Math.round(o.s * 50) + '/' + Math.round(o.l * 50); let c = ilW.get(id); if (c) return c;
+  c = document.createElement('canvas'); const W = c.width = im.naturalWidth, H = c.height = im.naturalHeight, g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0);
+  try { const d = g.getImageData(0, 0, W, H), q = d.data; for (let i = 0; i < q.length; i += 4) { if (q[i + 3] < 20 || q[i + 2] < q[i + 1] + 14 || q[i] < q[i + 1] + 4) continue; const [h, , l] = rgb2hsl(q[i], q[i + 1], q[i + 2]); if (h < 245 || h > 320) continue; const r = hsl2rgb(o.h, o.s, clamp(l * o.l / .64, .03, .97)); q[i] = r[0]; q[i + 1] = r[1]; q[i + 2] = r[2]; } g.putImageData(d, 0, 0); } catch (e) { return im; }
+  if (ilW.size > 130) ilW.clear(); ilW.set(id, c); return c;
+}
+function ilMyah() {
+  const K = .2, x = IN.x, y = IN.y;
+  if (IN.dv) { const d = IN.dv, f = ilFrame(ILE_N.p, Math.min(14, Math.floor(d.t / 1.35 * 14.99))); if (!f) return; const u = clamp((d.t - .55) / .85, 0, 1), up = Math.sin(u * Math.PI) * 30, sink = clamp((d.t - 1.32) / .4, 0, 1) * 58; ctx.save(); if (sink) { ctx.beginPath(); ctx.rect(x - 90, y - 160, 180, 161); ctx.clip(); } ctx.translate(x, y - up + sink); ctx.scale(K, K); ctx.drawImage(f, -200, -246 - (u > .5 ? (u - .5) * 34 : 0)); ctx.restore(); return; }
+  if (IN.sw) {
+    const s = IN.sw, set = s.dir === 'side' ? 'd' : s.dir === 'up' ? 'u' : 'f', f = ilFrame(ILE_N[set], Math.floor(s.ph)), wl = set === 'd' ? 172 : 158, un = clamp(s.un > 0 ? Math.min(s.un * 3, 1) : 0, 0, 1), fl = set === 'd' && player.face < 0, b = Math.sin(time * 2.2) * 1.4;
+    ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; for (let i = 0; i < 3; i++) { const u = (time * (s.mv ? .9 : .45) + i / 3) % 1; ctx.globalAlpha = (1 - u) * .5; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.ellipse(x, y + 2, 20 + u * 30, 6 + u * 10, 0, 0, TAU); ctx.stroke(); } ctx.restore(); if (!f) return;
+    const put = () => { ctx.translate(x, y + b + un * 9); ctx.scale(fl ? -K : K, K); ctx.drawImage(f, set === 'd' ? -178 : -200, -wl); };
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 60, y, 120, 60); ctx.clip(); ctx.globalAlpha = .3; put(); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(x - 60, y - 60, 120, 60); ctx.clip(); ctx.globalAlpha = 1 - .66 * un; put(); ctx.restore();
+    ctx.save(); ctx.globalAlpha = .7 * (1 - un); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.lineCap = 'round'; ctx.beginPath(); const r = set === 'd' ? 21 : 17; for (let i = 0; i <= 12; i++) { const q = -1 + i / 6; ctx[i ? 'lineTo' : 'moveTo'](x + q * r, y + Math.sin(q * 9 + time * 5) * 1.1); } ctx.stroke(); ctx.restore();
+    if (un > .1) { ctx.save(); ctx.strokeStyle = '#eafcff'; ctx.lineWidth = 1; for (let i = 0; i < 5; i++) { const u = (time * .8 + i * .23) % 1; ctx.globalAlpha = un * (1 - u); ctx.beginPath(); ctx.arc(x + Math.sin(i * 4 + time * 2) * 9, y - 8 - u * 26, 1.4 + (i % 3), 0, TAU); ctx.stroke(); } ctx.restore(); }
+    return;
+  }
+  if (IN.wf) { const f = IN.wf, st = f.fd === 'up' ? 'up' : f.fd === 'side' ? 'side' : 'down', im = flyFr(FLYI[st]); ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(x, y, 14, 5, 0, 0, TAU); ctx.fill(); ctx.restore(); if (im.complete && im.naturalWidth) { const h = FLY_H[st] * SC.K, w = h * im.naturalWidth / im.naturalHeight * (st === 'side' ? 1.12 : 1); ctx.save(); ctx.translate(x, y - f.alt - Math.sin(time * 2) * 2); if (st === 'side' && player.face < 0) ctx.scale(-1, 1); ctx.drawImage(flyTint(im), -w / 2, -h, w, h); ctx.restore(); } return; }
+  ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(x, y - 2, 9.8, 3.7, 0, 0, TAU); ctx.fill(); ctx.restore(); const o = myahPose(); myFrame(o.sheet, o.name, x, y, o.flip, o.lift * IN_K, IN_K);
+}
+function ileRender(vw, vh) {
+  const zN = Math.max(vh / 774 * 2.5, vw / 1000), zMin = Math.max(vw / (1376 + 2 * ILE_X), vh / (774 + ILE_Y)), zT = Math.max(zMin, ILD ? (ILD.z ? zN * (vh > vw ? .75 : 1) : zN * (vh > vw ? .4 : .56)) : IN.sw || IN.dv ? zN * .74 : IN.wf ? zN * .62 : zN);   // en nageant, la caméra recule : l'océan paraît plus grand
+  if (IN.zsSC !== SC || IN.zs == null) { IN.zs = zT; IN.zsSC = SC; IN.cx = null; } else IN.zs += (zT - IN.zs) * (ILD ? .14 : .035);
+  const s = IN.zs, tx = ILD ? ILD.x : IN.x, ty = ILD ? ILD.y : IN.y - 18; if (IN.cx == null) { IN.cx = tx; IN.cy = ty; } else { const k = ILD && ILD.pan ? 1 : .14; IN.cx += (tx - IN.cx) * k; IN.cy += (ty - IN.cy) * k; }
+  const bas = ILD ? 118 : 0, lim = (c, v, a, b) => (b - a) * s <= v ? (a + b) / 2 : clamp(c, a + v / 2 / s, b - v / 2 / s), cx = lim(IN.cx, vw, -ILE_X, 1376 + ILE_X), cy = lim(IN.cy, vh, 0, 774 + ILE_Y + bas / s), ox = vw / 2 - cx * s, oy = vh / 2 - cy * s; if (ILD) { ILD.x = clamp(ILD.x, -ILE_X, 1376 + ILE_X); ILD.y = clamp(ILD.y, 0, 774 + ILE_Y + bas / s); }
+  ctx.fillStyle = '#1b7f98'; ctx.fillRect(0, 0, vw, vh); ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy); IN.view = { s, ox, oy }; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  const ds = dayState(), one = (im, a) => { if (!im || !im.complete || !im.naturalWidth) return false; const k = im.naturalWidth / 1376, m = (sx, sy, sw, sh, X, Y, fx, fy) => { ctx.save(); ctx.translate(X, Y); ctx.scale(fx, fy); ctx.drawImage(im, sx * k, sy * k, sw * k, sh * k, 0, 0, sw, sh); ctx.restore(); }; ctx.globalAlpha = a; ctx.drawImage(im, 0, 0, 1376, 774);   // autour : la mer du bord, en miroir
+    const E = .6; m(0, 0, ILE_X, 774, E, 0, -1, 1); m(1376 - ILE_X, 0, ILE_X, 774, 1376 + ILE_X - E, 0, -1, 1); m(0, 774 - ILE_Y, 1376, ILE_Y, 0, 774 + ILE_Y - E, 1, -1); m(0, 774 - ILE_Y, ILE_X, ILE_Y, E, 774 + ILE_Y - E, -1, -1); m(1376 - ILE_X, 774 - ILE_Y, ILE_X, ILE_Y, 1376 + ILE_X - E, 774 + ILE_Y - E, -1, -1); ctx.globalAlpha = 1; return true; };
+  if (!one(ILE_IMG[ds.A.n], 1)) one(ILE_IMG.map, 1); if (ds.B !== ds.A && ds.u > .002) one(ILE_IMG[ds.B.n], ds.u);
+  kobBeachFishDraw();
+  if (!ILD) ilTr().forEach(i => { const q = ILE_TR[i], u = .5 + .5 * Math.sin(time * 3 + i); ctx.save(); ctx.translate(q[0], q[1]); ctx.globalAlpha = .5 + .3 * u; const m = MIM['shell' + i % 9]; if (m && m.complete && m.naturalWidth) ctx.drawImage(m, -6, -6, 12, 12 * m.naturalHeight / m.naturalWidth); ctx.globalAlpha = .4 + .6 * u; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(6, -13 - u * 2); ctx.lineTo(7.6, -8); ctx.lineTo(12, -7); ctx.lineTo(7.6, -5.6); ctx.lineTo(6, -1); ctx.lineTo(4.4, -5.6); ctx.lineTo(0, -7); ctx.lineTo(4.4, -8); ctx.fill(); ctx.restore(); });
+  const O = ileSt().o, S = O.filter(o => ILO[o.k].sol), D = O.filter(o => !ILO[o.k].sol).map(o => ({ y: o.y, o })); S.sort((a, b) => a.y - b.y).forEach(o => ilPut(o)); if (!ILD) tapHalos();
+  D.push({ y: IN.wf ? 1e4 : IN.y, my: 1 }); D.sort((a, b) => a.y - b.y).forEach(q => { if (q.my) ilMyah(); else { const [w, h] = ilBox(q.o); ilPut(q.o, !ILD && !IN.wf && q.o.y > IN.y && h > 60 && IN.y > q.o.y - h && Math.abs(IN.x - q.o.x) < w * .42 ? .55 : 0); } });   // un grand objet devant Myah devient un peu transparent
+  O.forEach(ilLum);
+  if (IN.spl) { const q = IN.spl, u = q.t / .9; ctx.save(); ctx.globalAlpha = 1 - u; ctx.fillStyle = '#f2fdff'; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = u * (16 + i % 4 * 5); ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * .4 - Math.sin(u * Math.PI) * (14 + i % 3 * 8), 2.2 - u, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x, q.y, 8 + u * 34, 3 + u * 12, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
+  if (IN.smoke && time - IN.smoke < .9 && FLYC.complete && FLYC.naturalWidth) { const k = (time - IN.smoke) / .9, h = 58 + k * 16, w = h * FLYC.naturalWidth / FLYC.naturalHeight; ctx.save(); ctx.globalAlpha = .9 * (1 - k * k); ctx.drawImage(FLYC, IN.x - w / 2, IN.y - h * .92, w, h); ctx.restore(); }
+  drawKobFishingLine();
+  if (ILD && ILD.o) { const o = ILD.o, [w, h] = ilBox(o), y = ILO[o.k].sol ? o.y - h / 2 : o.y - h, bad = ILD.bad; ctx.save(); ctx.strokeStyle = bad ? '#e63946' : '#fff'; ctx.lineWidth = 2.5 / s; ctx.setLineDash([7 / s, 5 / s]); ctx.shadowColor = 'rgba(60,20,90,.7)'; ctx.shadowBlur = 6; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(o.x - w / 2 - 4, y - 4, w + 8, h + 8, 6); else ctx.rect(o.x - w / 2 - 4, y - 4, w + 8, h + 8); ctx.stroke(); ctx.restore(); if (bad) { ctx.save(); ctx.globalAlpha = .35; ctx.fillStyle = '#e63946'; ctx.beginPath(); ctx.ellipse(o.x, o.y, 24, 9, 0, 0, TAU); ctx.fill(); ctx.restore(); } }
+}
+const ileSpots = () => ILD || IN.sw || IN.dv || IN.wf || dist(IN.x, IN.y, ILE_TIP[0], ILE_TIP[1]) > 135 ? [] : [{ id: 'ile_ponton', x: ILE_TIP[0], y: ILE_TIP[1], go: () => { actQueued = false; ilPierGo(); } }];
+function ilPierGo() { if (!inPoly(ILE_PIER, IN.x, IN.y)) { IN.x = 400 * ILE_S; IN.y = 905 * ILE_S; } ilPierAsk(); }
+/* ----- décorer ----- */
+const ilCanPut = o => ilGround(o.x, o.y) && !inPoly(ILE_PIER, o.x, o.y);
+function ilUI() {
+  let d = $('#ileOv'); if (d) return d; d = document.createElement('div'); d.id = 'ileOv';
+  d.innerHTML = '<style>#ileOv{position:fixed;left:0;right:0;bottom:0;z-index:11;display:none;font-family:inherit;color:#4b2a7a;user-select:none;-webkit-user-select:none}#ileOv *{box-sizing:border-box}#ileOv .bx{background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border-top:3px solid #c9a35a;padding:5px max(8px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}#ileOv .tb{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:4px}#ileOv button{font:800 13px system-ui,sans-serif;color:#4b2a7a;background:#e4d6fa;border:2px solid #c9a35a;border-radius:999px;padding:5px 10px;min-height:32px;cursor:pointer;white-space:nowrap}#ileOv .tb .on{background:#7a4fc0;color:#fff}#ileOv .fin{margin-left:auto;background:#5fae5b;color:#fff}#ileOv .ls{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;padding-bottom:3px}#ileOv .it{flex:0 0 auto;width:76px;height:70px;border-radius:14px;background:#fffaf0;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;font-size:10.5px;line-height:1.05;white-space:normal;text-align:center}#ileOv .it canvas{position:static!important;display:block;width:62px;height:42px}#ileOv .it.no{filter:grayscale(1);opacity:.55}#ileOv .ol{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);display:flex;gap:5px;flex-wrap:nowrap;max-width:98vw;overflow-x:auto}#ileOv .co{flex:0 0 auto;width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px #c9a35a}#ileOv .co.on{box-shadow:0 0 0 4px #7a4fc0}#ileOv .nb{font:700 12px system-ui;opacity:.75;white-space:nowrap}@media(max-width:560px){#ileOv button{padding:4px 7px;font-size:12px}#ileOv .nb{display:none}}body.ile-ed>*:not(#cv):not(#ileOv):not(#ileNm):not(#fade):not(script):not(style){visibility:hidden!important}body.inside.ilo #tools{display:flex!important;left:50%}body.inside.ilo #tools .tool:not([data-tool=fish]){display:none!important}#ileB{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 104px);z-index:9;width:46px;height:46px;padding:0;border:0;background:none;display:none;filter:drop-shadow(0 3px 5px rgba(60,30,80,.35))}#ileB img{width:100%;height:100%;object-fit:contain}#ileNm{position:fixed;inset:0;z-index:13;display:grid;place-items:center;background:rgba(40,25,70,.45)}#ileNm div{width:min(340px,90vw);background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:24px;padding:16px;text-align:center;color:#5b2d91;font:800 15px system-ui}#ileNm h1{margin:0 0 6px;font:400 26px Pacifico,cursive;color:#4b2a7a}#ileNm input{width:100%;font:800 18px system-ui;text-align:center;color:#4b2a7a;border:2px solid #c9a35a;border-radius:14px;padding:9px;margin:10px 0;background:#fffaf0}#ileNm button{font:800 16px system-ui;color:#4b2a7a;background:#e4d6fa;border:2px solid #c9a35a;border-radius:999px;padding:9px 24px}</style><div class="ol"></div><div class="bx"><div class="tb"></div><div class="ls"></div></div>';
+  document.body.appendChild(d); ['pointerdown', 'pointerup', 'touchstart'].forEach(e => d.addEventListener(e, v => v.stopPropagation()));
+  d.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !ILD) return; audio(); const q = b.dataset, S = ileSt(), o = ILD.o;
+    if (q.g != null) { ILD.g = +q.g; ILD.col = false; ilTray(); return; }
+    if (q.a === 'fin') return ilEnd(); if (q.a === 'nom') return ilNommer(); if (q.a === 'zoom') { ILD.z = !ILD.z; return; }
+    if (q.k) { if (!iloDeco(q.k)) { sfx.no && sfx.no(); ilMsg('Fabrique-le d\'abord dans ton atelier !'); return; } if (S.o.length >= ILE_MAX) { sfx.no && sfx.no(); ilMsg('Ton île est pleine : range un objet d\'abord.'); return; } const n = { k: q.k, x: IN.cx, y: IN.cy, s: 1 }; ilFree(n); S.o.push(n); ILD.o = n; ILD.bad = false; sfx.pick && sfx.pick(); save(); ilTools(); ilTray(); return; }
+    if (!o) return;
+    if (q.a === 'rot') o.f = o.f ? 0 : 1; if (q.a === 'plus') o.s = Math.min(1.5, Math.round(((o.s || 1) + .1) * 10) / 10); if (q.a === 'moins') o.s = Math.max(.7, Math.round(((o.s || 1) - .1) * 10) / 10);
+    if (q.a === 'ranger') { S.o = S.o.filter(z => z !== o); ILD.o = null; ILD.col = false; sfx.hop && sfx.hop(); save(); ilTools(); ilTray(); return; }
+    if (q.a === 'ok') { ILD.o = null; ILD.col = false; ilTools(); ilTray(); return; }
+    if (q.a === 'coul') { const t = ILO[o.k]; if (t.t === 'i') o.v = ((o.v | 0) + 1) % t.v.length; else { ILD.col = !ILD.col; ILD.zo = 0; ilTray(); return; } }
+    if (q.z != null) { ILD.zo = +q.z; ilTray(); return; } if (q.c != null) { o.c = o.c || [null, null, null]; o.c[ILD.zo | 0] = +q.c < 0 ? null : +q.c; blip(520, .1, 'sine', .06); const y = d.querySelector('.ls').scrollLeft; ilTray(); d.querySelector('.ls').scrollLeft = y; }
+    save(); });
+  return d;
+}
+function ilMsg(t) { const d = $('#ileOv'), m = document.createElement('div'); m.textContent = t; m.style.cssText = 'position:absolute;left:50%;bottom:calc(100% + 56px);transform:translateX(-50%);background:#fffaf0;border:2px solid #c9a35a;border-radius:14px;padding:7px 14px;font:800 14px system-ui;color:#4b2a7a;white-space:nowrap'; d.appendChild(m); setTimeout(() => m.remove(), 2200); }
+function ilFree(n) { const L = ileSt().o, x0 = clamp(n.x, 260, 1150), y0 = clamp(n.y, 230, 620); for (let r = 0; r < 500; r += 14) for (let i = 0; i < (r ? 12 : 1); i++) { const a = i / 12 * TAU + r; n.x = x0 + Math.cos(a) * r; n.y = y0 + Math.sin(a) * r * .7; if (ilCanPut(n) && !L.some(o => dist(o.x, o.y * 1.6, n.x, n.y * 1.6) < 62)) return; } n.x = 560; n.y = 480; }   // la place libre la plus proche
+function ilTray() {
+  const d = ilUI(), T = d.querySelector('.tb'), L = d.querySelector('.ls'), o = ILD.o; clearInterval(ILD.iv);
+  if (ILD.col && o) { const t = ILO[o.k], Z = t.t === 'b' ? (BR.find(b => b.k === o.k) || {}).z || [] : ['Couleur'], c = (o.c || [])[ILD.zo | 0]; T.innerHTML = Z.map((z, i) => '<button data-z="' + i + '"' + (i === (ILD.zo | 0) ? ' class="on"' : '') + '>' + z + '</button>').join('') + '<button class="fin" data-a="coul">Retour</button>'; L.innerHTML = '<button class="it" style="width:64px;height:40px;justify-content:center" data-c="-1">D\'origine</button>' + (window.decoPal ? decoPal.PAL : []).map((q, i) => '<button class="co' + (c === i ? ' on' : '') + '" data-c="' + i + '" style="background:' + q + '" aria-label="Couleur ' + (i + 1) + '"></button>').join(''); return; }
+  T.innerHTML = ILO_G.map((n, i) => '<button data-g="' + i + '"' + (i === ILD.g ? ' class="on"' : '') + '>' + n + '</button>').join('') + '<button data-a="zoom" aria-label="Zoom">Zoom</button><button data-a="nom">Nom</button><span class="nb">' + ileSt().o.length + ' / ' + ILE_MAX + '</span><button class="fin" data-a="fin">Terminé</button>';
+  const K = Object.keys(ILO).filter(k => ILO[k].g === ILD.g); L.innerHTML = K.map(k => '<button class="it' + (iloDeco(k) ? '' : ' no') + '" data-k="' + k + '"><canvas width="124" height="84"></canvas>' + ILO[k].n + '</button>').join(''); L.scrollLeft = 0;
+  const dr = () => { let left = 0; L.querySelectorAll('.it').forEach(b => { if (b._ok) return; const s = ilSprite({ k: b.dataset.k }); if (!s) { left++; return; } const c = b.querySelector('canvas'), g = c.getContext('2d'), k = Math.min(120 / s.width, 82 / s.height); g.clearRect(0, 0, 124, 84); g.imageSmoothingQuality = 'high'; g.drawImage(s, 62 - s.width * k / 2, 84 - s.height * k, s.width * k, s.height * k); b._ok = 1; }); if (!left) clearInterval(ILD ? ILD.iv : 0); }; ILD.iv = setInterval(dr, 250); dr();
+}
+function ilTools() { const o = ILD.o, t = o && ILO[o.k], B = (a, n) => '<button data-a="' + a + '">' + n + '</button>'; ilUI().querySelector('.ol').innerHTML = !o ? '' : (t.t === 'a' || (t.v && t.v.length < 2) ? '' : B('coul', t.t === 'i' ? 'Modèle' : 'Couleur')) + B('rot', 'Tourner') + B('moins', 'Petit') + B('plus', 'Grand') + B('ranger', 'Ranger') + B('ok', 'OK'); }
+function ilStart() { if (SC !== SC_ILE || ILD || IN.busy || dlg.open || bedPickOpen() || IN.dv || IN.sw) { if (IN.sw) say('Sors de l\'eau pour décorer ton île.', 3); return; } if (player.state === 'fishing') endFishing(); if (IN.wf) return say('Pose-toi pour décorer ton île.', 3); setTool('none'); clearInput(); setAnim('idle'); ILD = { g: 0, x: 590, y: 400, o: null }; ilUI().style.display = 'block'; document.body.classList.add('ile-ed'); ilTools(); ilTray(); }
+function ilEnd() { if (!ILD) return; clearInterval(ILD.iv); ILD = null; ilUI().style.display = 'none'; document.body.classList.remove('ile-ed'); clearInput(); save(); }
+function ilNommer(first) {
+  if ($('#ileNm')) return; clearInput(); const d = document.createElement('div'); d.id = 'ileNm'; d.innerHTML = '<div><h1>' + (first ? 'Voici ton île !' : 'Le nom de ton île') + '</h1>' + (first ? 'Elle est à toi, décore-la comme tu veux. ' : '') + 'Comment s\'appelle-t-elle ?<input maxlength="22" autocomplete="off" enterkeyhint="done"><button>Valider</button></div>'; ilUI(); document.body.appendChild(d); const i = d.querySelector('input'); i.value = (mini.ile && mini.ile.nom) || 'L\'île de ' + (playerName || 'Myah');
+  const ok = () => { ileSt().nom = i.value.trim().slice(0, 22) || 'Mon île'; save(); d.remove(); PLC.id = ''; if (first) say('Touche la petite maison, à droite, pour décorer ton île !', 5); }; ['pointerdown', 'pointerup', 'keydown', 'keyup', 'touchstart'].forEach(e => d.addEventListener(e, v => { v.stopPropagation(); if (e === 'keydown' && v.key === 'Enter') ok(); })); d.querySelector('button').onclick = ok;
+}
+function ileTick() {   // le bouton Décorer et la barre d'outils, seulement sur l'île
+  const on = !!(IN.on && SC === SC_ILE && !window.__voyOn && started); if (on !== document.body.classList.contains('ilo')) document.body.classList.toggle('ilo', on); if (!on && !$('#ileB')) return; let b = $('#ileB'); if (!b) { ilUI(); b = document.createElement('button'); b.id = 'ileB'; b.title = 'Décorer mon île'; b.setAttribute('aria-label', 'Décorer mon île'); b.innerHTML = '<img alt="" src="assets/ui/deco/decorer.png">'; document.body.appendChild(b); press(b, ilStart); }
+  const v = on && !ILD && !IN.sw && !IN.dv && !IN.busy ? 'block' : 'none'; if (b.style.display !== v) b.style.display = v; if (!on && ILD) ilEnd(); if (!on && (IN.sw || IN.dv)) IN.sw = IN.dv = null;
+}
+{ let G = null; const at = e => { const r = cv.getBoundingClientRect(), v = IN.view; return [(e.clientX - r.left - v.ox) / v.s, (e.clientY - r.top - v.oy) / v.s]; };   // au doigt : on fait glisser un objet, ou la carte
+  addEventListener('pointerdown', e => { if (!ILD || e.target !== cv || !IN.view) return; e.stopImmediatePropagation(); e.preventDefault(); const [x, y] = at(e), hit = o => { const [w, h] = ilBox(o), m = 10 / IN.view.s, t = ILO[o.k].sol ? h / 2 : 0; return x > o.x - w / 2 - m && x < o.x + w / 2 + m && y > o.y + t - h - m && y < o.y + t + m; }, L = ileSt().o.slice().sort((a, b) => (ILO[a.k].sol ? 0 : 1) - (ILO[b.k].sol ? 0 : 1) || a.y - b.y).reverse(), o = ILD.o && hit(ILD.o) ? ILD.o : L.find(hit); G = { id: e.pointerId, o, sx: e.clientX, sy: e.clientY, x, y, ox: o && o.x, oy: o && o.y, cx: IN.cx, cy: IN.cy }; if (o !== ILD.o) { ILD.o = o || null; ILD.col = false; ilTools(); ilTray(); } }, true);
+  addEventListener('pointermove', e => { if (!ILD || !G || e.pointerId !== G.id) return; e.stopImmediatePropagation(); const s = IN.view.s, dx = (e.clientX - G.sx) / s, dy = (e.clientY - G.sy) / s; if (G.o) { G.o.x = G.ox + dx; G.o.y = G.oy + dy; ILD.bad = !ilCanPut(G.o); } else { ILD.pan = 1; ILD.x = G.cx - dx; ILD.y = G.cy - dy; } }, true);
+  const up = e => { if (!G || e.pointerId !== G.id) return; const g = G; G = null; if (!ILD) return; e.stopImmediatePropagation(); ILD.pan = 0; if (g.o) { if (!ilCanPut(g.o)) { g.o.x = g.ox; g.o.y = g.oy; sfx.no && sfx.no(); } else { g.o.x = Math.round(g.o.x * 10) / 10; g.o.y = Math.round(g.o.y * 10) / 10; } ILD.bad = false; save(); } }; addEventListener('pointerup', up, true); addEventListener('pointercancel', up, true); }
 const imgDisp = new Image();
 const SC_DISP = Object.assign({}, SC_BOAT, {   // le dispensaire de l'île Kobhak (étage : le lit et la balancelle)
   img: imgDisp, W: 1375, H: 768, K: 3.6, chroma: false, uw: null, npc: null, spd: 1.8, holes: [], polys: [], sky: [0, 0, 1, 1, 0, 0, 1, 1],
@@ -3848,7 +4043,7 @@ const KOB_PL = [
 ];
 let KOB_CUR = null;
 const kobZone = { q: null, t: 0 };
-const KOB_SCS = () => [SC_KOBHAK, SC_DISP, SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5];
+const KOB_SCS = () => [SC_KOBHAK, SC_DISP, SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5, SC_ILE];
 const KOB_SCENE_ASSETS = new Map([[SC_DISP, 'assets/dispensaire.png'], [SC_MK1, 'assets/maison_kob1.png'], [SC_MK2, 'assets/maison_kob2.png'], [SC_MK3, 'assets/maison_kob3.jpg'], [SC_MK4, 'assets/phare.jpg'], [SC_MK5, 'assets/boutique_koala.jpg']]);
 const nearPl = () => SC === SC_KOBHAK ? KOB_PL.find(q => dist(IN.x, IN.y, q.spot[0], q.spot[1]) < (q.r || 32)) : null;
 function askDisp(force, q) { q = q || nearPl(); if (!q || bedPickOpen() || IN.busy || (!force && IN.askD && IN.t < IN.askD)) return; if (q.eve && !isEve()) { say(q.eve, 3.4); IN.askD = IN.t + 12; return; } if (q.closed && isEve()) { say(q.closed, 3.6); IN.askD = IN.t + 12; return; } KOB_CUR = q; bedAsk = 'disp'; bedBtns(); $('#bedPickT').textContent = 'Entrer'; $('#bedPickP').textContent = 'Veux-tu entrer dans ' + q.txt + ' ?'; $('#bedPick').style.display = 'grid'; }
@@ -4329,7 +4524,7 @@ function kobDefiTalk(n) {   // renvoie { lines, after } ou null
 }
 function kobFruitNear() { if (SC !== SC_KOBHAK || !kobD.acc.fruit) return null; return KFRU.find(f => !kobD.fr[f.k] && dist(IN.x, IN.y, f.x, f.y) < 36); }
 const POND_SPOT = [1112, 318], kobAtPond = () => dist(IN.x, IN.y, POND_SPOT[0], POND_SPOT[1]) < 36;   // on pêche aussi à la mare aux nénuphars
-const kobFishNear = () => SC === SC_KOBHAK && IN.floor === 0 && (dist(IN.x, IN.y, FISH_SPOT[0], FISH_SPOT[1]) < 40 || kobAtPond() || (tool === 'fish' && kobBeachFish.some(f => f.state !== 'gone' && dist(IN.x, IN.y, f.x, f.y) < 130)));   // comme sur l'île du Cygne : canne en main, on pêche au bord de l'eau dès qu'un poisson nage près
+const kobFishNear = () => SC === SC_ILE ? !IN.sw && ILE_FISH.some(f => f.state !== 'gone' && dist(IN.x, IN.y, f.x, f.y) < 125) : SC === SC_KOBHAK && IN.floor === 0 && (dist(IN.x, IN.y, FISH_SPOT[0], FISH_SPOT[1]) < 40 || kobAtPond() || (tool === 'fish' && kobBeachFish.some(f => f.state !== 'gone' && dist(IN.x, IN.y, f.x, f.y) < 130)));   // comme sur l'île du Cygne : canne en main, on pêche au bord de l'eau dès qu'un poisson nage près
 function kobFruitAct() { const f = kobFruitNear(); if (!f) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les fruits ! 🧺', 3.2); return true; } kobD.fr[f.k] = true; sfx.pick(); player.dir4 = 'down'; say('Tu as trouvé une ' + f.n + ' ! (' + nFruit() + '/3)' + (nFruit() >= 3 ? ' Va voir Koki à la boutique !' : ''), 4); save(); return true; }
 function kobFishAct() {
   if (player.state === 'fishing') { fishPress(); return true; }
@@ -4671,8 +4866,8 @@ function kobShellDraw() { if (SC !== SC_KOBHAK) return; const nr = tool === 'bas
 function kobShellPick() { const o = kobShellNear(); if (!o) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour ramasser le coquillage ! 🧺', 3); return true; }
   kobD.shd.got[o.i] = Date.now(); kobD.shd.n[o.i] = (kobD.shd.n[o.i] | 0) + 1; inv.shell = (inv.shell || 0) + 1; spAdd('shell', 'ks' + o.i); sfx.pick(); save(); renderHud(); say('Un coquillage ! Tu en as ' + inv.shell + ' (pour la boutique de Koki)', 3); return true; }
 function kobBeachFishDraw() {
-  if (SC !== SC_KOBHAK || !KDI.complete || !KDI.naturalWidth) return;
-  kobBeachFish.forEach(f => {
+  if (!isK() || !KDI.complete || !KDI.naturalWidth) return;
+  kbF().forEach(f => {
     if (f.state === 'gone') return;
     const kfa = KOB_FA[f.k] && KOB_FA[f.k][((time * 10 + f.ph * 7) | 0) % 30], nim = kfa && kfa.complete && kfa.naturalWidth ? kfa : f.k < 4 && KFI['f' + f.k].naturalWidth ? KFI['f' + f.k] : null, m = nim ? [0, 0, nim.naturalWidth, nim.naturalHeight] : KD_M['fish' + f.k], w = 16, h = w * m[3] / m[2], x = f.x, y = f.y, dir = f.dir;
     const sw = Math.sin(time * 9 + f.ph * 3);   // le poisson ondule : il nage sous l'eau, il ne flotte pas
@@ -4681,8 +4876,8 @@ function kobBeachFishDraw() {
   });
 }
 function updateKobBeachFish(dt) {
-  if (SC !== SC_KOBHAK) return;
-  for (const f of kobBeachFish) {
+  if (!isK()) return;
+  for (const f of kbF()) {
     if (f.state === 'gone') {
       f.t -= dt;
       if (f.t <= 0) { f.x = f.bx; f.y = f.by; f.state = 'swim'; f.cool = 0; }
@@ -4732,7 +4927,7 @@ function drawKobFishingLine() {
 }
 function kobFishing() {
   if (player.state === 'fishing' || !kobFishNear()) return;
-  const fish = kobBeachFish.filter(f => f.state !== 'gone').reduce((best, f) => !best || dist(IN.x, IN.y, f.x, f.y) < dist(IN.x, IN.y, best.x, best.y) ? f : best, null);
+  const fish = kbF().filter(f => f.state !== 'gone').reduce((best, f) => !best || dist(IN.x, IN.y, f.x, f.y) < dist(IN.x, IN.y, best.x, best.y) ? f : best, null);
   if (!fish) { say('Pas de poisson par ici… approche-toi de l\'eau', 3); return; }
   const dx = fish.x - IN.x, dy = fish.y - IN.y, d = Math.hypot(dx, dy) || 1;
   player.dir4 = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
@@ -4751,7 +4946,7 @@ function updateKobFishing(dt) {
     fs.t += dt; p.fr = 10 + (Math.sin(time * 2.4) * .5 + .5) * 4;
     if (!fs.fish) {
       let best = null, bd = 190;
-      for (const f of kobBeachFish) if (f.state === 'swim' && f.cool <= 0) { const d = dist(f.x, f.y, fs.tx, fs.ty); if (d < bd) { bd = d; best = f; } }
+      for (const f of kbF()) if (f.state === 'swim' && f.cool <= 0) { const d = dist(f.x, f.y, fs.tx, fs.ty); if (d < bd) { bd = d; best = f; } }
       if (best) { fs.fish = best; best.state = 'lured'; fs.t = 0; }
       else if (fs.t > 3.4) { say('Pas de poisson par ici… essaie un autre endroit', 3.2); sfx.no(); endFishing(); }
     } else if (fs.fish.state === 'biting') { fs.phase = 'bite'; fs.t = 0; sfx.bite(); }
@@ -5075,7 +5270,8 @@ function kobTalk() {
 /* ----- le voyage vers l'île Koala se paie : un ticket acheté au Comptoir de Maïmaï (2 fleurs + 2 noix de coco), remis à Zyno ----- */
 const TICKET_IMG = 'assets/spr/ticket_koala.png?v=1';
 function askYN(t, p, yes, no, by, bn, ba, alt) { askQ = { yes, no, alt }; bedAsk = 'quest'; player.mvx = player.mvy = 0; bedBtns(by, bn, ba); $('#bedPickT').textContent = t; $('#bedPickP').textContent = p; $('#bedPick').style.display = 'grid'; }
-function voyGo() {
+function voyGo(koa) {
+  if (!koa && ileOpen() && !isSick('pecheur')) { askYN('Voyage', 'Où veux-tu aller ?', () => { bedBtns(); voyGo(true); }, () => { bedBtns(); player.state = 'free'; }, 'L\'île Koala', 'Rester ici', 'Mon île', () => { bedBtns(); player.state = 'free'; kobTest(SC_ILE); }); return; }   // pas de ticket pour aller sur sa propre île
   if (isSick('pecheur')) { say('Pas de voyage aujourd\'hui : Zyno est au Poste de Soin, il n\'a pas la forme.', 3.8); return false; }   // avec un ticket : on le donne et on part ; sans ticket : on explique où l'acheter
   if ((inv.ticket | 0) > 0) { inv.ticket--; save(); renderHud(); say('Zyno prend ton ticket. En route pour l\'île Koala !', 3); kobTest(); return true; }
   player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket, Myah.', 'Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
@@ -5093,10 +5289,10 @@ function maiTicket(o) {   // le comptoir de Maïmaï : l'étal, puis les livres,
       if ((inv.flower | 0) >= 2 && (inv.coconut | 0) >= 2) { inv.flower -= 2; inv.coconut -= 2; inv.ticket = (inv.ticket | 0) + 1; save(); renderHud(); try { sfx.chest && sfx.chest(); } catch (e) {} showTrophy(Object.assign(new Image(), { src: TICKET_IMG }), 'Ticket pour l\'île Koala', 'Donne-le à Zyno, le vieux pêcheur, au ponton.', 6); player.state = 'free'; }
       else openDialog(o.who, ['Il te faut 2 fleurs et 2 noix de coco pour un ticket, ma petite.', 'Reviens quand tu les as cueillies !'], () => { player.state = 'free'; }); }, () => { bedBtns(); back(); }, 'Acheter', 'Pas maintenant'); } });
 }
-function kobTest() {   // accès direct pour tester l'île Kobhak depuis l'île du Cygne (menu parents)
-  if (SC === SC_KOBHAK && IN.on) return;
-  if (!IN.on) { enterHouse(HOUSES.find(h => h.id === 'boat')); let n = 0; const iv = setInterval(() => { if (SC === SC_BOAT && IN.on && !IN.busy) { clearInterval(iv); voyage(SC_KOBHAK); } else if (++n > 40) clearInterval(iv); }, 300); }
-  else { HOUSE = HOUSES.find(h => h.id === 'boat'); voyage(SC_KOBHAK); }   // déjà à l'intérieur : la traversée part directement (le retour ramène sur le bateau)
+function kobTest(to = SC_KOBHAK) {   // accès direct pour tester l'île Kobhak depuis l'île du Cygne (menu parents)
+  if (SC === to && IN.on) return;
+  if (!IN.on) { enterHouse(HOUSES.find(h => h.id === 'boat')); let n = 0; const iv = setInterval(() => { if (SC === SC_BOAT && IN.on && !IN.busy) { clearInterval(iv); voyage(to); } else if (++n > 40) clearInterval(iv); }, 300); }
+  else { HOUSE = HOUSES.find(h => h.id === 'boat'); voyage(to); }   // déjà à l'intérieur : la traversée part directement (le retour ramène sur le bateau)
 }
 const nearHelm = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, KOB_SPOT[0], KOB_SPOT[1]) < 42;
 const kobhakOpen = () => !storyOn() || endingSeen;   // l'île Kobhak s'ouvre à la fin de l'histoire (Aventure, Défi), et tout de suite en mode libre (Balade)
@@ -5106,8 +5302,8 @@ let voyBusy = false;
 function voyage(dest) {   // fondu, traversée illustrée (selon l'heure du jeu), puis arrivée
   if (voyBusy) return; voyBusy = true;   // un double appui ne lance pas deux traversées
   const ov = document.getElementById('voyOv') || (() => { const d = document.createElement('div'); d.id = 'voyOv'; d.style.cssText = 'position:fixed;inset:0;z-index:60;display:none;align-items:flex-end;justify-content:center;background:#2fb3c4;overflow:hidden;color:#fff;font:700 24px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.55);text-align:center;padding:0 20px 11vh'; const im = document.createElement('img'); im.id = 'voyImg'; im.alt = ''; im.style.cssText = 'position:absolute;top:0;left:0;height:100%;width:auto;min-width:100%;max-width:none;will-change:transform;z-index:-1;pointer-events:none'; d.appendChild(im); const t = document.createElement('span'); t.id = 'voyTxt'; t.style.cssText = 'position:relative'; d.appendChild(t); document.body.appendChild(d); const st = document.createElement('style'); st.textContent = '@keyframes voyGo{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--voyd),0,0)}}'; document.head.appendChild(st); return d; })();
-  if (dest === SC_KOBHAK) kobLoad();
-  const ds = dayState(), key = VOY_FILE[(ds.u > .5 ? ds.B : ds.A).n] || 'midi', url = 'assets/' + (dest === SC_KOBHAK ? 'traversee_' : 'retour_') + key + '.jpg';
+  if (dest === SC_KOBHAK || dest === SC_ILE) kobLoad(); if (dest === SC_ILE) ileLoad();
+  const ds = dayState(), key = VOY_FILE[(ds.u > .5 ? ds.B : ds.A).n] || 'midi', url = 'assets/' + (dest === SC_ILE ? 'ile/' : dest === SC_KOBHAK ? 'traversee_' : 'retour_') + key + '.jpg';
   const pre = new Image(); pre.src = url; const ready = Promise.race([pre.decode ? pre.decode().catch(() => {}) : Promise.resolve(), new Promise(r => setTimeout(r, 4000))]);   // réseau lent : on n'attend pas l'image plus de 4 s
   IN.askV = IN.askT = IN.t + 90;   // pas de nouvelle question pendant la traversée
   const t0 = performance.now();
@@ -5115,14 +5311,15 @@ function voyage(dest) {   // fondu, traversée illustrée (selon l'heure du jeu)
     const im = document.getElementById('voyImg'); im.style.animation = 'none'; im.src = url; im.style.transform = 'translate3d(0,0,0)';
     const vw = innerWidth, vh = innerHeight, iw = Math.max(vw, vh * 1376 / 768), d = Math.max(0, iw - vw);   // l'image défile d'un bord à l'autre
     ov.style.setProperty('--voyd', (-d) + 'px'); void im.offsetWidth; im.style.animation = 'voyGo 6s ease-in-out forwards';
-    document.getElementById('voyTxt').textContent = dest === SC_KOBHAK ? 'En route vers l\'île Kobhak…' : 'On rentre à l\'île du Cygne…';
+    document.getElementById('voyTxt').textContent = dest === SC_ILE ? 'En route vers ' + (mini.ile && mini.ile.nom || 'une île mystérieuse') + '…' : dest === SC_KOBHAK ? 'En route vers l\'île Kobhak…' : 'On rentre à l\'île du Cygne…';
     ov.style.display = 'flex'; window.__voyOn = true;
     setTimeout(arrive, 6000);   // l'arrivée part de l'affichage de la traversée (et non du clic) : plus de traversée bloquée quand l'image tarde
   }); };
   ready.then(depart);
   const arrive = () => { if (IN.busy) return setTimeout(arrive, 150); swapScene(() => {
     window.__voyOn = false; ov.style.display = 'none'; setScene(dest); IN.floor = 0; IN.camY = null; IN.dk = null; IN.zs = null; IN.exitArmed = false; IN.cool = 1; player.dir4 = 'up';
-    if (dest === SC_KOBHAK) { IN.x = 275; IN.y = 612; IN.exitOk = IN.t + 30; IN.askT = IN.t + 8; setTimeout(() => say('Terre en vue ! Bienvenue sur l\'île Kobhak, l\'île du koala !', 4), 900); }
+    IN.sw = IN.dv = null; if (dest === SC_ILE) { IN.x = 400 * ILE_S; IN.y = 905 * ILE_S; player.dir4 = 'right'; player.face = 1; }
+    else if (dest === SC_KOBHAK) { IN.x = 275; IN.y = 612; IN.exitOk = IN.t + 30; IN.askT = IN.t + 8; setTimeout(() => say('Terre en vue ! Bienvenue sur l\'île Kobhak, l\'île du koala !', 4), 900); }
     else { IN.x = KOB_SPOT[0]; IN.y = KOB_SPOT[1] + 50; IN.askV = IN.t + 20; IN.askH = IN.t + 60; }
     sfx.hop && sfx.hop(); voyBusy = false;
   }); };
@@ -6313,7 +6510,7 @@ Object.assign(SC_HALL, { img: imgHall3, W: 896, H: 1195, K: 4.0, holes: [], poly
 Object.assign(SC_OBS, { img: imgObs3, W: 895, H: 1200, K: 5.2, chroma: false, holes: [], polys: [], sky: [0, 0, 1, 1, -20, -20, 1, 1], floors: [[[40, 900], [60, 780], [240, 640], [400, 615], [480, 615], [820, 730], [850, 900], [600, 1030], [300, 1030]], [[0, 0], [1, 0], [1, 1]]], blocks: [[[468,  629],  [505,  648],  [513,  661],  [513,  685],  [511,  687],  [492,  686],  [488,  685],  [465,  674],  [462,  671],  [461,  669],  [461,  645]],  [[407,  681],  [407,  645],  [509,  666],  [509,  702],  [496,  726],  [494,  728],  [485,  724],  [430,  697],  [422,  693],  [415,  689],  [412,  687],  [408,  683]],  [[575,  679],  [575,  703],  [573,  705],  [570,  707],  [550,  718],  [538,  724],  [536,  722],  [536,  698]],  [[583,  692],  [583,  670],  [586,  671],  [640,  699],  [640,  721],  [638,  723],  [618,  713],  [590,  698],  [585,  694]],  [[417,  696],  [417,  616],  [621,  675],  [621,  755],  [610,  800],  [609,  802],  [606,  806],  [603,  809],  [600,  811],  [593,  815],  [582,  821],  [550,  838],  [530,  848],  [524,  850],  [520,  850],  [517,  849],  [512,  847],  [494,  838],  [441,  810],  [438,  808],  [433,  803]],  [[815,  681],  [815,  716],  [813,  718],  [810,  720],  [759,  748],  [733,  762],  [731,  760],  [731,  725],  [805,  686]],  [[529,  733],  [529,  711],  [573,  725],  [573,  747],  [570,  750],  [560,  756],  [548,  762],  [543,  764],  [537,  766],  [535,  766],  [533,  764],  [532,  761]],  [[806,  738],  [806,  795],  [804,  797],  [733,  836],  [731,  834],  [731,  777]],  [[656,  803],  [656,  754],  [708,  783],  [708,  832],  [705,  835],  [699,  832],  [680,  822],  [665,  814],  [659,  810],  [657,  808]],  [[668,  803],  [668,  774],  [687,  781],  [698,  788],  [698,  817],  [696,  819],  [695,  819],  [691,  817],  [671,  806]],  [[272,  479],  [272,  399],  [286,  403],  [288,  405],  [339,  540],  [339,  620],  [334,  625],  [329,  628],  [326,  629],  [316,  631],  [308,  630],  [303,  629],  [300,  628],  [298,  627],  [292,  623],  [289,  620]],  [[346,  624],  [346,  655],  [345,  663],  [343,  669],  [341,  673],  [335,  679],  [329,  682],  [326,  683],  [322,  684],  [300,  684],  [296,  683],  [290,  681],  [286,  679],  [278,  671],  [275,  666],  [274,  661],  [274,  630]],  [[104,  724],  [104,  674],  [114,  672],  [199,  713],  [199,  763],  [192,  782],  [185,  792],  [183,  794],  [180,  794],  [158,  785],  [156,  784],  [137,  769],  [134,  766],  [106,  727]],  [[52,  758],  [52,  723],  [90,  719],  [112,  727],  [112,  762],  [108,  786],  [107,  790],  [106,  792],  [102,  796],  [101,  796],  [64,  774],  [62,  772],  [56,  765]],  [[86,  844],  [85,  828],  [85,  802],  [138,  795],  [146,  795],  [146,  821],  [144,  823],  [110,  854],  [106,  857],  [96,  862],  [94,  860],  [90,  855]],  [[121,  856],  [121,  880],  [120,  884],  [117,  889],  [115,  892],  [113,  894],  [109,  897],  [107,  898],  [104,  899],  [89,  899],  [85,  898],  [78,  894],  [72,  888],  [68,  881],  [68,  857]],  [[733,  855],  [820,  806],  [833,  686],  [561,  540],  [480,  583],  [700,  754],  [640,  812],  [725,  849]],  [[211,  806],  [281,  756],  [253,  637],  [209,  638],  [214,  776]]], exit: [450, 1030], occ: [] });
 Object.assign(SC_UKAI, { img: imgUkai3, W: 1375, H: 767, K: 3.5, chroma: false, holes: [], polys: [], sky: [0, 0, 1, 1, -20, -20, 1, 1], floors: [[[195, 604], [250, 590], [450, 520], [600, 555], [700, 560], [760, 540], [1000, 600], [1270, 600], [1270, 640], [1000, 740], [800, 767], [448, 762], [195, 622]], [[370, 255], [450, 200], [700, 190], [800, 210], [1000, 215], [1010, 280], [860, 330], [700, 300], [380, 265]]], blocks: [[[218,  491],  [218,  414],  [413,  384],  [413,  461],  [410,  528],  [408,  530],  [404,  532],  [300,  577],  [279,  586],  [276,  587],  [272,  588],  [271,  588],  [267,  587],  [265,  586],  [263,  584]],  [[833,  574],  [833,  654],  [824,  716],  [822,  718],  [793,  733],  [791,  734],  [718,  763],  [715,  763],  [652,  747],  [544,  645],  [542,  643],  [542,  563]],  [[1223,  503],  [1223,  564],  [1222,  587],  [1218,  591],  [1214,  594],  [1211,  596],  [1203,  601],  [1201,  602],  [1196,  604],  [1192,  605],  [1185,  606],  [1174,  606],  [1168,  605],  [1165,  604],  [1161,  602],  [1157,  598],  [1156,  596],  [1155,  591],  [1153,  567],  [1153,  506]],  [[579,  620],  [577,  622],  [545,  635],  [543,  635],  [541,  633],  [540,  628],  [536,  604],  [534,  588],  [534,  553],  [571,  564],  [579,  585]],  [[615,  591],  [615,  613],  [613,  619],  [611,  621],  [609,  622],  [602,  625],  [597,  627],  [594,  628],  [587,  626],  [584,  625],  [580,  621],  [580,  599]],  [[752,  482],  [752,  413],  [868,  432],  [868,  501],  [830,  571],  [828,  573],  [826,  573],  [769,  552],  [767,  550],  [765,  547]],  [[1090,  563],  [1003,  517],  [951,  527],  [953,  434],  [989,  406],  [1064,  400],  [1117,  416],  [1177,  479],  [1111,  553]]], blocks1: [[[749, 195], [749, 115], [997, 178], [997, 258], [996, 266], [993, 269], [881, 317], [820, 293], [752, 227], [750, 225]], [[391, 205], [391, 155], [464, 110], [467, 109], [513, 95], [525, 92], [535, 90], [540, 90], [548, 91], [548, 141], [463, 227], [461, 229], [449, 240], [418, 251], [413, 251], [410, 250], [400, 246], [398, 245], [395, 243], [393, 241], [392, 232]], [[770, 339], [770, 283], [784, 339], [784, 395], [783, 459], [782, 485], [780, 487], [775, 482], [773, 478], [771, 462]]], walls: [[[0, 0], [1, 0], [1, 1]]], exit: [860, 745], ladder: [[722, 575], [722, 292]], occ: [] });
 let SC = SC_HOME, IN_W = SC.W, IN_H = SC.H, IN_K = SC.K, IN_FLOORS = SC.floors, IN_EXIT = SC.exit, IN_LADDER = SC.ladder;
-function setScene(sc) { if (sc !== SC) sickUp = null; SC = sc; const asset = KOB_SCENE_ASSETS.get(sc); if (asset && !sc.img.src) sc.img.src = asset; if (sc === SC_KOBHAK) kobLoad(); IN_W = sc.W; IN_H = sc.H; IN_K = sc.K; IN_FLOORS = sc.floors; IN_EXIT = sc.exit; IN_LADDER = sc.ladder; IN.sdb = 0; IN.sdbOn = false; IN.sdbOff = 0; }
+function setScene(sc) { if (sc !== SC) sickUp = null; SC = sc; const asset = KOB_SCENE_ASSETS.get(sc); if (asset && !sc.img.src) sc.img.src = asset; if (sc === SC_KOBHAK || sc === SC_ILE) kobLoad(); if (sc === SC_ILE) ileLoad(); IN_W = sc.W; IN_H = sc.H; IN_K = sc.K; IN_FLOORS = sc.floors; IN_EXIT = sc.exit; IN_LADDER = sc.ladder; IN.sdb = 0; IN.sdbOn = false; IN.sdbOff = 0; }
 // l'épicerie-bijouterie de Kykah et la poissonnerie de Kahn : on y entre en leur parlant
 const imgEpi = new Image(); imgEpi.src = 'assets/epicerie.jpg';
 const imgPoi = new Image(); imgPoi.src = 'assets/poissonnerie.jpg';
@@ -6931,16 +7128,16 @@ function updateInterior(dt) {
     if (IN.dkU == null || c) IN.dkU = tgU; else IN.dkU += (tgU - IN.dkU) * Math.min(1, dt * 6); }   // le bas de la maison est dans le noir quand on est à l'étage
   { const db = $('#decoBtn'), on = SC === SC_HOME && !IN.lie && !IN.bunk && !IN.shower && !IN.sit && !IN.climb; if (db && (db.style.display !== 'none') !== on) db.style.display = on ? '' : 'none'; }
   { const tg = (SC === SC_HOME || SC === SC_UKAI) && sdbNear() ? 1 : 0; IN.sdb = (IN.sdb || 0) + (tg - (IN.sdb || 0)) * Math.min(1, dt * 5); }   // la salle de bain s'ouvre / se referme
-  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || (window.famOpen && famOpen()) || (window.damOpen && damOpen()) || (window.jxOpen && jxOpen()) || (window.oieOpen && oieOpen()) || (window.decoOpen && decoOpen()) || (window.frigoOpen && frigoOpen()) || (window.solOpen && solOpen()) || miniMenuOpen()) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
+  if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || (window.famOpen && famOpen()) || (window.damOpen && damOpen()) || (window.jxOpen && jxOpen()) || (window.oieOpen && oieOpen()) || (window.decoOpen && decoOpen()) || (window.frigoOpen && frigoOpen()) || (window.solOpen && solOpen()) || miniMenuOpen() || ILD || $('#ileNm')) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
   { const ko = SC === SC_KOBHAK; if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
-  if (tool !== 'none' && SC !== SC_KOBHAK) setTool('none');   // sur Kobhak, Myah garde son panier, son filet ou sa canne
+  if (tool !== 'none' && !isK()) setTool('none');   // sur Kobhak, Myah garde son panier, son filet ou sa canne
   jumpQueued = false; swanQueued = false;
   let ix = (keys.ArrowRight || keys.KeyD ? 1 : 0) - (keys.ArrowLeft || keys.KeyA ? 1 : 0), iy = (keys.ArrowDown || keys.KeyS ? 1 : 0) - (keys.ArrowUp || keys.KeyW ? 1 : 0);
   let mag = 0; { const l = Math.hypot(ix, iy); if (l) { ix /= l; iy /= l; mag = 1; } }
   let run = !!(keys.ShiftLeft || keys.ShiftRight);
   if (stick.active && stick.mag > 0.05) { ix = stick.x; iy = stick.y; const l = Math.hypot(ix, iy) || 1; ix /= l; iy /= l; mag = Math.max(stick.mag, .5); run = run || stick.mag > 0.97; }
   const moving = mag > .12, p = player;
-  if (SC === SC_KOBHAK && p.state === 'fishing') {
+  if (isK() && p.state === 'fishing') {
     p.mvx = p.mvy = 0;
     if (moving && fs.phase !== 'reel') endFishing();
     else {
@@ -6999,7 +7196,7 @@ function updateInterior(dt) {
     else IN.floor = c.u > .5 ? 1 : 0;
     return;
   }
-  { const bf = $('#bFly'), k = SC === SC_KOBHAK && IN.floor === 0 && wingsOk(); if (bf.classList.contains('kob') !== k) { bf.classList.toggle('kob', k); bf.classList.toggle('on', k || (!IN.on && wingsOk())); } }
+  { const bf = $('#bFly'), k = isK() && IN.floor === 0 && wingsOk(); if (bf.classList.contains('kob') !== k) { bf.classList.toggle('kob', k); bf.classList.toggle('on', k || (!IN.on && wingsOk())); } }
   if (IN.wf) {   // en vol au-dessus de l'île aux Koalas : on passe partout, on se pose sur un endroit où marcher
     const f = IN.wf, sp2 = (run ? 170 : 120) * SC.K * .85 * mag, ok0 = (x, y) => inPoly(IN_FLOORS[0], x, y) && !(SC.blocks && SC.blocks.some(b => inPoly(b, x, y)));
     if (moving) { IN.x = clamp(IN.x + ix * sp2 * dt, 10, SC.W - 10); IN.y = clamp(IN.y + iy * sp2 * dt, 10, SC.H - 10); f.fd = Math.abs(iy) > Math.abs(ix) * 1.2 ? (iy > 0 ? 'down' : 'up') : 'side'; }
@@ -7013,6 +7210,7 @@ function updateInterior(dt) {
     }
     actQueued = false; return;
   }
+  if (SC === SC_ILE) { ileStep(dt, ix, iy, mag, run, moving); return; }
   const poly = IN_FLOORS[IN.floor], sp = (run ? 54 : 37) * SC.K * .85 * mag;   // même vitesse qu'à l'extérieur, comptée en longueurs de Myah (la pièce est agrandie d'un facteur K)
   const bl = IN.floor === 0 ? ((SC === SC_HOME || SC === SC_UKAI) && (IN.sdb || 0) < .5 ? SC.blocks.concat(SC.walls) : SC.blocks) : SC.blocks1, okAt = (x, y) => inPoly(poly, x, y) && !(bl && bl.some(b => inPoly(b, x, y))) && !brHBlk(x, y);
   if (moving) {
@@ -7092,6 +7290,7 @@ function updateInterior(dt) {
 /* toucher / cliquer sur la malle, la douche, les toilettes, le lavabo, les sièges : une aurole dorée marque l'endroit, la zone sensible est large */
 function tapSpots() {
   if (!started || !IN.on || dlg.open || wmOpen() || IN.busy || IN.lie || IN.climb || IN.bunk || IN.puff || bedPickOpen() || wardOpen()) return [];
+  if (SC === SC_ILE) return ileSpots();
   const LadT = []; if (false && IN_LADDER && IN_LADDER[IN.floor]) { const L = IN_LADDER[IN.floor]; if (dist(IN.x, IN.y, L[0], L[1]) < 110) LadT.push({ id: 'ladder', x: L[0], y: L[1] - 14, go: () => { actQueued = false; const to = 1 - IN.floor; climb(to); if (IN.climb) IN.climb.auto = to ? 1 : -1; } }); }   // échelle : on touche le halo pour monter / descendre
   const L = LadT, z = IN.zs || 1;
   if (SC === SC_BOAT && IN.floor === 0 && !handsFull() && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < 105)
@@ -7183,7 +7382,7 @@ function drawSeaBg() {   // le pont du bateau : la mer tout autour (image fourni
   ctx.drawImage(imgSea, -900 + dx, IN_H / 2 - H / 2 + dy, W, H);
 }
 function renderInterior(vw, vh) {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, vw, vh);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, vw, vh); if (SC === SC_ILE) { ileRender(vw, vh); return; }
   const fit = Math.min(vw / IN_W, vh / IN_H) * .98;
   // écran large (PC) : on se rapproche et la caméra suit Myah en hauteur, pour réduire les bandes noires
   const s0 = vw / vh > .9 ? Math.max(fit, vw / (IN_W * 1.08)) : fit;
@@ -7702,7 +7901,7 @@ function update(dt) {
   cam.y = (H - vh / z) < 0 ? (H - vh / z) / 2 : clamp(cam.y, 0, H - vh / z);
   { const ko = !!(IN.on && SC === SC_KOBHAK); if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
   if (lastToolsOff !== !!p.mount) { lastToolsOff = !!p.mount; document.body.classList.toggle('mounted', !!p.mount); document.body.classList.toggle('wings', p.mount === 'wings'); document.querySelectorAll('#tools > :not(#bFly)').forEach(b => b.classList.toggle('off', lastToolsOff)); }
-  { const bf = $('#bFly'), on = IN.on ? (SC === SC_KOBHAK && IN.floor === 0 && wingsOk()) : wingsOk(); if (bf.classList.contains('on') !== on) bf.classList.toggle('on', on); }   // le bouton Voler revient toujours quand on est dehors
+  { const bf = $('#bFly'), on = IN.on ? (isK() && IN.floor === 0 && wingsOk()) : wingsOk(); if (bf.classList.contains('on') !== on) bf.classList.toggle('on', on); }   // le bouton Voler revient toujours quand on est dehors
   { flyT = p.mount ? flyT + dt : 0; const op = flyT > 4 ? '0' : ''; document.querySelectorAll('#tools > :not(#bFly)').forEach(b => { b.style.transition = 'opacity .8s'; b.style.opacity = op; }); }
   { const bj = $('#bJump'), sh = p.mount === 'fly' ? isWater(p.x, p.y) : p.mount === 'float'; bj.classList.toggle('show', !!sh); if (sh) { const t2 = p.mount === 'fly' ? 'Se poser<br>sur l\'eau' : 'S\'envoler'; if (bj._t !== t2) { bj._t = t2; $('#bJumpL').innerHTML = t2; } } }   // plus de bouton Saut : seulement « Se poser sur l'eau » quand on est au-dessus de l'eau   // en vol : la barre d'outils s'efface après quelques secondes
 }
@@ -8427,7 +8626,7 @@ function stallFront() {
   ctx.restore();
 }
 function render() {
-  ctx = mainCtx;
+  ctx = mainCtx; ileTick();
   const vw = cv.width / dpr, vh = cv.height / dpr, p = player;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#12607f'; ctx.fillRect(0, 0, vw, vh);
   if (!ready()) { ctx.fillStyle = '#fff'; ctx.font = '24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Chargement…', vw / 2, vh / 2); return; }
