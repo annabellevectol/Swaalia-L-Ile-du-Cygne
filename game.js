@@ -3520,7 +3520,7 @@ let bedAsk = 'bottom', askQ = null, crabChoiceNew = false;
 function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; bedBtns(); $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
 const BEDS = { top: { head: [835.6, 97.4], k: .95 }, bottom: { head: [835.6, 182.6], k: .95 } };
 const BED_OV = {"dP": [[476.0, 223.1], [477.4, 215.4], [481.2, 200.6], [492.7, 191.2], [511.8, 183.1], [564.4, 167.8], [581.1, 162.9], [593.1, 165.6], [640.8, 184.9], [667.1, 196.1], [683.9, 226.2], [683.9, 274.7], [473.6, 274.7]], "dB": [[839.3, 223.3], [841.4, 205.6], [854.4, 197.0], [896.0, 185.0], [932.4, 194.6], [974.1, 211.3], [1002.7, 201.7], [1002.7, 287.9], [833.5, 287.9]], "rT": [[804.9, 106.0], [815.3, 108.8], [901.2, 137.1], [906.4, 164.4], [932.4, 168.2], [932.4, 134.7], [1005.3, 110.8], [1005.3, 158.7], [932.4, 180.7], [894.4, 169.7], [804.9, 140.5]], "dT": [[841.9, 145.2], [845.0, 128.0], [856.4, 120.3], [896.0, 107.9], [914.2, 111.2], [974.1, 130.9], [1002.7, 141.9], [1002.7, 158.7], [932.4, 180.7], [894.4, 169.7], [841.9, 152.9]]};   // couettes et barrière des lits : redessinées par-dessus les dormeurs, toujours aux couleurs choisies
-function bedOver(k) { const im = window.DECO_CV || imgIn; ctx.save(); ctx.beginPath(); BED_OV[k].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.clip(); ctx.drawImage(im, 0, 0, SC.W, SC.H); ctx.restore(); }
+function bedOver(k) { const im = window.DECO_CV || imgIn; ctx.save(); ctx.beginPath(); BED_OV[k].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.clip(); { const h = SC_HOME.holes[1]; ctx.beginPath(); ctx.rect(0, 0, SC.W, SC.H); ctx.moveTo(h[0], h[1]); ctx.ellipse(h[0], h[1], h[2] + 1, h[3] + 1, h[4], 0, TAU); ctx.clip('evenodd'); }   /* le petit hublot garde sa vue */ ctx.drawImage(im, 0, 0, SC.W, SC.H); ctx.restore(); }
 const PLAID_M = new Image(), PLAID_S = new Image(); PLAID_M.src = 'assets/myah/sleep_plaid.png?v=1'; PLAID_S.src = 'assets/sleepers_plaid.png?v=2';
 const _plaid = {};
 function plaidOf(im, p) {   // le plaid du dormeur prend la couleur des draps de son lit
@@ -3584,7 +3584,7 @@ const SC_HOME = {
     [[1148.2, 306.4], [1110.1, 328.2], [1039.4, 297.1], [1078.5, 275.4]],
   ],
   npc: { x: 780, y: 668, r: 58, get: () => MAN, wp: [[780, 668], [690, 600], [560, 578], [450, 566], [560, 578], [690, 600], [780, 668], [940, 700], [1040, 676], [860, 716]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
-  holes: [[686, 90, 32.5, 31.5], [972, 144, 8.5, 22.5], [259, 155.5, 25.5, 33], [1109, 171.5, 25.5, 33]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
+  holes: [[687.273, 90.835, 32.999, 33.905, 0.0], [972.648, 145.421, 10.317, 25.394, -0.075], [259.968, 155.393, 25.257, 34.534, 0.308], [1110.74, 172.822, 25.506, 34.987, -0.302]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
 window.__decoShower = P => { SC_HOME.blocks = SC_HOME.blocks.concat(P); };
@@ -6868,10 +6868,8 @@ function bathDraw(n, x, y, h, flip) { const i = BATH[n]; if (!i || !i.complete |
 function showerOff() { if (!IN.shower) return; towelUntil = time + 7; IN.shower = null; waterStop(); setActLabel(''); }
 const TRUNK_SPOT = [1082, 352];   // le coffre à jeux, au pied du grand lit
 const nearTrunk = () => SC === SC_HOME && IN.floor === 1 && !IN.lie && !IN.bunk && !IN.climb && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 60;   // zone fixe autour de la malle (plus de zone agrandie par le zoom, qui allait jusqu'au lit superposé)   // la bulle « Changer de tenue » et Action marchent même depuis le haut de l'escalier
-const TRUNK_OPEN = [].map(n => Object.assign(new Image(), { src: 'assets/deco/m/' + n + '.webp' })), TRUNK_RW = [681 / 677, 711 / 697, 704 / 671];
-function drawTrunkOpen() {   // Myah tout près du coffre à jeux : on le dessine ouvert, avec ses jeux dedans
-  if (SC !== SC_HOME || IN.floor !== 1 || !window.decoTrunk || !(nearTrunk() || bedAsk === 'paint')) return; const t = window.decoTrunk(), i = +String(t.m).slice(2) || 0, im = TRUNK_OPEN[i]; if (!im || !im.complete || !im.naturalWidth) return;
-  const w = t.q.w * TRUNK_RW[i], h = w * im.naturalHeight / im.naturalWidth; ctx.drawImage(im, t.q.x - t.q.w / 2, t.q.y - h, w, h);
+function drawTrunkOpen() {   // Myah tout près du coffre à jeux : il s'ouvre, avec ses jeux dedans (aux couleurs choisies dans Décorer)
+  if (SC !== SC_HOME || IN.floor !== 1 || !window.decoTrunkOpen || !(nearTrunk() || bedAsk === 'paint')) return; decoTrunkOpen(ctx);
 }
 const nearTrunkAuto = () => nearTrunk() && dist(IN.x, IN.y, TRUNK_SPOT[0], TRUNK_SPOT[1]) < 30;   // la question qui s'ouvre toute seule : tout près du coffre
 // places où Myah s'assoit (le canapé, deux chaises) : ap = où elle se tient pour y aller, pos = où elle est assise ; la moitié basse est cachée par le meuble
@@ -7241,7 +7239,7 @@ function askPaint(force) {   // « Tu veux dessiner ? » oui / non ; 15 s de tra
 }
 function mirrorPick() {   // le miroir de la salle de bain : se changer (vestiaire) ou jeu de beauté, menu comme celui des mini-jeux
   let o = document.getElementById('mirPick');
-  if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.className = 'overlay'; o.innerHTML = '<div class="card panel"><h1><img src="assets/beauty/mi_mirror.png" alt="" style="height:64px;vertical-align:middle"></h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px"><button class="go mmI" data-k="w" aria-label="Dressing" style="background:#e4d5fa;border:2px solid #c9a35c;box-shadow:none;border-radius:32px;min-height:104px;margin:0;padding:8px 0"><img src="assets/wdico/saved.png" alt="" style="height:76px;width:66%;object-fit:contain;vertical-align:middle"></button><button class="go mmI" data-k="b" aria-label="Jeu de beauté" style="background:#e4d5fa;border:2px solid #c9a35c;box-shadow:none;border-radius:32px;min-height:104px;margin:0;padding:8px 0"><img src="assets/beauty/brush.png" alt="" style="height:76px;vertical-align:middle"></button></div><button class="go alt" data-k="x" aria-label="Fermer" style="background:#fffaf0;border:2px solid #c9a35c;box-shadow:none;border-radius:32px;width:100%;margin:0;padding:8px 0"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:34px;vertical-align:middle"></button></div>'; document.body.appendChild(o);
+  if (!o) { o = document.createElement('div'); o.id = 'mirPick'; o.className = 'overlay'; o.innerHTML = '<div class="card panel"><h1><img src="assets/ui/mm/mir.png?v=1" alt="" style="height:72px;vertical-align:middle"></h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px;width:min(310px,68vw)"><button class="go mmI" data-k="w" aria-label="Dressing" style="background:#e4d5fa;border:2px solid #c9a35c;box-shadow:none;border-radius:32px;min-height:104px;margin:0;padding:8px 0"><img src="assets/ui/mm/dress.png?v=1" alt="" style="height:76px;vertical-align:middle"><span style="display:block;margin-top:5px;font:800 min(15px,3.3vw) \'Trebuchet MS\',sans-serif;color:#4b2a7a;text-shadow:none;white-space:nowrap">Dressing</span></button><button class="go mmI" data-k="b" aria-label="Jeu de beauté" style="background:#e4d5fa;border:2px solid #c9a35c;box-shadow:none;border-radius:32px;min-height:104px;margin:0;padding:8px 0"><img src="assets/ui/mm/beau.png?v=1" alt="" style="height:76px;vertical-align:middle"><span style="display:block;margin-top:5px;font:800 min(15px,3.3vw) \'Trebuchet MS\',sans-serif;color:#4b2a7a;text-shadow:none;white-space:nowrap">Mini-jeu beauté</span></button></div><button class="go alt" data-k="x" aria-label="Fermer" style="background:#fffaf0;border:2px solid #c9a35c;box-shadow:none;border-radius:32px;width:100%;margin:0;padding:8px 0"><img src="assets/ui/mm/x.png?v=2" alt="" style="height:34px;vertical-align:middle"></button></div>'; document.body.appendChild(o);
     o.addEventListener('pointerdown', e => e.stopPropagation()); o.addEventListener('click', e => { const b = e.target.closest('button'); if (!b && e.target !== o) return; o.style.display = 'none'; const k = b && b.dataset.k; if (k === 'w') openWardrobe(); else if (k === 'b' && window.openBeauty) window.openBeauty(); }); }
   player.mvx = player.mvy = 0; o.style.display = 'grid';
 }
@@ -7601,7 +7599,7 @@ function renderInterior(vw, vh) {
         const TW = 420, dy0 = 75, mk = im.naturalWidth / 1375;   // bande de mer (la moitié gauche de la carte, sans maison) répétée en miroir ; l'horizon est recalé au milieu de chaque hublot
         (SC === SC_HOME ? holes : pb).forEach((h, hi) => {
           const sh = h[1] + h[3] * .12 - 105;
-          ctx.save(); ctx.beginPath(); if (SC === SC_HOME) ctx.ellipse(h[0], h[1], h[2] + 2, h[3] + 2, 0, 0, TAU); else ctx.rect(h[0] - h[2] - 2, h[1] - h[3] - 2, 2 * h[2] + 4, 2 * h[3] + 4); ctx.clip(); ctx.translate(0, sh);
+          ctx.save(); ctx.beginPath(); if (SC === SC_HOME) ctx.ellipse(h[0], h[1], h[2] + 1, h[3] + 1, h[4] || 0, 0, TAU); else ctx.rect(h[0] - h[2] - 2, h[1] - h[3] - 2, 2 * h[2] + 4, 2 * h[3] + 4); ctx.clip(); ctx.translate(0, sh);
           for (let n = -1; n <= 3; n++) {
             const B = 259 + TW * n; ctx.save(); if (n % 2) { ctx.translate(B + TW, 0); ctx.scale(-1, 1); } else ctx.translate(B, 0);
             ctx.drawImage(im, 1 * mk, 0, 558 * mk, 3 * mk, -1, -300, TW + 2, dy0 + 301);
@@ -7625,8 +7623,9 @@ function renderInterior(vw, vh) {
     ctx.save(); ctx.beginPath(); SC.win.polys.forEach(P => { P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); SC.win.circ.forEach(c => { ctx.moveTo(c[0] + c[2], c[1]); ctx.arc(c[0], c[1], c[2], 0, TAU); }); ctx.clip(); drawObsSky(); ctx.restore();
   }
   if (SC.img.complete && SC.img.naturalWidth && !SC.chroma) {
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, IN_W, IN_H); holes.forEach(h => { ctx.moveTo(h[0] + h[2], h[1]); ctx.ellipse(h[0], h[1], h[2], h[3], 0, 0, TAU, true); }); (SC.polys || []).forEach(p => { p.forEach((q, qi) => qi ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); ctx.clip('evenodd');
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, IN_W, IN_H); holes.forEach(h => { ctx.moveTo(h[0] + h[2] * Math.cos(h[4] || 0), h[1] + h[2] * Math.sin(h[4] || 0)); ctx.ellipse(h[0], h[1], h[2], h[3], h[4] || 0, 0, TAU, true); }); (SC.polys || []).forEach(p => { p.forEach((q, qi) => qi ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); ctx.clip('evenodd');
     ctx.drawImage(SC.img, 0, 0); ctx.restore();
+    if (SC === SC_HOME && window.decoHoles) decoHoles(ctx, holes);   // un meuble devant un hublot cache la vue
   }
   if (IN_EXIT && IN_EXIT[0] > 0 && !(IN.floor === 1 && SC === SC_HOME && false)) { const u = (Math.sin((IN.t || 0) * 3) + 1) / 2, [ex, ey] = IN_EXIT, r = 18 / (IN_K / 3.5) * 3.5 / 3.5 * (IN_K / 3.5) * 1; ctx.save(); ctx.globalAlpha = .6 + u * .3; ctx.fillStyle = 'rgba(255,214,110,.4)'; ctx.beginPath(); ctx.ellipse(ex, ey, 13, 6, 0, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff3c4'; ctx.strokeStyle = 'rgba(90,60,20,.7)'; ctx.lineWidth = 2; const ay = ey - 26 - u * 6; ctx.beginPath(); ctx.moveTo(ex - 4, ay); ctx.lineTo(ex + 4, ay); ctx.lineTo(ex + 4, ay + 9); ctx.lineTo(ex + 9, ay + 9); ctx.lineTo(ex, ay + 20); ctx.lineTo(ex - 9, ay + 9); ctx.lineTo(ex - 4, ay + 9); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // repère de sortie visible dans tous les lieux
   tapHalos();   // les auréoles sont dessinées sur le décor, derrière Myah et les habitants (toujours touchables)
