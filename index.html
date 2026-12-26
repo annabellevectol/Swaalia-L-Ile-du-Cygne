@@ -895,7 +895,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   .scArr:active{background:#e4d6fa}
   #scU{top:12px;left:50%;transform:translateX(-50%)}#scD{bottom:56px;left:50%;transform:translateX(-50%)}
   #scL{left:14px;top:50%;transform:translateY(-50%)}#scR{right:14px;top:50%;transform:translateY(-50%)}
-  #placeB{z-index:30 !important;position:fixed;top:max(14px,env(safe-area-inset-top));left:50%;transform:translate(-50%,-14px);z-index:6;padding:7px 20px;border-radius:999px;background:rgba(246,236,219,.94);border:2.5px solid #c9a35a;box-shadow:0 3px 0 rgba(120,90,40,.3);font:400 clamp(15px,2.6vw,21px) "Pacifico","Segoe Script",cursive;color:#4b2a7a;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
+  #placeB{z-index:30 !important;position:fixed;top:calc(max(6px,env(safe-area-inset-top)) + 29px);left:50%;transform:translate(-50%,-14px);z-index:6;padding:7px 20px;border-radius:999px;background:rgba(246,236,219,.94);border:2.5px solid #c9a35a;box-shadow:0 3px 0 rgba(120,90,40,.3);font:400 clamp(15px,2.6vw,21px) "Pacifico","Segoe Script",cursive;color:#4b2a7a;opacity:0;pointer-events:none;transition:opacity .5s,transform .5s;white-space:nowrap}
   #placeB.show{opacity:1;transform:translate(-50%,0)}
   @media (max-width:600px) and (max-aspect-ratio:1/1){#placeB{top:calc(max(10px,env(safe-area-inset-top)) + 58px);padding:5px 14px;font-size:15px;max-width:90vw;white-space:nowrap}}
   #mapView{z-index:12}
@@ -1299,7 +1299,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="theatre.js?v=1"></script>
 <script defer src="livres.js?v=8"></script>
 <script defer src="comptoir.js?v=4"></script>
-<script defer src="game.js?v=815"></script>
+<script defer src="game.js?v=816"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
