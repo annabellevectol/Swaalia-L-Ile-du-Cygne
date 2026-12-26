@@ -180,6 +180,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   .hico[class*='a-']{height:2em;margin:-7px 6px -7px 0;vertical-align:middle}
   .hico.a-tresor{height:2.5em;margin:-11px 6px -11px 0}
   #hint{top:0;bottom:auto;transform:translate(-50%,calc(-100% - 8px));padding:4px 14px;border-radius:14px;line-height:1.25}
+  @media(orientation:portrait){#hint{white-space:normal;width:max-content;max-width:92vw;text-align:center}}
   #hint .hico{display:block;height:clamp(29px,4.1vw,40px);width:auto;margin:0}
   #hint .hico.a-tresor{height:clamp(29px,4.1vw,40px);margin:0}
   
@@ -1297,7 +1298,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="theatre.js?v=1"></script>
 <script defer src="livres.js?v=8"></script>
 <script defer src="comptoir.js?v=4"></script>
-<script defer src="game.js?v=813"></script>
+<script defer src="game.js?v=814"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
