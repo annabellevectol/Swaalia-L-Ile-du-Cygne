@@ -1616,10 +1616,9 @@ document.querySelectorAll('.tool').forEach(b => {
   const n = b.dataset.tool;
   b.addEventListener('pointerdown', e => { e.stopPropagation(); audio(); setTool(tool === n ? 'none' : n); });
 });
-const ICON_FRAME = { none: ['walk', 'down0'], basket: ['walkbask', 'down2'], net: ['walknet', 'down2'], fish: ['walkrod', 'down7'], axe: ['walkaxe', 'down1'] };
+const ICON_FRAME = { none: ['walk', 'down0'], basket: ['walkbask', 'down2'], net: ['walknet', 'down2'], fish: ['walkrod', 'down7'], axe: ['walkaxe', 'down0'] };
 function fitToolIcons() {
   document.querySelectorAll('.tool').forEach(b => {
-    if (b.dataset.tool === 'axe') { const i = b.querySelector('.ico'); i.style.background = 'url(assets/brico/hache.webp?v=1) center 30%/62% auto no-repeat'; return; }   // la petite hache dessinée
     const [sh, nm] = ICON_FRAME[b.dataset.tool], i = myIdx[sh][nm], cols = MY[sh].cols, w = b.clientWidth, k = w * .98 / 256, ico = b.querySelector('.ico');
     ico.style.backgroundImage = 'url(' + MY[sh].file + ')'; ico.style.backgroundSize = (cols * 256 * k) + 'px auto';
     ico.style.backgroundPosition = (w / 2 - 128 * k - (i % cols) * 256 * k) + 'px ' + (4 - 22 * k - Math.floor(i / cols) * 256 * k) + 'px';
