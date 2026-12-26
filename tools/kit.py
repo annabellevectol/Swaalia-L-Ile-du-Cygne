@@ -9,12 +9,13 @@ G=lambda *p:list(p)
 FR={'lit':[(500,540),(652,540),(653,616),(668,627),(698,640),(740,662),(750,667),(758,668),(757,652),(800,640),(800,800),(500,800)],
  'four_':[(250,1000),(478,1000),(478,1090),(483,1093),(516,1117),(519,1121),(519,1215),(519,1400),(250,1400)],
  'wc':[(1590,1090),(1540,1080),(1529,1100),(1523,1108),(1522.5,1118),(1523,1130),(1524,1158),(1518,1158.5),(1500,1161),(1486,1168),(1478,1177),(1476.5,1183),(1478.5,1192),(1484,1201),(1484,1260),(1600,1260)],
- 'fauteuil':[(1080,1140),(1150,1140),(1157,1140),(1162,1124),(1168,1119),(1171,1114),(1180,1110),(1187,1122),(1240,1122),(1240,1300),(1080,1300)],
- 'basse':[(770,1132),(782,1122),(786,1118),(840,1104),(880,1094),(893,1092),(897,1090),(960,1085),(960,1220),(770,1220)],
+ 'fauteuil':[(1080,1140),(1150,1140),(1158,1142),(1163,1128),(1168,1118),(1173,1113.5),(1179,1113),(1184,1118),(1187,1124.5),(1210,1127),(1220,1120),(1245,1120),(1240,1300),(1080,1300)],
+ 'basse':[(770,1132),(782,1122),(786,1118),(840,1104),(884,1096.5),(890,1094.5),(894,1090),(899,1089),(906,1096),(960,1112),(960,1220),(770,1220)],
  'lavabo':[(1419,1087),(1420,1083),(1437,1077.5),(1440,1077),(1470,1050),(1530,1050),(1545,1220),(1424,1220),(1424,1101),(1419,1094)]}
 FR1w=[(1590,1090),(1540,1085),(1530,1102),(1523,1109)]+FR['wc'][4:]
 BB={'chevet':(655,575,760,690),'lit':(500,540,800,800),'commode':(900,480,1130,660),'armoire':(1200,470,1420,770),'frigo':(470,940,640,1230),'evier':(250,1000,530,1400),'canape':(670,950,920,1150),'basse':(760,1070,960,1220),'biblio':(1080,870,1230,1135),'fauteuil':(1080,1100,1245,1300),'bain':(1225,1000,1450,1200),'lavabo':(1410,1040,1540,1210),'wc':(1470,1085,1600,1260)}
 FR1f=[(1080,1140),(1156,1150),(1161,1127),(1167,1121),(1176,1118.5),(1190,1120.5),(1240,1135),(1240,1300),(1080,1300)]
+FR1b=[(770,1132),(782,1122),(786,1118),(840,1104),(880,1097),(893,1094.5),(903,1096),(960,1112),(960,1220),(770,1220)]
 def mask(poly,W,H,k):
     im=Image.new('L',(W,H),0);ImageDraw.Draw(im).polygon([(x*k,y*k) for x,y in poly],fill=255);return np.asarray(im)>0
 def complete(im,n,k,o):   # parties cachees par le meuble de devant
@@ -42,7 +43,7 @@ def theme(f,t,wm=1):
     R={}
     F=dict(FR); 
     if wm==1:F['wc']=FR1w
-    else:F['fauteuil']=FR1f
+    else:F['fauteuil']=FR1f;F['basse']=FR1b
     M={q:mask(p,W,H,k) for q,p in F.items()}
     gros=lambda q,e=4:nd.binary_dilation(M[q],iterations=int(e*k))
     for n,(x0,y0,x1,y1) in BB.items():
@@ -54,7 +55,7 @@ def theme(f,t,wm=1):
         if n=='frigo':B&=~gros('four_',3)
         if n=='biblio':B&=~gros('fauteuil')
         if n=='bain':B&=~gros('lavabo')
-        if n=='canape':B&=~M['basse']
+        if n=='canape':B&=~gros('basse',2)
         aa=al*B;L,q=nd.label(aa>.3)
         if n in('canape','basse','biblio','bain','commode','armoire','frigo','lavabo','wc','fauteuil','chevet','lit','evier'):
             s=nd.sum(np.ones_like(L),L,range(q+1));s[0]=0;keep=nd.binary_dilation(L==s.argmax(),iterations=2);aa=aa*keep
@@ -67,7 +68,7 @@ def theme(f,t,wm=1):
             l=Image.new('RGBA',(b3.width,b3.height),DK+(0,));ImageDraw.Draw(l).line([((x-BB[n][0])*k*3,(y-BB[n][1])*k*3) for x,y in TR[q]],fill=DK+(255,),width=int(6*k),joint='curve');e=Image.new('RGBA',(W,H),(0,0,0,0));e.paste(l.resize((q3[2]-q3[0],q3[3]-q3[1]),1),(q3[0],q3[1]));base.alpha_composite(e)
         bx=base.getbbox();bx=(max(0,bx[0]-2),max(0,bx[1]-2),min(W,bx[2]+2),min(H,bx[3]+2));o=base.crop(bx);p=np.asarray(o).astype(float)
         mx=p[...,:3].max(2);mn=p[...,:3].min(2);S=(mx-mn)/np.maximum(mx,1);V=mx/255;hue=p[...,0]-p[...,2]
-        T=.42 if n in('lit','canape','fauteuil','lavabo') else .30;bois=(S>T)&(V>.30)&(hue>30);clair=(S<=T)&(V>.55)&(hue>4)
+        T=.46 if n in('lit','fauteuil') else .42 if n=='lavabo' else .30;bois=(S>T)&(V>.30)&(hue>30);clair=(S<=T)&(V>.55)&(hue>4)
         if n=='evier':clair&=False
         wo=np.where(bois,1.,0);cl=np.where(clair,1.,0)
         # nettoie : petites taches vers la zone voisine
@@ -76,12 +77,21 @@ def theme(f,t,wm=1):
             return t
         t=net(wo>0,cl);v=nd.uniform_filter(cl,int(13*k)|1);u=nd.uniform_filter(wo,int(13*k)|1);sw=t&(v>u);wo[sw]=0;cl[sw]=1
         t=net(cl>0,wo);sw=t&(u>v);cl[sw]=0;wo[sw]=1
+        X0,Y0=bx[0],bx[1];zone=lambda *q:mask(q,W,H,k)[bx[1]:bx[3],bx[0]:bx[2]]
+        col=(S>.05)&(V>.42)&(hue>4)
+        if n=='canape':   # tout est tissu, sauf les trois pieds
+            pi=zone((685,1097),(713,1109),(713,1116),(685,1116))|zone((728,1117),(747,1123),(775,1114),(775,1145),(728,1145))|zone((872,1096),(899,1086),(905,1086),(905,1110),(872,1110));pi&=S>.44;cl=np.where(col&~pi,1.,0);wo=np.where((V>.3)&(hue>4)&pi,1.,0)
+        if n=='evier':   # le carrelage a sa propre couleur ; le four ne change pas
+            ca=zone((281,1216),(281,1183),(330,1147),(400,1105),(470,1066),(474,1096),(455,1102),(405,1130),(350,1172)) if wm==2 else zone((275,1216),(275,1152),(330,1118),(385,1088),(470,1045),(474,1096),(455,1102),(405,1128),(350,1172))
+            cl=np.where(ca&col&(S<.5)&(S>.08),1.,0);wo[ca&(S<.5)]=0;wo[zone((461,1156),(520,1119),(522,1218),(461,1250))]=0
+        if n=='lavabo':
+            pl=zone((1410,1040),(1540,1040),(1540,1104),(1480,1130),(1419,1096));wo[pl]=0;cl[pl&col]=1
         if n in('commode','armoire','chevet','biblio','basse'):wo=np.maximum(wo,cl);cl[:]=0
         if n=='frigo':cl=np.maximum(cl,wo);wo[:]=0
         if n=='wc':cl=np.maximum(cl,wo);wo[:]=0
         # contour melange doucement
         wo=nd.gaussian_filter(wo,.8);cl=nd.gaussian_filter(cl,.8);z=np.dstack([wo*255,cl*255,np.zeros_like(wo)]).round().astype('uint8')
-        o.save(OUT+t_(t0,n)+'.webp',quality=90,method=6,exact=False);Image.fromarray(z).resize(o.size).quantize(32).save(OUT+t_(t0,n)+'_z.png',optimize=True)
+        o.save(OUT+t_(t0,n)+'.webp',quality=90,method=6,exact=False);Image.fromarray((np.round(z/51.)*51).astype('uint8')).save(OUT+t_(t0,n)+'_z.png',optimize=True)
         s=1320/W;R[n]=[round(380+bx[0]*s,1),round(bx[1]*s,1),round((bx[2]-bx[0])*s,1),round((bx[3]-bx[1])*s,1)]
     return R
 t_=lambda t,n:t+'_'+n
