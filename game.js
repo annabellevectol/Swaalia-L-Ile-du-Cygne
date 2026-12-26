@@ -8483,8 +8483,8 @@ function updateHint() {
   if (!hz && swanHaloNear()) hz = { x: swanSpot()[0], y: swanSpot()[1] - 2, r: 24, boat: 1, swan: 1 };
   if (hz && !tapT && p.state === 'free') tapT = { x: hz.x, y: hz.y };
   if (bubble.t > 0 && p.state !== 'fishing') t = bubble.txt;
-  if (t !== lastHint) { lastHint = t; if (t) el.innerHTML = ico(t); el.classList.toggle('on', !!t); }
-  if (t && !IN.on) { const q = (t === bubble.txt && bubble.t > 0) || !hintAt ? player : { x: hintAt[0], y: hintAt[1] }; el.style.left = Math.round((q.x - cam.x) * cam.z) + 'px'; { const Y = (q.y - cam.y) * cam.z, t0 = (q.y - cam.y - 50) * cam.z - 76 + (q === player ? 90 : 0); el.style.top = Math.round(Y - Math.max((Y - t0) / 2, 36 * cam.z)) + 'px'; } }   // message au-dessus de Myah : ~2,5 cm plus bas   // au-dessus de la tête (~50) + 2 cm (~76 px)
+  if (t !== lastHint) { lastHint = t; if (t) { el.innerHTML = ico(t); el._w = el.offsetWidth / 2 + 6; } el.classList.toggle('on', !!t); }
+  if (t && !IN.on) { const q = (t === bubble.txt && bubble.t > 0) || !hintAt ? player : { x: hintAt[0], y: hintAt[1] }; { const X = (q.x - cam.x) * cam.z, w = Math.min(el._w || 0, innerWidth / 2), L = clamp(X, w, innerWidth - w); el.style.left = Math.round(L) + 'px'; el.style.setProperty('--ax', Math.round(clamp(X - L, 22 - w, w - 22)) + 'px'); } { const Y = (q.y - cam.y) * cam.z, t0 = (q.y - cam.y - 50) * cam.z - 76 + (q === player ? 90 : 0); el.style.top = Math.round(Y - Math.max((Y - t0) / 2, 36 * cam.z)) + 'px'; } }   // message au-dessus de Myah : ~2,5 cm plus bas   // au-dessus de la tête (~50) + 2 cm (~76 px)
 }
 
 /* ================= dessin ================= */
