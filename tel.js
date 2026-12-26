@@ -73,7 +73,7 @@
 
   // le catalogue de Monsieur Trouvetout : une collection complète par style, avec la maison meublée en photo
   const STY = [[3, 'Coquillage'], [4, 'Hibiscus'], [5, 'Lagon'], [6, 'Nuit étoilée'], [0, 'Bambou'], [1, 'Bois flotté'], [2, 'Bois sombre']];
-  const PN = { litd: 'Grand lit', lits: 'Lit superposé', chev: 'Table de nuit', canap: 'Canapé', table: 'Table', tb: 'Table basse', cuis: 'Cuisinière', plan: 'Évier', range: 'Buffet', frigo: 'Frigo', lav: 'Lavabo', wc: 'Toilettes', dch: 'Douche', lp: 'Petite lampe', lad: 'Grande lampe', app: 'Applique', sus: 'Suspension', cj: 'Coffre' };
+  const PN = { litd: 'Grand lit', lits: 'Lit superposé', chev: 'Table de nuit', canap: 'Canapé', table: 'Table', tb: 'Table basse', cuis: 'Cuisinière', plan: 'Évier', range: 'Buffet', etag: 'Étagères', buf: 'Buffet', frigo: 'Frigo', lav: 'Lavabo', wc: 'Toilettes', dch: 'Douche', lp: 'Petite lampe', lad: 'Grande lampe', app: 'Applique', sus: 'Suspension', cj: 'Coffre' };
   let sty = null, note = '';
   const cell = c => '<button ' + (c.own ? 'data-own="1" style="opacity:.75"' : 'data-buy="' + c.key + '"') + '><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + (c.own ? '<span style="color:#4a9a55">À toi !</span>' : '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1]) + '</div>' + (!c.own && isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>';
   const pname = c => PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble';
