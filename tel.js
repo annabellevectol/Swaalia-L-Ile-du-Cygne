@@ -233,7 +233,9 @@
     if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }
     try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if ((!s.promo || s.promo.wk !== wk) && !(window.surMonIle && surMonIle())) { const F = colBloc(), L = ((window.decoCatalog && decoCatalog()) || []).filter(c => !F[c.key]); if (L.length && !busy && !night()) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 4); s.promo = { wk, keys: K }; log(TROUVE, 'Hou hou ! Les promos de la semaine : 4 meubles à moitié prix dans mon catalogue. Viens vite voir !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Les promos de la semaine de Monsieur Trouvetout' }); toast('n_msg', 'Promos de la semaine !'); try { save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : 4 meubles à moitié prix
     // les habitants appellent de temps en temps : deux appels par semaine de jeu (un en début, un en fin de semaine), un habitant au hasard, seulement en journée ; le hibou envoie un petit mot les jours où il vient
-    if (pend) { if (t > pend.end || !calm()) ringEnd(true); }
+    const mai = window.ileLendemain && ileLendemain() && people().find(q => q.k === 'maima');
+    if (mai && !pend && !night() && calm()) { ileLendemain(1); hold = t + 10; log(mai, 'Coucou, ma petite Myah ! Alors, ton île te plaît ? Si tu veux retourner sur l\'île du Cygne ou sur l\'île Koala, va voir Monsieur Trouvetout dans sa maison-arbre. L\'île du Cygne, c\'est gratuit. Pour l\'île Koala, achète ton ticket chez lui !'); s.inbox.push({ k: 'msg', who: mai.id, t: 'Maïmaï t\'explique comment voyager depuis ton île' }); toast('n_msg', 'Maïmaï t\'a envoyé un message !'); try { save(); } catch (e) {} }
+    else if (pend) { if (t > pend.end || !calm()) ringEnd(true); }
     else if (!night() && calm()) {
       const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
       const sec = window.ileSecret && ileSecret() ? (colFaite() ? 2 : 1) : 0;
