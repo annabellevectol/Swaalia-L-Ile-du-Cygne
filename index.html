@@ -291,6 +291,7 @@ body{font-family:Swa,"Trebuchet MS",system-ui,sans-serif;font-synthesis:none;-we
   #veil.on{opacity:1}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:60}
   #fade.on{opacity:1}
+  body.soin #inToast{top:auto !important;bottom:calc(150px + env(safe-area-inset-bottom)) !important}body.soin #placeB{display:none !important}@media (orientation:landscape) and (max-height:560px){body.soin #inToast{left:max(14px,env(safe-area-inset-left)) !important;bottom:auto !important;top:50% !important;transform:translateY(-50%) !important;max-width:30vw !important}body.soin #careX{left:max(14px,env(safe-area-inset-left)) !important;transform:none !important;bottom:20px !important}body.soin #careF{bottom:20px !important}}
   #bSwan{display:none !important}body.mounted:not(.inside):not(.wings) #bSwan{display:grid !important}body.inside #tools,body.inside #bJump,body.inside #hint{display:none !important}body.inside #bFly:not(.kob){display:none !important}
   body.inside.kobo #tools{display:flex !important}
   #tipsB{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 136px);width:42px;height:42px;font-size:20px;display:grid;place-items:center;cursor:pointer;padding:0}
@@ -1327,7 +1328,7 @@ body{font-family:Swa,"Trebuchet MS",system-ui,sans-serif;font-synthesis:none;-we
 <script defer src="theatre.js?v=2"></script>
 <script defer src="livres.js?v=9"></script>
 <script defer src="comptoir.js?v=5"></script>
-<script defer src="game.js?v=912"></script>
+<script defer src="game.js?v=913"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
