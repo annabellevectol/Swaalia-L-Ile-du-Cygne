@@ -5858,13 +5858,13 @@ function mgBqPlay(p, want, need) {
 function mgBouquetGive(k) {   // l'habitant qui l'a commandé reçoit le bouquet et le pose chez lui
   const o = kobD.bq && kobD.bq.ord; if (!(kobD.bq && kobD.bq.carry) || (o ? o.to : 'koki') !== k) return false;
   const to = BQ_TO.find(w => w.k === k), T = KOB_TALK[k] || { who: to.n };
-  openDialog(T.who, ['Oh ! Quel magnifique bouquet !', 'Merci Myah, et merci à Tomba. Je vais le poser ' + to.pose + '.'], () => { kobD.bq.carry = false; kobD.bq.n++; kobD.bqs = kobD.bqs || {}; kobD.bqs[k] = kobD.bq.got || Object.keys(o ? o.want : {}); kobD.bq.last = k; kobD.bq.ord = null; kobD.bq.cnt = (kobD.bq.cnt | 0) + 1; stkGive('kb_couronne'); if (kobD.bq.n >= 5) stkGive('kb_waratah'); inv.shell = (inv.shell | 0) + 1; renderHud(); say('Merci ! +1 coquillage 🐚', 3); const first = !kobD.done.mg_bouq; kobD.done.mg_bouq = true; if (first) { kobD.st++; sfx.star(); say('Une étoile pour ton carnet !', 5); } save(); }, kobPortrait('koki'));
+  openDialog(T.who, ['Oh ! Quel magnifique bouquet !', 'Merci Myah, et merci à Tomba. Je vais le poser ' + to.pose + '.'], () => { kobD.bq.carry = false; kobD.bq.n++; stkGive('kb_peluche');   /* sticker de l'ancien jeu « Qui mange quoi ? », débranché */ kobD.bqs = kobD.bqs || {}; kobD.bqs[k] = kobD.bq.got || Object.keys(o ? o.want : {}); kobD.bq.last = k; kobD.bq.ord = null; kobD.bq.cnt = (kobD.bq.cnt | 0) + 1; stkGive('kb_couronne'); if (kobD.bq.n >= 5) stkGive('kb_waratah'); inv.shell = (inv.shell | 0) + 1; renderHud(); say('Merci ! +1 coquillage 🐚', 3); const first = !kobD.done.mg_bouq; kobD.done.mg_bouq = true; if (first) { kobD.st++; sfx.star(); say('Une étoile pour ton carnet !', 5); } save(); }, kobPortrait('koki'));
   return true;
 }
 // les points d'interaction : coffres cachés ou objets posés dans les maisons (jamais au dispensaire)
 const MGP = [
   { k: 'memory', sc: SC_MK1, x: 460, y: 1020, sx: 460, sy: 1040, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 78, go: () => window.jeuxCoffre && jeuxCoffre(), hint: 'Un petit coffre à jeux scintille dans un coin de la cabane...' },
-  { k: 'qui', sc: SC_MK5, top: 1, x: 505, y: 642, sx: 545, sy: 597, r: 75, kind: 'chest', img: 'ch_grey', open: 'ch_greyo', h: 62, go: mgQui, hint: 'Un coffre brille au bout du comptoir...' },
+  { k: 'qui', off: 1, sc: SC_MK5, top: 1, x: 505, y: 642, sx: 545, sy: 597, r: 75, kind: 'chest', img: 'ch_grey', open: 'ch_greyo', h: 62, go: mgQui, hint: 'Un coffre brille au bout du comptoir...' },
   { k: 'simon', sc: SC_MK4, x: 160, y: 712, sx: 185, sy: 730, kind: 'chest', img: 'ch_gold', open: 'ch_goldo', h: 72, eve: 'Les lanternes ne s\'allument que le soir. Reviens ce soir !', go: mgSimon, hint: 'Un coffre doré brille près de la rambarde...' },
   { k: 'symb', sc: SC_MK2, fl: 1, flip: 1, rot: -.07, x: 890, y: 272, sx: 965, sy: 320, r: 100, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 46, go: mgSymb, hint: 'Un coffre scintille tout là-haut, sur la table de la chambre... Monte par l\'échelle de la trappe !' },
   { k: 'bouq', sc: SC_MK3, x: 442, y: 672, sx: 470, sy: 772, kind: 'vase', go: mgBouquet, hint: 'Tomba a posé un vase sur la table ronde.' },
@@ -5907,7 +5907,7 @@ function wmDrawMyah() {
   ctx.save(); ctx.fillStyle = '#fff'; ctx.strokeStyle = '#2d6f78'; ctx.lineWidth = 2.5; ctx.textAlign = 'center'; if (WM.playing) for (let i = 0; i < 3; i++) { const u = (time * .35 + i / 3) % 1; ctx.globalAlpha = Math.sin(u * Math.PI); ctx.font = (13 + i * 2) + 'px "Trebuchet MS",sans-serif'; const nx = IN.x + (i - 1) * 22 + Math.sin(u * 6 + i) * 5, ny = IN.y - h - 2 - u * 26; ctx.strokeText('♪', nx, ny); ctx.fillText('♪', nx, ny); } ctx.restore();
 }
 const mgOpen = () => kobQ >= 5 || vetShowAll || level === 'balade';   // mini-jeux des habitants : ouverts dès l'arrivée en Balade, sinon après la guérison des koalas
-const mgOn = p => p.sc === SC && IN.floor === (p.fl || 0) && (mgOpen() || p.k === 'memory' || p.k === 'jeux');   // le mémory est ouvert dès l'arrivée sur l'île
+const mgOn = p => !p.off && p.sc === SC && IN.floor === (p.fl || 0) && (mgOpen() || p.k === 'memory' || p.k === 'jeux');   // le mémory est ouvert dès l'arrivée sur l'île
 const mgNear = () => MGP.find(p => mgOn(p) && dist(IN.x, IN.y, p.sx, p.sy) < (p.r || 46));
 function mgAct() {
   const p = mgNear(); if (!p) return false;
@@ -5930,7 +5930,7 @@ const KCH = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kch' 
 function mgDraw(top) {
   if (!top) bqDrawAll();
   if (!KANI.complete || !KANI.naturalWidth) return;
-  if (!top && SC !== mgLastSc) { mgLastSc = SC; const q = MGP.find(p => p.sc === SC && (mgOpen() || p.k === 'memory') && !kobD.done['mg_' + p.k] && (!p.eve || isEve())); if (q && q.hint && IN.on) say(q.hint, 5); }
+  if (!top && SC !== mgLastSc) { mgLastSc = SC; const q = MGP.find(p => !p.off && p.sc === SC && (mgOpen() || p.k === 'memory') && !kobD.done['mg_' + p.k] && (!p.eve || isEve())); if (q && q.hint && IN.on) say(q.hint, 5); }
   MGP.forEach(p => {
     if (!mgOn(p) || ((p.kind !== 'chest') || !!p.top || (IN.on && IN.floor === (p.fl || 0) && IN.y < p.y - 2)) !== !!top) return;   // coffre : Myah derrière → il passe devant elle
     const done = !!kobD.done['mg_' + p.k], live = !p.eve || isEve(), draw = (key, h) => { const m = MGA[key], w = h * m[2] / m[3]; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); if (p.rot) ctx.rotate(p.rot); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); return [w, h]; };
