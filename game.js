@@ -5885,7 +5885,7 @@ function kobBkRender() {
     pg.appendChild(e);
   });
   $('#kobC').textContent = KOB_PLT.filter(p => kobPick[p.k]).length + ' / ' + KOB_PLT.length;
-  $('#kobSt').innerHTML = '<img src="assets/kob5/chapeau.png" alt="stickers" style="height:22px;vertical-align:middle"> ' + STK_KB.filter(d => post.stk.includes(d.id)).length + '/12&nbsp;&nbsp; ' + kdSpr('ic_fish', 22) + ' ' + nFish() + '/6&nbsp;&nbsp; ' + kdSpr('ic_fruit', 22) + ' ' + nFruit() + '/3';
+  $('#kobSt').innerHTML = '<img src="assets/kob5/chapeau.png" alt="stickers" style="height:22px;vertical-align:middle"> ' + stkKb().filter(d => post.stk.includes(d.id)).length + '/' + stkKb().length + '&nbsp;&nbsp; ' + kdSpr('ic_fish', 22) + ' ' + nFish() + '/6&nbsp;&nbsp; ' + kdSpr('ic_fruit', 22) + ' ' + nFruit() + '/3';
 }
 function kobBkOpenNow() { $('#kobBk').style.display = 'grid'; kobBkRender(); player.mvx = player.mvy = 0; kobNew = {}; kobHud(); }
 function kobBkClose() { $('#kobBk').style.display = 'none'; }
@@ -6212,8 +6212,8 @@ $('#mgQuit').onclick = mgClose;
 const mgShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function mgShow(title, inner) { $('#mgX').style.display = ''; mgPaused = false; $('#mgPz').classList.remove('on'); $('#mgBody').innerHTML = '<div class="kvH">' + title + '</div>' + inner; $('#mgOv').style.display = 'grid'; player.mvx = player.mvy = 0; }
 function mgWin(p, msg, again) {
-  const first = !kobD.done['mg_' + p.k]; if (!p.home) kobD.done['mg_' + p.k] = true; if (first && !p.home) { kobD.st++; stkGive({ memory: 'kb_chapeau', qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k]); } save(); sfx.star(); $('#mgX').style.display = 'none';
-  const sid = { memory: 'kb_chapeau', qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k], sst = sid && STK_BY[sid]; let sim = ''; try { const c = sst && stickerCanvas(sid); if (c) sim = '<img src="' + c.toDataURL() + '" alt="" style="height:90px;width:auto">'; } catch (e) {}
+  const first = !kobD.done['mg_' + p.k]; if (!p.home) kobD.done['mg_' + p.k] = true; if (first && !p.home) { kobD.st++; stkGive({ qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k]); } save(); sfx.star(); $('#mgX').style.display = 'none';
+  const sid = { qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k], sst = sid && STK_BY[sid]; let sim = ''; try { const c = sst && stickerCanvas(sid); if (c) sim = '<img src="' + c.toDataURL() + '" alt="" style="height:90px;width:auto">'; } catch (e) {}
   $('#mgBody').innerHTML = '<div class="kvH">Bravo !</div><div class="kvStage mgWin">' + (sim || kdSpr('i_star', 60)) + '</div><p class="kvMsg"><b>' + msg + '</b>' + (first && sst ? '<br>Nouveau sticker pour ton album : « ' + sst.n + ' » !' : '') + '</p><div class="kvBtns"><button class="kvBtn" id="mgOk">Super !</button>' + (again ? '<button class="kvBtn alt" id="mgAg">Rejouer</button>' : '') + '</div>';
   $('#mgOk').onclick = mgClose; if (again) $('#mgAg').onclick = again;
 }
@@ -6377,7 +6377,7 @@ function mgBouquetGive(k) {   // l'habitant qui l'a commandé reçoit le bouquet
 }
 // les points d'interaction : coffres cachés ou objets posés dans les maisons (jamais au dispensaire)
 const MGP = [
-  { k: 'memory', sc: SC_MK1, x: 460, y: 1020, sx: 460, sy: 1040, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 78, go: () => window.jeuxCoffre && jeuxCoffre(), hint: 'Un petit coffre à jeux scintille dans un coin de la cabane...' },
+  { k: 'memory', sc: SC_MK1, x: 460, y: 1020, sx: 460, sy: 1040, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 78, go: () => { if (!kobD.done.mg_memory) { kobD.done.mg_memory = true; kobD.st++; save(); } window.jeuxCoffre && jeuxCoffre(); }, hint: 'Un petit coffre à jeux scintille dans un coin de la cabane...' },
   { k: 'qui', off: 1, sc: SC_MK5, top: 1, x: 505, y: 642, sx: 545, sy: 597, r: 75, kind: 'chest', img: 'ch_grey', open: 'ch_greyo', h: 62, go: mgQui, hint: 'Un coffre brille au bout du comptoir...' },
   { k: 'simon', off: 1, sc: SC_MK4, x: 160, y: 712, sx: 185, sy: 730, kind: 'chest', img: 'ch_gold', open: 'ch_goldo', h: 72, eve: 'Les lanternes ne s\'allument que le soir. Reviens ce soir !', go: mgSimon, hint: 'Un coffre brille devant la grande lampe...' },
   { k: 'symb', sc: SC_MK2, fl: 1, flip: 1, rot: -.07, x: 890, y: 272, sx: 965, sy: 320, r: 100, kind: 'chest', img: 'ch_wood', open: 'ch_open', h: 46, go: mgSymb, hint: 'Un coffre scintille tout là-haut, sur la table de la chambre... Monte par l\'échelle de la trappe !' },
@@ -8754,7 +8754,7 @@ function wdBagUi() {
 function wdFillStickers() {
   const gL = $('#wdStkL'), gR = $('#wdStkR'); gL.innerHTML = ''; gR.innerHTML = ''; gR.style.cssText = 'display:grid;grid-template-columns:repeat(3,56px);grid-auto-rows:56px;gap:6px;align-content:start';
   const kobOk = (typeof kobQ !== 'undefined' && kobQ >= 1) || level === 'balade';
-  STK_SW.map(s => STK_BY[s.id]).concat(kobOk ? STK_KB : []).forEach((d, si) => { const g = si < 8 ? gL : gR, own = stkHas(d.id); const b = document.createElement('button'); if (si >= 8) b.style.cssText = 'width:56px;height:56px;padding:2px;margin:0'; b.title = own ? d.n : '🔒 ' + ((STK_SW.find(x => x.id === d.id) || d).hint || ''); if (!own) b.style.cssText += ';filter:grayscale(1) brightness(.55);opacity:.55'; const c = document.createElement('canvas'); c.width = 64; c.height = 64; b.appendChild(c);
+  STK_SW.map(s => STK_BY[s.id]).concat(kobOk ? stkKb() : []).forEach((d, si) => { const g = si < 8 ? gL : gR, own = stkHas(d.id); const b = document.createElement('button'); if (si >= 8) b.style.cssText = 'width:56px;height:56px;padding:2px;margin:0'; b.title = own ? d.n : '🔒 ' + ((STK_SW.find(x => x.id === d.id) || d).hint || ''); if (!own) b.style.cssText += ';filter:grayscale(1) brightness(.55);opacity:.55'; const c = document.createElement('canvas'); c.width = 64; c.height = 64; b.appendChild(c);
     const draw = () => { const sc = stickerCanvas(d.id); if (!sc) { setTimeout(draw, 300); return; } const cx = c.getContext('2d'), k = Math.min(60 / sc.width, 60 / sc.height); cx.clearRect(0, 0, 64, 64); cx.drawImage(sc, (64 - sc.width * k) / 2, (64 - sc.height * k) / 2, sc.width * k, sc.height * k); }; draw();
     b.addEventListener('click', () => { if (!own) { say('🔒 Pour gagner ce sticker : ' + b.title.slice(2), 4); return; } if (wd.o.stickers.length >= 8) return; const slot = [[.5, .6], [.28, 1.25], [.72, 1.25], [.28, 1.85], [.72, 1.85], [.5, 1.55], [.5, .2], [.5, 2.0]][wd.o.stickers.length % 8]; wd.o.stickers.push({ id: d.id, u: slot[0], v: slot[1], w: .42, tint: null }); wd.sel = wd.o.stickers.length - 1; wdDraw(); });
     g.appendChild(b); });
@@ -9925,10 +9925,11 @@ POST_STK.forEach(d => { if (!STK_BY[d.id]) { d.lock = true; STK.push(d); STK_BY[
 const STK_SWX = [['colib0', 'Colibri'], ['an_tortue', 'Tortue'], ['shell0', 'Coquillage'], ['nuit_meduse', 'Méduse']].map(([k, n]) => ({ id: 'sw_' + k, k: 'sw_' + k, src: 'assets/spr/' + k + '.png', n }));
 STK_SWX.forEach(d => { STK.push(d); STK_BY[d.id] = d; const i = new Image(); i.src = d.src; img['s_' + d.k] = i; });
 const STK_SW = [{ id: 'swan0' }, { id: 'flower4' }, { id: 'bfly2' }, { id: 'sw_colib0', hint: 'Réussis ton premier plat en cuisine' }, { id: 'fishrb', hint: 'Fais 1 000 points aux blocs cosy' }, { id: 'sw_an_tortue', hint: 'Rends service à un habitant, après le retour de Gaïkin' }, { id: 'sw_shell0', hint: 'Rends encore service aux habitants' }, { id: 'sw_nuit_meduse', hint: 'Rends encore service aux habitants' }];
-const STK_KB = [['chapeau', 'Chapeau de brousse', 'Le coffre-mémoire chez Okaï'], ['peluche', 'Peluche koala', 'Le coffre « Qui est-ce ? » de la boutique'], ['lanterne', 'Lanterne dorée', 'Écouter la musique au phare'], ['herbier', 'Carnet d\'herbier', 'Le coffre aux symboles chez Nuna'], ['couronne', 'Couronne de fleurs', 'Un premier bouquet offert'], ['arrosoir', 'Petit arrosoir', 'Les pots de graines chez Tomba'],
+const STK_KB = [['chapeau', 'Chapeau de brousse', 'Le coffre-mémoire chez Okaï'], ['peluche', 'Peluche koala', 'Offrir un bouquet de Tomba'], ['lanterne', 'Lanterne dorée', 'Écouter la musique au phare'], ['herbier', 'Carnet d\'herbier', 'Le coffre aux symboles chez Nuna'], ['couronne', 'Couronne de fleurs', 'Un premier bouquet offert'], ['arrosoir', 'Petit arrosoir', 'Les pots de graines chez Tomba'],
   ['canne', 'Canne en bambou', 'Le défi de pêche d\'Okaï'], ['panier', 'Panier tressé', 'Les fruits de Koki'], ['medaille', 'Médaille coquillage', 'La course'], ['blouse', 'Blouse de vétérinaire', 'Soigner tous les animaux de l\'île'], ['miel', 'Pot de miel', 'Récolter le miel de la ruche'], ['waratah', 'Broche waratah', 'Offrir 5 bouquets']]
   .map(([k, n, hint]) => ({ id: 'kb_' + k, k: 'kb_' + k, src: 'assets/kob5/' + k + '.png', n, hint, kob: 1 }));
 STK_KB.forEach(d => { STK.push(d); STK_BY[d.id] = d; const i = new Image(); i.src = d.src; img['s_' + d.k] = i; });
+const stkKb = () => STK_KB.filter(d => d.id !== 'kb_chapeau' || post.stk.includes(d.id));   // le chapeau de brousse n'est plus à gagner : seuls ceux qui l'ont déjà le gardent
 const stkHas = id => { const s = STK_SW.find(x => x.id === id); return (s && !s.hint) || post.stk.includes(id); };
 function stkGive(id) {   // un nouveau sticker pour l'album (une seule fois)
   if (!id || !STK_BY[id] || post.stk.includes(id)) return false; post.stk.push(id); save();
