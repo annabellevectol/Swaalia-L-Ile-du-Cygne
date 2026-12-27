@@ -74,6 +74,11 @@
   // le catalogue de Monsieur Trouvetout : une collection complète par style, avec la maison meublée en photo
   const STY = [[3, 'Coquillage'], [4, 'Hibiscus'], [5, 'Lagon'], [6, 'Nuit étoilée'], [0, 'Bambou'], [1, 'Bois flotté'], [2, 'Bois sombre']];
   const PN = { litd: 'Grand lit', lits: 'Lit superposé', chev: 'Table de nuit', canap: 'Canapé', table: 'Table', tb: 'Table basse', cuis: 'Cuisinière', plan: 'Évier', range: 'Buffet', etag: 'Étagères', buf: 'Buffet', frigo: 'Frigo', lav: 'Lavabo', wc: 'Toilettes', dch: 'Douche', lp: 'Petite lampe', lad: 'Grande lampe', app: 'Applique', sus: 'Suspension', cj: 'Coffre' };
+  /* les collections s'ouvrent une par une, dans l'ordre du catalogue ; Bois sombre (les meubles de départ) et celles déjà commencées restent ouvertes */
+  const colL = n => (window.decoStyle && decoStyle(n)) || [], colFin = n => { const L = colL(n); return L.length > 0 && L.every(c => c.own || c.wait); };
+  const colOuv = n => { const i = STY.findIndex(o => o[0] === n); return n === 2 || i <= 0 || colFin(STY[i - 1][0]) || colL(n).some(c => c.own || c.wait); };
+  const colBloc = () => { const F = {}; STY.forEach(o => { if (!colOuv(o[0])) colL(o[0]).forEach(c => { F[c.key] = 1; }); }); return F; };
+  window.colFaite = () => STY.some(o => colFin(o[0])); window.colDonne = n => { const d = decoState(); colL(n).forEach(c => { d.own[c.key] = 1; if (d.wait) delete d.wait[c.key]; }); };
   let sty = null, note = '';
   const cell = c => '<button ' + (c.own ? 'data-own="1" style="opacity:.75"' : 'data-buy="' + c.key + '"') + '><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + (c.own ? '<span style="color:#4a9a55">À toi !</span>' : '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1]) + '</div>' + (!c.own && isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>';
   const pname = c => PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble';
@@ -83,7 +88,7 @@
     ov.querySelector('.ph,.stl').appendChild(e);
   }
   function tonight() {   // les trouvailles du soir, au hasard : jamais deux fois le même type d'objet
-    const L0 = (window.decoCatalog && decoCatalog()) || [], dn = (window.mini && mini.dayNo) | 0, rk = c => { let x = dn * 7919; for (const ch of c.key) x = (x * 31 + ch.charCodeAt(0)) % 100003; return (x * 48271 + 11) % 99991; };
+    const F = colBloc(), L0 = ((window.decoCatalog && decoCatalog()) || []).filter(c => c.wait || !F[c.key]), dn = (window.mini && mini.dayNo) | 0, rk = c => { let x = dn * 7919; for (const ch of c.key) x = (x * 31 + ch.charCodeAt(0)) % 100003; return (x * 48271 + 11) % 99991; };
     const TY = { lp: 'lampe', lad: 'lampe', app: 'lampe', sus: 'lampe', litd: 'lit', lits: 'lit', tb: 'table' }, ty = c => { const f = (c.m || c.cat).replace(/I?\d$/, ''); return TY[f] || f; }, wt = L0.filter(c => c.wait), vu = {}; wt.forEach(c => { vu[ty(c)] = 1; });
     const ne = L0.filter(c => !c.wait).sort((a, b) => rk(a) - rk(b)).filter(c => { const k = ty(c); if (vu[k]) return false; return vu[k] = 1; }), tx = c => c.cat === 'mur' || c.cat === 'sol';
     return wt.concat(ne.filter(c => !tx(c)).slice(0, Math.max(0, 7 - wt.length)), ne.filter(tx));
@@ -106,7 +111,7 @@
       const page = (x, i) => '<div class="pg" style="left:' + (B.x + x * k1) + 'px;top:' + (B.y + 882 * k1) + 'px;width:' + 226 * k1 + 'px;height:' + 302 * k1 + 'px;--k:' + k1 + '">' + (P[i] || '<div class="tit fin"><img class="ow" src="' + face(TROUVE) + '" alt=""><span>Hou hou ! À demain !</span></div>') + '</div>';
       h += page(513, pg * 2) + page(764, pg * 2 + 1);
       const nav = '<div class="nav"><button data-pg="-1" aria-label="Page d\'avant"' + (pg ? '' : ' disabled') + '>‹</button><span>' + (pg + 1) + ' / ' + n + '</span><button data-pg="1" aria-label="Page suivante"' + (pg < n - 1 ? '' : ' disabled') + '>›</button></div>';
-      const tabs = '<div class="tabs"><button data-sty="soir"' + (sty == null ? ' class="on"' : '') + '><img class="ow" src="' + face(TROUVE) + '" alt=""><span>Ce soir</span></button>' + STY.map(([q, l]) => '<button data-sty="' + q + '"' + (sty === q ? ' class="on"' : '') + '><img src="' + T + 'style_' + q + '.webp" alt=""><span>' + l + '</span></button>').join('') + '</div>';
+      const tabs = '<div class="tabs"><button data-sty="soir"' + (sty == null ? ' class="on"' : '') + '><img class="ow" src="' + face(TROUVE) + '" alt=""><span>Ce soir</span></button>' + STY.map(([q, l]) => '<button data-sty="' + q + '"' + (sty === q ? ' class="on"' : '') + (colOuv(q) ? '' : ' data-cad="1" style="position:relative"') + '>' + (colOuv(q) ? '' : '<i style="position:absolute;left:0;right:0;top:0;bottom:16px;z-index:1;background:url(assets/ui/deco/cadenas.png) center/auto 78% no-repeat"></i>') + '<img src="' + T + 'style_' + q + '.webp" alt=""' + (colOuv(q) ? '' : ' style="filter:grayscale(.7) brightness(.75)"') + '><span>' + l + '</span></button>').join('') + '</div>';
       const bul = '<div class="bul">' + (note || '3 achats par jour. Tu les recevras demain matin !') + '</div>';
       h += wide ? '<div class="cote" style="width:' + (side - 12) + 'px">' + bul + nav + tabs + '</div>' : bul + '<div class="cote bas" style="top:' + (B.y + 1250 * k1) + 'px">' + nav + tabs + '</div>';
     }
@@ -156,6 +161,7 @@
     if (d.a === 'back') { note = ''; view = 'list'; return draw(); }
     if (d.a === 'livre') { stage = 1; pg = 0; anim = true; try { sfx.talk(); } catch (er) {} return draw(); }
     if (d.pg) { pg += +d.pg; note = ''; return draw(); }
+    if (d.cad) { const i = STY.findIndex(o => o[0] === +d.sty); let j = i - 1; while (j > 0 && !colOuv(STY[j][0])) j--; note = 'Hou hou ! Le cadenas s\'ouvrira bientôt. Termine d\'abord la collection ' + STY[j][1] + ' !'; return draw(); }
     if (d.sty) { note = ''; pg = 0; sty = d.sty === 'soir' ? null : +d.sty; return draw(); }
     if (d.who) { who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
     if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p, true); }
@@ -169,7 +175,7 @@
     }
     if (d.a === 'nobuy') { const a = ov.querySelector('.askb'); if (a) a.remove(); return; }
     if (d.buy || d.ok) {
-      const key = d.buy || d.ok, L = decoCatalog(), c = L.find(x => x.key === key); if (!c || c.wait || c.own) return;
+      const key = d.buy || d.ok, L = decoCatalog(), c = L.find(x => x.key === key); if (!c || c.wait || c.own || colBloc()[key]) return;
       if (d.ok && Date.now() - ov.querySelector('.askb').dataset.t < 450) return;   // un double toucher ne valide pas l'achat
       const say2 = x => { log(TROUVE, x); note = x; };
       const dn = (window.mini && mini.dayNo) | 0; if (s.day !== dn) { s.day = dn; s.bought = 0; } if ((s.bought | 0) >= 3) { say2('Hou hou ! 3 achats par jour, c\'est tout ce que mon bateau peut porter. Reviens demain !'); return draw(); }
@@ -224,12 +230,13 @@
     if (t < hold) return badge();   // on laisse le temps de lire
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
     if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }
-    try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if ((!s.promo || s.promo.wk !== wk) && !(window.surMonIle && surMonIle())) { const L = (window.decoCatalog && decoCatalog()) || []; if (L.length && !busy && !night()) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 4); s.promo = { wk, keys: K }; log(TROUVE, 'Hou hou ! Les promos de la semaine : 4 meubles à moitié prix dans mon catalogue. Viens vite voir !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Les promos de la semaine de Monsieur Trouvetout' }); toast('n_msg', 'Promos de la semaine !'); try { save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : 4 meubles à moitié prix
+    try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if ((!s.promo || s.promo.wk !== wk) && !(window.surMonIle && surMonIle())) { const F = colBloc(), L = ((window.decoCatalog && decoCatalog()) || []).filter(c => !F[c.key]); if (L.length && !busy && !night()) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 4); s.promo = { wk, keys: K }; log(TROUVE, 'Hou hou ! Les promos de la semaine : 4 meubles à moitié prix dans mon catalogue. Viens vite voir !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Les promos de la semaine de Monsieur Trouvetout' }); toast('n_msg', 'Promos de la semaine !'); try { save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : 4 meubles à moitié prix
     // les habitants appellent de temps en temps : deux appels par semaine de jeu (un en début, un en fin de semaine), un habitant au hasard, seulement en journée ; le hibou envoie un petit mot les jours où il vient
     if (pend) { if (t > pend.end || !calm()) ringEnd(true); }
     else if (!night() && calm()) {
       const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
-      if (window.ileSecret && ileSecret() && !s.secret) { s.secret = 1; s.owlDay = dn; log(TROUVE, 'Hou hou, Myah ! J\'ai un secret à te raconter, de la part de ta grand-mère. Je t\'attends sur la grande plage !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Monsieur Trouvetout a un secret à te raconter' }); toast('n_msg', 'Monsieur Trouvetout t\'attend sur la plage : il a un secret à te raconter !'); try { save(); } catch (e) {} }   // l'île secrète
+      const sec = window.ileSecret && ileSecret() ? (colFaite() ? 2 : 1) : 0;
+      if (sec && (s.secret | 0) < sec) { s.secret = sec; s.owlDay = dn; const m = sec > 1 ? ['Hou hou, Myah ! Une collection complète, bravo ! J\'ai un secret à te raconter. Je t\'attends sur la grande plage !', 'Monsieur Trouvetout a un secret à te raconter'] : ['Hou hou, Myah ! J\'ai une offre très spéciale pour toi. Je t\'attends sur la grande plage, toute la journée !', 'Monsieur Trouvetout a une offre spéciale pour toi']; log(TROUVE, m[0]); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m[1] }); toast('n_msg', m[1] + ' : il t\'attend sur la plage !'); try { save(); } catch (e) {} }   // l'offre, puis l'île secrète
       else if ((dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn && !(window.surMonIle && surMonIle())) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
       else if (t > nextCall && s.callHalf !== half) {
         const L = people().filter(p => p.k !== s.lastC && !nearby(p));
