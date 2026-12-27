@@ -80,11 +80,12 @@
   const colBloc = () => { const F = {}; STY.forEach(o => { if (!colOuv(o[0])) colL(o[0]).forEach(c => { F[c.key] = 1; }); }); return F; };
   window.colFaite = () => STY.some(o => colFin(o[0])); window.colDonne = n => { const d = decoState(); colL(n).forEach(c => { d.own[c.key] = 1; if (d.wait) delete d.wait[c.key]; }); };
   let sty = null, note = '';
-  const cell = c => '<button ' + (c.own ? 'data-own="1" style="opacity:.75"' : 'data-buy="' + c.key + '"') + '><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + (c.own ? '<span style="color:#4a9a55">À toi !</span>' : '<img src="assets/ui/deco/coco.png" alt="">' + pz(c)[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + pz(c)[1]) + '</div>' + (!c.own && isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>';
+  const prix = (P, pt) => [[P[0], 'assets/ui/deco/coco.png', 'noix de coco'], [P[2], 'assets/spr/perle.png', 'perle'], [P[1], 'assets/ui/deco/coquillage.png', 'coquillages']].filter(q => q[0]).map(q => '<img src="' + q[1] + '" alt="' + q[2] + '"' + (pt && P[2] ? ' style="width:13px;height:13px"' : '') + '>' + q[0]).join('');   // les perles : pour les grands meubles des collections suivantes
+  const cell = c => '<button ' + (c.own ? 'data-own="1" style="opacity:.75"' : 'data-buy="' + c.key + '"') + '><img class="t" src="' + c.th + '" alt=""><span class="cn">' + (PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble') + '</span><div class="pr">' + (c.own ? '<span style="color:#4a9a55">À toi !</span>' : prix(pz(c), 1)) + '</div>' + (!c.own && isPromo(c) ? '<span class="promo">-50%</span>' : '') + (c.wait ? '<span class="wt">' + ic('colis') + '</span>' : '') + '</button>';
   const pname = c => PN[(c.m || '').replace(/I?\d$/, '')] || CATS[c.cat] || 'Meuble';
   function askBuy(c) {   // une vraie fenêtre Oui / Non : rien n'est acheté sans toucher « Oui »
     const e = document.createElement('div'), P = pz(c); e.className = 'askb'; e.dataset.t = Date.now();
-    e.innerHTML = '<div class="askc"><img class="t" src="' + c.th + '" alt=""><b>' + pname(c) + '</b><div>Tu veux l\'acheter&nbsp;?</div><div class="pr"><img src="assets/ui/deco/coco.png" alt="">' + P[0] + '<img src="assets/ui/deco/coquillage.png" alt="">' + P[1] + '</div><button class="y" data-ok="' + c.key + '">Oui, j\'achète</button><button class="n" data-a="nobuy">Non merci</button></div>';
+    e.innerHTML = '<div class="askc"><img class="t" src="' + c.th + '" alt=""><b>' + pname(c) + '</b><div>Tu veux l\'acheter&nbsp;?</div><div class="pr">' + prix(P) + '</div><button class="y" data-ok="' + c.key + '">Oui, j\'achète</button><button class="n" data-a="nobuy">Non merci</button></div>';
     ov.querySelector('.ph,.stl').appendChild(e);
   }
   function tonight() {   // les trouvailles du soir, au hasard : jamais deux fois le même type d'objet
@@ -180,7 +181,7 @@
       const say2 = x => { log(TROUVE, x); note = x; };
       const dn = (window.mini && mini.dayNo) | 0; if (s.day !== dn) { s.day = dn; s.bought = 0; } if ((s.bought | 0) >= 3) { say2('Hou hou ! 3 achats par jour, c\'est tout ce que mon bateau peut porter. Reviens demain !'); return draw(); }
       if (d.buy) return askBuy(c);
-      if (!decoOrder(c.key, isPromo(c))) { say2('Il te manque des noix de coco ou des coquillages. Reviens quand tu en auras assez !'); return draw(); }
+      if (!decoOrder(c.key, isPromo(c))) { const P = pz(c), M = [['noix de coco', P[0] - (inv.coconut | 0)], ['perle', (P[2] | 0) - (inv.perle | 0)], ['coquillage', P[1] - (inv.shell | 0)]].filter(q => q[1] > 0).map(q => q[1] + ' ' + q[0] + (q[1] > 1 && q[0] !== 'noix de coco' ? 's' : '')); say2('Il te manque ' + M.join(', ').replace(/, ([^,]*)$/, ' et $1') + '. Reviens quand tu en auras assez !'); return draw(); }
       s.bought = (s.bought | 0) + 1; s.orders.push({ key: c.key, th: c.th, cat: c.cat, day: dn }); say2('C\'est noté ! Tu recevras ton colis demain matin, au comptoir de Maïmaï.'); try { renderHud(); save(); } catch (er) {} return draw();
     }
   }
