@@ -4494,10 +4494,14 @@ function mzDort(o) { askYN('Dormir', 'Veux-tu aller dormir dans ton lit ?', () =
 const mzVoile = (im, f) => { const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; const g = c.getContext('2d'); g.drawImage(im, 0, 0); f(g, c); return c; };
 const mzTourne = o => { if (o.f) { ctx.translate(2 * o.x, 0); ctx.scale(-1, 1); } if (o.a) { const k = Math.tan(o.a * Math.PI / 180) * (o.f ? -1 : 1); ctx.transform(1, k, 0, 1, 0, -k * o.x); } };   // le lit de droite est retourné : ceux qui y dorment aussi
 function mzDormeuse(o) { ctx.save(); mzTourne(o); mzDorm0(o); ctx.restore(); }
+const _slN = {}, slNew = () => { const a = hbIm('dodo', 'myah'), m = ilImg('assets/ile/hab/dodo_myah_h.png?v=1'); return !brOk(a) ? null : brOk(m) ? tintPart(a, m, outfit.hair, _slN) : a; };   // ses cheveux gardent la couleur choisie
+const slDrap = (n, c) => { const e = n + c, dr = hbIm('dodo', n); return !brOk(dr) ? null : ivPl[e] || (ivPl[e] = mzVoile(dr, (g, z) => { g.globalCompositeOperation = 'multiply'; g.fillStyle = c; g.fillRect(0, 0, z.width, z.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(dr, 0, 0); })); };   // la couverture, de la couleur des draps
+function slMyah(X, Y, W, c) {   // Myah endormie en pyjama sous la couverture ; X, Y : son visage
+  const im = slNew(), pl = slDrap('c1', c); if (!im || !pl) return; const H = W * 416 / 576; ctx.save(); ctx.translate(X, Y); ctx.scale(1, 1 + .012 * Math.sin(IN.t * 1.6)); ctx.drawImage(im, -W * .3125, -H * .452, W, H); ctx.drawImage(pl, -W * .3125, -H * .452, W, H); ctx.restore();
+}
 function mzDorm0(o) {
-  const D2 = /_litd$/.test(ILO[o.k].rd), t = ILO[o.k].rd.slice(2).replace(/_litd?$/, ''), s = ilSprite(o, true), fi = ilImg('assets/ile/' + ILO[o.k].rd + '_f.png?v=1'); if (!s || !brOk(imgSleep)) return; const h = ilH(o), w = h * s.width / s.height, x0 = o.x - w / 2, y0 = o.y - h + 2, P = D2 ? (t === 'theiere' ? [.28, .38] : MZ_ORD) : MZ_OR[t], W = Math.min(124, w * (D2 ? .68 : .74)), H = W * imgSleep.naturalHeight / imgSleep.naturalWidth;
-  ctx.save(); ctx.translate(x0 + P[0] * w, y0 + P[1] * h); ctx.rotate(.47); ctx.scale(1, 1 + .014 * Math.sin(IN.t * 1.6)); ctx.drawImage(sleepSprite(), -W * .16, -H * .42, W, H);
-  if (brOk(PLAID_M)) { const c = ilCol((o.c || [])[1]) || '#f6e8ce'; if (mzDod.c !== c) { mzDod.c = c; mzDod.p = mzVoile(PLAID_M, (g, k) => { g.globalCompositeOperation = 'multiply'; g.fillStyle = c; g.fillRect(0, 0, k.width, k.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(PLAID_M, 0, 0); }); } ctx.drawImage(mzDod.p, -W * .16, -H * .42, W, H); } ctx.restore();
+  const D2 = /_litd$/.test(ILO[o.k].rd), t = ILO[o.k].rd.slice(2).replace(/_litd?$/, ''), s = ilSprite(o, true), fi = ilImg('assets/ile/' + ILO[o.k].rd + '_f.png?v=1'); if (!s ) return; const h = ilH(o), w = h * s.width / s.height, x0 = o.x - w / 2, y0 = o.y - h + 2, P = D2 ? (t === 'theiere' ? [.28, .38] : MZ_ORD) : MZ_OR[t], c = ilCol((o.c || [])[1]) || '#f6e8ce';
+  slMyah(x0 + P[0] * w, y0 + P[1] * h, 122, c);
   if (brOk(fi)) { if (mzDod.s !== s) { mzDod.s = s; mzDod.f = mzVoile(s, (g, k) => { g.globalCompositeOperation = 'destination-in'; g.drawImage(fi, 0, 0, k.width, k.height); }); } ctx.drawImage(mzDod.f, x0, y0, w, h); }
 }
 /* le bain et la douche : Myah dans la mousse ; le bord de la baignoire, ou le rideau et les montants, repassent devant elle */
@@ -4671,7 +4675,11 @@ let ivNeuf = null;
 function ivFin(force) {   // le lendemain matin, ils reprennent le bateau
   const g = ivSt(); if (!g || !g.l.length || !force && (mini.dayNo | 0) === g.d) return; const L = ivL(), N = ivNoms(), n = L.length; delete ileSt().gite; for (const k in ivAg) ivAg[k].part = 1; inv.shell = (inv.shell | 0) + n * 2; save(); renderHud(); if (window.ivMerci) L.forEach(k => ivMerci(k)); if (started && !dlg.open) say(N + (n > 1 ? ' sont repartis' : ' est de retour chez soi') + (n > 1 ? ' par le bateau du matin' : '') + ' et te ' + (n > 1 ? 'laissent ' : 'laisse ') + n * 2 + ' coquillages. Merci pour l\'invitation !', 6);
 }
-window.ivTick = () => ivFin();
+window.ivTick = () => { ivFin(); doTard(); };
+let doVu = ''; function doTard() {   // passé 22h, si Myah se promène encore : une fois par nuit et par île (Cygne, Kobhak, la sienne)
+  const h = hr(); if (!dayAuto || !(h >= 22 || h < 6) || IN.lie || (IN.on && IN.busy)) return; if (IN.on && inToastEl && inToastEl.style.opacity > 0) return; const kb = IN.on && [SC_KOBHAK, SC_DISP, SC_MK1, SC_MK2, SC_MK3, SC_MK4, SC_MK5].includes(SC), k = (mini.dayNo | 0) + (surMonIle() ? 'i' : kb ? 'k' : 's'); if (doVu.split(' ').includes(k)) return; doVu = doVu.split(' ').slice(-2).join(' ') + ' ' + k;
+  const ici = IN.on && [SC_HOME, SC_MZI, SC_MK2].includes(SC); say('Il est tard, Myah. Tu devrais ' + (ici ? 'aller te reposer dans ton lit.' : surMonIle() ? 'rentrer te reposer dans ta petite maison.' : kb ? 'aller te reposer dans la maison perchée.' : 'rentrer te reposer chez toi.'), 5);
+}
 const ivSol = (x, y) => { for (let r = 0; r < 260; r += 14) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, p = x + Math.cos(a) * r, q = y + Math.sin(a) * r * .6; if (hbSol(p, q)) return [p, q]; } return null; };
 function ivStep(dt, neuf) {
   if (neuf) for (const k in ivAg) delete ivAg[k]; ivFin(); const L = ivL(), P = hbPorte('hote'), soir = ivSoir();
@@ -4703,7 +4711,7 @@ const ivPl = {};
 function ivDort(o, Q) {   // ceux qui dorment dans ce meuble : couchés sous un drap de sa couleur ; le pied du lit repasse devant
   const s = ilSprite(o, true); if (!s || !Q.length) return; const cn = Q[0].p === 2, rd = ILO[o.k].rd, D2 = /_litd$/.test(rd), t = rd.slice(2).replace(/_litd?$/, ''), fi = cn ? null : ilImg('assets/ile/' + rd + '_f.png?v=1'), h = ilH(o), w = h * s.width / s.height, x0 = o.x - w / 2, y0 = o.y - h + 2, c = ilCol((o.c || [])[1]) || '#f6e8ce', bb = Q.some(q => q.k === 'kykah') && !kiBr(), T = [];
   ctx.save(); if (cn) { ctx.translate(2 * o.x, 0); ctx.scale(-1, 1); } else mzTourne(o);
-  Q.slice().sort((a, b) => b.p - a.p).forEach(q => { const im = hbIm('dodo', q.k), n = q.k[1] === '_' ? 'c2' : 'c1', dr = hbIm('dodo', n); if (!brOk(im) || !brOk(dr)) return; const e = n + c, pl = ivPl[e] || (ivPl[e] = mzVoile(dr, (g, z) => { g.globalCompositeOperation = 'multiply'; g.fillStyle = c; g.fillRect(0, 0, z.width, z.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(dr, 0, 0); }));
+  Q.slice().sort((a, b) => b.p - a.p).forEach(q => { const im = hbIm('dodo', q.k), n = q.k[1] === '_' ? 'c2' : 'c1', pl = slDrap(n, c); if (!brOk(im) || !pl) return;
     const P = q.p === 2 ? [.27, .4] : q.p ? [.49, .235] : D2 ? (t === 'theiere' ? [.28, .38] : MZ_ORD) : MZ_OR[t], W = IV_T[q.k] || 120, H = W * im.naturalHeight / im.naturalWidth, X = x0 + P[0] * w, Y = y0 + P[1] * h; T.push([X, Y]); ctx.save(); ctx.translate(X, Y); ctx.scale(1, 1 + .012 * Math.sin(time * 1.6 + q.p)); ctx.drawImage(im, -W * .3125, -H * .452, W, H);
     const kb = hbIm('kito', 's'); if (q.k === 'kykah' && bb && brOk(kb)) { const w2 = 50, h2 = w2 * kb.naturalHeight / kb.naturalWidth; ctx.drawImage(kb, -2, 6, w2, h2); }   // sans berceau, Kito dort contre sa maman
     ctx.drawImage(pl, -W * .3125, -H * .452, W, H); ctx.restore(); });
