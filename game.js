@@ -3629,7 +3629,7 @@ const SC_HOME = {
     [[808.6, 228.1], [936.6, 276.5], [992.8, 253.5], [872.6, 206.5]],
     [[1148.2, 306.4], [1110.1, 328.2], [1039.4, 297.1], [1078.5, 275.4]],
   ],
-  npc: { x: 780, y: 668, r: 58, get: () => MAN, wp: [[780, 668], [690, 600], [560, 578], [450, 566], [560, 578], [690, 600], [780, 668], [940, 700], [1040, 676], [860, 716]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points libres du salon
+  npc: { x: 640, y: 600, r: 58, get: () => MAN, wp: [[640, 600], [560, 578], [450, 566], [520, 560], [600, 592]], wi: 0, wait: 5, fl: false, walk: false },   // Miraaï se promène un peu de temps en temps entre ces points du salon, toujours loin de la sortie et de l'échelle
   holes: [[687.273, 90.835, 32.999, 33.905, 0.0], [972.648, 145.421, 10.317, 25.394, -0.075], [259.968, 155.393, 25.257, 34.534, 0.308], [1110.74, 172.822, 25.506, 34.987, -0.302]], sky: [300, 0, 760, 175, 200, 40, 1000, 230],
 };
 SC_HOME.blk0 = SC_HOME.blocks.slice(); SC_HOME.blkId = ['cuisson', 'evier', 'tbasse', 'frigo', 'canapD', 'canapG', 'table', 'lavabo', 'wc'];
@@ -6865,16 +6865,16 @@ function icTouch(q) {
   const N_KTH = Object.assign(mk(KITO_SOFA[0], KITO_SOFA[1], null, 0, null), { get: () => { const m = [0, 0, 1, 0, 2, 2][Math.floor(time / 5) % 6]; N_KTH.x = KITO_SOFA[0] - (m === 2 ? KSD_DX : 0); N_KTH.y = KITO_SOFA[1] - (m === 2 ? KSD_DY : 0); return m === 0 && KSA.length ? pp(KSA) : m === 2 && KSD.length ? pp(KSD) : KS[m]; } });   /* Kito animé sur le canapé (GIF) */ N_KTH.fl = true; window.__kitoS = N_KTH;   // assis : sage, tape des mains, somnole   // Kito est posé sur le canapé, à côté du coussin, toute la journée (Miraaï veille sur lui)
   const carry = (o, k) => Object.assign(Object.create(o), { sprite: npcSprite(k), sprD: { l: npcSprite(k + '_l'), r: npcSprite(k + '_r'), u: npcSprite(k + '_u') }, sprW: npcWalkSet(k) });   // la maman qui porte Kito dans ses bras
   const KYK_K = carry(gx('kykah'), 'kykah_k'), MAN_K = carry(MAN, 'maman_k'), MH_GET = N_MH.get, KYK_GET = N_K.get;
-  N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [960, 690];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
+  N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [1003, 690];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
   SC_HOME.npcs = () => {
     const L = [N_MH], eve = NJN._in === 'home' || KAH._in === 'home';
     if (eve && !N_MH._fix) { N_MH._fix = 1; N_MH.wp = null; N_MH.go = null; N_MH.walk = false; N_MH.x = EVE_MH[0]; N_MH.y = EVE_MH[1]; N_MH.fl = false; }
-    else if (!eve && N_MH._fix) { N_MH._fix = 0; N_MH.wp = MH_WP; }
+    else if (!eve && N_MH._fix) { N_MH._fix = 0; N_MH.wp = MH_WP; [N_MH.x, N_MH.y] = MH_WP[0]; }
     const hug = gx('kito')._in === 'home' && !eve && SC_HOME.kitoCarryPose;
     N_MH.get = hug ? () => MAN_K : MH_GET;
     if (gx('kito')._in === 'home' && !hug) L.push(N_KTH);
     if (NJN._in === 'home') { N_NJ.x = EVE_MH[0] - 50; N_NJ.y = EVE_MH[1] + 8; N_NJ.walk = false; N_NJ.go = null; N_NJ.fl = false; L.push(N_NJ); }
-    if (KAH._in === 'home') { N_KH.x = EVE_MH[0] + 52; N_KH.y = EVE_MH[1] - 12; N_KH.walk = false; N_KH.go = null; N_KH.fl = false; L.push(N_KH); }
+    if (KAH._in === 'home') { N_KH.x = EVE_MH[0] + 48; N_KH.y = EVE_MH[1] - 10; N_KH.walk = false; N_KH.go = null; N_KH.fl = false; L.push(N_KH); }
     return L;
   };   // le soir, Nijan et Kahn sont rentrés à la maison
   const nearestN = L => L.length ? L.reduce((a, b) => dist(IN.x, IN.y, a.x, a.y) <= dist(IN.x, IN.y, b.x, b.y) ? a : b) : null;
@@ -8627,7 +8627,9 @@ function climb(toFloor) {   // Myah s'engage sur l'échelle : ensuite c'est ↑ 
   const B = IN_LADDER[0], T = IN_LADDER[1];
   IN.climb = { u: toFloor ? 0 : 1 }; IN.x = B[0]; IN.y = toFloor ? B[1] + 6 : T[1] + 8; player.dir4 = 'up';
 }
+const seuilLibre = (x, y) => SC === SC_HOME && Math.abs(x - IN_EXIT[0]) < 130 && y > 635;   // chez Myah : la zone de la sortie reste toujours libre, aucun habitant ne s'y arrête ni n'y passe
 function npcIndoorWalkable(n, x, y) {
+  if (!n.up && seuilLibre(x, y)) return false;
   if (SC === SC_UKAI && !n.up && window.__kitoZone && window.__kitoZone(x, y)) return false;
   const floor = n.up ? 1 : 0, poly = SC.floors && SC.floors[floor];
   if (!poly || !inPoly(poly, x, y)) return false;
@@ -8641,7 +8643,7 @@ function npcIndoorPathOk(n, x0, y0, x1, y1) {
   return true;
 }
 function npcWander(n, dt) {   // suit les mêmes sols et obstacles que Myah dans chaque intérieur
-  if (IN.on && !n.sit && !n.follow && n.x > -500 && SC.blocks && (n.fl ? false : true) && !n._snapT) { const bad = (x, y) => SC.blocks.some(b => inPoly(b, x, y)) || (IN_FLOORS[0] && !inPoly(IN_FLOORS[0], x, y)); if (bad(n.x, n.y)) { let best = null; for (let r = 10; r < 260 && !best; r += 10) for (let a = 0; a < 16 && !best; a++) { const x = n.x + Math.cos(a / 16 * TAU) * r, y = n.y + Math.sin(a / 16 * TAU) * r * .7; if (!bad(x, y)) best = [x, y]; } if (best) { n.x = best[0]; n.y = best[1]; if (n.wp) n.wp = n.wp.map(([x, y]) => bad(x, y) ? best.slice() : [x, y]); } } n._snapT = 1; setTimeout(() => { n._snapT = 0; }, 1500); }   // jamais posé sur un meuble (siège, table…) : toujours à côté
+  if (IN.on && !n.sit && !n.follow && n.x > -500 && SC.blocks && (n.fl ? seuilLibre(n.x, n.y) : true) && !n._snapT) { const bad = (x, y) => seuilLibre(x, y) || SC.blocks.some(b => inPoly(b, x, y)) || (IN_FLOORS[0] && !inPoly(IN_FLOORS[0], x, y)); if (bad(n.x, n.y)) { let best = null; for (let r = 10; r < 260 && !best; r += 10) for (let a = 0; a < 16 && !best; a++) { const x = n.x + Math.cos(a / 16 * TAU) * r, y = n.y + Math.sin(a / 16 * TAU) * r * .7; if (!bad(x, y)) best = [x, y]; } if (best) { n.x = best[0]; n.y = best[1]; if (n.wp) n.wp = n.wp.map(([x, y]) => bad(x, y) ? best.slice() : [x, y]); } } n._snapT = 1; setTimeout(() => { n._snapT = 0; }, 1500); }   // jamais posé sur un meuble (siège, table…) : toujours à côté
   if (n.follow) {   // le bébé reste à côté de sa maman
     const f = n.follow.to, tx = f.x + n.follow.dx, ty = f.y + n.follow.dy, dx = tx - n.x, dy = ty - n.y, d = Math.hypot(dx, dy);
     if (d > 1.5) { const st = Math.min(d, 24 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st; if (npcIndoorPathOk(n, n.x, n.y, nx, ny)) { n.x = nx; n.y = ny; n.walkPh = (n.walkPh || 0) + st / NPC_STEP * Math.PI; n.walk = true; if (Math.abs(dx) > .5) n.fl = dx > 0; } else n.walk = false; } else n.walk = false;
