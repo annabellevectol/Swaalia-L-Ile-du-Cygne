@@ -25,7 +25,7 @@ const TALT = { coconut: { file: 'assets/coco3.png?v=1', k: .133, kb: .12, s: {"s
 const names = ['map', 'mapx_lever', 'mapx_apm', 'mapx_coucher', 'mapx_nuit'].concat(Object.keys(MY).map(k => 'm_' + k), Object.keys(SPR).map(k => 's_' + k), ['t_trees', 't_coconut', 't_mango', 't_banana', 't_plantain']);
 const LATE = n => n.startsWith('mapx_') || (n[0] === 'm' && n[1] === '_' && n !== 'm_walk');   // cartes d'autres moments de la journée, tenues d'outils : chargées après le démarrage
 const crit = names.filter(n => !LATE(n)); let loaded = 0, critLeft = crit.length, lateStarted = false;
-const srcOf = n => n === 'map' ? 'assets/map.jpg?v=2' : n.startsWith('mapx_') ? 'assets/map_' + n.slice(5) + '.jpg?v=2' : n === 't_trees' ? TR.file : n.startsWith('t_') && TALT[n.slice(2)] ? TALT[n.slice(2)].file : n[0] === 'm' && n[1] === '_' ? MY[n.slice(2)].file : SPR[n.slice(2)].src;
+const srcOf = n => n === 'map' ? 'assets/map.jpg?v=3' : n.startsWith('mapx_') ? 'assets/map_' + n.slice(5) + '.jpg?v=3' : n === 't_trees' ? TR.file : n.startsWith('t_') && TALT[n.slice(2)] ? TALT[n.slice(2)].file : n[0] === 'm' && n[1] === '_' ? MY[n.slice(2)].file : SPR[n.slice(2)].src;
 function loadImageWithRetry(image, src, done) {
   let retries = 0;
   image.onload = () => done(true);
@@ -3750,7 +3750,7 @@ const HATCH_SPOT = [800, 492];
 const KOB_SPOT = [690, 530], KOB_EXIT = [222, 640];
 const KOB_IMG = {};   // les 5 cartes de l'île Kobhak (même cycle jour / nuit que l'île du Cygne), chargées au premier voyage
 function kobLoad() {
-  if (!KOB_IMG.map) [['map', 'midi'], ['mapx_apm', 'apm'], ['mapx_coucher', 'coucher'], ['mapx_nuit', 'nuit'], ['mapx_lever', 'lever']].forEach(([k, f]) => { const i = new Image(); i.src = 'assets/kobhak_' + f + '.jpg?v=2'; KOB_IMG[k] = i; });
+  if (!KOB_IMG.map) [['map', 'midi'], ['mapx_apm', 'apm'], ['mapx_coucher', 'coucher'], ['mapx_nuit', 'nuit'], ['mapx_lever', 'lever']].forEach(([k, f]) => { const i = new Image(); i.src = 'assets/kobhak_' + f + '.jpg?v=3'; KOB_IMG[k] = i; });
   [[KOB_ATLAS, 'assets/kob_npcs.png?v=46'], [KOB_KOA, 'assets/kob_koalas.png'], [KOB_PIMG, 'assets/kob_plantes.png?v=8'], [KANI, SOI], [KDI, KD_U]].forEach(([im, src]) => { if (!im.src) im.src = src; });
 }
 const SC_KOBHAK = Object.assign({}, SC_BOAT, {
