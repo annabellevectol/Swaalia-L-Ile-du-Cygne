@@ -10958,7 +10958,7 @@ function handIn(q, ok, cancel) {
   o = document.createElement('div'); o.id = 'hand';
   o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-labelledby', 'handTitle');
   o.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:pan-y';
-  const ico = k => { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<i class="gv" style="width:36px;height:36px;background-size:144px 252px;background-position:0 -' + (i * 36) + 'px"></i>' : (ICON[k] || '?'); };
+  const ico = k => { const i = VEG.findIndex(v => v.k === k); return i >= 0 ? '<i class="gv" style="width:36px;height:36px;background-size:144px 252px;background-position:0 -' + (i * 36) + 'px"></i>' : DISH_ICO.has(k) ? '<img src="assets/ui/items/d_' + k + '.webp" alt="" style="width:40px;height:40px;object-fit:contain">' : (ICON[k] || '?'); };
   const draw = () => {
     const all = need.every(([k, n]) => sel[k] === n);
     o.innerHTML = '<div class="card"><div class="title" id="handTitle"> Remettre à ' + nm + '</div><button type="button" class="fill" data-fill-all>Choisir les quantités demandées</button>' +
@@ -11183,13 +11183,14 @@ function offerVeg(who, portrait, after, go, label) {   // menu à onglets : [qu�
   const BT = 'all:unset;cursor:pointer;border-radius:12px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;font-size:12px;color:#5a3b1c;';
   const draw = tab => {
     let h = '<div style="position:relative;background:#fff8e6;border-radius:18px;padding:14px 16px;max-width:92vw;box-shadow:0 8px 30px rgba(0,0,0,.45);text-align:center">';
-    if (go) h += '<button id="offX" aria-label="Fermer" style="all:unset;cursor:pointer;position:absolute;top:-10px;right:-10px;width:30px;height:30px;border-radius:50%;border:3px solid #a8691a;background:#fff;color:#7a4b24;font:900 15px/24px sans-serif;text-align:center">✕</button><div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:8px">' + nm + '</div><div style="display:flex;gap:6px;justify-content:center;margin-bottom:10px"><button data-tab="q" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'q' ? '#ffd36a' : '#ecdcb6') + '">' + (label || 'Discuter') + '</button><button data-tab="g" style="all:unset;cursor:pointer;padding:6px 12px;border-radius:12px;font-weight:bold;font-size:14px;color:#5a3b1c;background:' + (tab === 'g' ? '#ffd36a' : '#ecdcb6') + '">Offrir</button></div>';
-    if (go && tab === 'q') { h += '<button id="offGo" style="all:unset;cursor:pointer;padding:10px 22px;border-radius:14px;background:#ffd36a;color:#5a3b1c;font-weight:bold;font-size:15px">Parler à ' + nm + '</button></div>'; o.innerHTML = h; return; }
+    const GB = 'all:unset;box-sizing:border-box;cursor:pointer;padding:11px 20px;border-radius:14px;color:#5a3b1c;font-weight:bold;font-size:16px;text-align:center;background:';
+    if (go) h += '<button id="offX" aria-label="Fermer" style="all:unset;box-sizing:border-box;cursor:pointer;position:absolute;top:8px;right:8px;width:32px;height:32px;border-radius:50%;border:2px solid #c9a35a;background:#fff;color:#7a4b24;font:900 14px/28px sans-serif;text-align:center">✕</button><div style="font-weight:bold;font-size:18px;color:#5a3b1c;margin:2px 40px 12px">' + (tab === 'g' ? 'Que veux-tu offrir à ' + nm + ' ?' : nm) + '</div>';
+    if (go && tab === 'q') { h += '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><button id="offGo" style="' + GB + '#ffd36a">' + (label || 'Discuter') + '</button><button data-tab="g" style="' + GB + '#e4d6fa">Offrir un cadeau</button></div></div>'; o.innerHTML = h; return; }   // un seul toucher suffit
     if (!go) h += '<div style="font-weight:bold;font-size:17px;color:#5a3b1c;margin-bottom:10px"> Offrir un cadeau à ' + nm + ' ?</div>';
     h += '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">';
     VEG.forEach((v, i) => { if (inv[v.k] > 0) h += '<button data-k="' + i + '" style="' + BT + 'background:#ffe9b8"><i class="gv" style="width:44px;height:44px;background-size:176px 308px;background-position:0 -' + (i * 44) + 'px"></i>' + v.n + ' ×' + inv[v.k] + '</button>'; });
     jarsBag().forEach(j => { h += '<button data-j="' + j.id + '" style="' + BT + 'background:#e6f2ee"><img src="' + jarIconUrl(j) + '" style="height:44px" alt="">' + jarName(j) + '</button>'; });
-    h += '</div>' + (go ? '' : '<button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button>') + '</div>';
+    h += '</div>' + (go ? '<button data-tab="q" style="' + GB + '#e7d7b5;margin-top:10px;padding:7px 16px;font-size:14px">Retour</button>' : '<button id="offNo" style="all:unset;cursor:pointer;margin-top:10px;padding:6px 14px;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font-size:13px">Non merci</button>') + '</div>';
     o.innerHTML = h;
   };
   draw(go ? 'q' : 'g'); document.body.appendChild(o);
