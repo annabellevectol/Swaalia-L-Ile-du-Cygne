@@ -14,7 +14,7 @@
   let ov, st, items, cur, score, miss, t0, raf, filled;
   function css() {
     const s = document.createElement('style');
-    s.textContent = '#frOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#a9d6df;touch-action:none;user-select:none;-webkit-user-select:none;font-family:"Trebuchet MS",system-ui,sans-serif}'
+    s.textContent = '#frOv{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#a9d6df;touch-action:none;user-select:none;-webkit-user-select:none;font-family:Swa,"Trebuchet MS",system-ui,sans-serif}'
       + '#frOv .bd{position:relative;height:100%;max-height:100vh;aspect-ratio:768/1376;background:url(' + A + 'bg.png) center/100% 100%}'
       + '#frOv .ic{position:absolute;width:9%;transform:translate(-50%,-50%)}'
       + '#frOv .fd{position:absolute;width:9%;height:7%;object-fit:contain;object-position:50% 100%;transform:translate(-50%,-100%);pointer-events:none;transition:left .25s,top .25s}'

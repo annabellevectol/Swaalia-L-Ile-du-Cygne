@@ -15,7 +15,7 @@
   function css() {
     if (document.getElementById('oieCss')) return;
     const st = document.createElement('style'); st.id = 'oieCss';
-    st.textContent = '#oieOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation}'
+    st.textContent = '#oieOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.55);font-family:Swa,"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation}'
       + '#oieOv .dw{position:relative;width:min(470px,97vw);max-height:97vh;overflow:auto;background:#8fb38a url(assets/fam/mat.jpg?v=1) center/cover;border:4px solid #c9a35a;border-radius:24px;box-shadow:inset 0 0 0 4px #e8d29c,0 10px 30px rgba(40,25,70,.4);padding:10px 8px 12px;color:#4a3b2a;text-align:center}'
       + '#oieOv .x{position:absolute;right:8px;top:8px;width:44px;height:44px;padding:0;border:0;background:none;z-index:9}#oieOv .x img{width:100%;height:100%}'
       + '#oieOv h3{margin:4px 50px 6px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);font-size:19px}'

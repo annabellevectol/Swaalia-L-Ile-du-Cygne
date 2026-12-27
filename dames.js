@@ -20,7 +20,7 @@
   function css() {
     if (document.getElementById('damCss')) return;
     const st = document.createElement('style'); st.id = 'damCss';
-    st.textContent = '#damOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.55);font-family:"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation}'
+    st.textContent = '#damOv{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.55);font-family:Swa,"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation}'
       + '#damOv .dw{position:relative;width:min(460px,96vw);max-height:96vh;overflow:auto;background:#8fb38a url(assets/fam/mat.jpg?v=1) center/cover;border:4px solid #c9a35a;border-radius:24px;box-shadow:inset 0 0 0 4px #e8d29c,0 10px 30px rgba(40,25,70,.4);padding:12px 10px 14px;color:#4a3b2a;text-align:center}'
       + '#damOv .dw::before{content:"";position:absolute;inset:7px;border:2px dashed #ecd9a0;border-radius:18px;pointer-events:none}'
       + '#damOv .x{position:absolute;right:8px;top:8px;width:44px;height:44px;padding:0;border:0;background:none;z-index:3}#damOv .x img{width:100%;height:100%}'
@@ -135,7 +135,7 @@
   window.openDames = open;
   window.damPropose = function () {
     css(); const d = document.createElement('div'); d.id = 'famAsk';
-    d.innerHTML = '<div class="c" style="background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:20px;padding:16px;text-align:center;width:min(320px,86vw);font-family:Trebuchet MS,system-ui,sans-serif;color:#4a3b2a"><b>Une partie de dames, Myah ?</b><div style="margin:10px 0"><img src="' + img(1, 0) + '" style="width:54px"> <img src="' + img(0, 3) + '" style="width:54px"></div>'
+    d.innerHTML = '<div class="c" style="background:linear-gradient(180deg,#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:20px;padding:16px;text-align:center;width:min(320px,86vw);font-family:Swa,Trebuchet MS,system-ui,sans-serif;color:#4a3b2a"><b>Une partie de dames, Myah ?</b><div style="margin:10px 0"><img src="' + img(1, 0) + '" style="width:54px"> <img src="' + img(0, 3) + '" style="width:54px"></div>'
       + '<button data-i="1" style="border:0;border-radius:14px;padding:9px 18px;margin:0 5px;font-size:17px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a">Jouer</button><button data-i="0" style="border:0;border-radius:14px;padding:9px 18px;margin:0 5px;font-size:17px;font-weight:bold;background:#fff8ea;color:#6b4a2a;box-shadow:0 0 0 3px #c9a35a;opacity:.75">Plus tard</button></div>';
     d.style.cssText = 'position:fixed;inset:0;z-index:61;display:flex;align-items:center;justify-content:center;background:rgba(30,20,50,.35)';
     d.addEventListener('pointerdown', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; e.preventDefault(); d.remove(); if (b.dataset.i === '1') open(); });
