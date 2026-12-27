@@ -121,7 +121,7 @@
   }
   addEventListener('resize', () => { if (ov && ov.style.display === 'flex' && view === 'stall' && !ov.querySelector('.askb')) draw(); });
   function draw() {
-    const s = st(); if (!s) return; if (view === 'chat' && who && who.id === 'trouvetout') { view = 'stall'; stage = pg = 0; sty = null; note = ''; } if (view === 'stall') return stall(); let h = ''; const o2 = ov.querySelector('.bd2'), keep = o2 && ov.dataset.v === view + sty ? o2.scrollTop : 0; ov.dataset.v = view + sty;
+    const s = st(); if (!s) return; if (view === 'chat' && who && who.id === 'trouvetout' && loin()) return; if (view === 'chat' && who && who.id === 'trouvetout') { view = 'stall'; stage = pg = 0; sty = null; note = ''; } if (view === 'stall') return stall(); let h = ''; const o2 = ov.querySelector('.bd2'), keep = o2 && ov.dataset.v === view + sty ? o2.scrollTop : 0; ov.dataset.v = view + sty;
     if (view === 'ring') {
       h = '<div class="ph call"><div class="cv"><img src="' + face(ring) + '" alt=""></div><div class="nm">' + ring.name + '</div><button class="yes" data-a="yes" aria-label="Décrocher">' + ic('btn_oui') + '</button><button class="no" data-a="no" aria-label="Raccrocher">' + ic('btn_non') + '</button></div>';
       ov.innerHTML = h; return;
@@ -148,8 +148,13 @@
   const koas = () => { try { return ivGens(); } catch (e) { return []; } };   // les habitants de l'île Koala
   window.ivMerci = k => { const p = people().concat(koas()).find(q => q.k === k); if (p) log(p, 'Merci pour l\'invitation, Myah ! J\'ai passé une très belle journée sur ton île.'); };
   function find(id) { return id === 'trouvetout' ? TROUVE : people().concat(koas()).find(p => p.id === id); }
+  function loin() {   // le catalogue de la maison ne s'ouvre que sur l'île du Cygne
+    if (!window.surCygne || surCygne()) return false; close();
+    openDialog(TROUVE.name, ['Hou hou ! Pour meubler ta maison de l\'île du Cygne, écris-moi quand tu seras là-bas, ou passe à mon étal, sur la plage.'].concat(window.surMonIle && surMonIle() ? ['Et pour ton île, viens me voir dans ma maison-arbre !'] : []), () => { try { player.state = 'free'; } catch (e) {} }, face(TROUVE)); return true;
+  }
   function talk(p, inc) {   // inc : c'est lui qui appelle
       // décrocher ou appeler : une petite conversation
+    if (p.id === 'trouvetout' && loin()) return;
     const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [pick(LINES.trouvetout)] : [lineOf(p), pick(BYE)];
     const dm = !night() && p.k && window.brTel ? brTel.lines(p.k) : null; if (dm) { lines.length = 0; lines.push(...dm.t); }   // une quête secondaire de l'atelier
     lines.forEach(t => log(p, t)); close();
