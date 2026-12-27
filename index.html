@@ -153,9 +153,9 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   #bFly.flyTool{display:none;position:relative;width:clamp(62px,9vw,88px);height:clamp(62px,9vw,88px);border-radius:18px;overflow:hidden;cursor:pointer;padding:0;background:#efe3ff;border-color:#6b2fc4}#bFly.flyTool.on{display:block}#bFly.flyTool img{position:absolute;left:50%;top:4%;height:72%;transform:translateX(-50%);pointer-events:none}#bFly.flyTool .lbl{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11px;font-weight:700;background:rgba(107,47,196,.85);color:#fff;padding:1px 0}
   #tools > .off{opacity:.35;pointer-events:none}
   /* la roue des actions : un bouton rond ; ouverte, il monte au centre et les actions l'entourent */
-  #tools{--n:58px;--r:77px;--d:270px;width:70px;height:70px;gap:0;transition:transform .22s cubic-bezier(.3,1.4,.5,1);z-index:10}
-  #tools.open{transform:translate(-50%,calc(37px - var(--d) / 2))}
-  #roueB{position:absolute;inset:0;width:70px;height:70px;border-radius:50%;padding:0;cursor:pointer;z-index:3;overflow:visible;border:0;background:url(assets/ile/act/fleur.webp?v=1) center/100% no-repeat;box-shadow:0 3px 8px rgba(40,20,60,.35)}#roueB.pris,#roueB.vol{background-image:url(assets/ile/act/rond.webp?v=1)}
+  #tools{--n:58px;--r:77px;--d:270px;width:52px;height:52px;gap:0;transition:transform .22s cubic-bezier(.3,1.4,.5,1);z-index:10}
+  #tools.open{transform:translate(-50%,calc(28px - var(--d) / 2))}
+  #tools.open #roueB{inset:-9px;width:70px;height:70px}#tools:not(.open) #roueB .lbl{display:none}#tools:not(.open) #roueB .ico{background-position:center!important;background-size:76%!important}#tools:not(.open) #roueB .ico img{top:14%}#roueB{position:absolute;inset:0;width:52px;height:52px;border-radius:50%;padding:0;cursor:pointer;z-index:3;overflow:visible;border:0;background:url(assets/ile/act/fleur.webp?v=1) center/100% no-repeat;box-shadow:0 3px 8px rgba(40,20,60,.35)}#roueB.pris,#roueB.vol{background-image:url(assets/ile/act/rond.webp?v=1)}
   #roueB .ico{position:absolute;inset:0;border-radius:50%;background-repeat:no-repeat;overflow:hidden}#roueB .ico img{position:absolute;left:4%;top:-3%;width:92%;height:auto}#tools #bFly.flyTool img{left:4%;top:-3%;width:92%;height:auto;transform:none}
   #roueB .lbl,#tools .tool .lbl,#bFly.flyTool .lbl,#tools .scopeTool .lbl{position:absolute;left:50%;right:auto;bottom:-5px;transform:translateX(-50%);white-space:nowrap;border-radius:9px;padding:1px 8px;font-size:11px;font-weight:700;color:#fff;background:#7a4b24;pointer-events:none}
   #bFly.flyTool .lbl,#roueB.vol .lbl{background:#6b2fc4}
@@ -1017,6 +1017,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   <button class="tool panel" data-tool="axe" style="display:none"><span class="ico"></span><span class="lbl">Hache</span></button>
   <button id="bFly" class="panel flyTool" aria-label="Voler"><img loading="lazy" src="assets/ile/act/fly.webp?v=1" alt=""><span class="lbl">Voler</span></button>
   <button id="scopeBtn" class="panel scopeTool" style="display:none" aria-label="Ouvrir la longue-vue"><img loading="lazy" class="scopeIcon" src="assets/ile/act/scope.webp?v=1" alt=""><span class="lbl">Longue-vue</span></button>
+  <button id="tenB" class="panel scopeTool" style="display:none" aria-label="Tenue de plongée"><img loading="lazy" class="scopeIcon" src="assets/ile/n/tenue.webp?v=1" alt=""><span class="lbl">Plongée</span></button>
 </div>
 
 <button id="kitB" class="panel" aria-label="Mallette"></button>
@@ -1317,7 +1318,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="theatre.js?v=1"></script>
 <script defer src="livres.js?v=8"></script>
 <script defer src="comptoir.js?v=4"></script>
-<script defer src="game.js?v=854"></script>
+<script defer src="game.js?v=855"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
