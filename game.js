@@ -5947,7 +5947,7 @@ function bqDrawAll() {   // les bouquets offerts, posés chez les habitants
     ctx.restore(); });
 }
 window.kobChest = { get: () => kobD.kch | 0, owned: () => !!kobD.kchB, buy: () => { if ((inv.coconut | 0) < 4 || (inv.shell | 0) < 5) { say('Il te faut 4 noix de coco et 5 coquillages pour acheter le coffre koala.', 4); return false; } inv.coconut -= 4; inv.shell -= 5; kobD.kchB = 1; kobD.kch = 1; save(); renderHud(); return true; }, toggle: () => { if (!kobD.kchB) return; kobD.kch = 1 - (kobD.kch | 0); save(); } };   // coffre eucalyptus au départ, coffre koala à acheter (puis on choisit librement)
-const KCH = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kch' + i + '.webp' })), KCHO = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kcho' + i + '.webp' }));
+const KCH = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kch' + i + '.webp' })), KCHO = [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/kcho' + i + '.webp' })), KCHF = ['kchf', 'kchfo'].map(n => [0, 1].map(i => Object.assign(new Image(), { src: 'assets/kob5/' + n + i + '.webp' })));   // KCHF : le coffre vu de face (fermé, ouvert)
 function mgDraw(top) {
   if (!top) bqDrawAll();
   if (!KANI.complete || !KANI.naturalWidth) return;
@@ -5957,7 +5957,7 @@ function mgDraw(top) {
     const done = !!kobD.done['mg_' + p.k], live = !p.eve || isEve(), draw = (key, h) => { const m = MGA[key], w = h * m[2] / m[3]; ctx.save(); ctx.translate(p.x, p.y); if (p.flip) ctx.scale(-1, 1); if (p.rot) ctx.rotate(p.rot); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); return [w, h]; };
     let wh;
     if (p.kind === 'chest' && KCH[0].complete && KCH[0].naturalWidth) {   // le coffre à jeux de la maison de pierre : modèle choisi par Myah (eucalyptus ou koala), ouvert quand elle est tout près
-      const mem = p.k === 'memory', i = mem ? kobD.kch | 0 : p.k === 'qui' ? 1 : 0, op = mem ? (IN.on && dist(IN.x, IN.y, p.sx, p.sy) < 70) || !!document.querySelector('[data-kch]') : done, im = (op ? KCHO : KCH)[i], w = p.h * 1.02, h = w * im.naturalHeight / im.naturalWidth;
+      const mem = p.k === 'memory', i = mem ? kobD.kch | 0 : p.k === 'qui' ? 1 : 0, op = mem ? (IN.on && dist(IN.x, IN.y, p.sx, p.sy) < 70) || !!document.querySelector('[data-kch]') : done, fa = mem && KCHF[op ? 1 : 0][i], im = fa && fa.naturalWidth ? fa : (op ? KCHO : KCH)[i], w = p.h * 1.02, h = w * im.naturalHeight / im.naturalWidth;
       ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.drawImage(im, p.x - w / 2, p.y - h + 2, w, h); ctx.restore(); if (mem && SC.ctop) klRe(SC.ctop.ps, 1); if (mem || done || !live) return; wh = [w, h]; }
     else if (p.kind === 'chest') { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(p.x, p.y - 2, p.h * .5, p.h * .12, 0, 0, TAU); ctx.fill(); ctx.restore(); wh = draw(done ? p.open : (p.glow && live ? 'ch_glow' : p.img), p.h); }
     else if (p.kind === 'vase') wh = draw('vase', 58);
