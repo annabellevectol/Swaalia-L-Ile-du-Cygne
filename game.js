@@ -6233,28 +6233,51 @@ function mgFace(a, h, w) {   // animaux et koalas en pied (jamais coupés), bust
   const st = a.k === 'diable' ? 'h' : 'i', m = KA_M[a.k + '_' + st]; return sprAn(a.k, st, Math.min(h, w * m[3] / m[2]));   // le diable de Tasmanie : pose debout, plus douce que le gros plan
 }
 const MEM_DECK = [['plage', 'La plage', 'dos5'], ['jungle', 'La jungle', 'dos0'], ['foret', 'La forêt', 'dos10']], MEM_LVL = [[6, 'Facile'], [8, 'Moyen'], [12, 'Difficile']];   // 3 jeux de cartes (planches d'Annabelle), chacun avec son dos, et 3 niveaux
+const MEM_AMI = p => p.home ? ['Nijan', 'assets/ui/portraits/frere.webp'] : ['Kobi', charBust('tobi')];   // l'ami qui joue avec Myah : son petit frère à la maison, Kobi sur l'île Koala
+let memMode = 0;   // 0 : seule, 1 : avec un ami de l'île, 2 : à deux
 function mgMemory(p, deck, lvl) {
-  if (deck == null || lvl == null) {   // choix du jeu de cartes et du niveau
-    let d = 0;
-    const pick = () => mgShow('Le memory', '<p class="kvMsg">Choisis tes cartes</p><div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">' + MEM_DECK.map((m, i) => '<button class="memD" data-d="' + i + '" style="border:0;border-radius:12px;padding:4px;background:' + (i === d ? '#a982d6' : 'transparent') + '"><img src="assets/ui/mem/' + m[0] + (i === 2 ? 0 : 3) + '.webp" style="width:64px;display:block;border-radius:8px"></button>').join('') + '</div><p class="kvMsg" style="margin-top:10px">Choisis le niveau</p><div style="display:flex;gap:8px;justify-content:center">' + MEM_LVL.map((l, i) => '<button class="mgOpt memL" data-l="' + i + '">' + ['★', '★★', '★★★'][i] + ' ' + l[1] + '</button>').join('') + '</div>');
-    pick();
-    const bind = () => { document.querySelectorAll('.memD').forEach(b => b.onclick = () => { d = +b.dataset.d; sfx.pick(); pick(); bind(); }); document.querySelectorAll('.memL').forEach(b => b.onclick = () => { sfx.pick(); mgMemory(p, d, +b.dataset.l); }); };
-    bind(); return;
+  const ami = MEM_AMI(p)[0]; mgRestart = () => mgMemory(p);
+  if (deck == null || lvl == null) {   // choix des joueurs, du jeu de cartes et du niveau
+    let d = 0; const T = t => '<p class="kvMsg" style="margin-top:10px">' + t + '</p>', R = '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">';
+    const pick = () => {
+      mgShow('Le memory', T('Comment veux-tu jouer ?') + R + ['Seule', 'Avec ' + ami, 'À deux'].map((t, i) => '<button class="mgOpt memJ" data-j="' + i + '" style="width:auto;min-width:84px;padding:8px 10px;font-size:15px;' + (i === memMode ? 'border-color:#a982d6;background:#ece0fb' : '') + '">' + t + '</button>').join('') + '</div>'
+        + T('Choisis tes cartes') + R + MEM_DECK.map((m, i) => '<button class="memD" data-d="' + i + '" aria-label="' + m[1] + '" style="border:0;border-radius:12px;padding:4px;background:' + (i === d ? '#a982d6' : 'transparent') + '"><img src="assets/ui/mem/' + m[0] + (i === 2 ? 0 : 3) + '.webp" style="width:60px;display:block;border-radius:8px"></button>').join('') + '</div>'
+        + T('Choisis le niveau') + R + MEM_LVL.map((l, i) => '<button class="mgOpt memL" data-l="' + i + '" style="font-size:14px">' + ['★', '★★', '★★★'][i] + '<br>' + l[1] + '</button>').join('') + '</div>');
+      document.querySelectorAll('.memJ').forEach(b => b.onclick = () => { memMode = +b.dataset.j; sfx.pick(); pick(); });
+      document.querySelectorAll('.memD').forEach(b => b.onclick = () => { d = +b.dataset.d; sfx.pick(); pick(); });
+      document.querySelectorAll('.memL').forEach(b => b.onclick = () => { sfx.pick(); mgMemory(p, d, +b.dataset.l); });
+    };
+    pick(); return;
   }
-  const D = MEM_DECK[deck], n = MEM_LVL[lvl][0], back = 'assets/ui/mem/' + D[2] + '.webp';
-  const pick = mgShuf([...Array(12).keys()]).slice(0, n);
-  const cards = mgShuf(pick.concat(pick)).map(k => ({ key: k, up: false, ok: false })), N = cards.length;
-  const narrow = innerWidth < 640, cols = N <= 12 ? 4 : N <= 16 ? (narrow ? 4 : 8) : 6, maxW = Math.min(innerWidth, 760) - 60, maxH = innerHeight - 150, rows = Math.ceil(N / cols);
-  const cw = Math.floor(Math.min(maxW / cols - 6, (maxH / rows - 6) * 226 / 240, 96)), ch = Math.round(cw * 240 / 226); let first = null, lock = false, found = 0;
-  mgShow(D[1] + ' · ' + MEM_LVL[lvl][1], '<p class="kvMsg">Retrouve les paires !</p><div class="mgGrid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards.map((c, i) => '<button class="mgCd" style="width:' + cw + 'px;height:' + ch + 'px" data-i="' + i + '"></button>').join('') + '</div>');
+  const D = MEM_DECK[deck], n = MEM_LVL[lvl][0], back = 'assets/ui/mem/' + D[2] + '.webp', mode = memMode, NM = mode === 1 ? ['Myah', ami] : ['Joueur 1', 'Joueur 2'];
+  const tir = mgShuf([...Array(12).keys()]).slice(0, n);
+  const cards = mgShuf(tir.concat(tir)).map(k => ({ key: k, up: false, ok: false })), N = cards.length;
+  const narrow = innerWidth < 640, cols = N <= 12 ? (innerHeight < 480 ? 6 : 4) : N <= 16 ? (narrow ? 4 : 8) : (narrow ? 4 : 8), maxW = Math.min(innerWidth * .94, 540) - 36, maxH = innerHeight * .94 - (mode ? 150 : 110), rows = Math.ceil(N / cols);
+  const cw = Math.floor(Math.min(maxW / cols - 6, (maxH / rows - 6) * 226 / 240, 96)), ch = Math.round(cw * 240 / 226), pts = [0, 0], vu = {}; let first = null, lock = false, found = 0, qui = 0;
+  mgShow(D[1] + ' · ' + MEM_LVL[lvl][1], '<p class="kvMsg" id="memTr"></p><div class="mgGrid" style="grid-template-columns:repeat(' + cols + ',' + cw + 'px)">' + cards.map((c, i) => '<button class="mgCd" style="width:' + cw + 'px;height:' + ch + 'px" data-i="' + i + '"></button>').join('') + '</div>');
+  const tour = () => { const t = $('#memTr'); if (!t) return;
+    t.innerHTML = !mode ? 'Retrouve les paires !' : '<span style="display:flex;gap:10px;justify-content:center">' + [0, 1].map(k => '<span style="display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:14px;border:3px solid ' + (k === qui ? '#a982d6;background:#ece0fb' : 'transparent;background:#fffaf0') + '">' + (mode === 1 ? '<img src="' + (k ? MEM_AMI(p)[1] : charBust('myah')) + '" alt="" style="height:30px;width:30px;object-fit:contain">' : '') + NM[k] + ' : ' + pts[k] + '</span>').join('') + '</span>'; };
   const draw = () => document.querySelectorAll('.mgCd').forEach(b => { const c = cards[b.dataset.i]; b.innerHTML = '<img src="' + ((c.up || c.ok) ? 'assets/ui/mem/' + D[0] + c.key + '.webp' : back) + '" style="width:' + cw + 'px;height:' + ch + 'px;border-radius:8px;display:block;' + (c.ok ? 'opacity:.55;' : '') + 'box-shadow:0 2px 4px rgba(0,0,0,.25)">'; });
-  draw();
-  document.querySelectorAll('.mgCd').forEach(b => b.onclick = () => {
-    const c = cards[b.dataset.i]; if (lock || c.up || c.ok) return; c.up = true; sfx.pick(); draw();
+  const fin = () => {
+    const re = () => mgMemory(p), [a, b] = pts; if (!mode) return mgWin(p, 'Tu as retrouvé toutes les paires !', re);
+    const g = a === b ? -1 : a > b ? 0 : 1; mgWin(p, g < 0 ? 'Égalité, ' + a + ' paires chacun !' : NM[g] + ' gagne avec ' + pts[g] + ' paires contre ' + pts[1 - g] + '.', re);
+    const h = document.querySelector('#mgBody .kvH'); if (h) h.textContent = g < 0 ? 'Bien joué !' : mode === 1 && g ? 'On rejoue ?' : 'Bravo ' + NM[g] + ' !';
+  };
+  const robot = () => {   // l'ami joue comme un enfant : il se souvient d'une partie des cartes vues
+    if (mode !== 1 || qui !== 1 || found === n) return; lock = true;
+    const L = cards.map((c, i) => i).filter(i => !cards[i].ok && !cards[i].up), hz = a => a[Math.random() * a.length | 0], sait = i => vu[i] != null;
+    const pa = L.find(i => sait(i) && L.some(j => j !== i && sait(j) && cards[j].key === cards[i].key)), neuf = L.filter(i => !sait(i)), x = pa != null ? pa : hz(neuf.length ? neuf : L);
+    mgT(() => { tape(x); mgT(() => { const R = L.filter(i => i !== x), m = R.find(i => sait(i) && cards[i].key === cards[x].key), nv = R.filter(i => !sait(i)); tape(m != null ? m : hz(nv.length ? nv : R)); }, 900); }, 800);
+  };
+  const tape = i => {
+    const c = cards[i]; if (c.up || c.ok) return; c.up = true; sfx.pick(); draw(); if (Math.random() < [.15, .25, .35][lvl]) vu[i] = 1;
     if (!first) { first = c; return; }
-    if (first.key === c.key) { first.ok = c.ok = true; first.up = c.up = false; first = null; found++; sfx.catchb(); draw(); if (found === n) mgT(() => mgWin(p, 'Tu as retrouvé toutes les paires !', () => mgMemory(p)), 900); }
-    else { lock = true; const f = first; first = null; mgT(() => { f.up = c.up = false; lock = false; draw(); }, 1000); }
-  });
+    const f = first; first = null;
+    if (f.key === c.key) { f.ok = c.ok = true; f.up = c.up = false; found++; pts[qui]++; sfx.catchb(); draw(); tour(); lock = false; if (found === n) mgT(fin, 900); else robot(); }   // une paire : on rejoue
+    else { lock = true; mgT(() => { f.up = c.up = false; lock = false; draw(); if (mode) { qui = 1 - qui; tour(); robot(); } }, 1100); }
+  };
+  draw(); tour();
+  document.querySelectorAll('.mgCd').forEach(b => b.onclick = () => { if (!lock && !(mode === 1 && qui === 1)) tape(+b.dataset.i); });
 }
 // 2. Qui vit où ? Qui mange quoi ? (coffre de la boutique)
 const MGQ = { wallaby: ['bush', 'grain'], kookaburra: ['euca', 'ins'], quokka: ['bush', 'feuil'], echidne: ['roch', 'ins'], roussette: ['euca', 'fruit'], phalanger: ['euca', 'fruit'], ornitho: ['eau', 'ver'], casoar: ['foret', 'fruit'], diable: ['roch', 'ins'], bandicoot: ['bush', 'ver'], souris: ['foret', 'grain'], zuki: ['euca', 'feuil'], lumi: ['euca', 'feuil'], mini: ['euca', 'feuil'] };
