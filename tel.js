@@ -258,7 +258,7 @@
     const ok = o => o.day != null ? ((window.mini && mini.dayNo) | 0) !== o.day : o.at <= t;   // le colis arrive le jour suivant
     const Q = night() || !calm() ? [] : s.orders.filter(ok);   // le matin, le bateau dépose les colis chez Maïmaï
     if (Q.length) { s.orders = s.orders.filter(o => !ok(o)); Q.forEach(o => (s.parcels || (s.parcels = [])).push(o.keys ? { key: o.key, keys: o.keys, th: o.th, cat: o.cat, nom: o.nom } : { key: o.key, th: o.th, cat: o.cat })); toast('n_colis', (s.parcels.length > 1 ? 'Tes ' + s.parcels.length + ' colis sont arrivés ! Va les' : 'Ton colis est arrivé ! Va le') + ' récupérer au comptoir de Maïmaï.'); hold = t + 10; try { save(); } catch (e) {} }
-    if (window.tvImp && tvImp() === 1 && calm() && t > (s.tvR || 0) && hr() >= 17.3 && hr() < 22) {   // seulement le tout premier soir, un peu avant 18 h, tant que Myah ne l'a pas rencontré ; ensuite il donne rendez-vous lui-même
+    if (window.tvImp && tvImp() === 1 && window.surPlage && surPlage() && calm() && t > (s.tvR || 0) && hr() >= 17.3 && hr() < 22) {   // seulement le tout premier soir, un peu avant 18 h, tant que Myah ne l'a pas rencontré ; ensuite il donne rendez-vous lui-même
       s.tvR = t + 90; hold = t + 8; toast('n_msg', 'On dirait que quelque chose se prépare sur la plage…'); try { save(); } catch (e) {}
     }
     if (t < hold) return badge();   // on laisse le temps de lire
