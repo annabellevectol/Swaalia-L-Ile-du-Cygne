@@ -229,6 +229,7 @@
   window.decoOwn = k => !!st && owned(k);
   window.decoPieces = () => { const seen = {}, L = []; S.forEach(q => q.ms.forEach(m => { if (seen[m]) return; seen[m] = 1; const zn = (KZ[m] || []).slice(); L.push({ m, id: q.id, cat: q.cat, n: FNAME[q.id] || 'Meuble', w: q.w * (WM[m] || 1), zn, z: zn.map(k => ZN[k](m)) }); })); return L; };
   window.decoPiece = async (m, c) => { const q = S.find(o => o.ms.includes(m)), z = {}; (KZ[m] || []).forEach((k, i) => { if (c && c[i] != null) z[k] = { c: c[i] }; }); const cv = await sprite(q, { m, z }); if (!cv) return null; const o = document.createElement('canvas'); o.width = cv.width; o.height = Math.round(cv.height * (q.h || 1) * (HM[m] || 1)); const g = o.getContext('2d'); if (!!q.f !== !!FL[m]) { g.translate(o.width, 0); g.scale(-1, 1); } g.drawImage(cv, 0, 0, o.width, o.height); return o; };
+  window.decoAttend = K => { K.forEach(k => { (st.wait || (st.wait = {}))[k] = 1; }); };   // toute une collection commandée : payée dans tel.js
   window.decoGrant = key => { st.own[key] = 1; if (st.wait) delete st.wait[key]; try { save(); } catch (e) {} if (ui && ui.style.display === 'flex') draw(); };
   window.decoTel = () => st && (st.tel || (st.tel = { orders: [], unread: 0, inbox: [] }));
   function hint(first) {   // bulle d'aide : on commande les meubles chez Monsieur Trouvetout
