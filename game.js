@@ -2689,7 +2689,7 @@ function startEnding() {
 const PARTY = {   // la plage de la fête : les boutiques sont rangées le temps de la soirée (image d'Annabelle, calée sur la carte)
   R: [200, 266, 336, 189],   // la portion de carte repeinte
   MY: [392.5, 443],       // Myah, devant, au milieu (points posés par Annabelle sur l'image)
-  POSE: [440, 442],       // où Gaïkin décolle et se pose avec Myah
+  POSE: [460, 438],       // où Gaïkin décolle et se pose avec Myah
   GK: [478.5, 391],       // Gaïkin, invité d'honneur, sous l'arche
   at: { kahn: [369, 374], maman: [337.5, 408], romi: [441, 377],   // Kahn sur les dalles, Romi aux tambours
         juliana: [395, 392.5], gardien: [415, 401], maima: [381, 413], poggi: [270, 392], lila: [396, 421], frere: [425, 423.5],
@@ -2760,7 +2760,8 @@ function partyTick(dt) {
       else if (!p.dismounting) { p.x = x; p.y = y; p.altT = 0; p.dismounting = true; }
       return;
     }
-    party.vol = null; party.fini = 1; document.body.classList.remove('fetev'); document.body.classList.add('fetep');
+    party.vol = null; party.fini = 1; swanWait = PARTY.POSE.slice();   // il reste près d'elle, tourné vers elle
+    document.body.classList.remove('fetev'); document.body.classList.add('fetep');
     p.x = PARTY.MY[0]; p.y = PARTY.MY[1]; p.dir4 = 'down'; p.state = 'talk'; setAnim('idle');
     setTimeout(() => openDialog('Gaïkin, le grand Cygne', ['Quel beau vol, Myah ! Tu es née pour toucher le ciel.', 'Pour te remercier, voici mon cadeau : de nouvelles ailes, des ailes de rêve pleines d\'étoiles !', 'Bientôt, elles te porteront toute seule au-dessus de l\'île.'], () => {
       confetti(); sfx.star && sfx.star();
@@ -10432,7 +10433,7 @@ function render() {
   } }));
   if (perchVisible() && !perchAway()) items.push({ y: swanSpot()[1], draw() {
     if (gkTake) { drawGkTake(); return; }
-    const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && (lk || party) ? 1 : undefined, land: !!swanWait, float1: !lk && !party, first: !!swanWait });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
+    const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: party && party.fini ? -1 : 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && (lk || party) ? 1 : undefined, land: !!swanWait, float1: !lk && !party, first: !!swanWait });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
   partyDraw(items);
   postDraw(items); feteDrawCy(items); brWorld(items, inV);
