@@ -258,8 +258,8 @@
     const ok = o => o.day != null ? ((window.mini && mini.dayNo) | 0) !== o.day : o.at <= t;   // le colis arrive le jour suivant
     const Q = night() || !calm() ? [] : s.orders.filter(ok);   // le matin, le bateau dépose les colis chez Maïmaï
     if (Q.length) { s.orders = s.orders.filter(o => !ok(o)); Q.forEach(o => (s.parcels || (s.parcels = [])).push(o.keys ? { key: o.key, keys: o.keys, th: o.th, cat: o.cat, nom: o.nom } : { key: o.key, th: o.th, cat: o.cat })); toast('n_colis', (s.parcels.length > 1 ? 'Tes ' + s.parcels.length + ' colis sont arrivés ! Va les' : 'Ton colis est arrivé ! Va le') + ' récupérer au comptoir de Maïmaï.'); hold = t + 10; try { save(); } catch (e) {} }
-    if (window.tvImp && tvImp() && owlHere(true) && calm() && t > (s.tvR || 0)) {   // le soir où il a quelque chose d'important à dire : un message, répété tant que Myah ne l'a pas vu
-      const m = 'Monsieur Trouvetout t\'attend sur la plage !'; if (s.tvM !== ((mini.dayNo) | 0)) { s.tvM = mini.dayNo | 0; if (tvConnu()) { log(TROUVE, 'Hou hou, Myah ! Je t\'attends sur la grande plage. C\'est important !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m }); } } s.tvR = t + 75; hold = t + 8; toast('n_msg', m); try { save(); } catch (e) {}
+    if (window.tvImp && tvImp() === 1 && calm() && t > (s.tvR || 0) && hr() >= 18.4 && hr() < 23) {   // seulement le tout premier soir, un peu avant 19 h, tant que Myah ne l'a pas rencontré ; ensuite il donne rendez-vous lui-même
+      s.tvR = t + 90; hold = t + 8; toast('n_msg', 'On dirait que quelque chose se prépare sur la plage…'); try { save(); } catch (e) {}
     }
     if (t < hold) return badge();   // on laisse le temps de lire
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
@@ -280,8 +280,7 @@
     else if (!night() && calm()) {
       const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
       const sec = window.ileSecret && ileSecret() ? (colFaite() ? 2 : 1) : 0;
-      if (window.tvImp && tvImp() === 1 && s.tvJ !== dn) { s.tvJ = dn; toast('n_msg', 'Ce soir, quelqu\'un de nouveau arrive sur la plage…'); }
-      else if (sec && (s.secret | 0) < sec) { s.secret = sec; s.owlDay = dn; const m = sec > 1 ? ['Hou hou, Myah ! Une collection complète, bravo ! J\'ai un secret à te raconter. Je t\'attends ce soir sur la grande plage !', 'Monsieur Trouvetout a un secret à te raconter'] : ['Hou hou, Myah ! J\'ai une offre très spéciale pour toi. Je t\'attends ce soir sur la grande plage !', 'Monsieur Trouvetout a une offre spéciale pour toi']; log(TROUVE, m[0]); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m[1] }); toast('n_msg', m[1] + ' : il t\'attend ce soir sur la plage !'); try { save(); } catch (e) {} }   // l'offre, puis l'île secrète
+      if (sec && (s.secret | 0) < sec) { s.secret = sec; s.owlDay = dn; const m = sec > 1 ? ['Hou hou, Myah ! Une collection complète, bravo ! J\'ai un secret à te raconter. Je t\'attends ce soir sur la grande plage !', 'Monsieur Trouvetout a un secret à te raconter'] : ['Hou hou, Myah ! J\'ai une offre très spéciale pour toi. Je t\'attends ce soir sur la grande plage !', 'Monsieur Trouvetout a une offre spéciale pour toi']; log(TROUVE, m[0]); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m[1] }); toast('n_msg', m[1] + ' : il t\'attend ce soir sur la plage !'); try { save(); } catch (e) {} }   // l'offre, puis l'île secrète
       else if (tvConnu() && (dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn && !(window.surMonIle && surMonIle())) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
       else if (t > nextCall && s.callHalf !== half) {
         const L = people().filter(p => p.k !== s.lastC && !nearby(p));

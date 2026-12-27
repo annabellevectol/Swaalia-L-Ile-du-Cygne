@@ -651,24 +651,63 @@ function wipe() { deleteSlot(slot); }
 /* ================= petites interactions : ricochets, lucioles, vœux ================= */
 const mini = { fire: 0, wish: 0, rico: 0 };   // lucioles attrapées, vœux faits, record de ricochets
 const MI = { flies: [], pebble: null, ripples: [], star: null, nextStar: 14, wishT: 0 };
-const HIB = { x: 304, y: 399, h: 44, wp: [[304, 399], [339, 404], [274, 406], [314, 392]], wi: 0, wait: 3, walk: false, dir: 'f', fl: false, t0: 0 }, HIB_F = { f: [], s: [], u: [] };   // Monsieur Trouvetout, le hibou vendeur : sur la grande plage le soir, 2 jours par semaine (mardi et vendredi) ; un peu plus petit que le pêcheur
-const standBase = x => { const q = Math.max(306, Math.min(368, x)); return q < 329 ? 381 + (q - 306) / 23 * 9 : 390 - (q - 329) / 39 * 19; };   // l'étal est en biais : sa ligne au sol à la hauteur de Myah
-const STAND_H = { x: 335, y: 385, w: 74, r: -2, fl: 1, im: Object.assign(new Image(), { src: 'assets/stand_hibou.webp?v=1' }) };
+const HIB = { x: 402, y: 413, h: 44, wp: [[402, 413], [386, 428], [346, 414], [428, 425]], wi: 0, wait: 3, walk: false, dir: 'f', fl: false, t0: 0 }, HIB_F = { f: [], s: [], u: [] };   // Monsieur Trouvetout, le hibou vendeur : sur la grande plage le soir, 2 jours par semaine (mardi et vendredi) ; un peu plus petit que le pêcheur
+const standBase = x => { const q = Math.max(415, Math.min(496, x)); return q < 465 ? 396 + (q - 415) / 50 * 21 : 417 - (q - 465) / 31 * 8; };   // l'étal est en biais : sa ligne au sol à la hauteur de Myah
+const STAND_H = { x: 445, y: 402 };
 /* pendant l'histoire, Monsieur Trouvetout n'est pas encore là : il arrive le lendemain soir du retour de Gaïkin (et chaque soir jusqu'à ce que Myah le voie). Ce soir-là, il ouvre le menu Décorer ; le soir suivant, il parle de l'île secrète. Sauvegarde : mini.gkJ = jour du retour de Gaïkin, mini.tvP = jour de la première rencontre */
 const tvConnu = window.tvConnu = () => !storyOn() || mini.tvP != null, tvVient = () => !tvConnu() && phase === 'returned' && endingSeen && mini.gkJ != null && (mini.dayNo | 0) > mini.gkJ, tvSoir2 = () => !storyOn() || mini.tvP != null && (mini.dayNo | 0) > mini.tvP;
 const tvImp = window.tvImp = () => !started ? 0 : tvVient() ? 1 : storyOn() && ileSecret() ? 2 : 0;   // il a quelque chose d'important à dire : 1, la première rencontre ; 2, le secret
 const ileSue = () => !!(mini.hibIle || mini.ile && mini.ile.vu), ileSecret = window.ileSecret = () => started && ileOpen() && !ileSue();   // l'île secrète : c'est le hibou qui en parle à Myah ; tant qu'elle n'est pas au courant, il l'attend sur la plage tous les jours, de 7 h à 23 h
 const owlHere = window.owlHere = dedans => { if (party) return false; const d = (mini.dayNo | 0) % 7; if (IN.on && !dedans || hr() >= 23 || hr() < 7 || !(tvConnu() ? (d === 1 || d === 4 || storyOn() && (ileSecret() || mini.tvP === (mini.dayNo | 0))) && isEve() || !storyOn() && ileSecret() : tvVient() && isEve())) return false; if (!HIB_F.f.length) ['f', 's', 'u'].forEach(v => { for (let i = 0; i < 30; i++) HIB_F[v].push(Object.assign(new Image(), { src: 'assets/kobg/hibou_' + v + i + '.png?v=1' })); }); return true; };
-/* l'étal du hibou est solide quand il est là : personne ne le traverse, les habitants le contournent, et Kahn se met devant ses caisses de poissons */
-const STAND_SOL = [[301, 377], [305, 386], [329, 395], [370, 375], [370, 353], [346, 344], [302, 358]], KAHN_ICI = [[322, 378], [250, 373]]; let owlOn = false, owlCel = [];
+/* la brocante de Monsieur Trouvetout : ses soirs, les boutiques (fermées) sont rangées et ses meubles s'installent sur la plage (images d'Annabelle). Le sable des boutiques devient libre, ses meubles sont solides. En journée, il attend simplement sur le sable. */
+const FOIRE = {   // calques : nom, x, y, largeur, hauteur, profondeur
+  L: [['std', 414.8, 333, 81.5, 86, 415], ['etag', 294.8, 287.4, 30.4, 66, 349], ['faut', 264.4, 323.9, 29.7, 36.3, 357], ['poteau', 238.2, 311.8, 8.1, 47.3, 358], ['miroir', 321.7, 320.5, 21.1, 41.6, 360], ['table', 252.2, 334.9, 15.8, 30.7, 363], ['panier', 341.8, 341.9, 16.2, 24.4, 365], ['coffre', 280.6, 354.2, 27, 28.7, 380]],
+  F: [[248, 320, 10], [257, 319, 10], [267, 316, 10], [276, 313, 10], [284, 308, 10], [291, 302, 10], [303, 301, 10], [310, 306, 10], [318, 311, 10], [328, 314, 10], [337, 316, 10], [345, 317, 10], [260, 341, 18], [433, 375, 16], [419.5, 366, 13], [469, 384, 13], [477, 379, 13]],
+  libre: [[221.8, 324.8], [242, 313], [270.6, 309.7], [300.8, 321.4], [331, 334.9], [361.3, 346.6], [391.5, 358.4], [416.7, 366.8], [438.6, 383.6], [485.6, 390.3], [510.8, 410.5], [452, 425.6], [317.6, 417.2], [250.4, 375.2]],
+  sol: [[[415, 393.7], [423.4, 399.6], [464.6, 418], [480.6, 418], [496.5, 410.5], [488.1, 390.3], [450.3, 373.5], [423.4, 380.2]],
+    [[296.6, 330.7], [317.6, 352.5], [324.3, 346.6], [325.2, 338.2]],
+    [[321.8, 356.7], [335.2, 362.1], [342.8, 358.4], [328.5, 346.6]],
+    [[342.5, 360.1], [346.2, 365.5], [354.6, 365.5], [357.6, 359.2]],
+    [[253.8, 355.9], [259.6, 364.3], [267.5, 360.1], [265.5, 353.4]],
+    [[268, 353.4], [278.1, 359.7], [293.7, 352.5], [284, 345]],
+    [[283.2, 373.5], [293.2, 382.3], [307.5, 375.2], [295.8, 367.6]],
+    [[241.2, 355], [241.2, 358.1], [245.7, 358.1], [245.7, 355]]]
+};
+const foire = dedans => owlHere(dedans) && isEve(); let foireOn = false, foireCel = [], foireA = 0, foireF = 0;
 function owlSol() {
-  const on = owlHere(true); if (on === owlOn) return; owlOn = on; for (const k in ROUTES) delete ROUTES[k];
-  if (on) { owlCel = []; for (let cy = Math.floor(340 / C); cy * C < 400; cy++) for (let cx = Math.floor(298 / C); cx * C < 374; cx++) { const i = cy * GW + cx; if (WALK[i] === 1 && inPolyW(STAND_SOL, cx * C + C / 2, cy * C + C / 2)) { WALK[i] = 0; owlCel.push(i); } } } else { owlCel.forEach(i => { WALK[i] = 1; }); owlCel = []; }
-  const P = KAHN_ICI[on ? 1 : 0], K = EXTRAS.find(e => e.key === 'kahn'), H = HOUSES.find(h => h.id === 'poissonnerie'); if (H) { H.door = [P[0], P[1] - 6]; H.exit = [P[0], P[1] + (on ? 8 : 22)]; }
-  if (K) { const la = !K._away && !K._route && dist(K.x, K.y, K.hx, K.hy) < 4; K.hx = P[0]; K.hy = P[1]; K.kb = null; K.carry = false; if (la || on && inPolyW(STAND_SOL, K.x, K.y)) { K.x = P[0]; K.y = P[1]; } }
-  if (on && !player.mount && inPolyW(STAND_SOL, player.x, player.y)) { player.x = 340; player.y = 400; }
+  const on = foire(true); if (on === foireOn) { return; }
+  const vw = innerWidth / cam.z, vh = innerHeight / cam.z, vu = !IN.on && started && time > 3 && cam.x < 515 && cam.x + vw > 215 && cam.y < 430 && cam.y + vh > 290;   // la plage est à l'écran : des nuages de fumée cachent le changement
+  if (vu) { if (!foireF || time - foireF > 3.2) { foireF = time; try { sfx.star(); } catch (e) { } } if (time - foireF < 1.1) return; } else { foireF = 0; foireA = on ? 1 : 0; }
+  foireOn = on; for (const k in ROUTES) delete ROUTES[k];
+  if (on) { foireCel = []; for (let cy = Math.floor(300 / C); cy * C < 430; cy++) for (let cx = Math.floor(215 / C); cx * C < 515; cx++) {
+    const i = cy * GW + cx, x = cx * C + C / 2, y = cy * C + C / 2, v = FOIRE.sol.some(q => inPolyW(q, x, y)) ? 0 : WALK[i] === 0 && inPolyW(FOIRE.libre, x, y) ? 1 : WALK[i];
+    if (v !== WALK[i]) { foireCel.push([i, WALK[i]]); WALK[i] = v; } } }
+  else { foireCel.forEach(([i, v]) => { WALK[i] = v; }); foireCel = []; }
+  const sort = n => { if (n.x < 215 || n.x > 515 || n.y < 300 || n.y > 430 || cell(WALK, n.x, n.y) === 1) return; const w = walkCellNear(n.x, n.y); if (w) { n.x = w[0] * C + C / 2; n.y = w[1] * C + C / 2; } };   // personne ne reste coincé dans un meuble ou une boutique
+  if (!player.mount && !IN.on) sort(player); ALLNPC().forEach(sort);
+  if (on) EXTRAS.forEach(n => { if ((n.key === 'kahn' || n.key === 'kykah') && !n._in && !n._route) n._go = time; if (n.bal) n.bal.r = null; }); if (on) QUESTS.forEach(n => { if (n.bal) n.bal.r = null; });
 }
-const zS = (x, y) => owlHere() && Math.abs(x - STAND_H.x) < 48 && y > 320 && y < 430 ? (y > standBase(x) - 10 ? Math.max(y, 391.5 + y * .001) : Math.min(y, 390 + y * .001)) : y;   // devant ou derrière l'étal, qui est en biais
+const rangee = id => foireOn && (id === 'epicerie' || id === 'poissonnerie');   // boutique rangée pour la brocante : ni porte ni panneau
+const NUAGES = [[1, 296, 340, 190], [2, 455, 377, 168]].map(([i, x, y, w]) => ({ x, y, w, im: ['', '_nuit'].map(n => { const m = new Image(); m.src = 'assets/fete/nuage' + i + n + '.webp?v=1'; return m; }) }));
+function foireFumee(items) {   // « pouf » : deux gros nuages magiques gonflent, cachent les stands le temps du changement, puis s'envolent (images d'Annabelle)
+  const t = foireF ? time - foireF : 9; if (t < 0 || t > 3) return;
+  items.push({ y: 470, draw() {
+    const nuit = partyMix();
+    NUAGES.forEach((n, i) => {
+      const q = t - i * .12, g = clamp(q / .65, 0, 1), f = clamp((q - 1.5) / 1.1, 0, 1); if (q <= 0 || f >= 1) return;
+      const k = (g < 1 ? 1 - Math.pow(1 - g, 3) * .85 + Math.sin(g * Math.PI) * .07 : 1 + Math.sin(q * 5 + i) * .012) * (1 + f * .22), w = n.w * k;
+      n.im.forEach((im, z) => { const a = z ? nuit : nuit > .99 ? 0 : 1; if (!im.naturalWidth || a < .01) return; const h = w * im.naturalHeight / im.naturalWidth; ctx.globalAlpha = a * clamp(q / .18, 0, 1) * (1 - f * f * (3 - 2 * f)); ctx.drawImage(im, n.x - w / 2, n.y - h / 2 - f * 14, w, h); });
+    });
+    ctx.globalAlpha = 1;
+  } });
+}
+function foireDraw(items) {
+  const on = foireOn; foireA = clamp(foireA + (on ? .12 : -.12), 0, 1); if (party || IN.on) { foireA = on ? 1 : 0; return; } foireFumee(items); if (!foireA) return;
+  partyPose('', ...PARTY.R, 'tv', foireA);
+  FOIRE.L.forEach(([n, x, y, w, h, z]) => items.push({ y: z, draw() { partyPose(n, x, y, w, h, 'tv', foireA); } }));
+  items.push({ y: 460, draw() { ctx.save(); ctx.globalCompositeOperation = 'lighter'; FOIRE.F.forEach(([x, y, r], i) => { const a = foireA * (.26 + .2 * partyMix()) * (.88 + .12 * Math.sin(time * 2.6 + i * 1.7)), g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,190,90,' + a + ')'); g.addColorStop(1, 'rgba(255,170,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); }); ctx.restore(); } });
+}
+const zS = (x, y) => foireA && x > 408 && x < 503 && y > 340 && y < 435 ? (y > standBase(x) - 6 ? Math.max(y, 415.5 + y * .001) : Math.min(y, 414 + y * .001)) : y;   // devant ou derrière l'étal, qui est en biais
 function owlStep() {   // il se promène entre quelques points du sable et fait des pauses, comme les autres habitants
   const now = time, dt = Math.min(.1, now - (HIB.t0 || now)); HIB.t0 = now;
   if (!HIB.walk) { HIB.wait -= dt; if (HIB.wait <= 0) { HIB.wi = (HIB.wi + 1) % HIB.wp.length; HIB.walk = true; } return; }
@@ -680,6 +719,7 @@ function owlStep() {   // il se promène entre quelques points du sable et fait 
 /* ----- les jours de la semaine et les vraies heures : le jour va de 7 h à 19 h (dayT .92 → .55), la nuit de 19 h à 7 h ; le nouveau jour de jeu commence à 7 h ----- */
 const JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const hrDe = t => t >= .92 ? 7 + (t - .92) / .63 * 12 : t < .55 ? 7 + (t + .08) / .63 * 12 : (19 + (t - .55) / .37 * 12) % 24, hr = () => hrDe(dayAuto ? dayT : .1);
+window.hr = hr;
 const hrT = h => h >= 7 && h < 19 ? ((h - 7) / 12 * .63 + .92) % 1 : .55 + ((h + 5) % 24) / 12 * .37;   // l'inverse : une heure → moment de la journée
 const jourNo = () => (mini.dayNo | 0) + (hr() < 7 ? 1 : 0), jour = () => ((jourNo() % 7) + 7) % 7;   // après minuit, c'est déjà le lendemain
 const OUV = {   // ouverture, fermeture, jour de fermeture (0 : lundi), nom, féminin
@@ -702,7 +742,7 @@ function hrTick() {   // la petite horloge dans un coin, et le panneau devant un
   const ok = started && !cine && !window.__voyOn && !ILD && !dlg.open, h = hr(), m = dayAuto ? Math.floor(h * 6) : -2, k = ok ? m + '|' + jour() : ''; if (HRD.m !== k) { HRD.m = k; HRD.hrEl.style.display = ok && dayAuto ? 'block' : 'none'; if (ok) HRD.hrEl.textContent = JOURS[jour()] + ' ' + hrTxt(); }
   if (hrBan && ok && !IN.busy && !(IN.lie && IN.lie.fast && !IN.lie.waking) && hrBan < time) { hrBan = 0; if (h >= 7 && h < 12) hrBandeau(); }
   let b = null, bd = 1e9; const P = HRD.hrPan, vu = (id, x, y, px, py, s, ox, oy, r) => { const d = dist(px, py, x, y); if (d < r && d < bd && !ouvert(id)) { bd = d; b = [id, x * s + ox, y * s + oy]; } };
-  if (ok && !bedPickOpen() && !IN.busy) { if (!IN.on) { if (!player.mount) HOUSES.forEach(q => OUV[q.id] && vu(q.id, q.door[0], q.door[1], player.x, player.y, cam.z, -cam.x * cam.z, -cam.y * cam.z, 46)); } else if (IN.view && SC === SC_KOBHAK) KOB_PL.forEach(q => q.id && vu(q.id, q.spot[0], q.spot[1], IN.x, IN.y, IN.view.s, IN.view.ox, IN.view.oy, 80)); else if (IN.view && SC === SC_ILE && !IN.wf && !IN.sw) { const o = ileSt().o.find(q => q.k === 'm_arbre'), q = o && ilMzPorte(o); if (q) vu('trouve', q[0], q[1], IN.x, IN.y, IN.view.s, IN.view.ox, IN.view.oy, 80); } }
+  if (ok && !bedPickOpen() && !IN.busy) { if (!IN.on) { if (!player.mount) HOUSES.forEach(q => OUV[q.id] && !rangee(q.id) && vu(q.id, q.door[0], q.door[1], player.x, player.y, cam.z, -cam.x * cam.z, -cam.y * cam.z, 46)); } else if (IN.view && SC === SC_KOBHAK) KOB_PL.forEach(q => q.id && vu(q.id, q.spot[0], q.spot[1], IN.x, IN.y, IN.view.s, IN.view.ox, IN.view.oy, 80)); else if (IN.view && SC === SC_ILE && !IN.wf && !IN.sw) { const o = ileSt().o.find(q => q.k === 'm_arbre'), q = o && ilMzPorte(o); if (q) vu('trouve', q[0], q[1], IN.x, IN.y, IN.view.s, IN.view.ox, IN.view.oy, 80); } }
   if (!b) { if (HRD.p) { HRD.p = ''; P.style.display = 'none'; } return; } const t = ouvTxt(b[0]), kk = b[0] + t; if (HRD.p !== kk) { HRD.p = kk; P.innerHTML = '<u class="f">Fermé</u>' + t[0] + '<i>' + t[1] + '</i>'; P.style.display = 'block'; }
   const w = P.offsetWidth / 2 + 6; P.style.left = clamp(b[1], w, innerWidth - w) + 'px'; P.style.top = Math.max(P.offsetHeight + 6, b[2] - (IN.on ? 78 : 58) * (IN.on ? 1 : cam.z / 3)) + 'px';
 }
@@ -1099,7 +1139,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
 const player = { x: D.start[0], y: D.start[1], face: 1, anim: 'idle', fr: 0, state: 'free', mount: null, alt: 0, altT: 0, hopT: 0 };
 
 const NP = window.NPCS, npcImg = {};
-Object.keys(NP).forEach(k => { const i = new Image(); npcImg[k] = i; loadImageWithRetry(i, NP[k].src + '?v=42', ok => { if (!ok) console.warn('image de personnage manquante', k); }); });
+Object.keys(NP).forEach(k => { const i = new Image(); npcImg[k] = i; loadImageWithRetry(i, NP[k].src + '?v=43', ok => { if (!ok) console.warn('image de personnage manquante', k); }); });
 const NPC_K = .76;
 function npcSprite(key) {
   const m = NP[key], size = key.startsWith('lila') ? 1.18 : key.startsWith('gardien') ? .91 : 1,   // Yurii un peu moins grand (il dépassait tout le monde)
@@ -2334,7 +2374,7 @@ function doAction() {
 
   if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
   if (crabAction()) return;   // le crabe passe avant les interactions alentours
-  if (owlHere() && !handsFull() && dist(STAND_H.x, STAND_H.y - 8, player.x, player.y) < R_NPC + 6 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); hibPlage(1); return; }   // toucher le stand : le catalogue du hibou
+  if (foire() && !handsFull() && dist(STAND_H.x, STAND_H.y, player.x, player.y) < R_NPC + 10 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); hibPlage(1); return; }   // toucher le stand : le catalogue du hibou
   if (owlHere() && !handsFull() && dist(HIB.x, HIB.y, player.x, player.y) < R_NPC) {   // Monsieur Trouvetout sur la plage
     faceTo(HIB.x); setAnim('idle');
     hibPlage();
@@ -2700,11 +2740,19 @@ const PARTY = {   // la plage de la fête : les boutiques sont rangées le temps
   // lumières : x, y, rayon (torches, lanternes, feu de camp)
   F: [[209, 330, 22], [358, 318, 22], [403, 345, 22], [217, 338, 14], [260, 304, 14], [313, 309, 14], [352, 329, 14], [416, 350, 14], [359, 355, 14], [332, 385, 14], [454, 402, 52]]
 };
-const PARTY_IM = {}; const partyIm = (n, h) => { const k = (n ? n + '_' : '') + h; return PARTY_IM[k] || (PARTY_IM[k] = Object.assign(new Image(), { src: 'assets/fete/pl_' + k + '.webp?v=1' })); };
+const PARTY_IM = {}; const partyIm = (n, h, f = 'pl') => { const k = f + '_' + (n ? n + '_' : '') + h; return PARTY_IM[k] || (PARTY_IM[k] = Object.assign(new Image(), { src: 'assets/fete/' + k + '.webp?v=1' })); };
 const partyLoad = () => ['coucher', 'nuit'].forEach(h => { partyIm('', h); PARTY.L.forEach(l => partyIm(l[0], h)); });
 const partyMix = () => { const ds = dayState(), nu = n => n === 'mapx_nuit' ? 1 : 0; return nu(ds.A.n) + (nu(ds.B.n) - nu(ds.A.n)) * (ds.B !== ds.A ? ds.u : 0); };
-function partyPose(n, x, y, w, h) {   // coucher de soleil, puis nuit par-dessus, en fondu comme la carte
-  const u = partyMix(); [['coucher', 1], ['nuit', u]].forEach(([k, a]) => { const im = partyIm(n, k); if (a < .01 || !im.complete || !im.naturalWidth) return; ctx.globalAlpha = a; ctx.drawImage(im, x, y, w, h); }); ctx.globalAlpha = 1;
+const PARTY_MX = {};
+function partyPose(n, x, y, w, h, f, al = 1) {   // du coucher de soleil à la nuit, en fondu comme la carte (mélange exact : aucun liseré autour)
+  const u = Math.round(partyMix() * 50) / 50, A = partyIm(n, 'coucher', f), B = partyIm(n, 'nuit', f), ok = im => im.complete && im.naturalWidth; let im = u < .02 ? A : u > .98 ? B : null;
+  if (!im) {
+    if (!ok(A) || !ok(B)) im = ok(B) ? B : A;
+    else { const k = (f || 'pl') + n, o = PARTY_MX[k] || (PARTY_MX[k] = { c: document.createElement('canvas'), u: -1 });
+      if (o.u !== u) { o.u = u; const c = o.c, g = c.getContext('2d'); c.width = A.naturalWidth; c.height = A.naturalHeight; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - u; g.drawImage(A, 0, 0, c.width, c.height); g.globalAlpha = u; g.drawImage(B, 0, 0, c.width, c.height); }
+      ctx.globalAlpha = al; ctx.drawImage(o.c, x, y, w, h); ctx.globalAlpha = 1; return; }
+  }
+  if (!ok(im)) return; ctx.globalAlpha = al; ctx.drawImage(im, x, y, w, h); ctx.globalAlpha = 1;
 }
 function partyDraw(items) {
   if (!party || IN.on) return;
@@ -3375,6 +3423,7 @@ function commDest(n) {   // où doit-il être maintenant ? (null = dehors, chez 
   const kid = n.key || n.id;
   if ((n.kid && !n.follow) || kid === 'bleu') { const l = kidLoc(kid); return l === 'beach' ? null : l; }
   if (n.follow) return null;
+  if (n.npc === 'maman') return 'home';   // après la balade du soir, Miraaï rentre à la maison
   if (kid === 'gardien') return 'obs';   // Yurii travaille à l'intérieur de l'observatoire, jour et nuit
   if (isEve()) return { toto: 'boat', poggi: 'ukai', kykah: 'ukai', gardien: 'obs', bleu: 'home', kahn: 'home' }[awayKey(n)] || null;
   return null;
@@ -3405,7 +3454,10 @@ function dawnReset() {   // Myah est à l'intérieur et il fait jour : tous les 
 function commute(dt) {
   const ky = EXTRAS.find(e => e.key === 'kykah'), p = player;
   for (const n of ALLNPC()) {
-    if (!(n.kid || NIGHT_AWAY.includes(awayKey(n)))) continue;
+    if (balSoir(n)) { baladeSoir(n, dt); continue; }
+    if (n.bal) { n.bal = null; n.moving = false; n._go = time + rnd(1, 6); }
+    if (n.npc === 'maman') { if (n._in) { n._in = null; n._away = false; } if (n.x < -500 || party) continue; }   // 20 h : on rentre
+    if (!(n.kid || NIGHT_AWAY.includes(awayKey(n)) || n.npc === 'maman')) continue;
     if (n.follow) {   // Kito : la journée chez Myah (Miraaï fait la nounou), le soir il se téléporte à la maison d'hôte avec sa famille
       const w = isEve() ? 'ukai' : 'home';
       if (n._in !== w) { n._in = w; n._away = true; n.x = n.y = -999; n.moving = false; }
@@ -3458,6 +3510,33 @@ function commute(dt) {
     n.x += dx / d * st; n.y += dy / d * st; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
   }
 }
+/* la balade du soir : de 19 h à 20 h, Kykah avec Kito dans les bras, Poggi, Miraaï et Kahn se promènent sur la plage ; ensuite chacun rentre */
+const BAL = ['kykah', 'poggi', 'maman', 'kahn'], BAL_PTS = [[262, 404], [312, 412], [352, 424], [398, 440], [442, 432], [500, 426]], balNom = n => n.npc || n.key;
+const balSoir = n => dayAuto && !party && hr() >= 19 && hr() < 20 && isEve() && BAL.includes(balNom(n)) && !(balNom(n) === 'maman' && storyOn() && !opened[n.id]) && !isSick(balNom(n)) && !ivAbs(balNom(n));
+let KYK_BRAS = null; const kykBras = n => { if (!KYK_BRAS) KYK_BRAS = Object.assign(Object.create(n), { sprite: npcSprite('kykah_k'), sprD: { l: npcSprite('kykah_k_l'), r: npcSprite('kykah_k_r'), u: npcSprite('kykah_k_u') }, sprW: npcWalkSet('kykah_k') }); return KYK_BRAS; };
+function baladeSoir(n, dt) {
+  const p = player, me = BAL.indexOf(balNom(n)), dec = [0, 3, 1, 1][me], cote = me === 3 ? 26 : 0;   // Miraaï et Kahn marchent ensemble
+  let w = n.bal;
+  if (!w) {
+    w = n.bal = { t: 0, i: Math.floor(Math.random() * 2) + dec, r: null }; n.kb = null; n.nw = null; n.carry = false; n._route = null; n._rt = null; n._go = 0;
+    if (me > 1) w.i = 1;
+    const q = BAL_PTS[w.i % BAL_PTS.length], c = nearestWalk(q[0] + cote, q[1]);
+    const la = n._in || n.x < -500, e = la && (HOUSES.find(h => h.id === (n._in || 'home')) || {}).exit;
+    const L = la || dist(n.x, n.y, c[0], c[1]) > 130 && !npcOnScreen(n.x, n.y) ? [c, e].filter(q => q && !npcOnScreen(q[0], q[1])) : []; if (L.length) { n._in = null; n._away = false; n.x = L[0][0]; n.y = L[0][1]; }   // il est loin et on ne le voit pas : il est déjà arrivé sur la plage
+  }
+  if (n._in || n.x < -500) { n.bal = null; return; }
+  if (dlg.open || cine || p.state === 'talk' || dist(n.x, n.y, p.x, p.y) < 34) { n.moving = false; return; }
+  if (!w.r) {
+    n.moving = false; if (time < w.t) return;
+    const q = BAL_PTS[w.i % BAL_PTS.length]; w.i += me === 1 ? 5 : 1; const tg = nearestWalk(q[0] + cote, q[1]), r = tg && routeFind(n.x, n.y, tg[0], tg[1]); if (!r) { w.t = time + 3; return; }
+    w.r = r.concat([tg]); w.k = 0; w.b = 0;
+  }
+  const q = w.r[Math.min(w.k, w.r.length - 1)], dx = q[0] - n.x, dy = q[1] - n.y, d = Math.hypot(dx, dy);
+  if (d < 1.2) { if (w.k < w.r.length - 1) { w.k++; return; } w.r = null; w.t = time + (me > 1 ? 4 : rnd(3, 7)); n.moving = false; return; }
+  const st = Math.min(d, 7 * dt), nx = n.x + dx / d * st, ny = n.y + dy / d * st;
+  if (ALLNPC().some(o => o !== n && !o._in && !o._away && dist(n.x + dx / d * 7, n.y + dy / d * 7, o.x, o.y) < 15 && dist(n.x, n.y, o.x, o.y) > dist(nx, ny, o.x, o.y))) { n.moving = false; if ((w.b += dt) > 2) { w.r = null; w.t = time + rnd(1, 3); } return; }
+  w.b = 0; n.x = nx; n.y = ny; n.tx = q[0]; n.ty = q[1]; n.moving = true; n.walkPh += st / NPC_STEP * Math.PI; if (Math.abs(dx) > .5) n.vx = dx;
+}
 function nijanWalk(n, dt) {   // Nijan part se balader vers un arbre ou vers la plage, puis revient chez lui
   const p = player, w = n.nw || (n.nw = { st: 'wait', t: time + rnd(4, 10) });
   if (dlg.open || cine || p.state === 'talk' || dist(n.x, n.y, p.x, p.y) < 40) { n.moving = false; return; }
@@ -3507,6 +3586,7 @@ function updateNpcs(dt) {
   const all = ALLNPC(), p = player;
   for (const n of all) {
     if (n._away) { n.moving = false; continue; }
+    if (n.bal) { n.sprite.bob = 0; continue; }
     if (n._route || (!n.follow && n._rt)) { n.sprite.bob = 0; continue; }   // en route : géré par commute()
     if (n._seat) { n.sprite.bob = 0; n.moving = false; continue; }   // il s'assoit (ou attend à côté du siège)
     n.sprite.bob = 0;   // à l'arrêt : posé au sol, plus de rebond (les persos ne flottent plus)
@@ -7025,7 +7105,7 @@ function icTouch(q) {
   const KYK_K = carry(gx('kykah'), 'kykah_k'), MAN_K = carry(MAN, 'maman_k'), MH_GET = N_MH.get, KYK_GET = N_K.get;
   N_NJ.wp = null; N_KH.wp = null; const MH_WP = N_MH.wp, EVE_MH = [1003, 690];   // le soir : toute la famille est fixe côté cuisine, le petit frère à gauche de maman, papa à droite
   SC_HOME.npcs = () => {
-    const L = [N_MH], eve = NJN._in === 'home' || KAH._in === 'home';
+    const L = MAN.x > -500 && !party ? [] : [N_MH], eve = NJN._in === 'home' || KAH._in === 'home';
     if (eve && !N_MH._fix) { N_MH._fix = 1; N_MH.wp = null; N_MH.go = null; N_MH.walk = false; N_MH.x = EVE_MH[0]; N_MH.y = EVE_MH[1]; N_MH.fl = false; }
     else if (!eve && N_MH._fix) { N_MH._fix = 0; N_MH.wp = MH_WP; [N_MH.x, N_MH.y] = MH_WP[0]; }
     const hug = gx('kito')._in === 'home' && !eve && SC_HOME.kitoCarryPose;
@@ -8322,6 +8402,7 @@ function enterHouse(h) { floaters.length = 0; sparks.length = 0;   // pas de vie
   if (handsFull()) { say('Range ton objet pour entrer.', 2.5); return; }
   if (h.id === 'cabanon' && !brOpen()) { say('L\'atelier est fermé à clé. Il s\'ouvrira quand tu auras sauvé l\'île !', 4); return; }
   if (!h.shop && denyHouseDuringQuest(h)) return;
+  if (rangee(h.id)) { IN.cool = 4; return; }
   if (closedNow(h)) { h.askUntil = time + 8; say(ouvMot(h.id), 4); IN.cool = 4; return; }
   if (!h.scene) { say('C\'est fermé. Reviens demain matin !', 3); IN.cool = 4; return; }
   swapScene(() => {
@@ -8739,6 +8820,7 @@ function askEnter(h) {
   { const ab = { museum: 'juliana', hall: 'maima', care: 'soigneuse', epicerie: 'kykah', poissonnerie: 'kahn' }[h.id]; if (ab && ivAbs(ab)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say('C\'est fermé : ' + { juliana: 'Yulia', maima: 'Maïmaï', soigneuse: 'Lulia', kykah: 'Kykah', kahn: 'Papa' }[ab] + ' est en visite sur ton île, jusqu\'à demain matin.', 4); } return; } }
   { const sk = sickClosed[h.id]; if (sk && isSick(sk)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say('C\'est fermé : ' + SICK_WHO[sk] + ' est au Poste de Soin, ' + (sk === 'juliana' || sk === 'maima' ? 'elle' : 'il') + ' n\'a pas la forme.', 3.8); } return; } }   // devant une porte : on demande avant d'entrer ; après « Non », 15 s de tranquillité pour passer devant
   if (!h.shop && denyHouseDuringQuest(h)) return;   // les boutiques restent ouvertes pendant les missions : on y achète les ingrédients
+  if (rangee(h.id)) return;
   if (closedNow(h)) { if (!(h.askUntil && time < h.askUntil)) { h.askUntil = time + 8; say(ouvMot(h.id), 4); } return; }
   if (bedPickOpen() || IN.busy || (h.askUntil && time < h.askUntil)) return;
   askHouse = h; bedAsk = 'enter'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Veux-tu entrer ?'; $('#bedPickP').textContent = h.name; $('#bedPick').style.display = 'grid';
@@ -10421,9 +10503,8 @@ function render() {
       marker(q.x, q.y - q.h - 10, ready ? '✔' : (st === 'new' ? '!' : '…'), ready ? '#47b84a' : '#ffc83d');
     } });
   });
-  if (owlHere() && inV(STAND_H.x, STAND_H.y) && STAND_H.im.naturalWidth) items.push({ y: 391, draw() { const w = STAND_H.w, h = w * STAND_H.im.naturalHeight / STAND_H.im.naturalWidth; ctx.save(); ctx.translate(STAND_H.x, STAND_H.y); ctx.rotate(STAND_H.r * Math.PI / 180); if (STAND_H.fl) ctx.scale(-1, 1); ctx.drawImage(STAND_H.im, -w / 2, -h * .93, w, h); ctx.restore(); } });   // le stand du hibou, seulement ses soirs
-  if (owlHere() && inV(HIB.x, HIB.y)) items.push({ y: zS(HIB.x, HIB.y), draw() { owlStep(); const im = HIB_F[HIB.dir][HIB.walk ? Math.floor(time * 12) % 30 : 0]; shadow(HIB.x, HIB.y, HIB.h * .26); if (im.complete && im.naturalWidth) { const h = HIB.h, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.translate(HIB.x, HIB.y); if (HIB.fl) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); if (ileSecret()) marker(HIB.x, HIB.y - h - 8, '★', '#ffd54a'); } } });   // Monsieur Trouvetout, le soir sur la plage
-  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && !(party && e.key === 'kito') && items.push({ y: zS(e.x, e.y), draw() { if (!sitShown(e)) { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(party && e.key === 'kykah' ? npcSprite('kykah_k') : npcPick(e), e.x, e.y, time, false); ctx.restore(); } postMark(e); if (e.key === 'kahn' && e.y < 373 && !party) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
+  if ((foireOn || owlHere() && !isEve()) && inV(HIB.x, HIB.y)) items.push({ y: zS(HIB.x, HIB.y), draw() { owlStep(); const im = HIB_F[HIB.dir][HIB.walk ? Math.floor(time * 12) % 30 : 0]; shadow(HIB.x, HIB.y, HIB.h * .26); if (im.complete && im.naturalWidth) { const h = HIB.h, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.translate(HIB.x, HIB.y); if (HIB.fl) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); if (ileSecret()) marker(HIB.x, HIB.y - h - 8, '★', '#ffd54a'); } } });   // Monsieur Trouvetout, le soir sur la plage
+  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && !(party && e.key === 'kito') && items.push({ y: zS(e.x, e.y), draw() { if (!sitShown(e)) { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(party && e.key === 'kykah' ? npcSprite('kykah_k') : npcPick(e.bal && e.key === 'kykah' ? kykBras(e) : e), e.x, e.y, time, false); ctx.restore(); } postMark(e); if (e.key === 'kahn' && e.y < 373 && !party) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
   if (!IN.on && inV(GX, GY - 40) && gd.some(p => p.c >= 0) && gd.every(p => p.c < 0 || gStage(p) === 4)) items.push({ y: GY + 400, draw() { const bob = Math.sin(time * 3) * 2.2, cx = GX + 3, cy = GY - 32 + bob; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.fillStyle = '#3fbf5a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 4.5, cy + .4); ctx.lineTo(cx - 1.2, cy + 3.8); ctx.lineTo(cx + 5, cy - 3.3); ctx.stroke(); ctx.restore(); } });
   for (const j of jarsL()) { if (j.at === 'bag' || j.at === 'tbl') continue; const n = ALLNPC().find(o => npcKeyOf(o) === j.at); if (!n || !(n.hx > 0) || !inV(n.hx + 16, n.hy)) continue; items.push({ y: n.hy + 3, draw() { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(n.hx + 16, n.hy + 2, 6, 2.2, 0, 0, 7); ctx.fill(); ctx.translate(n.hx + 16 - 9, n.hy + 2 - 22); jarDraw(ctx, j, 18, 22, time); ctx.restore(); } }); }
   butterflies.forEach(b => b.alive && inV(b.x, b.y) && items.push({ y: b.y + 30, draw() {
@@ -10435,7 +10516,7 @@ function render() {
     if (gkTake) { drawGkTake(); return; }
     const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: party && party.fini ? -1 : 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && (lk || party) ? 1 : undefined, land: !!swanWait, float1: !lk && !party, first: !!swanWait });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
-  partyDraw(items);
+  partyDraw(items); foireDraw(items);
   postDraw(items); feteDrawCy(items); brWorld(items, inV);
   MI.animals.forEach(a => items.push({ y: a.y, draw() { drawAnimal(a); } }));
   MI.items.forEach(it => it.kind === 'shell' && items.push({ y: it.y - 10, draw() { drawMiniItem(it, 1); } }));   // coquillages triés avec Myah : elle passe devant
