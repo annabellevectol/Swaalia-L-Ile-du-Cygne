@@ -642,7 +642,8 @@ function load(n) {
   post.egg = 9;   // les bébés cygnes vivent maintenant dans le Tama (plus d'œuf ni de nid sur la plage)
   if (Array.isArray(s.garden)) gd = gdEmpty().map((e, i) => { const o = s.garden[i] || {}; return { c: Number.isInteger(o.c) && o.c >= 0 && o.c < 6 ? o.c : -1, w: +o.w ? 1 : 0, e: isFinite(o.e) ? Math.max(0, +o.e) : (o.w > 1 ? Math.min(240, (Date.now() - o.w) / 1000) : 0), v: (o.v | 0) & 3 }; });
   if (s.kob) { kobPick = s.kob.p || {}; kobNew = s.kob.n || {}; kobQ = s.kob.q | 0; vetS = s.kob.v || {}; vetAdv = s.kob.a || {}; vetRnd = s.kob.r || {}; try { vetApplyRnd(); } catch (e) {} kobRx = s.kob.x || {}; kobD = Object.assign({ acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }, s.kob.d || {}); kobKoa = s.kob.k || {}; kobSick = !(kobQ >= 5); if (KOB_PLT.every(p => kobPick[p.k]) && kobQ === 1) kobQ = 2; if (kobQ === 6) try { vetNext(); } catch (e) {} }
-  if (phase === 'returned' && mini.gkJ == null) { mini.gkJ = (mini.dayNo | 0) - 1; if (endingSeen) mini.tvP = -9; }   // parties déjà finies avant l'arrivée de ce calendrier : tout reste ouvert
+  if (phase === 'returned' && mini.gkJ == null) { mini.gkJ = (mini.dayNo | 0) - 1; if (endingSeen) mini.tvP = -9; }
+  if (endingSeen && mini.zyK == null && (mini.tvP === -9 || kobQ > 0 || kobD.seen || mini.hibIle || mini.ile && mini.ile.vu || (inv.ticket | 0) > 0)) mini.zyK = -9;   // elle connaît déjà l'île Koala : le voyage reste ouvert   // parties déjà finies avant l'arrivée de ce calendrier : tout reste ouvert
   try { paintLoadHung(); } catch (e) {}
   return true;
 }
@@ -657,6 +658,12 @@ const standBase = x => { const q = Math.max(415, Math.min(496, x)); return q < 4
 const STAND_H = { x: 445, y: 402 };
 /* pendant l'histoire, Monsieur Trouvetout n'est pas encore là : il arrive le lendemain soir du retour de Gaïkin (et chaque soir jusqu'à ce que Myah le voie). Ce soir-là, il ouvre le menu Décorer ; le soir suivant, il parle de l'île secrète. Sauvegarde : mini.gkJ = jour du retour de Gaïkin, mini.tvP = jour de la première rencontre */
 const tvConnu = window.tvConnu = () => !storyOn() || mini.tvP != null, tvVient = () => !tvConnu() && phase === 'returned' && endingSeen && mini.gkJ != null && (mini.dayNo | 0) > mini.gkJ, tvSoir2 = () => !storyOn() || mini.tvP != null && (mini.dayNo | 0) > mini.tvP;
+/* la suite de l'histoire après la fête : 1) le lendemain soir, Monsieur Trouvetout ouvre « Décorer » et propose sa première collection ; 2) le matin suivant, Zyno appelle pour l'île Koala (mini.zyK = jour de son appel) ; 3) Myah y guérit les koalas et apprend à soigner les animaux (kobQ 6) ; 4) Monsieur Trouvetout lui écrit de rentrer vers 18 h et lui parle de l'île secrète */
+window.storyLvl = () => storyOn();
+const zyAppel = window.zyAppel = () => started && storyOn() && endingSeen && mini.tvP != null && mini.zyK == null && (mini.dayNo | 0) > mini.tvP && !isSick('pecheur') && !party;
+const ZY_TXT = ['Ho ho, Myah ! C\'est Zyno. As-tu bien dormi ?', 'J\'ai des nouvelles de l\'île Koala, de l\'autre côté de l\'eau. Là-bas, le docteur Tarah a besoin d\'aide : la famille koala est malade !', 'Toi qui aimes tant les animaux, tu veux bien aller l\'aider ?', 'Rejoins-moi au ponton quand tu veux : je t\'emmène en bateau. Et pour ce premier voyage, je t\'offre le ticket !'];
+window.zyLignes = () => ZY_TXT; window.zyDit = () => { if (mini.zyK != null) return; mini.zyK = mini.dayNo | 0; try { const s = decoTel(); s.inbox = s.inbox.filter(m => m.who !== 'q_toto'); } catch (e) {} inv.ticket = (inv.ticket | 0) + 1; save(); renderHud(); say('Tu as un ticket pour l\'île Koala ! Zyno t\'attend au ponton.', 6); };
+const suiteTxt = () => !storyOn() || !endingSeen ? '' : mini.tvP == null ? 'Ce soir ou demain, vers 18 heures, va faire un tour sur la grande plage : un nouvel ami arrive !' : mini.zyK == null ? 'Demain matin, Zyno aura quelque chose à te dire.' : kobQ < 6 && !ileSue() ? 'Prends le bateau de Zyno et aide le docteur Tarah à soigner la famille koala.' : !ileSue() ? 'Monsieur Trouvetout t\'attend ce soir, à partir de 18 heures, sur la grande plage de l\'île du Cygne.' : '';
 const tvImp = window.tvImp = () => !started ? 0 : tvVient() ? 1 : storyOn() && ileSecret() ? 2 : 0;   // il a quelque chose d'important à dire : 1, la première rencontre ; 2, le secret
 const ileSue = () => !!(mini.hibIle || mini.ile && mini.ile.vu), ileSecret = window.ileSecret = () => started && ileOpen() && !ileSue();   // l'île secrète : c'est le hibou qui en parle à Myah ; tant qu'elle n'est pas au courant, il l'attend sur la plage tous les jours, de 7 h à 23 h
 const tvHeure = () => dayAuto && hr() >= 18 && hr() < 22;   // Monsieur Trouvetout tient son étal de 18 h à 22 h
@@ -1696,9 +1703,9 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
 
-const ACT_LBL = { none: ['', 'Action'], basket: ['', 'Cueillir'], net: ['', 'Attraper'], fish: ['', 'Pêcher'], axe: ['', 'Couper'] };
-const handsFull = () => tool !== 'none';
-const kobHF = () => tool !== 'none' && typeof SC_KOBHAK !== 'undefined' && SC === SC_KOBHAK;   // dans les maisons, les outils sont rangés : coffres et habitants restent accessibles   // île Koala : objet en main = ni habitants, ni animaux, ni lieux (cueillette et pêche restent possibles)   // filet, panier ou canne en main : ni entrée dans un lieu ni discussion alentour (sauf la mallette sur l'île Koala)
+const ACT_LBL = { none: ['', 'Action'], basket: ['', 'Cueillir'], net: ['', 'Attraper'], fish: ['', 'Pêcher'], axe: ['', 'Couper'], kit: ['', 'Soigner'] };
+const handsFull = () => tool !== 'none' && tool !== 'kit';
+const kobHF = () => handsFull() && typeof SC_KOBHAK !== 'undefined' && SC === SC_KOBHAK;   // dans les maisons, les outils sont rangés : coffres et habitants restent accessibles   // île Koala : objet en main = ni habitants, ni animaux, ni lieux (cueillette et pêche restent possibles)   // filet, panier ou canne en main : ni entrée dans un lieu ni discussion alentour (sauf la mallette sur l'île Koala)
 function setTool(t) {
   tool = t; document.querySelectorAll('.tool').forEach(b => b.classList.toggle('sel', b.dataset.tool === t));
   if (t !== 'none' && (ANIMAL_TXT.singe.includes(bubble.txt) || ANIMAL_TXT.singeDort.includes(bubble.txt))) bubble = { txt: '', t: 0 };
@@ -2237,7 +2244,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     const nf = QUESTS.filter(o => !o.final && opened[o.id]).length, L = SCI.slice(0, nf).concat(phase === 'returned' ? [SCI[4]] : []);
     t += L.length ? L.map(x => '<div class="q"><span>' + x + '</span></div>').join('') : '<div class="q"><span>Ton carnet est encore vide. Chaque plume trouvée t\'apprendra quelque chose sur le lac </span></div>';
   } else if (questTab === 'done') { if (!doneQ.length) t += '<div class="q"><span>Aucune quête accomplie pour le moment : ouvre le coffre d\'une mission pour la ranger ici </span></div>'; doneQ.forEach(q => { t += line(q); }); }
-  else { if (!seen.length) t += '<div class="q qinfo"><span>' + (storyOn() ? 'Va parler aux habitants de l\'île : chacun a besoin d\'un coup de main !' : 'Promène-toi à ton rythme : si un habitant a besoin d\'aide, tu peux l\'aider quand tu veux.') + '</span></div>'; todoQ.forEach(q => { t += line(q); }); }
+  else { const su = suiteTxt(); if (su) t += '<div class="q qinfo"><span>' + su + '</span></div>'; else if (!seen.length) t += '<div class="q qinfo"><span>' + (storyOn() ? 'Va parler aux habitants de l\'île : chacun a besoin d\'un coup de main !' : 'Promène-toi à ton rythme : si un habitant a besoin d\'aide, tu peux l\'aider quand tu veux.') + '</span></div>'; todoQ.forEach(q => { t += line(q); }); }
   const sw = phase === 'quests' || phase === 'reveal';
   if (storyOn() && !sw) t += `<div class="q ${phase === 'returned' ? 'done' : ''}"><span> Rendre les plumes au Cygne</span><span class="cnt">${phase === 'returned' ? '✔' : '! lac'}</span></div>`;
   $('#quests').innerHTML = emoFix(ntabsHtml('q') + '<div class="nbC">' + t + '</div>');
@@ -2484,6 +2491,7 @@ function collect(kind, x, y, sp) { inv[kind]++; if (!mini.seen) mini.seen = {}; 
 const talkCool = o => tool !== 'none' && time - (o.lastTalk === undefined ? -99 : o.lastTalk) < 20;
 function talkTo(q) {   // si Myah a des cadeaux : un petit menu à onglets (quête / offrir)
   if (q.npc === 'maman') { const pr = recPending(0); if (pr) { player.state = 'talk'; setAnim('idle'); return recGive(pr, q.who, q.portrait, () => { player.state = 'free'; }); } }
+  if (q.id === 'toto' && zyAppel()) { player.state = 'talk'; setAnim('idle'); return openDialog(q.who, ZY_TXT, () => { player.state = 'free'; zyDit(); }, q.portrait); }
   if (q.id === 'toto' && kobhakOpen() && (!storyOn() || qState.toto === 'done')) return zynoOptions(q);   // le vieux pêcheur emmène sur l'île Koala (avec un ticket)
   const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête';
   if (giftTotal()) { player.state = 'talk'; setAnim('idle'); return offerVeg(q.who, q.portrait, () => { player.state = 'free'; }, () => talkTo0(q), lab); }
@@ -2733,7 +2741,7 @@ function startEnding() {
   endingSeen = true; rideT = 0; save();
   const back = () => { player.mvx = player.mvy = 0; player.state = 'free'; };
   storyShow([...ENDING_SLIDES,
-    { heart: 1, text: 'Souhaites-tu continuer à rêver ?', choices: [{ t: 'Oui, continuer à rêver', f: () => { back(); say('Gaïkin et l\'île t\'attendent. Et au gouvernail du bateau, une nouvelle île t\'appelle : Kobhak !', 6); } }, { t: 'Peut-être plus tard', alt: 1, f: () => { try { save(true); } catch (e) { save(); } location.reload(); } }] }
+    { heart: 1, text: 'Souhaites-tu continuer à rêver ?', choices: [{ t: 'Oui, continuer à rêver', f: () => { back(); say('Gaïkin et l\'île t\'attendent. Et demain soir, un nouvel ami t\'attendra sur la plage…', 6); } }, { t: 'Peut-être plus tard', alt: 1, f: () => { try { save(true); } catch (e) { save(); } location.reload(); } }] }
   ], null, false);
 }
 
@@ -3941,7 +3949,7 @@ const ILE_POND = ilP([[1300, 470], [1330, 505], [1290, 535], [1200, 555], [1165,
 const ILE_PIER = ilP([[455, 838], [522, 868], [345, 964], [297, 936]]), ILE_TIP = [322 * ILE_S, 944 * ILE_S];
 const SC_ILE = Object.assign({}, SC_KOBHAK, { img: { complete: false, naturalWidth: 0 }, W: 1376, H: 774, K: 1.4, kob: false, floors: [ILE_LAND], blocks: [ILE_POND], exit: [-999, -999], ile: true });
 const isK = () => SC === SC_KOBHAK || SC === SC_ILE;   // les deux îles où l'on se promène « dehors »
-const ileOpen = () => kobhakOpen() && (tvSoir2() || ileSue());   // en Aventure et en Défi : dès le deuxième soir de Monsieur Trouvetout ; en Balade : tout de suite
+const ileOpen = () => kobhakOpen() && (!storyOn() || kobQ >= 6 || ileSue());   // en Aventure et en Défi : quand Myah a guéri la famille koala et appris à soigner les animaux (kobQ 6) ; en Balade : tout de suite
 const ileSt = () => { let b = mini.ile; if (!b || typeof b !== 'object') b = mini.ile = {}; if (!Array.isArray(b.o)) b.o = []; b.o = b.o.filter(o => o && ILO[o.k] && isFinite(o.x) && isFinite(o.y)); return b; };
 const ileNom = () => (mini.ile && mini.ile.nom) || 'Mon île';
 const ILE_FISH = [[0, 1400, 545], [3, 1500, 600], [2, 1330, 620], [5, 1560, 500], [1, 640, 965], [4, 820, 1020], [5, 1060, 1025], [2, 1260, 985]].map(([k, x, y], i) => ({ k, x: x * ILE_S, y: y * ILE_S, bx: x * ILE_S, by: y * ILE_S, ph: i * 1.3, state: 'swim', cool: 0, t: 0, dir: 1 }));
@@ -5202,7 +5210,7 @@ function tvDraw(m) {   // assis derrière son bureau ; m : ses mains, dessinées
 function tvAccueil() { const b = ileSt(); if (b.tvVu || !tvLa()) return; b.tvVu = 1; save(); setTimeout(() => { if (mzK !== 'arbre' || SC !== SC_MZI) return; clearInput(); player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou ! Bienvenue dans mon cabinet, Myah !', 'J\'habite en haut, et je travaille en bas. Comme promis à ta grand-mère, je t\'aide à rendre l\'île toute belle.', 'De temps en temps, quelqu\'un viendra au ponton te demander une place sur ton île : tu choisiras si tu l\'accueilles, et où poser sa maison. Pour ta maison, choisis tes meubles à mon bureau : huit par jour !'], () => { player.state = 'free'; }); }, 900); }
 function hibRaconte(fin) {   // le secret de grand-mère
   const neuf = !ileSue(); player.state = 'talk';
-  openDialog('Monsieur Trouvetout', ['Hou hou, Myah ! Approche, je vais te confier un secret.', 'Tout près d\'ici, il y a deux petites îles. Elles étaient à ta grand-mère, et elle les a gardées pour vous : une pour toi, et une pour ton petit frère, Nijan.', 'Elle m\'a demandé de veiller dessus en attendant que vous soyez assez grands. Alors j\'ai ouvert l\'œil, et même les deux !'].concat(neuf ? ['Nijan est encore petit, mais toi, ton île t\'attend. Les herbes ont poussé, et il n\'y a plus de maison…', 'Si tu veux, je m\'installe là-bas et je t\'aide à la rendre toute belle !'] : ['Et regarde comme tu t\'occupes bien de la tienne ! Ta grand-mère serait très fière de toi.']), () => { player.state = 'free'; mini.hibIle = 1; save(); if (fin) fin(neuf); }, 'assets/ui/carre/trouvetout.webp?v=1');
+  openDialog('Monsieur Trouvetout', (neuf && kobQ >= 6 ? ['Hou hou, Myah ! Zyno m\'a tout raconté : tu as guéri la famille koala, et tu sais maintenant soigner les animaux.', 'Tu as vraiment le cœur sur la main. Ta grand-mère m\'avait dit : « Le jour où elle prendra soin des autres comme ça, confie-lui notre secret. »', 'Ce jour est arrivé. Approche…'] : ['Hou hou, Myah ! Approche, je vais te confier un secret.']).concat(['Tout près d\'ici, il y a deux petites îles. Elles étaient à ta grand-mère, et elle les a gardées pour vous : une pour toi, et une pour ton petit frère, Nijan.', 'Elle m\'a demandé de veiller dessus en attendant que vous soyez assez grands. Alors j\'ai ouvert l\'œil, et même les deux !']).concat(neuf ? ['Nijan est encore petit, mais toi, ton île t\'attend. Les herbes ont poussé, et il n\'y a plus de maison…', 'Si tu veux, je m\'installe là-bas et je t\'aide à la rendre toute belle !'] : ['Et regarde comme tu t\'occupes bien de la tienne ! Ta grand-mère serait très fière de toi.']), () => { player.state = 'free'; mini.hibIle = 1; save(); if (fin) fin(neuf); }, 'assets/ui/carre/trouvetout.webp?v=1');
 }
 function hibConte() { bedBtns(); hibRaconte(neuf => { if (!neuf) return; const tard = () => { bedBtns(); player.state = 'free'; say('Quand tu voudras voir ton île, demande à Zyno, le vieux pêcheur !', 6); }; if (isSick('pecheur')) return tard(); setTimeout(() => askYN('L\'île secrète', 'Zyno peut t\'y emmener en bateau. On y va ?', () => { bedBtns(); player.state = 'free'; kobTest(SC_ILE); }, tard, 'Oui, on y va !', 'Plus tard'), 250); }); }
 /* l'offre de bienvenue : toute la première collection contre quelques trouvailles. Elle dure une semaine ; si elle est finie, le hibou la prolonge. Sauvegarde : mini.hibOf = { f: dernier jour } */
@@ -5221,8 +5229,8 @@ function hibPlage(stand) {   // sur la grande plage de l'île du Cygne
   const OWL_TALK = [['Hou hou ! Bonsoir, Myah !', 'La nuit, je fouille les vieilles caisses de l\'île. On y trouve des merveilles.'], ['Hou hou ! Tu savais que je vois très bien dans le noir ?', 'C\'est pratique pour repérer les jolis objets sur le sable.'], ['Hou hou ! La mer est calme.', 'J\'aime écouter les vagues en rangeant mon stand.']];
   const achat = () => { bedBtns(); if (window.telOpen) telOpen('trouvetout'); }, parle = () => { bedBtns(); player.state = 'talk'; openDialog('Monsieur Trouvetout', OWL_TALK[Math.floor(Math.random() * OWL_TALK.length)], () => { player.state = 'free'; }); };
   const conte = hibConte, offre = () => { bedBtns(); hibOffre(); };
-  if (!tvConnu()) { player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou ! Bonsoir, Myah ! Je suis Monsieur Trouvetout. Je trouve tout, partout, pour tout le monde !', 'Gaïkin est revenu, et c\'est grâce à toi. Bravo ! Pour fêter ça, j\'ai un cadeau : le bouton « Décorer ».', 'Dans ta maison, touche ce bouton. Tu pourras changer les couleurs des meubles, des murs et des sols, et accrocher tes dessins dans des cadres.', 'Tu veux de nouveaux meubles ? Regarde mon catalogue, ici ou sur ton téléphone.', 'Et reviens me voir demain soir, ici, sur la plage. J\'ai quelque chose de très important à te dire !'], () => { mini.tvP = mini.dayNo | 0; player.state = 'free'; save(); sfx.star(); say('Nouveau ! Le bouton « Décorer » t\'attend dans ta maison.', 6); }, 'assets/ui/carre/trouvetout.webp?v=1'); return; }
-  if (!tvSoir2()) return askYN('Monsieur Trouvetout', 'Hou hou ! N\'oublie pas : demain soir, j\'ai quelque chose de très important à te dire.', achat, parle, 'Faire des achats', 'Discuter');
+  if (!tvConnu()) { player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou ! Bonsoir, Myah ! Je suis Monsieur Trouvetout. Je trouve tout, partout, pour tout le monde !', 'Gaïkin est revenu, et c\'est grâce à toi. Bravo ! Pour fêter ça, j\'ai un cadeau : le bouton « Décorer ».', 'Dans ta maison, touche ce bouton. Tu pourras changer les couleurs des meubles, des murs et des sols, et accrocher tes dessins dans des cadres.', 'Tu veux de nouveaux meubles ? Regarde mon catalogue, ici ou sur ton téléphone.', 'Et pour bien commencer, voici ma première collection de meubles, contre trois fois rien !'], () => { mini.tvP = mini.dayNo | 0; player.state = 'free'; save(); sfx.star(); say('Nouveau ! Le bouton « Décorer » t\'attend dans ta maison.', 6); if (!colUne()) setTimeout(hibOffre, 1200); }, 'assets/ui/carre/trouvetout.webp?v=1'); return; }
+  if (storyOn() && ileSecret()) return conte();   // les koalas sont guéris : c'est le moment du secret
   if (!colUne()) {   // pas encore de collection complète : l'offre de bienvenue
     if (!mini.hibOf) { player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou, Myah ! Bienvenue à mon stand !', 'Chez moi, les meubles vont par collections. Finis-en une, et j\'ouvre le cadenas de la suivante !', 'Et pour ta première visite, j\'ai une offre très spéciale…'], () => { player.state = 'free'; setTimeout(hibOffre, 200); }, 'assets/ui/carre/trouvetout.webp?v=1'); return; }
     askYN('Monsieur Trouvetout', ileSecret() ? 'Hou hou ! Quand tu auras une collection complète, j\'aurai un secret à te confier…' : 'Hou hou ! Ma collection Coquillage t\'attend toujours.', offre, parle, 'L\'offre de bienvenue', 'Discuter', 'Le catalogue', achat);
@@ -5945,7 +5953,7 @@ function vetRandomSick() {   // de temps en temps, un animal guéri retombe mala
   const ok = VET.filter(v => vetS[v.k] === 3); if (!ok.length) return; const v = ok[Math.floor(Math.random() * ok.length)];
   const ds = VET.filter(d => d.k !== v.lastMal); const d = ds[Math.floor(Math.random() * ds.length)];
   vetRnd[v.k] = d.k; v.lastMal = d.k; vetS[v.k] = 1; vetAdv[v.k] = 1; vetApplyRnd(); save();
-  if (SC === SC_KOBHAK) say(v.n + ' ne se sent pas bien… Va voir sa fiche dans ta mallette !', 5);
+  if (SC === SC_KOBHAK) say(v.n + ' ne se sent pas bien… Prends ta mallette et va le voir !', 5);
 }
 function vetNext(msg) { if (kobQ !== 6 || VET.some(v => vetS[v.k] === 1)) return; const c = VET.filter(v => !vetS[v.k]); if (!c.length) return; vetS[c[Math.floor(Math.random() * c.length)].k] = 1; if (msg) setTimeout(() => say('Un animal a besoin de toi quelque part sur l\'île ! Cherche le point d\'exclamation rouge.', 6), msg); }
 let vetShowAll = 0;   // test (menu parents) : 1 = tous les animaux malades, 2 = tous guéris
@@ -5993,14 +6001,14 @@ const careToolM = k => k === 'pipette' ? KPIP : KICO[k] ? KICO[k] : KT_M[k];
 const careAnimH = c => c.v.koala ? (KOB_KH[c.v.k] || 26) : (KA_HH[c.v.k] || 20);
 const careAC = c => [c.p.x, c.p.y - careAnimH(c) * .5];   // le centre de l'animal
 function careStart(v, p) {
-  if (!p) return false;
+  if (!p || !kitPrise()) return false;
   const side = v.koala ? (v.k === 'lumi' ? 1 : -1) : IN.x < p.x ? -1 : 1;   // Myah reste où elle est (à côté de l'animal)
-  CARE = { v, p: { x: p.x, y: p.y }, step: 'thermo', t: 0, wrong: 0, off: {}, tool: null, hold: 0, shake: 0, g: {}, side };
+  CARE = { v, p: { x: p.x, y: p.y }, step: 'kit', t: 0, wrong: 0, off: {}, tool: null, hold: 0, shake: 0, g: {}, side };
   if (v.koala) { IN.x = side > 0 ? p.x + 36 : 826; IN.y = p.y + 2; }   // les trois koalas sont serrés : Myah se met au bout du tapis, sans en cacher un
   else if (Math.abs(IN.x - p.x) < 34) { IN.x = p.x + side * 36; IN.y = p.y + 2; }   // un peu de place entre Myah et l'animal : rien ne se chevauche
   player.mvx = player.mvy = 0; setAnim('idle'); actQueued = false;
   careBtn(true); sfx.pick && sfx.pick();
-  say(v.mal + ' Touche ' + (v.koala ? 'le koala' : 'l\'animal') + ' pour prendre sa température.', 5);
+  say(v.mal + ' Prends d\'abord sa température : choisis le thermomètre.', 6);
   return true;
 }
 function careStop() { try { window.__swReset(); clearInput(); } catch (er) {} CARE = null; careBtn(false); player.state = 'free'; actBlock = time + .5; }
@@ -6013,8 +6021,8 @@ function careBtn(on) {
   if (!f) { f = document.createElement('button'); f.id = 'careF'; f.textContent = '📋 Fiche'; f.style.cssText = b.style.cssText; f.style.left = 'auto'; f.style.right = '12px'; f.style.transform = 'none'; f.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); if (CARE) vetFiche(CARE.v); }); document.body.appendChild(f); }
   f.style.display = on ? 'block' : 'none';
 }
-const careBubbles = c => { const ks = TOOLS.map(t => t.k).filter(k => k !== 'thermo'), n = ks.length, cx = (IN.x + c.p.x) / 2, cy = Math.min(IN.y, c.p.y) - 78, gap = 26;   // en arc, espacées de 26 : elles ne se touchent jamais (rayon 11)
-  return ks.map((k, i) => { const row = i < 4 ? 0 : 1, m = row ? n - 4 : 4, u = (row ? i - 4 : i) - (m - 1) / 2; return { k, x: cx + u * gap, y: cy - 13 + row * 27 }; }); };   // 2 rangées (4 + 3)
+const careBubbles = c => { const ks = TOOLS.map(t => t.k), n = ks.length, cx = (IN.x + c.p.x) / 2, cy = Math.min(IN.y, c.p.y) - 78, gap = 26;   // en arc, espacées de 26 : elles ne se touchent jamais (rayon 11)
+  return ks.map((k, i) => { const row = i < 4 ? 0 : 1, m = row ? n - 4 : 4, u = (row ? i - 4 : i) - (m - 1) / 2; return { k, x: cx + u * gap, y: cy - 13 + row * 27 }; }); };   // 2 rangées de 4, thermomètre compris
 const careLocked = (c, k) => !!REMK[k] && !c.v.koala && vetShowAll !== 1 && !(kobRx[REMK[k]] > 0);
 function careWorld(e) { const r = cv.getBoundingClientRect(), v = IN.view; if (!v) return [0, 0]; return [(e.clientX - r.left - v.ox) / v.s, (e.clientY - r.top - v.oy) / v.s]; }
 function careDown(e) {
@@ -6022,9 +6030,11 @@ function careDown(e) {
   const [x, y] = careWorld(e), [ax, ay] = careAC(c), dA = dist(x, y, ax, ay), near = Math.max(34, careAnimH(c) * 1.3);
   c.down = { x, y, id: e.pointerId }; try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   if (c.step === 'thermo') { if (dA < near + 14) { c.step = 'temp'; c.t = 0; sfx.pick && sfx.pick(); } else say('Touche ' + (c.v.koala ? 'le koala' : 'l\'animal') + ' avec le thermomètre !', 2.4); return; }
-  if (c.step === 'choose') {
+  if (c.step === 'choose' || c.step === 'kit') {
     let best = null, bd = 16; careBubbles(c).forEach(b => { const d = dist(x, y, b.x, b.y); if (d < bd) { bd = d; best = b; } }); if (!best) return;
     const k = best.k, nm = TOOLS.find(t => t.k === k).n;
+    if (c.step === 'kit') { if (k === 'thermo') { sfx.pick && sfx.pick(); c.step = 'thermo'; c.t = 0; say('Touche ' + (c.v.koala ? 'le koala' : 'l\'animal') + ' avec le thermomètre.', 5); } else { sfx.no && sfx.no(); say('D\'abord la température : prends le thermomètre !', 3); } return; }
+    if (k === 'thermo') { say('Sa température est déjà prise. Quel soin va le guérir ?', 3); return; }
     if (c.off[k]) return;
     if (careLocked(c, k)) { sfx.no && sfx.no(); say('Tu n\'as plus de ' + nm.toLowerCase() + ' dans ta mallette : prépare-en au plan de travail du dispensaire !', 4); return; }
     sfx.pick && sfx.pick(); c.hold = k; c.holdT = time + 1.1;
@@ -6097,8 +6107,9 @@ function careUpdate(dt) {
   if (c.step === 'gest' && c.g.kind === 'time' && !c.g.t0) c.g.t0 = time;
 }
 function careFrame(img, m, x, y, h, flip) { if (!img.complete || !img.naturalWidth || !m) return; const w = h * m[2] / m[3]; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(img, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore(); }
+const KITI = new Image();   // la mallette à la main, pendant la promenade
 function careDrawMyah() {   // Myah, de face, avec l'objet du soin en main
-  const c = CARE, h = 46 * IN_K * .78, k = c.hold && time < c.holdT ? c.hold : c.step === 'gest' || c.step === 'heal' ? c.tool : c.step === 'choose' ? null : 'thermo';
+  const c = CARE, h = 46 * IN_K * .78, k = c.hold && time < c.holdT ? c.hold : c.step === 'gest' || c.step === 'heal' ? c.tool : c.step === 'choose' || c.step === 'kit' ? null : 'thermo';
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y + 4, 21, 7.5, 0, 0, TAU); ctx.fill(); ctx.restore();
   const act = c.step === 'gest' && (c.g.pouring || c.g.drag || c.down) ? 'act' : 'side';
   if (!k) careFrame(KANI, KMAL, IN.x, IN.y + 2, h, false);
@@ -6117,9 +6128,9 @@ function careDraw() {   // tout ce qui s'affiche sur la carte pendant le soin (a
     careHBar(x, y + 6, 60, pc, pc > .7 ? '#ff6a4a' : pc > .45 ? '#ffc23d' : '#5fb4ff');
     ctx.fillStyle = '#5a3a1e'; ctx.font = '700 9px Swa,system-ui'; ctx.fillText(u < 1 ? '…' : String(tv).replace('.', ',') + ' °C', x, y - 2.5);
   }
-  if (c.step === 'choose') careBubbles(c).forEach((b, i) => {   // les objets de la mallette, en bulles
-    const lock = careLocked(c, b.k), off = c.off[b.k], bob = Math.sin(T * 2.4 + i) * 1.2, r = 11;
-    ctx.globalAlpha = off ? .35 : 1; ctx.fillStyle = lock ? 'rgba(235,228,218,.95)' : '#fffaf0'; ctx.strokeStyle = lock ? '#b9a98f' : '#e0a63a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(b.x, b.y + bob, r, 0, TAU); ctx.fill(); ctx.stroke();
+  if (c.step === 'choose' || c.step === 'kit') careBubbles(c).forEach((b, i) => {   // les objets de la mallette, en bulles
+    const th = c.step === 'kit' && b.k === 'thermo', lock = careLocked(c, b.k), off = c.step === 'kit' ? !th : c.off[b.k] || b.k === 'thermo', bob = Math.sin(T * 2.4 + i) * 1.2, r = th ? 12 + Math.sin(T * 5) : 11;
+    ctx.globalAlpha = off ? .5 : 1; ctx.fillStyle = lock ? 'rgba(235,228,218,.95)' : '#fffaf0'; ctx.strokeStyle = lock ? '#b9a98f' : '#e0a63a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(b.x, b.y + bob, r, 0, TAU); ctx.fill(); ctx.stroke();
     const m = careToolM(b.k); if (m && KANI.complete) { const hh = 15, ww = hh * m[2] / m[3], s = Math.min(1, 16 / ww); ctx.globalAlpha = (off ? .35 : 1) * (lock ? .45 : 1); ctx.drawImage(KANI, m[0], m[1], m[2], m[3], b.x - ww * s / 2, b.y + bob - hh * s / 2, ww * s, hh * s); }
     ctx.globalAlpha = 1; if (REMK[b.k] && !c.v.koala) { const n = kobRx[REMK[b.k]] || 0; ctx.fillStyle = n ? '#2e9e6b' : '#b23'; ctx.beginPath(); ctx.arc(b.x + 8, b.y + bob - 8, 4.5, 0, TAU); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 6px Swa,system-ui'; ctx.fillText(String(n), b.x + 8, b.y + bob - 7.6); }
   });
@@ -6909,7 +6920,7 @@ function kobRem(rk) {
       body.innerHTML = head(R.n + ' prêt' + (rk === 'gelule' || rk === 'tisane' ? 'e' : '') + ' ! ' + kdSpr('i_star', 24)) + '<div class="kvStage"><div class="rmBig happy">' + rmFr('d_' + rk + '_' + q, 200) + '</div></div><p class="kvMsg">' + (q === 'ok' ? 'Bravo ! Le remède est parfait, Myah.' : 'Il est un peu de travers, mais il va faire du bien quand même !') + '</p><div class="kvBtns"><button class="kvBtn" id="rmOk">Super !</button></div>';
       sfx.star();
       $('#rmOk').onclick = () => { stop(); $('#remOv').style.display = 'none';
-        if (rk === 'tisane' && kobQ < 4) { kobQ = 4; kobHud(); save(); say('Tisane prête ! Va soigner la famille koala !', 6); openDialog('Docteur Tarah', ['Parfait, Myah ! La tisane est prête.', 'Va la donner à la famille koala, sous le grand eucalyptus.', 'Ouvre bien ta mallette de vétérinaire et choisis le bon soin pour chacun !'], null, kobPortrait('maia')); }
+        if (rk === 'tisane' && kobQ < 4) { kobQ = 4; kobHud(); save(); say('Tisane prête ! Va soigner la famille koala !', 6); openDialog('Docteur Tarah', ['Parfait, Myah ! La tisane est prête.', 'Va la donner à la famille koala, sous le grand eucalyptus.', 'Ta mallette de vétérinaire est dans la roue des actions. Prends-la, commence par le thermomètre, puis choisis le bon soin pour chacun !'], null, kobPortrait('maia')); }
         else say(R.n + ' prêt' + (rk === 'gelule' || rk === 'tisane' ? 'e' : '') + ' ! Il est dans ton sac.', 4); };
     }
   };
@@ -6947,7 +6958,7 @@ function kobTalk() {
     else if (kobQ === 2) { lines = ['Tu as trouvé toutes les plantes ? Bravo, Myah !', 'Viens, on prépare la tisane ensemble : mortier, pilon, casserole...']; after = () => { kobQ = 3; kobHud(); save(); kobRem(); }; }
     else if (kobQ === 3) { lines = ['On prépare la tisane ? Je te regarde faire !']; after = () => kobRem(); }
     else if (kobQ === 4) lines = ['Va donner la tisane à la famille koala, sous le grand eucalyptus. N\'oublie pas ta mallette !'];
-    else if (kobQ === 5) { lines = ['Les koalas vont mieux, grâce à toi !', 'Mais d\'autres animaux de l\'île sont malades, un à la fois. En te promenant, tu verras un point d\'exclamation rouge au-dessus de celui qui a besoin de toi.', 'Quand tu en trouves un, viens me demander conseil. Ensuite, appuie sur l\'animal et choisis le bon soin dans ta mallette.', 'Attention : un mauvais soin ne le guérit pas !', 'Au poste de soin, sur le bureau, j\'ai laissé trois nouvelles recettes : sirop, baume et gélules. Prépare-les pour soigner les animaux !']; after = () => { kobQ = 6; vetNext(1500); kobHud(); save(); }; }
+    else if (kobQ === 5) { lines = ['Les koalas vont mieux, grâce à toi !', 'Mais d\'autres animaux de l\'île sont malades, un à la fois. En te promenant, tu verras un point d\'exclamation rouge au-dessus de celui qui a besoin de toi.', 'Quand tu en trouves un, viens me demander conseil. Ensuite, prends ta mallette dans la roue des actions, touche l\'animal, prends sa température et choisis le bon soin.', 'Attention : un mauvais soin ne le guérit pas !', 'Au poste de soin, sur le bureau, j\'ai laissé trois nouvelles recettes : sirop, baume et gélules. Prépare-les pour soigner les animaux !']; after = () => { kobQ = 6; vetNext(1500); kobHud(); save(); }; }
     else if (kobQ === 6 && pend.length) { lines = ['Un animal malade ? Voyons ça...'].concat(pend.map(v => v.n + ' : ' + v.conseil.charAt(0).toUpperCase() + v.conseil.slice(1) + ' Où ? ' + v.when.charAt(0).toUpperCase() + v.when.slice(1) + (v.sp.length > 1 ? '' : ' (' + hrFen(v.sp[0].w) + ')') + '.'), ['Va le voir, appuie sur lui puis choisis le bon soin. Tu peux relire mon conseil sur sa fiche !']); after = () => { pend.forEach(v => vetAdv[v.k] = true); save(); }; }
     else if (kobQ === 6) lines = ['Promène-toi sur l\'île : un point d\'exclamation rouge te montrera l\'animal qui a besoin de toi. Viens me voir pour mes conseils !'];
     else if (kobQ === 7) { lines = ['Tu les as tous soignés ! Quelle vétérinaire !', 'Tous les animaux de l\'île vont bien, et on les croise à nouveau en train de se promener. Merci pour ton aide, tu es une vraie vétérinaire !']; after = () => { kobQ = 8; kobHud(); save(); }; }
@@ -7005,7 +7016,7 @@ function kobTest(to = SC_KOBHAK) {   // accès direct pour tester l'île Kobhak 
   else { HOUSE = HOUSES.find(h => h.id === 'boat'); voyage(to); }   // déjà à l'intérieur : la traversée part directement (le retour ramène sur le bateau)
 }
 const nearHelm = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, KOB_SPOT[0], KOB_SPOT[1]) < 42;
-const kobhakOpen = () => !storyOn() || endingSeen;   // l'île Kobhak s'ouvre à la fin de l'histoire (Aventure, Défi), et tout de suite en mode libre (Balade)
+const kobhakOpen = () => !storyOn() || endingSeen && mini.zyK != null;   // l'île Kobhak s'ouvre à la fin de l'histoire (Aventure, Défi), et tout de suite en mode libre (Balade)
 function askHelm(force) { if (!kobhakOpen() || bedPickOpen() || IN.busy || (!force && IN.askV && IN.t < IN.askV)) return; bedAsk = 'voyage'; bedBtns(); $('#bedPickT').textContent = 'Voyage'; $('#bedPickP').textContent = 'Veux-tu partir pour l\'île Kobhak, l\'île du koala ?'; $('#bedPick').style.display = 'grid'; }
 const VOY_FILE = { map: 'midi', mapx_apm: 'apm', mapx_coucher: 'coucher', mapx_nuit: 'nuit', mapx_lever: 'lever' };
 let voyBusy = false;
@@ -9457,7 +9468,7 @@ function renderInterior(vw, vh) {
     if (time < towelUntil && SC === SC_HOME && !IN.puff && bathDraw(d4 === 'up' ? 'towel_back' : d4 === 'down' ? 'towel_front' : 'towel_backl', IN.x, IN.y - bwob, bh, d4 === 'right')) { ctx.restore(); return; }
     myFrame(o.sheet, o.name, IN.x, IN.y, o.flip, o.lift * IN_K * 1, IN_K * 1); ctx.restore(); };
   const npcShown = SC.npc && !((SC === SC_HOME || SC === SC_MUS) && (IN.dk || 0) > .004);   // (déjà dessinée sous l'ombre quand on est à l'étage)   // à l'étage de la maison, on ne voit pas Miraaï en bas
-  const drawMyR = () => { drawMy(); if (SC === SC_KOBHAK) drawKobFishingLine(); };
+  const drawMyR = () => { const kt = tool === 'kit' && SC === SC_KOBHAK && !CARE && !IN.wf && !IN.climb, dk = () => { if (!KITI.src) KITI.src = 'assets/ile/act/kit.webp?v=1'; if (!KITI.complete || !KITI.naturalWidth) return; const sd = player.dir4 === 'side' ? player.face * 3 : 11; ctx.drawImage(KITI, IN.x + sd - 7.5, IN.y - 14, 15, 15); }; if (kt && player.dir4 === 'up') dk(); drawMy(); if (kt && player.dir4 !== 'up') dk(); if (SC === SC_KOBHAK) drawKobFishingLine(); };
   const UK_TOP = [[532, 645], [665, 606], [712, 598], [795, 620]];   // bord du fond de la table (maison Ukaï) : derrière, Myah passe sous le plateau
   const UK_FRONT = [[[707, 579], [795, 614], [795, 630], [640, 698], [560, 656]], [[532, 647], [665, 594], [671, 600], [565, 656], [551, 667], [534, 656]]];   // plateau de la table + banc du fond
   const CH_BACK = [[[775,566],[803,551],[810,553],[812,560],[812,603],[805,603],[804,592],[782,601],[779,600]], [[768,568],[775,565],[779,570],[777,604],[777,650],[767,650],[769,600]], [[777,612],[808,604],[820,608],[802,634],[777,626]], [[959,553],[963,549],[968,552],[968,590],[966,600],[959,602]], [[966,556],[995,563],[995,603],[988,598],[966,589]], [[992,564],[1000,566],[1004,570],[1004,650],[994,650],[992,610]]];
@@ -11926,7 +11937,10 @@ const BR_G = { home: ['Pour ma maison', 'Installé chez moi'], soin: ['Pour le p
 // l'atelier et la hache : en Aventure ou en Défi, après la quête principale ; en Balade, tout de suite (une partie où l'atelier a déjà servi le garde)
 const brOpen = () => { if (!storyOn() || endingSeen) return true; const b = mini.br; if (!b) return false; if (b.ok) return true; if (b.bois > 0 || (b.ask && b.ask.vu) || ['fait', 'donne', 'pose'].some(k => b[k] && Object.keys(b[k]).length)) { b.ok = 1; return true; } return false; };
 let brHk = 0;
-function brAxeTick() {   // le bouton de la hache, et le mot d'arrivée
+const kitOn = () => IN.on && SC === SC_KOBHAK && kobQ >= 4;   // la mallette de vétérinaire : dans la roue, seulement sur l'île Koala, dès que Tarah confie les soins à Myah
+function kitTick() { const el = document.querySelector('.tool[data-tool="kit"]'), on = kitOn(); if (el && (el.style.display === 'none') === on) { el.style.display = on ? '' : 'none'; if (on) fitToolIcons(); } if (!on && tool === 'kit' && !IN.busy) setTool('none'); }
+function kitPrise() { if (tool === 'kit' || vetShowAll) return true; sfx.no && sfx.no(); say('Prends d\'abord ta mallette : touche la roue des actions, puis « Mallette ».', 5); flashTool('kit'); return false; }
+function brAxeTick() { try { kitTick(); } catch (e) {}   // le bouton de la hache, et le mot d'arrivée
   if (time < brHk) return; brHk = time + .5; const o = brOpen(), el = document.querySelector('.tool[data-tool="axe"]'), on = o && !(IN.on && SC === SC_KOBHAK); if (el && (el.style.display === 'none') === on) { el.style.display = on ? '' : 'none'; if (on) fitToolIcons(); }
   if (!on && tool === 'axe') setTool('none');
   if (o && !IN.on && player.state === 'free' && !dlg.open && !cine && !party && !player.mount && !(bubble.t > 0)) { const b = brSt(); if (!b.hache) { b.hache = 1; save(); try { sfx.star(); } catch (e) { } say(storyOn() ? 'Ton atelier est ouvert, et voici ta petite hache ! Avec elle, coupe du bois.' : 'Voici ta petite hache ! Coupe du bois pour fabriquer des objets dans ton atelier.', 7); flashTool('axe'); } }
