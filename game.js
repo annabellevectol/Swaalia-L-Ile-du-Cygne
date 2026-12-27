@@ -10020,14 +10020,17 @@ const BIJOUX = [   // colliers à acheter : chez Kykah (île du Cygne) et chez K
   { id: 'n_corail', nm: 'Collier coquillages et corail', isl: 'swan', shell: 8 }, { id: 'n_fleur', nm: 'Collier de fleurs de frangipanier', isl: 'swan', shell: 10 }, { id: 'n_perle', nm: 'Collier de perles et plume blanche', isl: 'swan', shell: 6, perle: 2 },
   { id: 'n_or', nm: 'Collier de perles nacrées et plume d\'or', isl: 'swan', shell: 40, perle: 4, leg: 1 }, { id: 'n_cygne', nm: 'Collier du Cygne légendaire', isl: 'swan', shell: 60, leg: 1 },
   { id: 'n_gum', nm: 'Collier de noix d\'eucalyptus', isl: 'kob', shell: 10 }, { id: 'n_kobois', nm: 'Collier petit koala en bois', isl: 'kob', shell: 12 },
-  { id: 'n_opale', nm: 'Collier d\'opale', isl: 'kob', shell: 50, leg: 1 }, { id: 'n_koor', nm: 'Collier eucalyptus d\'or', isl: 'kob', shell: 60, leg: 1 }];
+  { id: 'n_opale', nm: 'Collier d\'opale', isl: 'kob', shell: 50, leg: 1 }, { id: 'n_koor', nm: 'Collier eucalyptus d\'or', isl: 'kob', shell: 60, leg: 1 },
+  { id: 'n_hibiscus', p: 1, nm: 'Collier hibiscus', isl: 'swan', shell: 12 }, { id: 'n_etoile', p: 1, nm: 'Collier étoile de mer', isl: 'swan', shell: 14 }, { id: 'n_tortue', p: 1, nm: 'Collier tortue', isl: 'swan', shell: 15 }, { id: 'n_lune', p: 1, nm: 'Collier lune de nacre', isl: 'swan', shell: 20, perle: 2 },
+  { id: 'n_ananas', p: 1, nm: 'Collier ananas', isl: 'kob', shell: 12 }, { id: 'n_papillon', p: 1, nm: 'Collier papillon', isl: 'kob', shell: 18 }];
 const LUNETTES = [{ id: 'heart', nm: 'Lunettes cœur', shell: 15 }, { id: 'star', nm: 'Lunettes étoiles', shell: 15 }];   // montures qui remplacent les lunettes de Myah (planches redessinées)
 const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod', 'walkaxe'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=4'; BPIMG[k] = im; });
 const GLMK = {}; function glMask(id, sh) { if (!id) return null; GLMK[id] = GLMK[id] || {}; if (!GLMK[id][sh]) { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/mk_' + sh + '_glass.png?v=8'; GLMK[id][sh] = im; } const m = GLMK[id][sh]; return m.naturalWidth ? m : null; }
 const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=6'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
 const mySrc = (sh, o) => { if (o) o.glassId = null;   // la couleur de la monture se choisit dans la valise
   const g = o && o.glassId ? glImg(o.glassId, sh) : null; return g && g.naturalWidth ? g : img['m_' + sh]; };
-const BIJ_IMG = {}; BIJOUX.forEach(b => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/neck/' + b.id + '.png?v=1'; BIJ_IMG[b.id] = im; });
+const BIJ_IMG = {};   // p : version portée, avec un plus gros pendentif
+ BIJOUX.forEach(b => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/neck/' + b.id + (b.p ? '_p' : '') + '.png?v=1'; BIJ_IMG[b.id] = im; });
 const bijOwned = id => !!(mini.necks && mini.necks[id]);
 const neckSrc = o => { const im = o && o.neckId && BIJ_IMG[o.neckId]; return im && im.naturalWidth ? im : neckSheet(o.neckCols); };
 const NB = [[9, 3, 182, 189], [25, 3, 167, 189], [10, 3, 182, 189], [83, 3, 108, 188]];
