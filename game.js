@@ -114,7 +114,7 @@ function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ vol
 function masterOut() { if (!master) { master = actx.createGain(); master.gain.value = vol; master.connect(actx.destination); } return master; }
 function musicOut() { audio(); if (actx && !musMaster) { musMaster = actx.createGain(); musMaster.gain.value = musVol; musMaster.connect(actx.destination); } return musMaster; }   // futur : la musique se branchera ici (source.connect(musicOut()))
 /* ================= cycle jour / nuit ================= */
-const DAY_LEN = 2160;   // 36 min réelles = 24 h de jeu
+const DAY_LEN = 4320, dayRate = t => (t >= .92 || t < .55 ? .63 : .37) / (DAY_LEN / 2);   // 1 minute du jeu = 3 secondes, de jour comme de nuit (36 min de 7 h à 19 h, 36 min de 19 h à 7 h)
 const DAY_KEYS = [   // chaque moment a sa carte et une teinte (r, g, b, force) pour les personnages et objets
   { n: 'map', a: 0, b: .24, c: [0, 0, 0, 0] },
   { n: 'mapx_apm', a: .32, b: .40, c: [255, 170, 60, .12] },
@@ -2801,7 +2801,7 @@ const PARTY_DIT = [   // la fête bat son plein : 10 minutes du jeu, avec de pet
   ['frere', 'Miam, du gâteau !'], ['romi', 'Et un, et deux, et trois !'], ['maima', 'Quelle belle soirée !'], ['kykah', 'Kito tape des mains !'], ['pecheur', 'Ho ho ! À la santé de Gaïkin !'],
   ['lila', 'Le feu crépite, écoutez !'], ['poggi', 'Mes fruits sont pour toi !'], ['juliana', 'Je m\'en souviendrai toujours.'], ['maman', 'Bravo, ma chérie !'], ['kahn', 'Bravo, ma grande !']
 ];
-const PARTY_T = DAY_LEN / 144;   // 10 minutes du jeu
+const PARTY_T = 15;   // secondes
 function partyJoie() {
   if (!party) return;
   player.state = 'talk'; player.mvx = player.mvy = 0; confetti(); party.joie = time; party.n = party.n || 0;
@@ -8661,16 +8661,16 @@ function wdBrUi() {   // onglet Bracelets : un bracelet par poignet, pot de pein
   let p = document.getElementById('wdBrEd');
   if (!p) { p = document.createElement('div'); p.id = 'wdBrEd'; p.style.cssText = 'width:100%;margin:6px 0;text-align:center'; $('#wdStkRow').insertAdjacentElement('beforebegin', p);
     p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
-      if (b.dataset.w) { const k = b.dataset.w === 'l' ? 'brL' : 'brR'; wd.o[k] = b.dataset.v === 'none' ? null : b.dataset.v; wd.brSide = b.dataset.w; }
-      if (b.dataset.pt) { const side = wd.brSide || 'r', k = side === 'l' ? 'brLc' : 'brRc'; wd.o[k] = wd.o[k] || {}; const c = wd.brCur || { h: 200, s: .6, l: .6 }, hx = hslHex2(c.h, c.s, c.l); if (b.dataset.pt === 'jonc') wd.o[k].jonc = hx; else { wd.o[k].b = (wd.o[k].b || BR_DEF.b.slice()).slice(); wd.o[k].b[+b.dataset.pt] = hx; } }
+      if (b.dataset.w) { const k = b.dataset.w === 'l' ? 'brL' : 'brR'; const v = b.dataset.v === 'none' ? null : b.dataset.v; if (v !== wd.o[k] && wd.o[k + 'c']) { wd.o[k + 'c'] = Object.assign({}, wd.o[k + 'c']); delete wd.o[k + 'c'].pa; delete wd.o[k + 'c'].pb; } wd.o[k] = v; wd.brSide = b.dataset.w; }
+      if (b.dataset.pt) { const side = wd.brSide || 'r', k = side === 'l' ? 'brLc' : 'brRc'; wd.o[k] = wd.o[k] || {}; const c = wd.brCur || { h: 200, s: .6, l: .6 }, hx = hslHex2(c.h, c.s, c.l); if (/^(jonc|pa|pb)$/.test(b.dataset.pt)) wd.o[k][b.dataset.pt] = hx; else { wd.o[k].b = (wd.o[k].b || BR_DEF.b.slice()).slice(); wd.o[k].b[+b.dataset.pt] = hx; } }
       if (b.dataset.side) wd.brSide = b.dataset.side;
       wdDraw(); }); }
   t.style.display = mini.br && Object.keys(mini.br).length ? '' : 'none';
   p.style.display = wd.part === 'brace' ? 'block' : 'none'; if (wd.part !== 'brace') return;
-  const side = wd.brSide || 'r', row = (w, lab) => { const cur = wd.o[w === 'l' ? 'brL' : 'brR'] || 'none'; return '<div style="margin:4px 0"><b>' + lab + '</b> ' + [['none', 'Aucun']].concat(BR_LIST.map(b => [b[0], b[1].replace('Jonc ', '').replace(/^à /, '')])).filter(([v]) => v === 'none' || (mini.br && mini.br[v])).map(([v, n]) => '<button class="mini" data-w="' + w + '" data-v="' + v + '" style="border:3px solid ' + (cur === v ? '#e2574c' : '#e6cfa3') + '">' + n + '</button>').join(' ') + '</div>'; };
+  const side = wd.brSide || 'r', row = (w, lab) => { const cur = wd.o[w === 'l' ? 'brL' : 'brR'] || 'none'; return '<div style="margin:4px 0"><b>' + lab + '</b> ' + [['none', 'Aucun']].concat(BR_LIST.map(b => [b[0], b[1].replace(/^(Jonc|Bracelet) /, '').replace(/^à /, '')])).filter(([v]) => v === 'none' || (mini.br && mini.br[v])).map(([v, n]) => '<button class="mini" data-w="' + w + '" data-v="' + v + '" style="border:3px solid ' + (cur === v ? '#e2574c' : '#e6cfa3') + '">' + n + '</button>').join(' ') + '</div>'; };
   const cols = wd.o[side === 'l' ? 'brLc' : 'brRc'] || {}, kind = wd.o[side === 'l' ? 'brL' : 'brR'];
   const sw = (pt, hx, lab) => '<button class="mini" data-pt="' + pt + '" style="display:inline-flex;align-items:center;gap:4px"><i style="display:inline-block;width:18px;height:18px;border-radius:50%;border:2px solid #3a1e14;background:' + hx + '"></i>' + lab + '</button>';
-  p.innerHTML = row('l', 'Poignet gauche') + row('r', 'Poignet droit') + '<div class="wdLbl" style="margin-top:8px"> Choisis une couleur sur la roue, puis touche une partie</div><div style="margin:4px 0">' + ['l', 'r'].map(w => '<button class="mini" data-side="' + w + '" style="border:3px solid ' + (side === w ? '#e2574c' : '#e6cfa3') + '">' + (w === 'l' ? 'Gauche' : 'Droit') + '</button>').join(' ') + '</div>' + (kind ? '<div>' + sw('jonc', cols.jonc || BR_DEF.jonc, 'Jonc') + (kind === 'perles' ? [0, 1, 2].map(k => ' ' + sw(k, (cols.b && cols.b[k]) || BR_DEF.b[k], 'Perle ' + (k + 1))).join('') : '') + '</div>' : '<div style="opacity:.7">Pas de bracelet de ce côté.</div>');
+  p.innerHTML = row('l', 'Poignet gauche') + row('r', 'Poignet droit') + '<div class="wdLbl" style="margin-top:8px"> Choisis une couleur sur la roue, puis touche une partie</div><div style="margin:4px 0">' + ['l', 'r'].map(w => '<button class="mini" data-side="' + w + '" style="border:3px solid ' + (side === w ? '#e2574c' : '#e6cfa3') + '">' + (w === 'l' ? 'Gauche' : 'Droit') + '</button>').join(' ') + '</div>' + (kind ? '<div>' + (BR_PL[kind] ? sw('pa', cols.pa || BR_PL[kind][0], 'Perles 1') + ' ' + sw('pb', cols.pb || BR_PL[kind][1], 'Perles 2') : sw('jonc', cols.jonc || BR_DEF.jonc, 'Jonc')) + (kind === 'perles' ? [0, 1, 2].map(k => ' ' + sw(k, (cols.b && cols.b[k]) || BR_DEF.b[k], 'Perle ' + (k + 1))).join('') : '') + '</div>' : '<div style="opacity:.7">Pas de bracelet de ce côté.</div>');
 }
 function wdPatUi() {
   wdNeckUi(); wdBrUi();
@@ -10105,27 +10105,31 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
   if (o.brL || o.brR) drawBraceOnFrame(c, sheet, i, o);
   c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
 }
-let WRIST = null; fetch('assets/myah/wrist.json?v=3').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
-const BR_CH = {}; ['koala', 'cygne', 'coq'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/wdico/ch_' + k + '.png?v=1'; BR_CH[k] = im; });
-const BR_LIST = [['jonc', 'Jonc', 6, 0, 'swan'], ['coq', 'Jonc coquillage', 6, 0, 'swan'], ['cygne', 'Jonc cygne', 3, 1, 'swan', { flower: 12 }], ['perles', 'Jonc à perles', 6, 3, 'kob'], ['koala', 'Jonc koala', 3, 0, 'kob', { miel: 12, racine: 1 }]];
+let WRIST = null; fetch('assets/myah/wrist.json?v=4').then(r => r.json()).then(d => { WRIST = d; outfitDirty = true; }).catch(() => {});
+const BR_CH = {}; ['koala', 'cygne', 'coq', 'hibis', 'tortue', 'etoile', 'papil', 'lune', 'ananas'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/wdico/ch_' + k + '.png?v=1'; BR_CH[k] = im; });
+const BR_LIST = [['jonc', 'Jonc', 6, 0, 'swan'], ['coq', 'Jonc coquillage', 6, 0, 'swan'], ['cygne', 'Jonc cygne', 3, 1, 'swan', { flower: 12 }], ['perles', 'Jonc à perles', 6, 3, 'kob'], ['koala', 'Jonc koala', 3, 0, 'kob', { miel: 12, racine: 1 }],
+  ['hibis', 'Bracelet hibiscus', 8, 0, 'swan'], ['etoile', 'Bracelet étoile de mer', 9, 1, 'swan'], ['tortue', 'Bracelet tortue', 10, 0, 'swan'], ['lune', 'Bracelet lune de nacre', 12, 2, 'swan'], ['ananas', 'Bracelet ananas', 8, 0, 'kob'], ['papil', 'Bracelet papillon', 12, 0, 'kob']];
+const BR_PL = { hibis: ['#f0686c', '#f6dfb8'], tortue: ['#3fbcb4', '#a8623a'], etoile: ['#f6f1ec', '#e4dad4'], papil: ['#a9d2f5', '#7fb2e6'], lune: ['#34407f', '#d5d8e0'], ananas: ['#f5c53c', '#93562f'] };   // bracelets de perles : les deux couleurs, à repeindre au choix
 const BR_X = { flower: ['fleurs', () => inv.flower | 0, n => { inv.flower -= n; }], miel: ['fleurs sauvages', () => Object.values(kobD.fls || {}).reduce((a, v) => a + (v | 0), 0), n => { const F = kobD.fls || {}; for (const k of Object.keys(F)) { const t = Math.min(F[k] | 0, n); F[k] -= t; n -= t; if (!n) break; } }], racine: ['souche (racine)', () => kobHS().racine | 0, n => { kobHS().racine -= n; }] };
 const brCan = b => (inv.shell | 0) >= b[2] && (inv.perle | 0) >= b[3] && Object.entries(b[5] || {}).every(([k, n]) => BR_X[k][1]() >= n);
 const brCost = b => [b[5] && b[5].flower ? b[5].flower + ' fleurs' : '', b[5] && b[5].miel ? b[5].miel + ' fleurs sauvages' : '', b[2] + ' coquillages', b[3] ? b[3] + ' perle' + (b[3] > 1 ? 's' : '') : '', b[5] && b[5].racine ? b[5].racine + ' souche' : ''].filter(Boolean).join(' + ');
 const BR_DEF = { jonc: '#ec806e', b: ['#ffffff', '#78c8ff', '#ffdc5a'] };
-function drawBrace1(c, x, y, w, kind, cols, prof) {   // un jonc vu de face : la moitié avant de l'anneau (+ 3 perles)
-  const jc = cols.jonc || BR_DEF.jonc, rw = w / 2, rh = Math.max(1.6, w * (prof ? .12 : .2));
-  c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.lineCap = 'round';
-  c.beginPath(); c.ellipse(x, y, rw, rh, 0, 0, Math.PI); c.strokeStyle = '#3a1e14'; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = jc; c.lineWidth = 2; c.stroke();
-  const ch = BR_CH[kind]; if (ch && ch.naturalWidth) { const cw = w * (prof ? .42 : .62), chh = cw * ch.naturalHeight / ch.naturalWidth; c.imageSmoothingEnabled = true; c.drawImage(ch, x - cw / 2, y + rh - chh * .35, cw, chh); }
-  if (kind === 'perles') { const offs = prof ? [-1.6, 1.6] : [-3.3, 0, 3.3], by = y + rh + .6;
-    offs.forEach((dx, k) => { const bc = (cols.b && cols.b[k]) || BR_DEF.b[k]; c.beginPath(); c.arc(x + dx, by, 1.9, 0, 7); c.fillStyle = '#32190f'; c.fill(); c.beginPath(); c.arc(x + dx, by, 1.35, 0, 7); c.fillStyle = bc; c.fill(); c.beginPath(); c.arc(x + dx - .45, by - .5, .45, 0, 7); c.fillStyle = 'rgba(255,255,255,.8)'; c.fill(); }); }
+function drawBrace1(c, x, y, w, ang, kind, cols) {   // le bracelet entoure le poignet : posé en travers du bras, coupé net à ses deux bords ; le pendentif pend dessous
+  const jc = cols.jonc || BR_DEF.jonc, pl = BR_PL[kind], R = w / 2 + .7, bow = w * .13, ch = BR_CH[kind];
+  c.save(); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.translate(x, y); if (Math.cos(ang) < 0) ang += Math.PI; c.rotate(ang);
+  c.save(); c.beginPath(); c.rect(-R, -6, R * 2, 12); c.clip();
+  const band = (h, col) => { c.beginPath(); c.moveTo(-R - 1, -bow); c.quadraticCurveTo(0, bow * 2.2, R + 1, -bow); c.strokeStyle = col; c.lineWidth = h; c.stroke(); };
+  if (pl) { band(4, '#3a1e14'); const n = 5, st = (R * 2) / (n - 1), r = Math.min(1.7, st * .52);
+    for (let k = 0; k < n; k++) { const px = -R + k * st, u = px / R, py = bow * (1.1 - 1.9 * u * u); c.beginPath(); c.arc(px, py, r, 0, 7); c.fillStyle = k % 2 ? cols.pb || pl[1] : cols.pa || pl[0]; c.fill(); c.beginPath(); c.arc(px - .4, py - .5, .5, 0, 7); c.fillStyle = 'rgba(255,255,255,.7)'; c.fill(); } }
+  else { band(3.8, '#3a1e14'); band(2.2, jc); }
+  if (kind === 'perles') [-w * .27, 0, w * .27].forEach((dx, k) => { c.beginPath(); c.arc(dx, bow * .8, 1.75, 0, 7); c.fillStyle = '#32190f'; c.fill(); c.beginPath(); c.arc(dx, bow * .8, 1.25, 0, 7); c.fillStyle = (cols.b && cols.b[k]) || BR_DEF.b[k]; c.fill(); });
+  c.restore();
+  if (ch && ch.naturalWidth) { const m = kind === 'papil' ? 9 : pl ? 7.6 : 7, s = m / Math.max(ch.naturalWidth, ch.naturalHeight), cw = ch.naturalWidth * s, hh = ch.naturalHeight * s; c.translate(0, bow); c.rotate(-ang); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high'; c.drawImage(ch, -cw / 2, pl ? .4 : -hh * .4, cw, hh); }
   c.restore();
 }
-function drawBraceOnFrame(c, sheet, i, o) {
+function drawBraceOnFrame(c, sheet, i, o) {   // l : son bras à gauche de l'image quand elle est de face ; r : l'autre (assets/myah/wrist.json : x, y, largeur du bras, angle)
   const T = WRIST && WRIST[sheet] && WRIST[sheet][i]; if (!T) return;
-  if (T.p) { const kind = o.brR || o.brL, cols = o.brR ? (o.brRc || {}) : (o.brLc || {}); if (kind) drawBrace1(c, T.p[0], T.p[1], T.p[2], kind, cols, true); return; }
-  if (o.brL && T.l) drawBrace1(c, T.l[0], T.l[1], T.l[2], o.brL, o.brLc || {}, false);   // poignet à gauche de l'image
-  if (o.brR && T.r) drawBrace1(c, T.r[0], T.r[1], T.r[2], o.brR, o.brRc || {}, false);
+  [['l', 'brL'], ['r', 'brR']].forEach(([k, b]) => { const t = T[k]; if (t && o[b]) drawBrace1(c, t[0], t[1], t[2], t[3], o[b], o[b + 'c'] || {}); });
 }
 let BAKED = {};
 function bakeOutfit() {   // recolore toutes les images de Myah d'un coup (quelques dizaines de ms)
@@ -10648,7 +10652,7 @@ function frame(now) {
   if (sleepFast) IN.lie.fast = true;
   else if (IN.lie && IN.lie.fast && !IN.lie.waking && (dayT >= .92 || dayT < .62)) { IN.lie.waking = true; say('Bonjour Myah ! Il fait jour.', 3.2); getUp(); }
   try { rainTick(dt); } catch (e) {}
-  if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 45 : 1) / DAY_LEN) % 1; if (d0 < .92 && dayT >= .92) { hrBan = time + 1.6; mini.dayNo = (mini.dayNo || 0) + 1; brNewDay(); MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
+  if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 120 : 1) * dayRate(dayT)) % 1; if (d0 < .92 && dayT >= .92) { hrBan = time + 1.6; mini.dayNo = (mini.dayNo || 0) + 1; brNewDay(); MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
   if (started) update(dt);
   else { time += dt; const vw = cv.width / dpr; cam.z = Math.max(vw / W, 1.5); cam.x = (W - vw / cam.z) / 2; cam.y = Math.max(0, (H - cv.height / dpr / cam.z) / 2); for (const f of fishes) updateFish(f, dt); for (const s of swans) updateSwan(s, dt); butterflies.forEach((b, i) => updateButterfly(b, dt, i)); }
   render(); try { hrTick(); } catch (e) { window.__hrE = e; } scheduleFrame();
