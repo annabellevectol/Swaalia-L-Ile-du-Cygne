@@ -280,8 +280,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:60}
   #fade.on{opacity:1}
   #bSwan{display:none !important}body.mounted:not(.inside):not(.wings) #bSwan{display:grid !important}body.inside #tools,body.inside #bJump,body.inside #hint{display:none !important}body.inside #bFly:not(.kob){display:none !important}
-  body.inside.kobo #tools{display:flex !important;left:calc(50% + 46px)}
-  body.inside.kobo #kitB{left:calc(50% - 150px)}
+  body.inside.kobo #tools{display:flex !important}
   #tipsB{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 136px);width:42px;height:42px;font-size:20px;display:grid;place-items:center;cursor:pointer;padding:0}
 
 
@@ -341,10 +340,6 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   #kvMy{width:130px;display:flex;justify-content:center;align-items:flex-end;position:relative;z-index:2}
   .kvTap{cursor:pointer;animation:kvTapA .9s ease-in-out infinite alternate}@keyframes kvTapA{to{transform:scale(1.07);filter:drop-shadow(0 0 8px #ffd46b)}}
   .kvGauge{position:relative;height:12px;margin:10px auto 4px;width:70%;border-radius:8px;background:linear-gradient(90deg,#7fb6ff,#8be08b 45%,#ffd36b 65%,#ff7a6b);border:2px solid #e6c888}.kvGauge i{position:absolute;top:-6px;width:6px;height:22px;border-radius:4px;background:#5a3a1a;transform:translateX(-50%)}
-  #kitB{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));width:clamp(62px,9vw,88px);height:clamp(62px,9vw,88px);border-radius:18px;overflow:hidden;cursor:pointer;padding:0;place-items:center;z-index:6}
-  #kitB .ico{position:absolute;left:0;right:0;top:3px;display:grid;place-items:center}
-  #kitB .lbl{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11px;font-weight:700;background:rgba(122,75,36,.85);color:#fff;padding:1px 0}
-  #kitB.sel{box-shadow:0 0 0 2px #4b2a7a,0 0 0 3px rgba(255,255,255,.6)}
   .kvTool.sel,.kvTool.kvPre{border-color:#4b2a7a;box-shadow:0 0 0 2px #4b2a7a}
   .kvTools.kit{grid-template-columns:repeat(4,1fr);gap:6px}.kvTools.kit .kvTool{height:78px;font-size:12px;padding:3px}
   .happy{animation:kvHap .9s ease-in-out infinite alternate}@keyframes kvHap{to{transform:translateY(-8px) scale(1.04)}}
@@ -1019,9 +1014,9 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   <button id="bFly" class="panel flyTool" aria-label="Voler"><img loading="lazy" src="assets/ile/act/fly.webp?v=1" alt=""><span class="lbl">Voler</span></button>
   <button id="scopeBtn" class="panel scopeTool" style="display:none" aria-label="Ouvrir la longue-vue"><img loading="lazy" class="scopeIcon" src="assets/ile/act/scope.webp?v=1" alt=""><span class="lbl">Longue-vue</span></button>
   <button id="tenB" class="panel scopeTool" style="display:none" aria-label="Tenue de plongée"><img loading="lazy" class="scopeIcon" src="assets/ile/n/tenue.webp?v=1" alt=""><span class="lbl">Plongée</span></button>
+  <button id="kitB" class="panel scopeTool" style="display:none" aria-label="Mallette"><img loading="lazy" class="scopeIcon" src="assets/ile/act/kit.webp?v=1" alt=""><span class="lbl">Mallette</span></button>
 </div>
 
-<button id="kitB" class="panel" aria-label="Mallette"></button>
 <div id="btns">
   <button id="bSwan" class="rbtn swan panel">🦢<small>Descendre</small></button>
   
@@ -1319,7 +1314,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="theatre.js?v=1"></script>
 <script defer src="livres.js?v=8"></script>
 <script defer src="comptoir.js?v=4"></script>
-<script defer src="game.js?v=868"></script>
+<script defer src="game.js?v=869"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
