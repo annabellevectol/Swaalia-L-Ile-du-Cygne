@@ -1281,7 +1281,7 @@ function drawLegendSpr(g, o) {
   const gp = o.mode === 'perch' && o.pose !== undefined ? (o.land ? GKS : GKL)[(o.land ? GK_SSEQ : GK_LSEQ)[Math.floor(t / 4.5) % (o.land ? GK_SSEQ : GK_LSEQ).length]] : null;
   if (gp && gp.complete && gp.naturalWidth && GKL[0].naturalWidth) { g.scale(-1, 1);
     if (o.land) { const st = GKST[(n => n < 30 ? n : 58 - n)(Math.floor(t * 9) % 58)];
-      if (o.first && st.complete && st.naturalWidth) { const hh = GK_H * .75 / s * st.naturalHeight / 560, hw = hh * st.naturalWidth / st.naturalHeight, fx = 0; g.drawImage(st, fx - .529 * hw, -.88 * hh, hw, hh); }
+      if (o.first && st.complete && st.naturalWidth) { const hh = GK_H * .86 / s * st.naturalHeight / 560, hw = hh * st.naturalWidth / st.naturalHeight, fx = 0; g.drawImage(st, fx - .529 * hw, -.88 * hh, hw, hh); }
       else { const hh = GK_H / s * gp.naturalHeight / GKS[0].naturalHeight, hw = hh * gp.naturalWidth / gp.naturalHeight; g.drawImage(gp, -hw * .5, -hh, hw, hh); } }   // debout sur la terre ferme : plus petit, pattes au sol
     else if (GKFL[0].naturalWidth) { const fl = GKFL[(n => n < 30 ? n : 58 - n)(Math.floor(t * 8) % 58)], hw0 = GK_LW / s, hh0 = hw0 * GKL[0].naturalHeight / GKL[0].naturalWidth, hw = hw0 * 1.12, hh = hw * fl.naturalHeight / fl.naturalWidth; if (fl.complete && fl.naturalWidth) g.drawImage(fl, -hw0 * .62, -hh0 * .86 + (hh0 - hh) + hh0 * .04, hw, hh); }   /* Gaïkin flotte sur le lac (GIF) */
     else { const hw0 = GK_LW / s, hw = hw0 * gp.naturalWidth / GKL[0].naturalWidth, hh = hw * gp.naturalHeight / gp.naturalWidth, hh0 = hw0 * GKL[0].naturalHeight / GKL[0].naturalWidth; g.drawImage(gp, -hw0 * .62, -hh0 * .86 + (hh0 - hh), hw, hh); } }
@@ -2689,7 +2689,7 @@ function startEnding() {
 const PARTY = {   // la plage de la fête : les boutiques sont rangées le temps de la soirée (image d'Annabelle, calée sur la carte)
   R: [200, 266, 336, 189],   // la portion de carte repeinte
   MY: [392.5, 443],       // Myah, devant, au milieu (points posés par Annabelle sur l'image)
-  POSE: [440, 432],       // où Gaïkin décolle et se pose avec Myah
+  POSE: [440, 442],       // où Gaïkin décolle et se pose avec Myah
   GK: [478.5, 391],       // Gaïkin, invité d'honneur, sous l'arche
   at: { kahn: [369, 374], maman: [337.5, 408], romi: [441, 377],   // Kahn sur les dalles, Romi aux tambours
         juliana: [395, 392.5], gardien: [415, 401], maima: [381, 413], poggi: [270, 392], lila: [396, 421], frere: [425, 423.5],
@@ -10317,8 +10317,8 @@ function marker(x, y, sym, col) {
 const RIDE_IMG = new Image(); RIDE_IMG.src = 'assets/myah/swanride.png?v=2';
 const RIDE = {"fd": [0, 0, 394, 243], "fu": [398, 0, 332, 242], "fs": [734, 0, 299, 252], "wd": [1037, 0, 202, 228], "wr": [1243, 0, 317, 233], "wl": [1564, 0, 324, 238]}, RIDE_S = .27 / 1.25;   // planche « Myah sur Gaïkin » (fd/fu/fs : en vol, de face/de dos/de côté ; wd/wr/wl : sur l'eau)
 const RIDE2 = { land: flySet('assets/myah/ride/land', 30, '.png', '?v=2'), take: flySet('assets/myah/ride/take', 30, '.png', '?v=2'),   /* décollage, atterrissage */
-  fs: flySet('assets/myah/vol/rs', 16, '.webp', '', [.178, 205, 158]), fd: flySet('assets/myah/vol/rf', 14, '.webp', '', [.178, 229, 165]), fu: flySet('assets/myah/vol/rb', 18, '.webp', '', [.178, 222, 160]) };   /* Myah sur Gaïkin (GIF) : profil, face, dos ; la tenue choisie est recolorée */
-const RIDE2_S = .22;
+  fs: flySet('assets/myah/vol/rs', 16, '.webp', '', [.231, 205, 158]), fd: flySet('assets/myah/vol/rf', 14, '.webp', '', [.231, 229, 165]), fu: flySet('assets/myah/vol/rb', 18, '.webp', '', [.231, 222, 160]) };   /* Myah sur Gaïkin (GIF) : profil, face, dos ; la tenue choisie est recolorée */
+const RIDE2_S = .33;   // mêmes tailles au décollage, en vol et debout à côté de Myah
 function drawRide2(x, y, im, ground, flip, alt) {
   if (!im || !im.complete || !im.naturalWidth) return false;
   const w = im.naturalWidth * RIDE2_S, h = im.naturalHeight * RIDE2_S;
