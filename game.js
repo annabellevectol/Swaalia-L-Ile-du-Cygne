@@ -1653,6 +1653,21 @@ function fitToolIcons() {
 }
 setInterval(() => { const b = document.querySelector('.tool'); if (b && b.clientWidth && b._w !== b.clientWidth) { b._w = b.clientWidth; fitToolIcons(); } }, 1200);   // les icônes des outils se recalent quand la barre réapparaît (île koala)
 const press = (el, fn) => el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); fn(); });
+/* la roue des actions */
+const ROUE_SVG = '<svg viewBox="0 0 46 46" aria-hidden="true"><g stroke="#7a4b24" stroke-width="1.6">' + ['#f2a7b5', '#ffd36a', '#9fd8c4', '#a9c8f0', '#c9a8ec'].map((c, i) => '<circle cx="' + (23 + 13 * Math.sin(i * 1.2566)).toFixed(1) + '" cy="' + (21 - 13 * Math.cos(i * 1.2566)).toFixed(1) + '" r="6.4" fill="' + c + '"/>').join('') + '<circle cx="23" cy="21" r="4.6" fill="#fff8e6"/></g></svg>';
+let roueK = ''; const roueVol = () => IN.on ? !!IN.wf : player.mount === 'wings';
+function roue(o) { const t = $('#tools'); if (o === t.classList.contains('open')) return; t.classList.toggle('open', o); $('#roueB').setAttribute('aria-expanded', o); roueK = ''; roueTick(); }
+function roueTick() {   // place les actions en cercle ; au centre : l'action en cours, « Ranger » quand la roue est ouverte
+  const t = $('#tools'), h = $('#roueB'), L = [...t.children].filter(e => e !== h && getComputedStyle(e).display !== 'none'), op = t.classList.contains('open'), vol = roueVol(), aut = document.body.classList.contains('mounted') && !vol;
+  if (op && (vol || aut || !t.offsetWidth || dlg.open)) return roue(false); const k = [L.map(e => e.id || e.dataset.tool), op, vol, aut, tool, t.offsetWidth].join(); if (k === roueK) return; roueK = k;
+  L.forEach((e, i) => { const a = -Math.PI / 2 + i * TAU / L.length; e.style.setProperty('--x', (84 * Math.cos(a)).toFixed(1) + 'px'); e.style.setProperty('--y', (84 * Math.sin(a)).toFixed(1) + 'px'); });
+  const pr = tool !== 'none', src = pr && t.querySelector('.tool[data-tool="' + tool + '"]'), n = op ? (pr ? 'Ranger' : 'Fermer') : vol ? 'Se poser' : src ? src.querySelector('.lbl').textContent : 'Actions'; h.innerHTML = (vol && !op ? '<span class="ico"><img alt="" src="assets/myah/fly/down0.png"></span>' : src ? '<span class="ico" style=\'' + src.querySelector('.ico').style.cssText.replace(/'/g, '"') + '\'></span>' : ROUE_SVG) + '<span class="lbl">' + n + '</span>';
+  h.setAttribute('aria-label', n); h.classList.toggle('pris', pr && !op); h.classList.toggle('vol', vol); h.style.opacity = aut ? .35 : ''; h.style.pointerEvents = aut ? 'none' : '';
+}
+press($('#roueB'), () => { const o = $('#tools').classList.contains('open'); if (!o && roueVol()) return wingsToggle(); if (o && tool !== 'none') setTool('none'); roue(!o); });
+$('#tools').addEventListener('pointerdown', e => { if (e.target.closest('.tool,#bFly,#scopeBtn')) setTimeout(() => roue(false), 60); }, true); $('#tools').addEventListener('pointerdown', e => e.stopPropagation());
+addEventListener('pointerdown', e => { if ($('#tools').classList.contains('open') && !e.target.closest('#tools')) { roue(false); if (e.target.tagName === 'CANVAS') { e.stopImmediatePropagation(); e.preventDefault(); } } }, true);   // toucher à côté referme la roue
+setInterval(() => { try { roueTick(); } catch (e) {} }, 150);
 press($('#bAct'), () => { actQueued = true; touchAct = true; });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => $('#bAct').addEventListener(ev, () => { touchAct = false; }));
 addEventListener('blur', () => { touchAct = false; });
@@ -2295,7 +2310,7 @@ function doAction() {
   if (cine) return;
   if (player.state === 'talk') return;
   if (player.state === 'fishing') { fishPress(); return; }
-  if (player.mount) { if (player.mount === 'wings') say('Touche « Voler » pour te poser', 2.4); else summon(); return; }   // sur Gaïkin : Action = descendre (plus de bouton Cygne)
+  if (player.mount) { if (player.mount === 'wings') say('Touche « Se poser » pour redescendre', 2.4); else summon(); return; }   // sur Gaïkin : Action = descendre (plus de bouton Cygne)
   if (player.state !== 'free') return;
   if (IN.on && isK() && tool === 'fish' && kobFishAct()) return;   // canne en main sur l'île du Koala
   if (postAct() || tamaAct()) return;
@@ -3114,12 +3129,12 @@ function wingsToggle() {
   if (IN.on) {   // sur l'île aux Koalas (dehors)
     if (!isK() || IN.floor !== 0 || CARE || IN.hive || IN.dv) return; if (IN.sw) { say('Sors de l\'eau pour t\'envoler !', 2.5); return; }
     if (IN.wf) { IN.wf.altT = 0; IN.wf.land = true; sfx.hop(); return; }
-    IN.wf = { alt: 0, altT: 34 * SC.K, land: false, fd: 'down', wT: time }; IN.smoke = time; sfx.mount && sfx.mount(); say('🪽 Myah s\'envole ! Touche « Voler » pour te poser.', 3); return;
+    IN.wf = { alt: 0, altT: 34 * SC.K, land: false, fd: 'down', wT: time }; IN.smoke = time; sfx.mount && sfx.mount(); say('🪽 Myah s\'envole ! Touche « Se poser » pour redescendre.', 3); return;
   }
   if (IN.on) return;
   if (p.mount === 'wings') { p.altT = 0; p.wland = true; sfx.hop(); return; }
   if (p.mount || p.state !== 'free') return;
-  p.puff = time; p.mount = 'wings'; p.alt = 0; p.altT = 34; p.wland = false; p.wT = time; p.fd = 'down'; sfx.mount && sfx.mount(); say('🪽 Myah s\'envole avec les ailes de Gaïkin ! Touche « Voler » pour te poser.', 3.5);
+  p.puff = time; p.mount = 'wings'; p.alt = 0; p.altT = 34; p.wland = false; p.wT = time; p.fd = 'down'; sfx.mount && sfx.mount(); say('🪽 Myah s\'envole avec les ailes de Gaïkin ! Touche « Se poser » pour redescendre.', 3.5);
 }
 const BR_C = {};   // cordes du pont suspendu (sans le ciel), par moment de la journée
 function bridgeRopes() {
@@ -9052,9 +9067,9 @@ function update(dt) {
   cam.x = (W - vw / z) < 0 ? (W - vw / z) / 2 : clamp(cam.x, 0, W - vw / z);
   cam.y = (H - vh / z) < 0 ? (H - vh / z) / 2 : clamp(cam.y, 0, H - vh / z);
   { const ko = !!(IN.on && SC === SC_KOBHAK); if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
-  if (lastToolsOff !== !!p.mount) { lastToolsOff = !!p.mount; document.body.classList.toggle('mounted', !!p.mount); document.body.classList.toggle('wings', p.mount === 'wings'); document.querySelectorAll('#tools > :not(#bFly)').forEach(b => b.classList.toggle('off', lastToolsOff)); }
+  if (lastToolsOff !== !!p.mount) { lastToolsOff = !!p.mount; document.body.classList.toggle('mounted', !!p.mount); document.body.classList.toggle('wings', p.mount === 'wings'); document.querySelectorAll('#tools > :not(#bFly):not(#roueB)').forEach(b => b.classList.toggle('off', lastToolsOff)); }
   { const bf = $('#bFly'), on = IN.on ? (isK() && IN.floor === 0 && wingsOk()) : wingsOk(); if (bf.classList.contains('on') !== on) bf.classList.toggle('on', on); }   // le bouton Voler revient toujours quand on est dehors
-  { flyT = p.mount ? flyT + dt : 0; const op = flyT > 4 ? '0' : ''; document.querySelectorAll('#tools > :not(#bFly)').forEach(b => { b.style.transition = 'opacity .8s'; b.style.opacity = op; }); }
+  { flyT = p.mount ? flyT + dt : 0; const op = flyT > 4 ? '0' : ''; document.querySelectorAll('#tools > :not(#bFly):not(#roueB)').forEach(b => { b.style.transition = 'opacity .8s'; b.style.opacity = op; }); }
   { const bj = $('#bJump'), sh = p.mount === 'fly' ? isWater(p.x, p.y) : p.mount === 'float'; bj.classList.toggle('show', !!sh); if (sh) { const t2 = p.mount === 'fly' ? 'Se poser<br>sur l\'eau' : 'S\'envoler'; if (bj._t !== t2) { bj._t = t2; $('#bJumpL').innerHTML = t2; } } }   // plus de bouton Saut : seulement « Se poser sur l'eau » quand on est au-dessus de l'eau   // en vol : la barre d'outils s'efface après quelques secondes
 }
 
