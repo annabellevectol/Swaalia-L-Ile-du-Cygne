@@ -6567,11 +6567,11 @@ function openVitrine(v) {   // la vitrine en grand : les objets trouvés, et des
 const CHIN = {};
 ['c0', 'c1', 'c2', 'h0', 'h1', 'h2'].forEach(n => { const i = new Image(); i.src = 'assets/chin/' + n + '.png'; CHIN[n] = i; });
 {
-  const spec = { bleu: { sc: SC_MUS, x: 405, y: 372, h: 'c0', fl: 1, where: 'en haut de l\'échelle, à l\'étage du musée' }, plume: { sc: SC_OBS, x: 560, y: 740, h: 'h1', where: 'dans l\'observatoire, derrière les plantes' }, toto: { sc: SC_CABIN, x: 505, y: 548, h: 'h0', where: 'dans la cale du bateau, devant le lit' } };
+  const spec = { bleu: { sc: SC_MUS, x: 352, y: 319, h: 'c0', fl: 1, where: 'à l\'étage du musée, posé sur le grand caisson en bois' }, plume: { sc: SC_OBS, x: 560, y: 740, h: 'h1', where: 'dans l\'observatoire, derrière les plantes' }, toto: { sc: SC_CABIN, x: 505, y: 548, h: 'h0', where: 'dans la cale du bateau, devant le lit' } };
   QUESTS.forEach(q => { const c = spec[q.id]; if (!c) return; q.inside = { scene: c.sc, x: c.x, y: c.y, h: c.h, fl: c.fl || 0, where: c.where }; q.cx = q.cy = -999; });
 }
 const icHere = () => QUESTS.find(q => q.inside && q.inside.scene === SC && IN.floor === q.inside.fl && (qState[q.id] === 'done' || q.id === 'bleu') && (!opened[q.id] || (q.vanishAt && time < q.vanishAt)));
-const icNear = () => { const q = icHere(); return q && !opened[q.id] && !q.insideOpen && dist(IN.x, IN.y, q.inside.x, q.inside.y) < 75 ? q : null; };
+const icNear = () => { const q = icHere(); return q && !opened[q.id] && !q.insideOpen && dist(IN.x, IN.y, q.inside.x, q.inside.y) < (q.id === 'bleu' ? 85 : 75) ? q : null; };
 function icTouch(q) {
   if (qState[q.id] !== 'done') { IN.cool = Math.max(IN.cool || 0, 1.2); say('Le coffre est fermé à clef. Aide d\'abord ' + String(q.who).split(',')[0].trim() + ' !', 3.6); return; }   // visible dès maintenant, mais on ne l\'ouvre qu\'après la quête
   player.state = 'talk'; setAnim('idle');
@@ -6729,7 +6729,19 @@ const OBS_SKY = {   // [haut du ciel, bas du ciel, force des étoiles, mer]
 };
 const OBS_STARS = Array.from({ length: 150 }, () => [Math.random() * 896, Math.random() * 500, Math.random() * 1.5 + .6, Math.random() * 6]);
 // un vrai ciel derriere une vitre : couleurs de l'heure, nuages qui passent le jour, etoiles et lune la nuit
-function cielFen(g, x, y, w, h, n, lune) {
+const CIEL = {}, cielIm = n => { const k = n === 'map' ? 'midi' : n.slice(5); if (!CIEL[k]) CIEL[k] = ['f', 'n'].map(l => Object.assign(new Image(), { src: 'assets/ciel/' + k + '_' + l + '.webp?v=1' })); return CIEL[k].every(i => i.complete && i.naturalWidth) ? CIEL[k] : null; };
+// Même échelle partout : un nuage a la même taille à côté de Myah dans toutes les maisons (K = taille de Myah dans la pièce), quelle que soit la fenêtre.
+// alt = hauteur du regard dans l'image (0 tout en haut du ciel, 720 à l'horizon) : l'observatoire et la maison perchée voient le haut du ciel, un rez-de-chaussée voit l'horizon.
+function cielPeint(g, x, y, w, h, n, lune, K, alt) {
+  const ds = dayState(), A = cielIm(ds.A.n), B = ds.B !== ds.A && ds.u > 0 ? cielIm(ds.B.n) : null; if (!A) return false;
+  const k = Math.max(K * .1, h / 720, w / 1280), W = 1280 * k, H = 720 * k, oy = Math.min(y, Math.max(y + h - H, y + h / 2 - alt * k)), sx = (n * 173) % Math.max(1, 580 - w / k);   // sans lune : un morceau de ciel à gauche d'elle
+  const ox = Math.min(x, Math.max(x + w - W, lune ? lune[0] - 712 * k : x - sx * k)), dx = (((time || 0) * 7 + 190) * k) % W;   // les nuages sont calés sur la pièce : ils passent d'une fenêtre à l'autre
+  g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); g.imageSmoothingEnabled = true;
+  [[A, 1], [B, ds.u]].forEach(([I, a]) => { if (!I) return; g.globalAlpha = a; g.drawImage(I[0], ox, oy, W, H); for (let d = dx - W; d < x + w; d += W) if (d + W > x) g.drawImage(I[1], d, oy, W + .5, H); });
+  g.restore(); return true;
+}
+function cielFen(g, x, y, w, h, n, lune, K, alt) {
+  if (cielPeint(g, x, y, w, h, n, lune, K, alt)) return;   // sinon (images pas encore arrivées) : un ciel simple
   const ds = dayState(), A = OBS_SKY[ds.A.n] || OBS_SKY.map, B = OBS_SKY[ds.B.n] || A, u = ds.u, mix = (a, b) => a + (b - a) * u, st = mix(A[2], B[2]), t = time || 0;
   const col = i => 'rgb(' + [0, 1, 2].map(k => Math.round(mix(A[i][k], B[i][k]))).join(',') + ')';
   g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
@@ -6751,7 +6763,7 @@ function drawVitres() {   // l'observatoire : le ciel de l'heure dans les fenetr
   if (!VIT.im) { VIT.im = new Image(); VIT.im.src = 'assets/obs2/vitres.webp?v=1'; }
   if (!VIT.im.complete || !VIT.im.naturalWidth) return;
   if (!VIT.c) { VIT.c = document.createElement('canvas'); VIT.c.width = 1342; VIT.c.height = 990; }
-  if (Math.abs(time - VIT.t) > .1) { VIT.t = time; const g = VIT.c.getContext('2d'), k = 1342 / 895; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.setTransform(k, 0, 0, k, 0, 0); cielFen(g, 0, 190, 895, 470, 3, [470, 262, 22]); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(VIT.im, 0, 0); }
+  if (Math.abs(time - VIT.t) > .04) { VIT.t = time; const g = VIT.c.getContext('2d'), k = 1342 / 895; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.setTransform(k, 0, 0, k, 0, 0); cielFen(g, 0, 190, 895, 470, 3, [448, 252, 22], SC_OBS.K, 243); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(VIT.im, 0, 0); }
   ctx.drawImage(VIT.c, 0, 0, 895, 660);
 }
 const PORTE_T = { map: [255, 255, 255], mapx_apm: [255, 226, 172], mapx_coucher: [232, 142, 122], mapx_nuit: [52, 72, 140], mapx_lever: [255, 202, 206] };
@@ -8676,14 +8688,14 @@ function renderInterior(vw, vh) {
         });
       } else ctx.drawImage(im, ...SC.sky);
     } }
-  if (SC === SC_MUS && SC.img !== imgMus) { ctx.save(); ctx.beginPath(); ctx.ellipse(394, 128, 71, 25, 0, 0, TAU); ctx.clip(); drawObsSky(); ctx.restore(); }   // le ciel (selon l'heure) dans l'ouverture du toit
+  if (SC === SC_MUS && SC.img !== imgMus) { ctx.save(); ctx.beginPath(); ctx.ellipse(394, 128, 71, 25, 0, 0, TAU); ctx.clip(); cielFen(ctx, 320, 100, 150, 58, 4, [394, 128, 9], SC.K, 95); ctx.restore(); }   // le ciel (selon l'heure) dans l'ouverture du toit
   if (SC === SC_KOBHAK) {   // l'île Kobhak : la carte du moment de la journée, fondue avec la suivante
     const ds = dayState(), a = KOB_IMG[ds.A.n], b = KOB_IMG[ds.B.n];
     if (a && a.complete && a.naturalWidth) ctx.drawImage(a, 0, 0, IN_W, IN_H);
     if (b && b !== a && ds.u > 0 && b.complete && b.naturalWidth) { ctx.save(); ctx.globalAlpha = ds.u; ctx.drawImage(b, 0, 0, IN_W, IN_H); ctx.restore(); }
   }
   if (SC.win) {   // les fenêtres (transparentes sur le dessin) montrent le ciel du moment de la journée
-    ctx.save(); ctx.beginPath(); SC.win.polys.forEach(P => { P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); SC.win.circ.forEach(c => { ctx.moveTo(c[0] + c[2], c[1]); ctx.arc(c[0], c[1], c[2], 0, TAU); }); ctx.clip(); if (SC.kl) SC.win.polys.forEach((P, i) => { const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x = Math.min(...xs) - 3, y = Math.min(...ys) - 3, w = Math.max(...xs) + 3 - x, h = Math.max(...ys) + 3 - y; cielFen(ctx, x, y, w, h, i * 5 + 2, i ? null : [x + w * .62, y + h * .32, w * .13]); }); else drawObsSky(); ctx.restore();
+    ctx.save(); ctx.beginPath(); SC.win.polys.forEach(P => { P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); SC.win.circ.forEach(c => { ctx.moveTo(c[0] + c[2], c[1]); ctx.arc(c[0], c[1], c[2], 0, TAU); }); ctx.clip(); if (SC.kl) SC.win.polys.forEach((P, i) => { const xs = P.map(q => q[0]), ys = P.map(q => q[1]), x = Math.min(...xs) - 3, y = Math.min(...ys) - 3, w = Math.max(...xs) + 3 - x, h = Math.max(...ys) + 3 - y; const et = y < (SC.kl === 'a' ? 700 : 330) && SC.kl !== 'b', per = SC.kl === 'a'; cielFen(ctx, x, y, w, h, i * 5 + 2, per && et && !i ? [x + w * .55, y + h * .3, w * .13] : null, SC.K, per ? et ? 175 : 330 : et ? 380 : 500); }); else drawObsSky(); ctx.restore();
   }
   if (SC.img.complete && SC.img.naturalWidth && !SC.chroma) {
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, IN_W, IN_H); holes.forEach(h => { ctx.moveTo(h[0] + h[2] * Math.cos(h[4] || 0), h[1] + h[2] * Math.sin(h[4] || 0)); ctx.ellipse(h[0], h[1], h[2], h[3], h[4] || 0, 0, TAU, true); }); (SC.polys || []).forEach(p => { p.forEach((q, qi) => qi ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); }); ctx.clip('evenodd');
