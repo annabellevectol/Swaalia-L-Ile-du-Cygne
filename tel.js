@@ -225,7 +225,8 @@
     if (pend) { if (t > pend.end || !calm()) ringEnd(true); }
     else if (!night() && calm()) {
       const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
-      if ((dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn && !(window.surMonIle && surMonIle())) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
+      if (window.ileSecret && ileSecret() && !s.secret) { s.secret = 1; s.owlDay = dn; log(TROUVE, 'Hou hou, Myah ! J\'ai un secret à te raconter, de la part de ta grand-mère. Je t\'attends sur la grande plage !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: 'Monsieur Trouvetout a un secret à te raconter' }); toast('n_msg', 'Monsieur Trouvetout t\'attend sur la plage : il a un secret à te raconter !'); try { save(); } catch (e) {} }   // l'île secrète
+      else if ((dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn && !(window.surMonIle && surMonIle())) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
       else if (t > nextCall && s.callHalf !== half) {
         const L = people().filter(p => p.k !== s.lastC && !nearby(p));
         if (L.length) { const dk = window.brTel && brTel.next(k => people().some(q => q.k === k && !nearby(q))), p = dk ? people().find(q => q.k === dk) : pick(L); s.lastC = p.k; s.callHalf = half; nextCall = t + 240; ringIn(p); }
