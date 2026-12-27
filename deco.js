@@ -41,7 +41,7 @@
   const PG = { cl: [12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37], pa: [38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], vi: [54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 67, 68, 69] }; let pg = 'cl';
   const palRow = (attr, cur, none) => '<div class="rw pgt">' + ['cl', 'pa', 'vi'].map(k => '<button data-pg="' + k + '" class="' + (k === pg ? 'on' : '') + '" style="background:linear-gradient(90deg,' + PAL[PG[k][3]] + ' 33%,' + PAL[PG[k][8]] + ' 33% 66%,' + PAL[PG[k][PG[k].length - 4]] + ' 66%)"></button>').join('') + '</div><div class="rw">' + (none ? '<button data-' + attr + '="-1" class="sw no' + (none === 2 ? ' on' : '') + '">○</button>' : '') + PG[pg].map(i => '<button data-' + attr + '="' + i + '" class="sw' + (cur === i ? ' on' : '') + '" style="background:' + PAL[i] + '"></button>').join('') + '</div>';
   window.decoPal = { PAL, row: palRow, page: k => { pg = k; } };   // la même palette pour l'atelier (game.js)
-  const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol'];
+  const CATS = ['lit', 'canape', 'table', 'cuisine', 'douche', 'lampe', 'mur', 'sol', 'cadre'];
   const FNAME = { cuisson: 'Petit four', frigo: 'Frigo frisquet', meuble: 'Étagères', evier: 'Évier', meuble2: 'Buffet', coffre: 'Coffre aux trésors', douche: 'Douche', lavabo: 'Lavabo', wc: 'Toilettes', chev1: 'Table de nuit', chev2: 'Petite table de nuit', litE: 'Lit perché', litP: 'Lit nuage', table: 'Table à goûter', tbasse: 'Table basse', canapD: 'Canapé doudou', lampeArc: 'Grande lampe', lampeTb: 'Lampe lune', lampeLad: 'Lampe de l\'échelle', lampeCh1: 'Lampe dodo', lampeCh2: 'Lampe câlin', appl0: 'Applique étoile', appl1: 'Applique coquillage', appl3: 'Applique corail', appl4: 'Applique perle', sus0: 'Suspension soleil', sus1: 'Suspension nuage' };   // petits noms des meubles
   const ROOM_IC = { 1: 'lit', 2: 'canape', 3: 'douche' };
   const PRICE = { m: [3, 4], t: [2, 3] }, PRICE_F = { app: [1, 1], lp: [1, 2], lad: [2, 2], sus: [2, 3], chev: [2, 2], tb: [2, 3], wc: [2, 4], cj: [3, 3], range: [3, 4], etag: [2, 3], buf: [3, 4], table: [3, 5], plan: [4, 4], lav: [4, 5], frigo: [4, 6], cuis: [5, 6], canap: [5, 7], dch: [6, 7], lits: [6, 8], litd: [7, 9] }, PRICE_S = { 0: [0, 0], 1: [0, 0], 2: [1, 0], 3: [1, 2], 4: [1, 1], 5: [0, 2], 6: [2, 2] }, priceOf = (m, cat) => { const a = /^([a-z]+?)I?(\d)$/.exec(m), f = a && PRICE_F[a[1]], s = a && PRICE_S[a[2]]; return f && a[2] === '4' ? (PERLE.includes(a[1]) ? [f[0] + s[0], f[1] + s[1] - 2, 0, 3] : [f[0] + s[0], f[1] + s[1] - 1, 0, 1]) : f ? PERLE.includes(a[1]) && a[2] !== '2' && a[2] !== '3' ? [f[0] + s[0], f[1] + s[1] - 2, 1] : [f[0] + s[0], f[1] + s[1]] : PRICE_CAT[cat] || PRICE.m; }, PERLE = ['litd', 'lits', 'canap', 'cuis', 'dch', 'frigo', 'lav'], PRICE_CAT = { lampe: [1, 2], table: [2, 3], cuisine: [3, 4], douche: [3, 4], lit: [4, 5], canape: [4, 6] };   // le prix dépend du meuble   // [noix de coco, coquillages]
@@ -244,10 +244,11 @@
     bubbles();
     const ask = '<button data-sh="1" class="tv"><img src="assets/tel/trouvetout_r.webp?v=2" alt=""><span>Trouver d\'autres modèles</span></button>';
     if (!sel) {   // liste par catégorie : seulement ce que Myah a déjà
-      h = '<div class="lct">' + CATS.map(k => '<button data-lc="' + k + '" class="' + (k === lc ? 'on' : '') + '">' + ic(k) + '<span>' + NM[k] + '</span></button>').join('') + '</div><div class="lcc">';
+      h = '<div class="lct">' + CATS.map(k => '<button data-lc="' + k + '" class="' + (k === lc ? 'on' : '') + '">' + (k === 'cadre' ? '<img src="assets/cadres/portrait.png" alt="" style="object-fit:contain">' : ic(k)) + '<span>' + NM[k] + '</span></button>').join('') + '</div><div class="lcc">';
       if (lc === 'mur' || lc === 'sol') { for (const r of [1, 2, 3]) if (CEN && (lc === 'mur' ? CEN.w[r] : CEN.f[r])) h += '<button data-ps="' + lc + '" data-pr="' + r + '">' + ic(ROOM_IC[r]) + '<span>' + RNM[r] + '</span></button>'; }
+      else if (lc === 'cadre') (window.cadres ? cadres.l : []).forEach(z => { h += '<button data-cd="' + z.id + '"><img src="assets/cadres/' + z.ds + '.png" alt="" style="object-fit:contain"><span>' + z.name + '</span></button>'; });
       else S.filter(q => q.cat === lc && !(q.fix && q.cat !== 'lit') && mine(q).length).forEach(q => { const m = (st.slots[q.id] || {}).m; h += '<button data-pk="' + q.id + '"' + (m ? '' : ' style="opacity:.6"') + '>' + th(m || mine(q)[0]) + '<span>' + (FNAME[q.id] || NM[lc]) + '</span></button>'; });
-      B.innerHTML = h + ask + '</div>'; return; }
+      B.innerHTML = h + (lc === 'cadre' ? '' : ask) + '</div>'; return; }
     // un meuble, un mur ou un sol : une seule chose à la fois, avec des onglets
     const tabs = [], surf = cat === 'mur' || cat === 'sol', tl = t => '<div class="tl">' + t + '</div>';
     let c = null, zs = []; const R = surf ? st.rooms[room] || (st.rooms[room] = {}) : null, ck = cat === 'mur' ? 'mc' : 'sc';
@@ -271,7 +272,7 @@
     if (!tabs.length) h += '<div class="lcc">' + ask + '</div>';
     B.innerHTML = h;
   }
-  const NM = { lit: 'Chambre', canape: 'Salon', table: 'Tables', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lumières', mur: 'Murs', sol: 'Sols' }, RNM = { 1: 'Chambre', 2: 'Salon et cuisine', 3: 'Salle de bain' }, ZNM = { drap: 'Draps', coussin: 'Coussins', couleur: 'Couleur', motif: 'Motifs', bois: 'Bois' };
+  const NM = { lit: 'Chambre', canape: 'Salon', table: 'Tables', cuisine: 'Cuisine', douche: 'Salle de bain', lampe: 'Lumières', mur: 'Murs', sol: 'Sols', cadre: 'Cadres' }, RNM = { 1: 'Chambre', 2: 'Salon et cuisine', 3: 'Salle de bain' }, ZNM = { drap: 'Draps', coussin: 'Coussins', couleur: 'Couleur', motif: 'Motifs', bois: 'Bois' };
   const FEW = [12, 38, 0, 5, 3, 10, 1, 45, 7, 2, 4, 21, 22, 18]; let more = false, tab = 'm';   // 14 couleurs d'abord, toutes les autres derrière « + »
   function colors(at, cur, noNone, none) {
     if (more) return palRow(at, cur, noNone ? 0 : (none == null ? cur == null : none) ? 2 : 1);
@@ -299,6 +300,7 @@
     if (b.classList.contains('cl')) { close(); return; }
     if (d.th) { ui.querySelector('.tHint').style.display = 'none'; if (d.th === 'call') { close(); window.telOpen && window.telOpen('trouvetout'); } return; }
     if (d.lc) { lc = d.lc; return draw(); }
+    if (d.cd) { close(); cadres.ouvre(d.cd); return; }
     if (d.sh) return hint();
     if (d.tab) { tab = d.tab; more = false; ui.querySelector('.body').scrollTop = 0; return draw(); }
     if (d.more) { more = true; return draw(); }

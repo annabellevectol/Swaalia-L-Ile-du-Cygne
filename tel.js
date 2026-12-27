@@ -137,7 +137,7 @@
       h += ic('ico_tel', 'pp') + '<b class="wn">Contacts</b></div><div class="bd2">';
       { const n = (s.parcels || []).length; if (n) h += '<div class="bu">' + ic('colis').replace('<img', '<img style="width:44px;float:left;margin-right:8px"') + (n > 1 ? 'Tes ' + n + ' colis sont arrivés ! Va les' : 'Ton colis est arrivé ! Va le') + ' récupérer au comptoir de Maïmaï.</div>'; }
       s.inbox.slice().reverse().forEach(m => { h += '<div class="bu">' + ic(m.k === 'colis' ? 'n_colis' : m.k === 'appel' ? 'n_appel' : 'n_msg', 'mi').replace('<img', '<img style="width:24px;vertical-align:middle;margin-right:6px"') + m.t + '</div>'; });
-      [TROUVE].concat(people(), koas()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
+      (window.tvConnu && !tvConnu() ? [] : [TROUVE]).concat(people(), koas()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
       h += '</div>';
     } else {
       h += '<img class="pp" src="' + face(who) + '" alt=""><b class="wn">' + nm2(who.name) + '</b><button class="ac" data-a="call" aria-label="Appeler">' + ic('n_appel') + '</button><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2">';
@@ -258,12 +258,15 @@
     const ok = o => o.day != null ? ((window.mini && mini.dayNo) | 0) !== o.day : o.at <= t;   // le colis arrive le jour suivant
     const Q = night() || !calm() ? [] : s.orders.filter(ok);   // le matin, le bateau dépose les colis chez Maïmaï
     if (Q.length) { s.orders = s.orders.filter(o => !ok(o)); Q.forEach(o => (s.parcels || (s.parcels = [])).push(o.keys ? { key: o.key, keys: o.keys, th: o.th, cat: o.cat, nom: o.nom } : { key: o.key, th: o.th, cat: o.cat })); toast('n_colis', (s.parcels.length > 1 ? 'Tes ' + s.parcels.length + ' colis sont arrivés ! Va les' : 'Ton colis est arrivé ! Va le') + ' récupérer au comptoir de Maïmaï.'); hold = t + 10; try { save(); } catch (e) {} }
+    if (window.tvImp && tvImp() && owlHere(true) && calm() && t > (s.tvR || 0)) {   // le soir où il a quelque chose d'important à dire : un message, répété tant que Myah ne l'a pas vu
+      const m = 'Monsieur Trouvetout t\'attend sur la plage !'; if (s.tvM !== ((mini.dayNo) | 0)) { s.tvM = mini.dayNo | 0; if (tvConnu()) { log(TROUVE, 'Hou hou, Myah ! Je t\'attends sur la grande plage. C\'est important !'); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m }); } } s.tvR = t + 75; hold = t + 8; toast('n_msg', m); try { save(); } catch (e) {}
+    }
     if (t < hold) return badge();   // on laisse le temps de lire
     let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
     if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }
     try {   // les promos arrivent au hasard et durent trois jours ; la suivante vient 3 à 6 jours après la fin
       const dn = jourN(), chez = !!(window.surMonIle && surMonIle()); if (s.promoN == null || s.promoN - dn > 12) s.promoN = dn + 1 + (Math.random() * 3 | 0);
-      if (!busy && !night() && !chez && dn >= s.promoN) { const F = colBloc(), L = ((window.decoCatalog && decoCatalog()) || []).filter(c => !F[c.key] && !c.wait), C = STY.map(o => o[0]).filter(n => colReste(n).length > 1), fin = dn + 2;
+      if (!busy && !night() && !chez && tvConnu() && dn >= s.promoN) { const F = colBloc(), L = ((window.decoCatalog && decoCatalog()) || []).filter(c => !F[c.key] && !c.wait), C = STY.map(o => o[0]).filter(n => colReste(n).length > 1), fin = dn + 2;
         s.promoN = fin + 3 + (Math.random() * 4 | 0); let m = null;
         if (C.length && Math.random() < .4) { const n = pick(C); s.promo = { fin, keys: [], col: n }; m = 'Toute la collection ' + STY.find(o => o[0] === n)[1] + ' est à -30 % dans mon catalogue'; }
         else if (L.length) { const K = L.map(c => c.key).sort(() => Math.random() - .5).slice(0, 2 + (Math.random() * 4 | 0)); s.promo = { fin, keys: K }; m = K.length > 1 ? K.length + ' articles sont à moitié prix dans mon catalogue' : 'Un article est à moitié prix dans mon catalogue'; }
@@ -277,8 +280,9 @@
     else if (!night() && calm()) {
       const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
       const sec = window.ileSecret && ileSecret() ? (colFaite() ? 2 : 1) : 0;
-      if (sec && (s.secret | 0) < sec) { s.secret = sec; s.owlDay = dn; const m = sec > 1 ? ['Hou hou, Myah ! Une collection complète, bravo ! J\'ai un secret à te raconter. Je t\'attends sur la grande plage !', 'Monsieur Trouvetout a un secret à te raconter'] : ['Hou hou, Myah ! J\'ai une offre très spéciale pour toi. Je t\'attends sur la grande plage, toute la journée !', 'Monsieur Trouvetout a une offre spéciale pour toi']; log(TROUVE, m[0]); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m[1] }); toast('n_msg', m[1] + ' : il t\'attend sur la plage !'); try { save(); } catch (e) {} }   // l'offre, puis l'île secrète
-      else if ((dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn && !(window.surMonIle && surMonIle())) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
+      if (window.tvImp && tvImp() === 1 && s.tvJ !== dn) { s.tvJ = dn; toast('n_msg', 'Ce soir, quelqu\'un de nouveau arrive sur la plage…'); }
+      else if (sec && (s.secret | 0) < sec) { s.secret = sec; s.owlDay = dn; const m = sec > 1 ? ['Hou hou, Myah ! Une collection complète, bravo ! J\'ai un secret à te raconter. Je t\'attends ce soir sur la grande plage !', 'Monsieur Trouvetout a un secret à te raconter'] : ['Hou hou, Myah ! J\'ai une offre très spéciale pour toi. Je t\'attends ce soir sur la grande plage !', 'Monsieur Trouvetout a une offre spéciale pour toi']; log(TROUVE, m[0]); s.inbox.push({ k: 'msg', who: 'trouvetout', t: m[1] }); toast('n_msg', m[1] + ' : il t\'attend ce soir sur la plage !'); try { save(); } catch (e) {} }   // l'offre, puis l'île secrète
+      else if (tvConnu() && (dn % 7 === 1 || dn % 7 === 4) && s.owlDay !== dn && !(window.surMonIle && surMonIle())) { s.owlDay = dn; log(TROUVE, OWL_MSG); s.inbox = s.inbox.filter(m => m.owl !== 1); s.inbox.push({ k: 'msg', owl: 1, who: 'trouvetout', t: 'Monsieur Trouvetout sera sur la plage ce soir' }); toast('n_msg', 'Monsieur Trouvetout sera sur la plage ce soir !'); try { save(); } catch (e) {} }
       else if (t > nextCall && s.callHalf !== half) {
         const L = people().filter(p => p.k !== s.lastC && !nearby(p));
         if (L.length) { const dk = window.brTel && brTel.next(k => people().some(q => q.k === k && !nearby(q))), p = dk ? people().find(q => q.k === dk) : pick(L); s.lastC = p.k; s.callHalf = half; nextCall = t + 240; ringIn(p); }

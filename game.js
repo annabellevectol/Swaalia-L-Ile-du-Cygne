@@ -276,7 +276,7 @@ const emoFix = html => String(html).split(/(<[^>]*>)/).map((p, i) => i % 2 ? p :
   const go = () => { clean(document.body); new MutationObserver(ms => ms.forEach(m => { if (m.type === 'characterData') clean(m.target); else m.addedNodes.forEach(clean); })).observe(document.body, { childList: true, subtree: true, characterData: true }); };
   if (document.body) go(); else addEventListener('DOMContentLoaded', go);
 })();
-const ico = (t) => emoText(String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(panier|filet|canne) \[\1\]/g, '$1').replace(/\[(panier|filet|canne|coffre|a-tresor|a-parler|a-prendre|a-cueillir|a-donner|a-attraper|a-pecher)\]/g, (m, k) => ICO_TXT[k]), true, true);   // textes simples, plus d'icônes ni d'emojis
+const ico = (t) => emoText(String(t).replace(IS_TOUCH ? / \(touche \d\)/g : /$^/, '').replace(/ ([!?:;»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/(panier|filet|canne) \[\1\]/g, '$1').replace(/\[(panier|filet|canne|coffre|a-tresor|a-parler|a-prendre|a-cueillir|a-donner|a-attraper|a-pecher)\]/g, (m, k) => ICO_TXT[k]), true, true);   // textes simples, plus d'icônes ni d'emojis
 
 const ICON = { perle: '<img src="assets/spr/perle.png" alt="" style="height:1.3em;vertical-align:-3px">', graine: '<img src="assets/spr/graines.png?v=50" alt="" style="height:1.3em;vertical-align:-3px">', firefly: '<img src="assets/spr/jar_glow.png" alt="" style="height:1.1em;vertical-align:-2px">', jar: '<img src="assets/spr/jar_empty.png" alt="" style="height:1.1em;vertical-align:-2px">', aqua: '<img src="assets/spr/aqua.png" alt="" style="height:1.1em;vertical-align:-2px">', treat0: '<img src="assets/spr/treat0.png" alt="" style="height:1.3em;vertical-align:-3px">', treat1: '<img src="assets/spr/treat1.png" alt="" style="height:1.3em;vertical-align:-3px">', treat2: '<img src="assets/spr/treat2.png" alt="" style="height:1.3em;vertical-align:-3px">', banana: '🍌', flower: '🌸', butterfly: '🦋', fish: '🐟', coconut: '🥥', mango: '🥭', patate: '🍠', gingembre: '🫚', arachide: '🥜', taro: '🥔', mais: '🌽', csucre: '🎋', farine: '<img src="assets/spr/ing_farine.png" alt="" style="height:1.3em;width:auto;vertical-align:-4px;display:inline;margin:0;border-radius:0;box-shadow:none;object-fit:contain">', sucre: '<img src="assets/spr/ing_sucre.png" alt="" style="height:1.3em;width:auto;vertical-align:-4px;display:inline;margin:0;border-radius:0;box-shadow:none;object-fit:contain">', citron: '<img src="assets/spr/ing_citron.png?v=2" alt="" style="height:1.3em;width:auto;max-width:60%;vertical-align:-4px;display:inline;margin:0;border-radius:0;box-shadow:none;object-fit:contain">', oeuf: '<img src="assets/spr/ing_oeufs.png" alt="" style="height:1.3em;width:auto;vertical-align:-4px;display:inline;margin:0;border-radius:0;box-shadow:none;object-fit:contain">', epices: '<img src="assets/spr/ing_epices.png" alt="" style="height:1.3em;width:auto;vertical-align:-4px;display:inline;margin:0;border-radius:0;box-shadow:none;object-fit:contain">', plantain: '🍌', shell: '🐚', crab: '🦀', tukai: '🍲', katouka: '🥘', gmangue: '🍰', gbanane: '🧁', tipaiki: '🐟', gmiel: '🍯', barra: '🐟', papi: '🍃', laitcoco: '<img src="assets/spr/ing_laitcoco.png" alt="" style="height:1.3em;vertical-align:-3px">', riz: '<img src="assets/spr/ing_riz.png" alt="" style="height:1.3em;vertical-align:-3px">', citronnelle: '<img src="assets/spr/ing_citronnelle.png" alt="" style="height:1.3em;vertical-align:-3px">', soupe: '🦀' };
 const FCOLOR = [['#ff7eb6', '#ffd6e8'], ['#4aa3ff', '#cfe6ff'], ['#ffd23d', '#fff1b0'], ['#3ed6b0', '#c9f5ea'], ['#b980ff', '#e9d8ff']];
@@ -290,7 +290,7 @@ const QUESTS = [
   { id: 'bleu', where: 'du petit jardin sur la falaise', npc: 'frere', spot: 'gauche', who: 'Nijan, ton petit frère', need: { butterfly: 3 }, title: '3 papillons pour Nijan', tool: 'net', fe: 1,
     start: ['Myah ! Myah ! Tu sais quoi ? Il y a de moins en moins de papillons…', 'Avant, il y en avait plein autour des fleurs du lac. Je veux les observer de près pour mon carnet ! Tu peux m\'en attraper 3 avec ton filet [filet] ? Je veux les regarder de près ! Avance doucement : ils se posent sur les fleurs.', 'J\'ai un coffre secret avec une plume de Gaïkin. Je te la donne si tu m\'aides ! Promis !'],
     remind: ['Il m\'en faut encore, des papillons ! Approche-toi doucement avec ton filet !'],
-    done: ['Waaaah ! Ils sont trop beaux ! Merci Myah, tu es la meilleure grande sœur !', 'Les papillons aiment les fleurs du lac. Quand l\'eau était propre, il y en avait partout ! Ma plume, je l\'ai cachée dans ma boîte à trésors.', 'Mon coffre est caché à l\'étage du musée, en haut de l\'échelle Va le chercher !'] },
+    done: ['Waaaah ! Ils sont trop beaux ! Merci Myah, tu es la meilleure grande sœur !', 'Les papillons aiment les fleurs du lac. Quand l\'eau était propre, il y en avait partout ! Ma plume, je l\'ai cachée dans ma boîte à trésors.', 'Mon coffre est caché à l\'étage du musée, en haut de l\'échelle. Va le chercher !'] },
   { id: 'soleil', where: 'devant le poste de soin', npc: 'soigneuse', spot: 'haut2', who: 'Professeur Lulia', need: { flower: 5 }, title: '5 fleurs pour Lulia', tool: 'basket', fe: 2,
     start: ['Bonjour Myah ! Je fais une expérience : je note chaque semaine comment poussent les fleurs de l\'île, et certaines fanent bien trop vite.', 'Peux-tu cueillir 5 jolies fleurs avec ton panier [panier] ? Je vais les soigner.', 'Gaïkin m\'a laissé une plume dans mon coffre. Il m\'a dit : « Donne-la à quelqu\'un en qui tu as confiance. » Je crois que c\'est toi !'],
     remind: ['Encore quelques fleurs, s\'il te plaît ! Elles poussent dans les petits jardins.'],
@@ -298,12 +298,12 @@ const QUESTS = [
   { id: 'toto', npc: 'pecheur', spot: 'sud', who: 'Zyno, le vieux pêcheur', need: { fish: 3, crab: 2 }, title: '3 poissons et 2 crabes pour Zyno', tool: 'fish', fe: 3,
     start: ['Ho ho, Myah ! Pour le grand repas de la fête, il me faut du poisson et des crabes ! Mais ces temps-ci, mes filets remontent presque vides… J\'ai besoin de tes yeux de jeune pêcheuse !', 'Pêche 3 poissons avec ta canne [canne], depuis la plage : l\'eau du lac est trop trouble en ce moment. Et attrape 2 crabes rouges avec ton panier [panier], sur le sable !', 'Je garde une plume de Gaïkin dans mon coffre. Des pirates la voulaient, mais je n\'ai rien dit ! Toi, tu es de confiance.'],
     remind: ['Il me faut encore du poisson et des crabes pour le festin. Les poissons sont près de l\'eau, les crabes sur le sable !'],
-    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans ma cale.', 'Mon coffre est caché dans la cale de mon bateau, devant le lit La plume t\'attend !'] },
+    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans mon coffre.', 'Mon coffre est caché dans la cabine de mon bateau, devant le lit. La plume t\'attend !'] },
   { id: 'plume', npc: 'juliana', spot: 'obs', who: 'Yulia, la directrice du musée', need: { mango: 5, banana: 6 }, title: 'La fête : 5🥭 6🍌', tool: null, final: true, fe: 4,
     start: ['Myah ! Au musée, on prépare le grand festin de la fête du Cygne !', 'Pour le festin, il me faut : 5 mangues et 6 bananes. Les manguiers près du musée et de l\'escalier de l\'observatoire, et les bananiers du jardin, en sont pleins !', 'Le dernier coffre est dans l\'observatoire : Yurii le garde. Il contient un très vieux livre sur la légende de Gaïkin. Quand tu auras fini, va voir Yurii à l\'observatoire !'],
     remind: ['Pour le festin, il me faut : 5 mangues et 6 bananes !'],
     locked: ['Reviens me voir quand tu auras aidé Miraaï, Nijan, Lulia et Zyno ! Le dernier coffre vient à la fin.'],
-    done: ['Hourra ! Le festin sera délicieux !', 'Ce repas, c\'est pour montrer à Gaïkin que toute l\'île l\'attend.', 'Le coffre est caché à l\'intérieur de l\'observatoire, derrière les plantes C\'est le dernier coffre !'] },
+    done: ['Hourra ! Le festin sera délicieux !', 'Ce repas, c\'est pour montrer à Gaïkin que toute l\'île l\'attend.', 'Le coffre est caché à l\'intérieur de l\'observatoire, derrière les pots de fleurs, près de la longue-vue. C\'est le dernier coffre !'] },
 ];
 
 /* ----- bavardages : les habitants parlent de leur vie sur l'île tant que ce n'est pas le tour de leur quête ----- */
@@ -486,13 +486,13 @@ const FREE_QUEST_TEXT = {
     title: 'Poissons et crabes pour Zyno',
     start: ['Ho ho, Myah ! Je prépare un repas de la plage et il me faut du poisson et des crabes !', 'Pêche 3 poissons avec ta canne [canne], depuis la plage, et attrape 2 crabes rouges avec ton panier [panier], sur le sable !'],
     remind: ['Il me faut encore du poisson et des crabes pour le repas. Les poissons sont près de l’eau, les crabes sur le sable !'],
-    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans ma cale.', 'Mon petit coffre est caché dans la cale de mon bateau, devant le lit']
+    done: ['Quelle belle pêche, et quels beaux crabes ! Bravo Myah !', 'Avant, je remontais mes filets pleins. Moins de plumes dans l\'eau, c\'est moins de nourriture pour les poissons. Ma plume sera plus utile dans le lac que dans mon coffre.', 'Mon petit coffre est caché dans la cabine de mon bateau, devant le lit']
   },
   plume: {
     title: 'Fruits pour le musée',
     start: ['Myah ! Je prépare un goûter au musée.', 'Peux-tu apporter 5 mangues et 6 bananes ? Les manguiers près du musée et de l’escalier de l’observatoire, et les bananiers du jardin, en sont pleins !', 'Un petit coffre se trouve dans l’observatoire : quand tu auras fini, va voir Yurii là-bas !'],
     remind: ['Pour le goûter, il me faut 5 mangues et 6 bananes !'],
-    done: ['Hourra ! Le goûter sera délicieux !', 'Le petit coffre est à l’intérieur de l’observatoire, derrière les plantes']
+    done: ['Hourra ! Le goûter sera délicieux !', 'Le petit coffre est à l’intérieur de l’observatoire, derrière les pots de fleurs, près de la longue-vue']
   }
 };
 const questText = (q, part) => level === 'balade' ? FREE_QUEST_TEXT[q.id][part] : q[part];
@@ -630,7 +630,7 @@ function resetState() {
   try { chal = null; renderChal(); } catch (e) { }
   TRE.e = {}; TRE.ld = false;
   kobPick = {}; kobNew = {}; kobQ = 0; vetS = {}; vetAdv = {}; vetRnd = {}; try { vetApplyRnd(); } catch (e) {} kobKoa = {}; kobRx = {}; kobD = { acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }; kobSick = true; try { kobHud(); } catch (e) {}
-  phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [], br: null, ile: null });
+  phase = 'quests'; mountUnlocked = false; introSeen = false; endingSeen = false; rideT = 0; lastPos = null; saveTs = 0; IN.lie = null; IN.bunk = null; IN.shower = null; IN.sit = null; IN.wash = null; IN.steam = 0; IN.puff = null; waterStop(); setOutfit(null); Object.assign(mini, { fire: 0, wish: 0, rico: 0, neck: 0, req: {}, dq: {}, rcd: 0, jars: [], fishBag: [], br: null, ile: null, gkJ: null, tvP: null, hibOf: null, hibIle: 0 });
 }
 function load(n) {
   resetState(); const s = readSlot(n); if (!s) return false;
@@ -641,6 +641,7 @@ function load(n) {
   post.egg = 9;   // les bébés cygnes vivent maintenant dans le Tama (plus d'œuf ni de nid sur la plage)
   if (Array.isArray(s.garden)) gd = gdEmpty().map((e, i) => { const o = s.garden[i] || {}; return { c: Number.isInteger(o.c) && o.c >= 0 && o.c < 6 ? o.c : -1, w: +o.w ? 1 : 0, e: isFinite(o.e) ? Math.max(0, +o.e) : (o.w > 1 ? Math.min(240, (Date.now() - o.w) / 1000) : 0), v: (o.v | 0) & 3 }; });
   if (s.kob) { kobPick = s.kob.p || {}; kobNew = s.kob.n || {}; kobQ = s.kob.q | 0; vetS = s.kob.v || {}; vetAdv = s.kob.a || {}; vetRnd = s.kob.r || {}; try { vetApplyRnd(); } catch (e) {} kobRx = s.kob.x || {}; kobD = Object.assign({ acc: {}, done: {}, fr: {}, fi: {}, st: 0, rw: 0 }, s.kob.d || {}); kobKoa = s.kob.k || {}; kobSick = !(kobQ >= 5); if (KOB_PLT.every(p => kobPick[p.k]) && kobQ === 1) kobQ = 2; if (kobQ === 6) try { vetNext(); } catch (e) {} }
+  if (phase === 'returned' && mini.gkJ == null) { mini.gkJ = (mini.dayNo | 0) - 1; if (endingSeen) mini.tvP = -9; }   // parties déjà finies avant l'arrivée de ce calendrier : tout reste ouvert
   try { paintLoadHung(); } catch (e) {}
   return true;
 }
@@ -653,8 +654,11 @@ const MI = { flies: [], pebble: null, ripples: [], star: null, nextStar: 14, wis
 const HIB = { x: 304, y: 399, h: 44, wp: [[304, 399], [339, 404], [274, 406], [314, 392]], wi: 0, wait: 3, walk: false, dir: 'f', fl: false, t0: 0 }, HIB_F = { f: [], s: [], u: [] };   // Monsieur Trouvetout, le hibou vendeur : sur la grande plage le soir, 2 jours par semaine (mardi et vendredi) ; un peu plus petit que le pêcheur
 const standBase = x => { const q = Math.max(306, Math.min(368, x)); return q < 329 ? 381 + (q - 306) / 23 * 9 : 390 - (q - 329) / 39 * 19; };   // l'étal est en biais : sa ligne au sol à la hauteur de Myah
 const STAND_H = { x: 335, y: 385, w: 74, r: -2, fl: 1, im: Object.assign(new Image(), { src: 'assets/stand_hibou.webp?v=1' }) };
+/* pendant l'histoire, Monsieur Trouvetout n'est pas encore là : il arrive le lendemain soir du retour de Gaïkin (et chaque soir jusqu'à ce que Myah le voie). Ce soir-là, il ouvre le menu Décorer ; le soir suivant, il parle de l'île secrète. Sauvegarde : mini.gkJ = jour du retour de Gaïkin, mini.tvP = jour de la première rencontre */
+const tvConnu = window.tvConnu = () => !storyOn() || mini.tvP != null, tvVient = () => !tvConnu() && phase === 'returned' && endingSeen && mini.gkJ != null && (mini.dayNo | 0) > mini.gkJ, tvSoir2 = () => !storyOn() || mini.tvP != null && (mini.dayNo | 0) > mini.tvP;
+const tvImp = window.tvImp = () => !started ? 0 : tvVient() ? 1 : storyOn() && ileSecret() ? 2 : 0;   // il a quelque chose d'important à dire : 1, la première rencontre ; 2, le secret
 const ileSue = () => !!(mini.hibIle || mini.ile && mini.ile.vu), ileSecret = window.ileSecret = () => started && ileOpen() && !ileSue();   // l'île secrète : c'est le hibou qui en parle à Myah ; tant qu'elle n'est pas au courant, il l'attend sur la plage tous les jours, de 7 h à 23 h
-const owlHere = dedans => { const d = (mini.dayNo | 0) % 7; if (IN.on && !dedans || hr() >= 23 || hr() < 7 || !((d === 1 || d === 4) && isEve() || ileSecret())) return false; if (!HIB_F.f.length) ['f', 's', 'u'].forEach(v => { for (let i = 0; i < 30; i++) HIB_F[v].push(Object.assign(new Image(), { src: 'assets/kobg/hibou_' + v + i + '.png?v=1' })); }); return true; };
+const owlHere = window.owlHere = dedans => { const d = (mini.dayNo | 0) % 7; if (IN.on && !dedans || hr() >= 23 || hr() < 7 || !(tvConnu() ? (d === 1 || d === 4 || storyOn() && (ileSecret() || mini.tvP === (mini.dayNo | 0))) && isEve() || !storyOn() && ileSecret() : tvVient() && isEve())) return false; if (!HIB_F.f.length) ['f', 's', 'u'].forEach(v => { for (let i = 0; i < 30; i++) HIB_F[v].push(Object.assign(new Image(), { src: 'assets/kobg/hibou_' + v + i + '.png?v=1' })); }); return true; };
 /* l'étal du hibou est solide quand il est là : personne ne le traverse, les habitants le contournent, et Kahn se met devant ses caisses de poissons */
 const STAND_SOL = [[301, 377], [305, 386], [329, 395], [370, 375], [370, 353], [346, 344], [302, 358]], KAHN_ICI = [[322, 378], [250, 373]]; let owlOn = false, owlCel = [];
 function owlSol() {
@@ -1074,6 +1078,7 @@ function miniAction() {   // renvoie true si l'action a été utilisée
     if (crabAction()) return true;
     { const ct = MI.animals.find(a => a.id === 'chat'), nc = BR.find(b => b.k === 'niche'); if (ct && ct.nap && dist(nc.x + 6, nc.y, p.x, p.y) < 26) { if (brOffer('chat')) return true; faceTo(nc.x); say(['Chut… Sukah fait la sieste dans sa niche.', 'Sukah ronronne en dormant. Il adore sa niche !'][Math.random() * 2 | 0], 3); blip(170, .3, 'triangle', .05); burst(nc.x + 8, nc.y - 16, 4, ['#ff8fc4', '#ffd0e6'], false); return true; } }   // on laisse dormir le chat
     let an = null, bd3 = 34; for (const a of MI.animals) { if (a.hidden) continue; const d = dist(a.x, a.y - a.h / 2, p.x, p.y - 12); if (d < bd3 && !(fishNow && d > 20)) { bd3 = d; an = a; } }
+    if (an && tool === 'basket' && nearestItem(flowers, p.x, p.y, R_PICK)) an = null;   // panier en main près d'une fleur : on cueille d'abord, les câlins après
     if (an && an.id === 'singe' && handsFull()) an = null;   // mains occupées : l'action sert à cueillir, pas à parler à Jukii
     if (an && an.id === 'chat' && brOffer('chat')) return true;   // la niche de Sukah
     if (an && an.id === 'chat' && treatTotal() > 0 && !document.getElementById('offer')) { offerCat(an); return true; }   // Sukah : on choisit le paquet de friandises à donner   // Sukah accepte les friandises
@@ -1878,7 +1883,7 @@ const fishHoldNeeded = () => player.state === 'fishing' && (fs.phase === 'bite' 
 /* ================= dialogue ================= */
 const dlg = { open: false, lines: [], i: 0, after: null };
 function openDialog(who, lines, after, portrait) {
-  dlg.open = true; dlg.lines = lines; dlg.i = 0; dlg.after = after || null;
+  dlg.open = true; dlg.lines = lines; dlg.i = 0; dlg.after = after || null; dlg.who = who; dlg.nom = 0;
   const d = $('#dialog'); d.style.display = 'block';
   d.querySelector('.who').textContent = who;
   const pt = d.querySelector('.pt'); if (portrait) { pt.src = portrait; pt.style.display = 'block'; } else pt.style.display = 'none';
@@ -1887,7 +1892,7 @@ function openDialog(who, lines, after, portrait) {
 }
 function setDialogLine() {
   const d = $('#dialog');
-  d.querySelector('.txt').innerHTML = ico(dlg.lines[dlg.i]);
+  d.querySelector('.txt').innerHTML = ico(dlg.lines[dlg.i]); if (dlg.nom) d.querySelector('.who').textContent = dlg.i < dlg.nom ? '???' : dlg.who;   // dlg.nom : le nom reste caché jusqu'à cette phrase
   d.querySelector('.next').textContent = dlg.i < dlg.lines.length - 1 ? 'Suite ▶' : 'OK ✔';
 }
 function advanceDialog() {
@@ -2246,7 +2251,7 @@ let inToastEl = null, inToastT = 0;
 const say = (txt, t = 2.6) => {
   if (typeof IN !== 'undefined' && IN.on) {   // dans la maison la bulle est cachée : message affiché tout de suite en haut de l'écran
     if (!inToastEl) { inToastEl = document.createElement('div'); inToastEl.style.cssText = 'position:fixed;left:50%;top:max(70px,calc(env(safe-area-inset-top) + 64px));transform:translateX(-50%);z-index:60;padding:8px 18px;border-radius:22px;background:#fffdf5;color:#4a2c12;font-weight:700;font-size:clamp(14px,1.6vw + 7px,19px);box-shadow:0 3px 0 rgba(0,0,0,.18);pointer-events:none;max-width:92vw;text-align:center;transition:opacity .25s;opacity:0'; document.body.appendChild(inToastEl); }
-    inToastEl.textContent = String(txt).replace(/<[^>]*>/g, ''); inToastEl.style.opacity = 1; clearTimeout(inToastT); inToastT = setTimeout(() => { inToastEl.style.opacity = 0; }, Math.max(1500, t * 1000));
+    inToastEl.innerHTML = ico(String(txt).replace(/<[^>]*>/g, '')); inToastEl.style.opacity = 1; clearTimeout(inToastT); inToastT = setTimeout(() => { inToastEl.style.opacity = 0; }, Math.max(1500, t * 1000));
     return;
   }
   bubble = { txt, t };
@@ -2436,41 +2441,10 @@ function collect(kind, x, y, sp) { inv[kind]++; if (!mini.seen) mini.seen = {}; 
 const talkCool = o => tool !== 'none' && time - (o.lastTalk === undefined ? -99 : o.lastTalk) < 20;
 function talkTo(q) {   // si Myah a des cadeaux : un petit menu à onglets (quête / offrir)
   if (q.npc === 'maman') { const pr = recPending(0); if (pr) { player.state = 'talk'; setAnim('idle'); return recGive(pr, q.who, q.portrait, () => { player.state = 'free'; }); } }
-  if (q.id === 'rose' && (!storyOn() || qState.rose === 'done')) return mamaOptions(q);
   if (q.id === 'toto' && kobhakOpen() && (!storyOn() || qState.toto === 'done')) return zynoOptions(q);   // le vieux pêcheur emmène sur l'île Koala (avec un ticket)
   const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête';
   if (giftTotal()) { player.state = 'talk'; setAnim('idle'); return offerVeg(q.who, q.portrait, () => { player.state = 'free'; }, () => talkTo0(q), lab); }
   return talkTo0(q);
-}
-function mamaOptions(q) {
-  clearInput(); player.state = 'talk'; setAnim('idle');
-  let box = document.getElementById('mamaOptions'); if (box) box.remove();
-  box = document.createElement('div'); box.id = 'mamaOptions';
-  box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
-  box.style.cssText = 'position:fixed;inset:0;z-index:72;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(18,30,14,.55);font-family:"Trebuchet MS",system-ui,sans-serif';
-  const close = () => { box.remove(); player.state = 'free'; actBlock = time + .6; };
-  const showMenu = () => {
-    box.innerHTML = '<div style="box-sizing:border-box;width:min(92vw,380px);padding:18px;border-radius:18px;background:#fff8e6;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)"><div style="margin-bottom:12px;font-size:18px;font-weight:bold;color:#5a3b1c">Miraaï, ta maman</div><p style="margin:0 0 12px;color:#5a3b1c">Que veux-tu faire ?</p><button type="button" data-choice="talk" style="display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;background:#ffd36a;color:#5a3b1c;font:700 16px &quot;Trebuchet MS&quot;,system-ui,sans-serif">Discuter</button><button type="button" data-choice="decorate" style="display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;background:#e6d9fc;color:#4b2a7a;font:700 16px &quot;Trebuchet MS&quot;,system-ui,sans-serif">Décorer le mur</button><button type="button" data-choice="close" style="margin-top:4px;padding:10px 16px;border:0;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font:600 14px &quot;Trebuchet MS&quot;,system-ui,sans-serif">Plus tard</button></div>';
-    box.querySelector('[data-choice="talk"]').addEventListener('click', () => {
-      box.remove();
-      if (giftTotal()) offerVeg(q.who, q.portrait, () => { player.state = 'free'; }, () => talkTo0(q), 'Discuter');
-      else talkTo0(q);
-    });
-    box.querySelector('[data-choice="decorate"]').addEventListener('click', showWallChoices);
-    box.querySelector('[data-choice="close"]').addEventListener('click', close);
-  };
-  const showWallChoices = () => {
-    box.innerHTML = '<div style="box-sizing:border-box;width:min(92vw,380px);max-height:90vh;overflow:auto;padding:18px;border-radius:18px;background:#fff8e6;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.45)"><div style="margin-bottom:12px;font-size:18px;font-weight:bold;color:#5a3b1c">Où veux-tu accrocher un dessin ?</div>' +
-      HANG_SLOTS.map(s => '<button type="button" data-wall="' + s.id + '" style="display:block;width:100%;margin:8px 0;padding:12px;border:0;border-radius:12px;background:#e6d9fc;color:#4b2a7a;font:600 15px &quot;Trebuchet MS&quot;,system-ui,sans-serif">' + s.name + ' · ' + (s.floor ? 'à l’étage' : 'au rez-de-chaussée') + '</button>').join('') +
-      '<button type="button" data-back style="margin-top:4px;padding:10px 16px;border:0;border-radius:12px;background:#e7d7b5;color:#5a3b1c;font:600 14px &quot;Trebuchet MS&quot;,system-ui,sans-serif">Retour</button></div>';
-    box.querySelectorAll('[data-wall]').forEach(button => button.addEventListener('click', () => {
-      const slot = HANG_SLOTS.find(s => s.id === button.dataset.wall);
-      if (!slot) return;
-      close(); hangEdOpen(slot);
-    }));
-    box.querySelector('[data-back]').addEventListener('click', showMenu);
-  };
-  document.body.appendChild(box); showMenu();
 }
 function talkTo0(q) {
   player.state = 'talk'; setAnim('idle');
@@ -2495,7 +2469,6 @@ function talkTo0(q) {
         free0(); sfx.unlock(); burst(q.cx, q.cy - 14, 22, ['#ffe27a', '#fff', '#ffc83d'], true);
         questGift(q);
         if (q.inside) say('Un coffre est caché ' + q.inside.where + ' ✨', 4); else floatText(q.cx, q.cy - 34, 'Un buisson scintille !', '#ffe27a'); renderHud();
-        if (q.id === 'rose') mamaOptions(q);
       }, q.portrait);
     }), free0);
   } else { const dk = Object.keys(q.need).find(k => recOf(k) && (inv[k] | 0) < q.need[k]);   // le plat manque : rappeler où trouver les ingrédients
@@ -2507,9 +2480,10 @@ function talkTo0(q) {
 const FIRE = {};
 function fireImg(n) { if (!FIRE[n]) { const i = new Image(); i.src = 'assets/fire/' + n + '.png'; FIRE[n] = i; } return FIRE[n]; }
 function fireGame(done) {
+  if (document.getElementById('fireG')) return;   // déjà ouvert (double appui au clavier ou à la manette)
   ['ff', 'ch_dark', 'ch_lit', 'sy', 'spark', 'grass', 'star'].forEach(fireImg);
   const W = 800, H = 500, lvl = Math.min(4, nOpened()), LEN = 3 + (lvl >= 2 ? 1 : 0) + (lvl >= 4 ? 1 : 0);
-  const wrap = document.createElement('div');
+  const wrap = document.createElement('div'); wrap.id = 'fireG';
   wrap.style.cssText = 'position:fixed;inset:0;z-index:9999;box-sizing:border-box;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:#060b1a;display:grid;place-items:center;touch-action:none;user-select:none';
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.style.cssText = 'position:relative;left:auto;top:auto;display:block;width:min(100vw,160vh,800px);width:min(100vw,160dvh,800px);height:auto;max-width:100%;max-height:calc(100dvh - 24px);aspect-ratio:8/5;touch-action:none';
   wrap.appendChild(cv); document.body.appendChild(wrap);
@@ -3037,7 +3011,7 @@ function updateCine(dt) {
     swanSparkle = c.t < 5.5 ? 1 : 1 - (c.t - 5.5) * .5;
     if (c.t >= 6.2) {
       cine = null; swanAlt = 0; swanSparkle = .55; phase = 'appeared'; $('#veil').classList.remove('on'); save(); renderHud();
-      openDialog('Gaïkin, le grand Cygne', ['Je suis Gaïkin, le grand Cygne du lac.', 'Il y a longtemps, des pirates voulaient mes plumes. J\'ai eu peur et je suis parti. J\'ai confié quatre de mes plumes les plus spéciales à des amis de confiance.', 'Mes plumes nettoient l\'eau du lac : sans elles, il tombe malade. Les habitants m\'ont parlé de toi, petite Myah.', 'Tu as de petites ailes, comme les enfants du lac. Mais surtout, tu as aidé tout le monde sans rien demander : tu as un grand cœur. C\'est pour ça que tu as été choisie.', 'Approche-toi du bord de l\'eau, près de moi, et rends-moi mes quatre plumes.'], () => { player.state = 'free'; }, LP());
+      openDialog('Gaïkin, le grand Cygne', ['N\'aie pas peur, Myah… Je t\'attendais.', 'Je suis Gaïkin, le grand Cygne du lac.', 'Il y a longtemps, des pirates voulaient mes plumes. J\'ai eu peur et je suis parti. J\'ai confié quatre de mes plumes les plus spéciales à des amis de confiance.', 'Mes plumes nettoient l\'eau du lac : sans elles, il tombe malade. Les habitants m\'ont parlé de toi, petite Myah.', 'Tu as de petites ailes, comme les enfants du lac. Mais surtout, tu as aidé tout le monde sans rien demander : tu as un grand cœur. C\'est pour ça que tu as été choisie.', 'Approche-toi du bord de l\'eau, près de moi, et rends-moi mes quatre plumes.'], () => { player.state = 'free'; }, LP()); dlg.nom = 2; setDialogLine();   // « ??? » tant qu'il ne s'est pas présenté
     }
   } else if (c.kind === 'return') {
     c.focus = [(px + player.x) / 2, py - 30];
@@ -3047,7 +3021,7 @@ function updateCine(dt) {
     });
     swanSparkle = 1;
     if (c.t >= 4.2) {
-      cine = null; phase = 'returned'; mountUnlocked = true; swanFeathers = 0; $('#veil').classList.remove('on'); save(); renderHud(); sfx.star(); confetti();
+      cine = null; phase = 'returned'; if (mini.gkJ == null) mini.gkJ = mini.dayNo | 0; mountUnlocked = true; swanFeathers = 0; $('#veil').classList.remove('on'); save(); renderHud(); sfx.star(); confetti();
       openDialog('Gaïkin, le grand Cygne', ['Mes plumes brillent de nouveau ! Merci, Myah !', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de toute l\'île.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles !', 'Viens me voir et appuie sur Action pour monter sur mon dos. Action pour redescendre sur la terre ferme.'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
     }
   }
@@ -3815,7 +3789,7 @@ const ILE_POND = ilP([[1300, 470], [1330, 505], [1290, 535], [1200, 555], [1165,
 const ILE_PIER = ilP([[455, 838], [522, 868], [345, 964], [297, 936]]), ILE_TIP = [322 * ILE_S, 944 * ILE_S];
 const SC_ILE = Object.assign({}, SC_KOBHAK, { img: { complete: false, naturalWidth: 0 }, W: 1376, H: 774, K: 1.4, kob: false, floors: [ILE_LAND], blocks: [ILE_POND], exit: [-999, -999], ile: true });
 const isK = () => SC === SC_KOBHAK || SC === SC_ILE;   // les deux îles où l'on se promène « dehors »
-const ileOpen = () => kobhakOpen() && (!storyOn() || kobQ >= 5);   // en Aventure et en Défi : quand les koalas sont guéris ; en Balade : tout de suite
+const ileOpen = () => kobhakOpen() && (tvSoir2() || ileSue());   // en Aventure et en Défi : dès le deuxième soir de Monsieur Trouvetout ; en Balade : tout de suite
 const ileSt = () => { let b = mini.ile; if (!b || typeof b !== 'object') b = mini.ile = {}; if (!Array.isArray(b.o)) b.o = []; b.o = b.o.filter(o => o && ILO[o.k] && isFinite(o.x) && isFinite(o.y)); return b; };
 const ileNom = () => (mini.ile && mini.ile.nom) || 'Mon île';
 const ILE_FISH = [[0, 1400, 545], [3, 1500, 600], [2, 1330, 620], [5, 1560, 500], [1, 640, 965], [4, 820, 1020], [5, 1060, 1025], [2, 1260, 985]].map(([k, x, y], i) => ({ k, x: x * ILE_S, y: y * ILE_S, bx: x * ILE_S, by: y * ILE_S, ph: i * 1.3, state: 'swim', cool: 0, t: 0, dir: 1 }));
@@ -5095,6 +5069,8 @@ function hibPlage(stand) {   // sur la grande plage de l'île du Cygne
   const OWL_TALK = [['Hou hou ! Bonsoir, Myah !', 'La nuit, je fouille les vieilles caisses de l\'île. On y trouve des merveilles.'], ['Hou hou ! Tu savais que je vois très bien dans le noir ?', 'C\'est pratique pour repérer les jolis objets sur le sable.'], ['Hou hou ! La mer est calme.', 'J\'aime écouter les vagues en rangeant mon stand.']];
   const achat = () => { bedBtns(); if (window.telOpen) telOpen('trouvetout'); }, parle = () => { bedBtns(); player.state = 'talk'; openDialog('Monsieur Trouvetout', OWL_TALK[Math.floor(Math.random() * OWL_TALK.length)], () => { player.state = 'free'; }); };
   const conte = hibConte, offre = () => { bedBtns(); hibOffre(); };
+  if (!tvConnu()) { player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou ! Bonsoir, Myah ! Je suis Monsieur Trouvetout. Je trouve tout, partout, pour tout le monde !', 'Gaïkin est revenu, et c\'est grâce à toi. Bravo ! Pour fêter ça, j\'ai un cadeau : le bouton « Décorer ».', 'Dans ta maison, touche ce bouton. Tu pourras changer les couleurs des meubles, des murs et des sols, et accrocher tes dessins dans des cadres.', 'Tu veux de nouveaux meubles ? Regarde mon catalogue, ici ou sur ton téléphone.', 'Et reviens me voir demain soir, ici, sur la plage. J\'ai quelque chose de très important à te dire !'], () => { mini.tvP = mini.dayNo | 0; player.state = 'free'; save(); sfx.star(); say('Nouveau ! Le bouton « Décorer » t\'attend dans ta maison.', 6); }, 'assets/ui/carre/trouvetout.webp?v=1'); return; }
+  if (!tvSoir2()) return askYN('Monsieur Trouvetout', 'Hou hou ! N\'oublie pas : demain soir, j\'ai quelque chose de très important à te dire.', achat, parle, 'Faire des achats', 'Discuter');
   if (!colUne()) {   // pas encore de collection complète : l'offre de bienvenue
     if (!mini.hibOf) { player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou, Myah ! Bienvenue à mon stand !', 'Chez moi, les meubles vont par collections. Finis-en une, et j\'ouvre le cadenas de la suivante !', 'Et pour ta première visite, j\'ai une offre très spéciale…'], () => { player.state = 'free'; setTimeout(hibOffre, 200); }, 'assets/ui/carre/trouvetout.webp?v=1'); return; }
     askYN('Monsieur Trouvetout', ileSecret() ? 'Hou hou ! Quand tu auras une collection complète, j\'aurai un secret à te confier…' : 'Hou hou ! Ma collection Coquillage t\'attend toujours.', offre, parle, 'L\'offre de bienvenue', 'Discuter', 'Le catalogue', achat);
@@ -6931,9 +6907,9 @@ function openVitrine(v) {   // la vitrine en grand : les objets trouvés, et des
 }
 /* ----- coffres d'intérieur : certains coffres sont cachés dans le musée, l'observatoire et la cale du bateau ----- */
 const CHIN = {};
-['c0', 'c1', 'c2', 'h0', 'h1', 'h2'].forEach(n => { const i = new Image(); i.src = 'assets/chin/' + n + '.png'; CHIN[n] = i; });
+['c0', 'c1', 'c2', 'h0', 'h1', 'h2'].forEach(n => { const i = new Image(); i.src = 'assets/chin/' + n + '.png?v=2'; CHIN[n] = i; });
 {
-  const spec = { bleu: { sc: SC_MUS, x: 352, y: 319, h: 'c0', fl: 1, where: 'à l\'étage du musée, posé sur le grand caisson en bois' }, plume: { sc: SC_OBS, x: 560, y: 740, h: 'h1', where: 'dans l\'observatoire, derrière les plantes' }, toto: { sc: SC_CABIN, x: 505, y: 548, h: 'h0', where: 'dans la cale du bateau, devant le lit' } };
+  const spec = { bleu: { sc: SC_MUS, x: 352, y: 319, h: 'c0', fl: 1, where: 'à l\'étage du musée, posé sur le grand caisson en bois' }, plume: { sc: SC_OBS, x: 333, y: 706, h: 'h1', where: 'dans l\'observatoire, derrière les pots de fleurs, près de la longue-vue' }, toto: { sc: SC_CABIN, x: 505, y: 548, h: 'h0', where: 'dans la cabine du bateau, devant le lit' } };
   QUESTS.forEach(q => { const c = spec[q.id]; if (!c) return; q.inside = { scene: c.sc, x: c.x, y: c.y, h: c.h, fl: c.fl || 0, where: c.where }; q.cx = q.cy = -999; });
 }
 const icHere = () => QUESTS.find(q => q.inside && q.inside.scene === SC && IN.floor === q.inside.fl && (qState[q.id] === 'done' || q.id === 'bleu') && (!opened[q.id] || (q.vanishAt && time < q.vanishAt)));
@@ -6943,7 +6919,7 @@ function icTouch(q) {
   player.state = 'talk'; setAnim('idle');
   fireGame(() => { q.insideOpen = time; sfx.chest(); setTimeout(() => { q.insideOpen = 0; finishChest(q); }, 1700); });
 }
-// le soir, les habitants rentrent : Zyno dans la cale de son bateau, Yurii à l'observatoire, Kykah et Poggi à la maison Ukaï
+// le soir, les habitants rentrent : Zyno dans la cabine de son bateau, Yurii à l'observatoire, Kykah et Poggi à la maison Ukaï
 {
   const gx = k => EXTRAS.find(e => e.key === k), ZYN = QUESTS.find(q => q.id === 'toto');
   const mk = (x, y, o, r, wp) => ({ x, y, r, get: () => o, wp, wi: 0, wait: 4, fl: false, walk: false });
@@ -7318,7 +7294,7 @@ function tblEdOpen(which) {
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && TE) { e.preventDefault(); $('#teNo').click(); } });
 const npcClose = () => { const n = SC.npc; return !!(n && IN.floor === 0 && dist(IN.x, IN.y, n.x, n.y) < 110); };   // un habitant tout près passe avant les cadres aux murs
-const nearHang = () => SC === SC_HOME && IN.on && !npcClose() ? HANG_SLOTS.find(s => s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70 && !(s.id === 'sdb' && IN.shower)) : null;
+const nearHang = () => SC === SC_HOME && tvConnu() && IN.on && !npcClose() ? HANG_SLOTS.find(s => s.floor === IN.floor && Math.abs(IN.x - (s.z[0] + s.z[2]) / 2) < 70 && !(s.id === 'sdb' && IN.shower)) : null;
 const HE = { z: null, sel: -1, shape: 'portrait', x: 0, y: 0, sc: 1, rot: 0, cache: {} };
 function hangPhotoBlob(file) {
   return new Promise((resolve, reject) => {
@@ -7340,6 +7316,7 @@ function hangPhotoBlob(file) {
   });
 }
 function newHangPhotoId() { return 'user-photo-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9); }
+window.cadres = { l: HANG_SLOTS, ouvre: id => hangEdOpen(hangZone(id)) };   // les cadres, choisis dans le menu Décorer (deco.js)
 async function hangEdOpen(z) {
   tutDone('hang');
   await hangPhotoReady;
@@ -7425,7 +7402,7 @@ function paintGalRender() {
   $('#pGal').innerHTML = PNT.gal.length ? PNT.gal.map((p, i) => '<div class="th' + (p.hung ? ' hung' : '') + '" data-i="' + i + '"><img src="' + p.d + '" alt="">' + (p.hung ? '<i>' + ((hangZone(p.hung) || {}).name || 'accroché') + '</i>' : '') + '<b data-del="' + i + '">✕</b></div>').join('') : '';
   $('#pGal').querySelectorAll('.th').forEach(el => el.addEventListener('click', e => { const i = +el.dataset.i;
     if (e.target.dataset.del !== undefined) { PNT.gal.splice(i, 1); paintSaveGal(); paintGalRender(); return; }
-    if (IN.on) say('Pour accrocher un dessin : va près d\'un mur de la maison, là où brille la petite auréole', 4); }));   // ce conseil n'a de sens que dans la maison
+    if (IN.on) say(tvConnu() ? 'Pour accrocher un dessin : touche « Décorer » dans ta maison, puis « Cadres »' : 'Ton dessin est bien gardé. Bientôt, tu pourras l\'accrocher dans ta maison !', 4); }));   // ce conseil n'a de sens que dans la maison
 }
 function paintFlat(t) { const x = t.getContext('2d'), cv = $('#pCv'); x.drawImage(cv, 0, 0, t.width, t.height); if (PNT.model) { const ov = $('#pOv'); if (ov.complete && ov.naturalWidth) x.drawImage(ov, 0, 0, t.width, t.height); } }
 PNT.undo = []; PNT.redo = [];
@@ -8797,7 +8774,7 @@ function updateInterior(dt) {
     if (IN.dk == null || c) IN.dk = tgD; else IN.dk += (tgD - IN.dk) * Math.min(1, dt * 6);
     const tgU = (SC === SC_UKAI || SC === SC_MUS || SC === SC_MK2) ? (c ? 1 - Math.min(1, Math.max(0, c.u)) : (IN.floor === 1 || KT ? 0 : 1)) : 0;
     if (IN.dkU == null || c) IN.dkU = tgU; else IN.dkU += (tgU - IN.dkU) * Math.min(1, dt * 6); }   // le bas de la maison est dans le noir quand on est à l'étage
-  { const db = $('#decoBtn'), on = (SC === SC_HOME || !!ktOk()) && !KT && !IN.lie && !IN.bunk && !IN.shower && !IN.sit && !IN.climb; if (db && (db.style.display !== 'none') !== on) db.style.display = on ? '' : 'none'; }
+  { const db = $('#decoBtn'), on = tvConnu() && (SC === SC_HOME || !!ktOk()) && !KT && !IN.lie && !IN.bunk && !IN.shower && !IN.sit && !IN.climb; if (db && (db.style.display !== 'none') !== on) db.style.display = on ? '' : 'none'; }
   { const tg = (SC === SC_HOME || SC === SC_UKAI) && (KT || sdbNear()) ? 1 : 0; IN.sdb = (IN.sdb || 0) + (tg - (IN.sdb || 0)) * Math.min(1, dt * 5); }   // la salle de bain s'ouvre / se referme
   if (dlg.open || (window.beautyOpen && window.beautyOpen()) || kobOvOpen() || $('#coll').style.display === 'grid' || tipsOpen() || bedPickOpen() || wardOpen() || scopeOpen() || paintOpen() || memOpen() || puzOpen() || rytOpen() || tetOpen() || (window.famOpen && famOpen()) || (window.damOpen && damOpen()) || (window.jxOpen && jxOpen()) || (window.oieOpen && oieOpen()) || (window.decoOpen && decoOpen()) || (window.frigoOpen && frigoOpen()) || (window.solOpen && solOpen()) || miniMenuOpen() || ILD || KT || $('#ileNm')) { player.mvx = player.mvy = 0; setAnim('idle'); if (actQueued && dlg.open) advanceDialog(); actQueued = false; return; }
   { const ko = SC === SC_KOBHAK; if (ko !== document.body.classList.contains('kobo')) document.body.classList.toggle('kobo', ko); }
@@ -9697,7 +9674,10 @@ function showTrophy(src, name, desc, life = 7, onClose) {
 }
 function placeTrophy() {
   if (!trophy) return; const e = trophy.el, p = player;
-  e.style.left = Math.round((p.x - cam.x) * cam.z) + 'px'; e.style.top = Math.round((p.y - cam.y - 58) * cam.z) + 'px';
+  const w = e.offsetWidth / 2 + 18, h = e.offsetHeight + 20;   // la bulle reste toujours entière dans l'écran
+  e.style.left = Math.round(clamp((p.x - cam.x) * cam.z, w, Math.max(w, innerWidth - w))) + 'px'; e.style.top = Math.round(Math.max(h, (p.y - cam.y - 58) * cam.z)) + 'px';
+  const dg = dlg.open ? $('#dialog') : null, dt = dg ? dg.getBoundingClientRect().top - 8 : 1e4;   // pendant un dialogue : au-dessus du texte, un peu plus petite s'il le faut
+  if (dt > 90 && dt < parseFloat(e.style.top) + 12) { const k = Math.min(1, (dt - 26) / e.offsetHeight); e.style.top = Math.round(dt - 12 * k) + 'px'; e.style.transformOrigin = '50% 100%'; e.style.transform = 'translate(-50%,-100%) scale(' + k.toFixed(3) + ')'; } else e.style.transform = '';
 }
 function trophyImgFish(f) { const c = f.col | 0, nm = c < 4 ? 'fishA' + c : 'fish' + c; return img['s_' + nm]; }
 const TIMG = {};
