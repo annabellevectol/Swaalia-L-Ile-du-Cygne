@@ -125,11 +125,12 @@
       h += ic('ico_tel', 'pp') + '<b class="wn">Contacts</b></div><div class="bd2">';
       { const n = (s.parcels || []).length; if (n) h += '<div class="bu">' + ic('colis').replace('<img', '<img style="width:44px;float:left;margin-right:8px"') + (n > 1 ? 'Tes ' + n + ' colis sont arrivés ! Va les' : 'Ton colis est arrivé ! Va le') + ' récupérer au comptoir de Maïmaï.</div>'; }
       s.inbox.slice().reverse().forEach(m => { h += '<div class="bu">' + ic(m.k === 'colis' ? 'n_colis' : m.k === 'appel' ? 'n_appel' : 'n_msg', 'mi').replace('<img', '<img style="width:24px;vertical-align:middle;margin-right:6px"') + m.t + '</div>'; });
-      [TROUVE].concat(people()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
+      [TROUVE].concat(people(), koas()).forEach(p => { h += '<button class="ct" data-who="' + p.id + '"><img src="' + face(p) + '" alt=""><span class="et">' + nm2(p.name) + '</span></button>'; });
       h += '</div>';
     } else {
       h += '<img class="pp" src="' + face(who) + '" alt=""><b class="wn">' + nm2(who.name) + '</b><button class="ac" data-a="call" aria-label="Appeler">' + ic('n_appel') + '</button><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2">';
       (s.log && s.log[who.id] || []).forEach(m => { h += '<div class="bu' + (m.me ? ' me' : '') + '">' + m.t + '</div>'; });
+      if (window.ivPeut && ivPeut(who)) h += '<button data-a="inv" style="align-self:center;border:2px solid #c9a35a;border-radius:99px;background:#e4d6fa;color:#4b2a7a;font:800 12.5px &quot;Trebuchet MS&quot;,sans-serif;white-space:nowrap;padding:9px 12px;margin:4px 0 10px">Inviter sur mon île</button>';
       h += '</div><button class="snd" data-a="msg" aria-label="Envoyer un message"></button>';
     }
     ov.innerHTML = h + '</div>';
@@ -138,7 +139,9 @@
   }
   function log(p, t, me) { const s = st(); s.log = s.log || {}; (s.log[p.id] = s.log[p.id] || []).push({ t, me: !!me }); if (s.log[p.id].length > 60) s.log[p.id].shift(); }
   const isPromo = c => { const s = st(); return !!(s && s.promo && s.promo.keys.includes(c.key)); }, pz = c => isPromo(c) ? c.price.map(v => Math.ceil(v / 2)) : c.price;
-  function find(id) { return id === 'trouvetout' ? TROUVE : people().find(p => p.id === id); }
+  const koas = () => { try { return ivGens(); } catch (e) { return []; } };   // les habitants de l'île Koala
+  window.ivMerci = k => { const p = people().concat(koas()).find(q => q.k === k); if (p) log(p, 'Merci pour l\'invitation, Myah ! J\'ai passé une très belle journée sur ton île.'); };
+  function find(id) { return id === 'trouvetout' ? TROUVE : people().concat(koas()).find(p => p.id === id); }
   function talk(p, inc) {   // inc : c'est lui qui appelle
       // décrocher ou appeler : une petite conversation
     const lines = night() && p.id !== 'trouvetout' ? [NIGHT_TXT] : p.id === 'trouvetout' ? [pick(LINES.trouvetout)] : [lineOf(p), pick(BYE)];
@@ -157,6 +160,7 @@
     if (d.who) { who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
     if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p, true); }
     if (d.a === 'no') { const p = ring; log(p, 'Appel manqué'); close(); return; }
+    if (d.a === 'inv') { const p = who; b.disabled = true; log(p, 'Tu veux venir passer la journée sur mon île ?', true); draw(); const x = ov.querySelector('[data-a="inv"]'); if (x) x.style.display = 'none'; setTimeout(() => { log(p, night() ? NIGHT_TXT : ivInvite(p)); try { save(); sfx.talk(); } catch (er) {} if (ov.style.display === 'flex' && view === 'chat') draw(); }, 1100); return; }
     if (d.a === 'call') { if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); } return talk(who); }
     if (d.a === 'msg') {
       if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); }
@@ -212,7 +216,7 @@
     setup(); const s = st();
     let playing = false; try { playing = !!started && !cine; } catch (e) {}
     btn.style.display = 'none'; if (!s || !playing) return;
-    const t = now();
+    const t = now(); try { if (window.ivTick && calm()) ivTick(); } catch (e) {}   // les invités repartent le matin
     try { const wk = Math.floor(((window.mini && mini.dayNo) | 0) / 7); if (s.papaWk == null) s.papaWk = wk; if (s.papaWk !== wk && !night()) { s.papaWk = wk; const p = people().find(q => q.k === 'kahn'); if (p) { inv.fish = (inv.fish || 0) + 1; log(p, 'Ma puce, je t\'ai gardé un beau poisson, il est dans ton sac. C\'est cadeau ! Bisous.'); s.inbox.push({ k: 'msg', who: p.id, t: 'Papa t\'a gardé un poisson' }); badge(); toast('n_msg', 'Papa t\'a gardé un poisson !'); try { renderHud(); save(); } catch (e) {} } } } catch (e) {}   // une fois par semaine de jeu : Papa garde un poisson gratuit pour Myah
     const ok = o => o.day != null ? ((window.mini && mini.dayNo) | 0) !== o.day : o.at <= t;   // le colis arrive le jour suivant
     const Q = night() || !calm() ? [] : s.orders.filter(ok);   // le matin, le bateau dépose les colis chez Maïmaï
