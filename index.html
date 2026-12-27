@@ -153,17 +153,17 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
   #bFly.flyTool{display:none;position:relative;width:clamp(62px,9vw,88px);height:clamp(62px,9vw,88px);border-radius:18px;overflow:hidden;cursor:pointer;padding:0;background:#efe3ff;border-color:#6b2fc4}#bFly.flyTool.on{display:block}#bFly.flyTool img{position:absolute;left:50%;top:4%;height:72%;transform:translateX(-50%);pointer-events:none}#bFly.flyTool .lbl{position:absolute;left:0;right:0;bottom:0;text-align:center;font-size:11px;font-weight:700;background:rgba(107,47,196,.85);color:#fff;padding:1px 0}
   #tools > .off{opacity:.35;pointer-events:none}
   /* la roue des actions : un bouton rond ; ouverte, il monte au centre et les actions l'entourent */
-  #tools{--n:62px;--r:84px;width:66px;height:66px;gap:0;transition:transform .22s cubic-bezier(.3,1.4,.5,1);z-index:10}
-  #tools.open{transform:translate(-50%,calc(33px - var(--r) - var(--n) / 2 - 4px))}
-  #roueB{position:absolute;inset:0;width:66px;height:66px;border-radius:50%;padding:0;cursor:pointer;z-index:3;overflow:visible}
-  #roueB svg{position:absolute;inset:7px;width:46px;height:46px;pointer-events:none}
+  #tools{--n:58px;--r:77px;--d:270px;width:70px;height:70px;gap:0;transition:transform .22s cubic-bezier(.3,1.4,.5,1);z-index:10}
+  #tools.open{transform:translate(-50%,calc(37px - var(--d) / 2))}
+  #roueB{position:absolute;inset:0;width:70px;height:70px;border-radius:50%;padding:0;cursor:pointer;z-index:3;overflow:visible;border:0;background:url(assets/ile/act/fleur.webp?v=1) center/100% no-repeat;box-shadow:0 3px 8px rgba(40,20,60,.35)}#roueB.pris,#roueB.vol{background-image:url(assets/ile/act/rond.webp?v=1)}
   #roueB .ico{position:absolute;inset:0;border-radius:50%;background-repeat:no-repeat;overflow:hidden}#roueB .ico img{position:absolute;left:4%;top:-3%;width:92%;height:auto}#tools #bFly.flyTool img{left:4%;top:-3%;width:92%;height:auto;transform:none}
   #roueB .lbl,#tools .tool .lbl,#bFly.flyTool .lbl,#tools .scopeTool .lbl{position:absolute;left:50%;right:auto;bottom:-5px;transform:translateX(-50%);white-space:nowrap;border-radius:9px;padding:1px 8px;font-size:11px;font-weight:700;color:#fff;background:#7a4b24;pointer-events:none}
   #bFly.flyTool .lbl,#roueB.vol .lbl{background:#6b2fc4}
-  #roueB.pris{border-color:#4b2a7a;box-shadow:0 0 0 2px #4b2a7a,0 0 0 4px rgba(255,255,255,.6)}#roueB.vol{background:#efe3ff;border-color:#6b2fc4}
-  #tools::before{content:'';position:absolute;left:50%;top:50%;width:calc(2*var(--r) + var(--n) + 12px);height:calc(2*var(--r) + var(--n) + 12px);margin:calc(-1*var(--r) - var(--n)/2 - 6px) 0 0 calc(-1*var(--r) - var(--n)/2 - 6px);border-radius:50%;background:radial-gradient(circle,rgba(255,250,238,.55) 30%,rgba(246,232,205,.9) 78%);border:3px solid #c9a35a;box-sizing:border-box;box-shadow:0 6px 18px rgba(40,20,60,.35);transform:scale(.2);opacity:0;pointer-events:none;transition:transform .2s,opacity .15s}
+  #roueB.pris{box-shadow:0 0 0 3px #7b4fc0,0 3px 8px rgba(40,20,60,.35)}
+  #tools::before{content:'';position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;background:url(assets/ile/act/roue.webp?v=1) center/100% 100% no-repeat;filter:drop-shadow(0 5px 10px rgba(40,20,60,.4));transform:scale(.2);opacity:0;pointer-events:none;transition:transform .2s,opacity .15s}
+  #tools .scopeTool .lbl{font-size:9.5px;padding:1px 5px}
   #tools.open::before{transform:none;opacity:1;pointer-events:auto}
-  #tools .tool,#tools #bFly.flyTool,#tools .scopeTool{position:absolute;width:var(--n);height:var(--n);left:calc(50% + var(--x,0px) - var(--n)/2);top:calc(50% + var(--y,0px) - var(--n)/2);border-radius:50%;overflow:visible;visibility:hidden;z-index:2}
+  #tools .tool,#tools #bFly.flyTool,#tools .scopeTool{position:absolute;width:var(--n);height:var(--n);left:calc(50% + var(--x,0px) - var(--n)/2);top:calc(50% + var(--y,0px) - var(--n)/2);border-radius:50%;overflow:visible;visibility:hidden;z-index:2;border:0;box-shadow:none;background:url(assets/ile/act/rond.webp?v=1) center/100% no-repeat}#tools .tool.sel{box-shadow:0 0 0 3px #7b4fc0}
   #tools .tool .ico{border-radius:50%}#tools .scopeTool .scopeIcon{inset:5px 5px 12px;width:calc(100% - 10px);height:calc(100% - 18px)}
   #tools.open .tool,#tools.open #bFly.flyTool,#tools.open .scopeTool{visibility:visible;animation:roueIn .22s backwards}
   @keyframes roueIn{from{left:calc(50% - var(--n)/2);top:calc(50% - var(--n)/2);opacity:0}}
@@ -1317,7 +1317,7 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 <script defer src="theatre.js?v=1"></script>
 <script defer src="livres.js?v=8"></script>
 <script defer src="comptoir.js?v=4"></script>
-<script defer src="game.js?v=852"></script>
+<script defer src="game.js?v=853"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
