@@ -6212,7 +6212,7 @@ $('#mgQuit').onclick = mgClose;
 const mgShuf = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function mgShow(title, inner) { $('#mgX').style.display = ''; mgPaused = false; $('#mgPz').classList.remove('on'); $('#mgBody').innerHTML = '<div class="kvH">' + title + '</div>' + inner; $('#mgOv').style.display = 'grid'; player.mvx = player.mvy = 0; }
 function mgWin(p, msg, again) {
-  const first = !kobD.done['mg_' + p.k]; kobD.done['mg_' + p.k] = true; if (first) { kobD.st++; stkGive({ memory: 'kb_chapeau', qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k]); } save(); sfx.star(); $('#mgX').style.display = 'none';
+  const first = !kobD.done['mg_' + p.k]; if (!p.home) kobD.done['mg_' + p.k] = true; if (first && !p.home) { kobD.st++; stkGive({ memory: 'kb_chapeau', qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k]); } save(); sfx.star(); $('#mgX').style.display = 'none';
   const sid = { memory: 'kb_chapeau', qui: 'kb_peluche', simon: 'kb_lanterne', symb: 'kb_herbier', grain: 'kb_arrosoir' }[p.k], sst = sid && STK_BY[sid]; let sim = ''; try { const c = sst && stickerCanvas(sid); if (c) sim = '<img src="' + c.toDataURL() + '" alt="" style="height:90px;width:auto">'; } catch (e) {}
   $('#mgBody').innerHTML = '<div class="kvH">Bravo !</div><div class="kvStage mgWin">' + (sim || kdSpr('i_star', 60)) + '</div><p class="kvMsg"><b>' + msg + '</b>' + (first && sst ? '<br>Nouveau sticker pour ton album : « ' + sst.n + ' » !' : '') + '</p><div class="kvBtns"><button class="kvBtn" id="mgOk">Super !</button>' + (again ? '<button class="kvBtn alt" id="mgAg">Rejouer</button>' : '') + '</div>';
   $('#mgOk').onclick = mgClose; if (again) $('#mgAg').onclick = again;
@@ -7790,7 +7790,7 @@ function prefPump() {
 const nn = (p, n, e) => Array.from({ length: n }, (_, i) => p + i + e);
 const MG_FILES = {
   ryt: ['assets/myah/pose.png', 'assets/rythme/chef.png', 'assets/rythme/glow.png', ...nn('assets/rythme/s', 6, '.png'), ...nn('assets/rythme/d', 6, '.png')],
-  mem: ['dos', 'ananas', 'cabane', 'coco', 'collier', 'hamac', 'livres', 'monstera', 'tortue', 'toucan'].map(n => 'assets/memory/' + n + '.jpg'),
+  mem: ['dos0', 'dos5', 'dos10', 'plage3', 'jungle3', 'foret0'].map(n => 'assets/ui/mem/' + n + '.webp'),
   puz: ['assets/puzzle/carte.webp', ...nn('assets/puzzle/p', 12, '.png')],
   puz2: ['cygne', 'colibri'].flatMap(k => ['assets/puzzle/' + k + '_sheet.png', 'assets/puzzle/' + k + '_ghost.jpg']),
   paint: ['assets/color/palette.png'],
@@ -7804,7 +7804,8 @@ function mgIdle() {   // une fois la partie lancée : on charge tranquillement l
   setTimeout(() => prefetch(MG_FILES.puz2), 40000);
 }
 function openMiniMenu() { prefetch([...MG_FILES.tet, ...MG_FILES.ryt, ...MG_FILES.mem, ...MG_FILES.puz, ...MG_FILES.paint], true); player.mvx = player.mvy = 0; setAnim('idle'); $('#miniMenu').style.display = 'grid'; }
-function openMemory() { if (memOpen()) return; player.mvx = player.mvy = 0; setAnim('idle'); memStart(); $('#memory').style.display = 'block'; }
+const MEM_HOME = { k: 'memory_maison', home: 1 };   // le memory du coffre de Myah : les mêmes cartes que celui du phare (plage, jungle, forêt)
+function openMemory() { if (mgOvOpen()) return; player.mvx = player.mvy = 0; setAnim('idle'); mgRestart = () => mgMemory(MEM_HOME); mgMemory(MEM_HOME); }
 function closeMemory() { $('#memory').style.display = 'none'; actQueued = false; }
 setTimeout(() => { $('#mX').addEventListener('click', closeMemory); $('#mAgain').addEventListener('click', memStart); $('#memB').addEventListener('click', openMemory); $('#mmPaint').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openPaint(); }); $('#mmMem').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; openMemory(); }); $('#mmX').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; }); $('#mmJeux').addEventListener('click', () => { $('#miniMenu').style.display = 'none'; if (window.jeuxCoffre) jeuxCoffre(true); }); }, 0);
 
