@@ -1644,12 +1644,9 @@ document.querySelectorAll('.tool').forEach(b => {
   b.addEventListener('pointerdown', e => { e.stopPropagation(); audio(); setTool(tool === n ? 'none' : n); });
 });
 const ICON_FRAME = { none: ['walk', 'down0'], basket: ['walkbask', 'down2'], net: ['walknet', 'down2'], fish: ['walkrod', 'down7'], axe: ['walkaxe', 'down0'] };
+const actIco = (el, n) => { el.style.background = 'url(assets/ile/act/' + n + '.webp?v=1) center 42%/74% no-repeat'; };   // les objets seuls (dessins fournis)
 function fitToolIcons() {
-  document.querySelectorAll('.tool').forEach(b => {
-    const [sh, nm] = ICON_FRAME[b.dataset.tool], i = myIdx[sh][nm], cols = MY[sh].cols, w = b.clientWidth, k = w * .98 / 256, ico = b.querySelector('.ico');
-    ico.style.backgroundImage = 'url(' + MY[sh].file + ')'; ico.style.backgroundSize = (cols * 256 * k) + 'px auto';
-    ico.style.backgroundPosition = (w / 2 - 128 * k - (i % cols) * 256 * k) + 'px ' + (4 - 22 * k - Math.floor(i / cols) * 256 * k) + 'px';
-  });
+  document.querySelectorAll('.tool').forEach(b => actIco(b.querySelector('.ico'), b.dataset.tool));
 }
 setInterval(() => { const b = document.querySelector('.tool'); if (b && b.clientWidth && b._w !== b.clientWidth) { b._w = b.clientWidth; fitToolIcons(); } }, 1200);   // les icônes des outils se recalent quand la barre réapparaît (île koala)
 const press = (el, fn) => el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); fn(); });
@@ -1661,7 +1658,7 @@ function roueTick() {   // place les actions en cercle ; au centre : l'action en
   const t = $('#tools'), h = $('#roueB'), L = [...t.children].filter(e => e !== h && getComputedStyle(e).display !== 'none'), op = t.classList.contains('open'), vol = roueVol(), aut = document.body.classList.contains('mounted') && !vol;
   if (op && (vol || aut || !t.offsetWidth || dlg.open)) return roue(false); const k = [L.map(e => e.id || e.dataset.tool), op, vol, aut, tool, t.offsetWidth].join(); if (k === roueK) return; roueK = k;
   L.forEach((e, i) => { const a = -Math.PI / 2 + i * TAU / L.length; e.style.setProperty('--x', (84 * Math.cos(a)).toFixed(1) + 'px'); e.style.setProperty('--y', (84 * Math.sin(a)).toFixed(1) + 'px'); });
-  const pr = tool !== 'none', src = pr && t.querySelector('.tool[data-tool="' + tool + '"]'), n = op ? (pr ? 'Ranger' : 'Fermer') : vol ? 'Se poser' : src ? src.querySelector('.lbl').textContent : 'Actions'; h.innerHTML = (vol && !op ? '<span class="ico"><img alt="" src="assets/myah/fly/down0.png"></span>' : src ? '<span class="ico" style=\'' + src.querySelector('.ico').style.cssText.replace(/'/g, '"') + '\'></span>' : ROUE_SVG) + '<span class="lbl">' + n + '</span>';
+  const pr = tool !== 'none', src = pr && t.querySelector('.tool[data-tool="' + tool + '"]'), n = op ? (pr ? 'Ranger' : 'Fermer') : vol ? 'Se poser' : src ? src.querySelector('.lbl').textContent : 'Actions'; h.innerHTML = (vol && !op ? '<span class="ico"><img alt="" src="assets/ile/act/fly.webp?v=1"></span>' : src ? '<span class="ico" style=\'' + src.querySelector('.ico').style.cssText.replace(/'/g, '"') + '\'></span>' : ROUE_SVG) + '<span class="lbl">' + n + '</span>';
   h.setAttribute('aria-label', n); h.classList.toggle('pris', pr && !op); h.classList.toggle('vol', vol); h.style.opacity = aut ? .35 : ''; h.style.pointerEvents = aut ? 'none' : '';
 }
 press($('#roueB'), () => { const o = $('#tools').classList.contains('open'); if (!o && roueVol()) return wingsToggle(); if (o && tool !== 'none') setTool('none'); roue(!o); });
@@ -1679,9 +1676,7 @@ press($('#flyN'), () => { $('#flyAsk').classList.remove('on'); player.askNo = ti
 function fitTipIcons() {   // dans 💡 Astuces : les mêmes images de Myah que les boutons d'outils du bas
   document.querySelectorAll('#tipsBody .tico').forEach(b => {
     try { let ico = b.querySelector('.ico'); if (!ico) { ico = document.createElement('span'); ico.className = 'ico'; b.appendChild(ico); }
-      const [sh, nm] = ICON_FRAME[b.dataset.t], i = myIdx[sh][nm], cols = MY[sh].cols, w = 38, k = w * .98 / 256;
-      ico.style.backgroundImage = 'url(' + MY[sh].file + ')'; ico.style.backgroundSize = (cols * 256 * k) + 'px auto';
-      ico.style.backgroundPosition = (w / 2 - 128 * k - (i % cols) * 256 * k) + 'px ' + (4 - 22 * k - Math.floor(i / cols) * 256 * k) + 'px'; } catch (e) {}
+      if (b.dataset.t === 'none') { const w = 38, k = w * .98 / 256, i = myIdx.walk.down0, cols = MY.walk.cols; ico.style.backgroundImage = 'url(' + MY.walk.file + ')'; ico.style.backgroundSize = (cols * 256 * k) + 'px auto'; ico.style.backgroundPosition = (w / 2 - 128 * k - (i % cols) * 256 * k) + 'px ' + (4 - 22 * k - Math.floor(i / cols) * 256 * k) + 'px'; } else actIco(ico, b.dataset.t); } catch (e) {}
   });
 }
 press($('#kobB'), () => kobBkOpenNow());
