@@ -658,7 +658,7 @@ const STAND_H = { x: 335, y: 385, w: 74, r: -2, fl: 1, im: Object.assign(new Ima
 const tvConnu = window.tvConnu = () => !storyOn() || mini.tvP != null, tvVient = () => !tvConnu() && phase === 'returned' && endingSeen && mini.gkJ != null && (mini.dayNo | 0) > mini.gkJ, tvSoir2 = () => !storyOn() || mini.tvP != null && (mini.dayNo | 0) > mini.tvP;
 const tvImp = window.tvImp = () => !started ? 0 : tvVient() ? 1 : storyOn() && ileSecret() ? 2 : 0;   // il a quelque chose d'important à dire : 1, la première rencontre ; 2, le secret
 const ileSue = () => !!(mini.hibIle || mini.ile && mini.ile.vu), ileSecret = window.ileSecret = () => started && ileOpen() && !ileSue();   // l'île secrète : c'est le hibou qui en parle à Myah ; tant qu'elle n'est pas au courant, il l'attend sur la plage tous les jours, de 7 h à 23 h
-const owlHere = window.owlHere = dedans => { const d = (mini.dayNo | 0) % 7; if (IN.on && !dedans || hr() >= 23 || hr() < 7 || !(tvConnu() ? (d === 1 || d === 4 || storyOn() && (ileSecret() || mini.tvP === (mini.dayNo | 0))) && isEve() || !storyOn() && ileSecret() : tvVient() && isEve())) return false; if (!HIB_F.f.length) ['f', 's', 'u'].forEach(v => { for (let i = 0; i < 30; i++) HIB_F[v].push(Object.assign(new Image(), { src: 'assets/kobg/hibou_' + v + i + '.png?v=1' })); }); return true; };
+const owlHere = window.owlHere = dedans => { if (party) return false; const d = (mini.dayNo | 0) % 7; if (IN.on && !dedans || hr() >= 23 || hr() < 7 || !(tvConnu() ? (d === 1 || d === 4 || storyOn() && (ileSecret() || mini.tvP === (mini.dayNo | 0))) && isEve() || !storyOn() && ileSecret() : tvVient() && isEve())) return false; if (!HIB_F.f.length) ['f', 's', 'u'].forEach(v => { for (let i = 0; i < 30; i++) HIB_F[v].push(Object.assign(new Image(), { src: 'assets/kobg/hibou_' + v + i + '.png?v=1' })); }); return true; };
 /* l'étal du hibou est solide quand il est là : personne ne le traverse, les habitants le contournent, et Kahn se met devant ses caisses de poissons */
 const STAND_SOL = [[301, 377], [305, 386], [329, 395], [370, 375], [370, 353], [346, 344], [302, 358]], KAHN_ICI = [[322, 378], [250, 373]]; let owlOn = false, owlCel = [];
 function owlSol() {
@@ -2686,33 +2686,40 @@ function startEnding() {
 }
 
 /* ----- la fête sur la plage : après le retour de Gaïkin, toute l'île se réunit autour de la table des desserts, puis viennent les images de fin ----- */
-const PARTY = {
-  T: [340, 408],          // la table (pied, au centre)
-  MY: [340, 432],         // Myah, devant la table
-  GK: [282, 447],         // Gaïkin, sur l'eau, au bord de la plage (à gauche de Myah)
-  at: { juliana: [262, 372], kahn: [292, 366], maman: [322, 364], gardien: [356, 365], poggi: [388, 372],
-        soigneuse: [268, 398], maima: [296, 410], kykah: [394, 400], kito: [326, 447],
-        pecheur: [312, 428], frere: [362, 434], lila: [384, 430], romi: [408, 424] }
+const PARTY = {   // la plage de la fête : les boutiques sont rangées le temps de la soirée (image d'Annabelle, calée sur la carte)
+  R: [200, 266, 336, 189],   // la portion de carte repeinte
+  MY: [392.5, 443],       // Myah, devant, au milieu (points posés par Annabelle sur l'image)
+  POSE: [440, 432],       // où Gaïkin décolle et se pose avec Myah
+  GK: [478.5, 391],       // Gaïkin, invité d'honneur, sous l'arche
+  at: { kahn: [369, 374], maman: [337.5, 408], romi: [441, 377],   // Kahn sur les dalles, Romi aux tambours
+        juliana: [395, 392.5], gardien: [415, 401], maima: [381, 413], poggi: [270, 392], lila: [396, 421], frere: [425, 423.5],
+        kykah: [521, 422], soigneuse: [496, 424], pecheur: [357, 433], kito: [464, 433] },
+  // calques : nom, x, y, largeur, hauteur, profondeur
+  L: [['fond', 206.5, 289.9, 154.7, 78.7, 330], ['table', 254.9, 326.8, 82.7, 57.9, 372], ['arche', 406.7, 325.1, 129.3, 84.7, 372], ['torche', 400.5, 342.8, 5.6, 35.1, 377], ['tambour', 420.2, 364.7, 27.9, 31.7, 396], ['feu', 438.6, 391, 31.8, 26.1, 414],
+      ['pan1', 382.3, 357.4, 18.3, 18.5, 375], ['pan2', 310.5, 386.5, 19.3, 17.7, 403], ['pan3', 358.5, 387.3, 19.8, 18.9, 405], ['lan1', 354.8, 348, 8.1, 13.2, 361], ['lan2', 327.6, 377.8, 8.2, 13.6, 391]],
+  // lumières : x, y, rayon (torches, lanternes, feu de camp)
+  F: [[209, 330, 22], [358, 318, 22], [403, 345, 22], [217, 338, 14], [260, 304, 14], [313, 309, 14], [352, 329, 14], [416, 350, 14], [359, 355, 14], [332, 385, 14], [454, 402, 52]]
 };
-const FETE_TBL = new Image(); FETE_TBL.src = 'assets/fete_table.png';   // image fournie plus tard (PNG transparent) ; en attendant, table dessinée par le jeu
+const PARTY_IM = {}; const partyIm = (n, h) => { const k = (n ? n + '_' : '') + h; return PARTY_IM[k] || (PARTY_IM[k] = Object.assign(new Image(), { src: 'assets/fete/pl_' + k + '.webp?v=1' })); };
+const partyLoad = () => ['coucher', 'nuit'].forEach(h => { partyIm('', h); PARTY.L.forEach(l => partyIm(l[0], h)); });
+const partyMix = () => { const ds = dayState(), nu = n => n === 'mapx_nuit' ? 1 : 0; return nu(ds.A.n) + (nu(ds.B.n) - nu(ds.A.n)) * (ds.B !== ds.A ? ds.u : 0); };
+function partyPose(n, x, y, w, h) {   // coucher de soleil, puis nuit par-dessus, en fondu comme la carte
+  const u = partyMix(); [['coucher', 1], ['nuit', u]].forEach(([k, a]) => { const im = partyIm(n, k); if (a < .01 || !im.complete || !im.naturalWidth) return; ctx.globalAlpha = a; ctx.drawImage(im, x, y, w, h); }); ctx.globalAlpha = 1;
+}
+function partyDraw(items) {
+  if (!party || IN.on) return;
+  partyPose('', ...PARTY.R);
+  PARTY.L.forEach(([n, x, y, w, h, z]) => items.push({ y: z, draw() { partyPose(n, x, y, w, h); } }));
+  items.push({ y: 9000, draw() {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    PARTY.F.forEach(([x, y, r], i) => { const a = (.30 + .20 * partyMix()) * (.85 + .15 * Math.sin(time * (r > 40 ? 9 : 3.4) + i * 1.7)), g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(255,190,90,' + a.toFixed(3) + ')'); g.addColorStop(.4, 'rgba(255,150,60,' + (a * .4).toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,130,40,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); });
+    for (let i = 0; i < 7; i++) { const t = (time * .45 + i / 7) % 1; ctx.fillStyle = 'rgba(255,170,70,' + (.8 * (1 - t)).toFixed(2) + ')'; ctx.beginPath(); ctx.arc(454 + Math.sin(i * 2.4 + time) * (3 + 5 * t), 398 - 26 * t, .7, 0, TAU); ctx.fill(); }   // étincelles du feu
+    ctx.restore(); partyBulles(); } });
+}
 let party = null;
 const partyKey = n => n.npc || n.key;
-function drawPartyTable() {
-  const [x, y] = PARTY.T;
-  if (FETE_TBL.complete && FETE_TBL.naturalWidth) { const w = 76, h = w * FETE_TBL.naturalHeight / FETE_TBL.naturalWidth; ctx.drawImage(FETE_TBL, x - w / 2, y - h, w, h); return; }
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x, y + 1, 40, 7, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#7a4b24'; [[-30, 0], [30, 0], [-24, -6], [24, -6]].forEach(([dx, dy]) => ctx.fillRect(x + dx - 1.5, y - 16 + dy, 3, 16));   // pieds
-  ctx.fillStyle = '#fff6ea'; ctx.beginPath(); ctx.moveTo(x - 38, y - 18); ctx.lineTo(x + 38, y - 18); ctx.lineTo(x + 34, y - 30); ctx.lineTo(x - 34, y - 30); ctx.closePath(); ctx.fill();   // nappe
-  ctx.fillStyle = '#ff9ec7'; ctx.fillRect(x - 38, y - 18, 76, 4);
-  for (let i = 0; i < 9; i++) { ctx.fillStyle = ['#ff6fa5', '#ffd84d', '#6fc4ff'][i % 3]; ctx.beginPath(); ctx.moveTo(x - 36 + i * 9, y - 14); ctx.lineTo(x - 31 + i * 9, y - 14); ctx.lineTo(x - 33.5 + i * 9, y - 9); ctx.fill(); }   // fanions
-  ctx.font = '11px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ['🥥', '🍰', '🧁', '🥭', '🍌'].forEach((e, i) => ctx.fillText(e, x - 26 + i * 13, y - 22 - (i % 2) * 3));
-  const gl = .55 + .25 * Math.sin(time * 3);   // deux lanternes
-  [[-46, -40], [46, -40]].forEach(([dx, dy]) => { ctx.fillStyle = '#5a3a1e'; ctx.fillRect(x + dx - 1, y + dy, 2, -dy); const g = ctx.createRadialGradient(x + dx, y + dy, 1, x + dx, y + dy, 14); g.addColorStop(0, 'rgba(255,220,130,' + gl + ')'); g.addColorStop(1, 'rgba(255,200,100,0)'); ctx.fillStyle = g; ctx.fillRect(x + dx - 14, y + dy - 14, 28, 28); ctx.fillStyle = '#ffd36b'; ctx.beginPath(); ctx.arc(x + dx, y + dy, 3, 0, TAU); ctx.fill(); });
-  ctx.restore();
-}
 function startParty() {
+  partyLoad(); document.body.classList.add('fetep');
   player.state = 'cine'; player.mvx = player.mvy = 0; setAnim('idle');
   $('#veil').classList.add('on');
   setTimeout(() => {
@@ -2727,18 +2734,67 @@ function startParty() {
     setTimeout(() => {
       confetti();
       openDialog(M.who || 'Maïmaï', ['Ce soir, toute l\'île est réunie sur la plage pour fêter le retour de Gaïkin !', 'Merci, Myah : grâce à toi, le lac est clair et notre grand cygne est revenu.'], () =>
-        openDialog(MA.who || 'Miraaï', ['Regarde la table, ma chérie : la boisson de coco et ton gâteau sont là !', 'Je suis tellement fière de toi.'], () =>
-          openDialog('Gaïkin, le grand Cygne', ['Merci à vous tous d\'avoir gardé mes plumes en secret. Je veillerai sur l\'île pour toujours.'], () => {
-            confetti(); sfx.star && sfx.star();
-            setTimeout(() => { endParty(); startEnding(); }, 3500);
-          }, LP()), MA.portrait), M.portrait);
+        openDialog(MA.who || 'Miraaï', ['Regarde la table, ma chérie : la boisson de coco et ton gâteau sont là !', 'Je suis tellement fière de toi. Allez, profitons de la fête !'], () => partyJoie(), MA.portrait), M.portrait);
     }, 700);
   }, 650);
+}
+const PARTY_DIT = [   // la fête bat son plein : 10 minutes du jeu, avec de petites bulles
+  ['frere', 'Miam, du gâteau !'], ['romi', 'Et un, et deux, et trois !'], ['maima', 'Quelle belle soirée !'], ['kykah', 'Kito tape des mains !'], ['pecheur', 'Ho ho ! À la santé de Gaïkin !'],
+  ['lila', 'Le feu crépite, écoutez !'], ['poggi', 'Mes fruits sont pour toi !'], ['juliana', 'Je m\'en souviendrai toujours.'], ['maman', 'Bravo, ma chérie !'], ['kahn', 'Bravo, ma grande !']
+];
+const PARTY_T = DAY_LEN / 144;   // 10 minutes du jeu
+function partyJoie() {
+  if (!party) return;
+  player.state = 'talk'; player.mvx = player.mvy = 0; confetti(); party.joie = time; party.n = party.n || 0;
+  setTimeout(() => party && confetti(), PARTY_T * 500);
+}
+const VOL_T = 25;   // Myah pilote Gaïkin 25 secondes, puis il revient se poser tout seul à la fête
+function partyTick(dt) {
+  if (!party) return; const p = player;
+  if (party.vol != null) {
+    if (time - party.vol < VOL_T) { if (p.state !== 'free' && !dlg.open) p.state = 'free'; return; }
+    if (p.mount) {   // le retour : Gaïkin rejoint la plage et se pose
+      if (p.state !== 'talk') { p.state = 'talk'; p.mvx = p.mvy = 0; say('Gaïkin rentre à la fête !', 2.5); }
+      const [x, y] = PARTY.POSE, dx = x - p.x, dy = y - p.y, d = Math.hypot(dx, dy), v = 150 * (dt || 0);
+      if (d > v + 1) { p.x += dx / d * v; p.y += dy / d * v; if (Math.abs(dx) > 3) p.face = dx > 0 ? 1 : -1; p.dir4 = Math.abs(dy) > Math.abs(dx) * 1.2 ? (dy > 0 ? 'down' : 'up') : (dx > 0 ? 'right' : 'left'); }
+      else if (!p.dismounting) { p.x = x; p.y = y; p.altT = 0; p.dismounting = true; }
+      return;
+    }
+    party.vol = null; party.fini = 1; document.body.classList.remove('fetev'); document.body.classList.add('fetep');
+    p.x = PARTY.MY[0]; p.y = PARTY.MY[1]; p.dir4 = 'down'; p.state = 'talk'; setAnim('idle');
+    setTimeout(() => openDialog('Gaïkin, le grand Cygne', ['Quel beau vol, Myah ! Tu es née pour toucher le ciel.', 'Pour te remercier, voici mon cadeau : de nouvelles ailes, des ailes de rêve pleines d\'étoiles !', 'Bientôt, elles te porteront toute seule au-dessus de l\'île.'], () => {
+      confetti(); sfx.star && sfx.star();
+      setTimeout(() => { $('#veil').classList.add('on'); setTimeout(() => { endParty(); $('#veil').classList.remove('on'); startEnding(); }, 650); }, 1800);
+    }, LP()), 900);
+    return;
+  }
+  if (party.fini) return;
+  if (party.don && party.joie == null && p.state === 'free' && !dlg.open) partyJoie();   // question fermée autrement : la fête continue
+  if (party.joie == null) return;
+  p.state = 'talk';
+  if (time - party.joie < PARTY_T) return;
+  party.n += 5; party.joie = null; sfx.star && sfx.star();
+  const veux = () => askYN('Voler avec Gaïkin', 'Veux-tu voler avec moi, tout en haut du ciel ?', () => { bedBtns(); partyVol(); }, () => { bedBtns(); partyJoie(); }, 'Oui, on s\'envole !', 'Encore un peu de fête');
+  if (party.don) return veux();
+  party.don = 1;
+  openDialog('Gaïkin, le grand Cygne', ['Merci à vous tous d\'avoir gardé mes plumes en secret. Je veillerai sur l\'île pour toujours.', 'Et toi, Myah, j\'ai une surprise…'], () => setTimeout(veux, 300), LP());
+}
+function partyVol() {
+  const p = player; $('#bedPick').style.display = 'none'; bedAsk = null;
+  GK_PUFF.push({ x: PARTY.GK[0], y: PARTY.GK[1], t: time }); p.x = PARTY.POSE[0]; p.y = PARTY.POSE[1];
+  p.mount = 'fly'; p.alt = 0; p.altT = 0; p.takeT = time; p.dismounting = p.waitLand = false; p.mvx = p.mvy = 0; p.state = 'free'; setAnim('idle');
+  party.vol = time; document.body.classList.remove('fetep'); document.body.classList.add('fetev'); sfx.mount && sfx.mount();
+  say('C\'est toi qui pilotes ! Glisse ton doigt pour guider Gaïkin.', 5);
+}
+function partyBulles() {
+  if (!party || party.joie == null) return;
+  const u = time - party.joie - .8, L = 2.7, i = Math.floor(u / L); if (u < 0 || i > 4 || u % L > 2.3) return;
+  const d = PARTY_DIT[(party.n + i) % PARTY_DIT.length], q = PARTY.at[d[0]]; if (q) drawBubble(d[1], q[0], q[1] - 58);
 }
 function endParty() {
   if (!party) return;
   party.saved.forEach(([n, o]) => { Object.assign(n, o); n._route = null; n._rt = null; n._go = 0; n._exitAt = 0; n.wait = rnd(2, 5); });
-  party = null; swanWait = null;
+  party = null; swanWait = null; document.body.classList.remove('fetep', 'fetev');
   try { const w = nearestWalk(player.x, player.y); player.x = w[0]; player.y = w[1]; } catch (e) {}   // Myah repart d'un endroit où elle peut marcher
 }
 
@@ -3022,7 +3078,7 @@ function updateCine(dt) {
     swanSparkle = 1;
     if (c.t >= 4.2) {
       cine = null; phase = 'returned'; if (mini.gkJ == null) mini.gkJ = mini.dayNo | 0; mountUnlocked = true; swanFeathers = 0; $('#veil').classList.remove('on'); save(); renderHud(); sfx.star(); confetti();
-      openDialog('Gaïkin, le grand Cygne', ['Mes plumes brillent de nouveau ! Merci, Myah !', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de toute l\'île.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles !', 'Viens me voir et appuie sur Action pour monter sur mon dos. Action pour redescendre sur la terre ferme.'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
+      openDialog('Gaïkin, le grand Cygne', storyOn() && !endingSeen ? ['Mes plumes brillent de nouveau ! Merci, Myah !', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Toute l\'île t\'attend sur la plage. Viens, allons fêter ça !'] : ['Mes plumes brillent de nouveau ! Merci, Myah !', 'Regarde : l\'eau du lac redevient claire ! Tu as sauvé l\'île, et je ne partirai plus.', 'Pour te remercier, voici ma surprise : sur mon dos, tu pourras voler au-dessus de toute l\'île.', 'Et ce n\'est pas tout… voici de nouvelles ailes pour toi, des ailes de rêve pleines d\'étoiles !', 'Viens me voir et appuie sur Action pour monter sur mon dos. Action pour redescendre sur la terre ferme.'], () => { swanSparkle = .3; if (storyOn() && !endingSeen) return startParty(); player.state = 'free'; if (storyOn()) say('Va voir Gaïkin au lac : monte sur son dos et envole-toi !', 6); }, LP());
     }
   }
 }
@@ -3095,7 +3151,7 @@ function swanWaitHere() {   // Myah descend ici, Gaïkin l'attend un peu à l'é
   p.x = w[0]; p.y = w[1]; p.mount = null; p.alt = 0; p.altT = 0; p.dismounting = false; sfx.hop(); setAnim('idle');
 }
 /* Voler avec les ailes offertes par Gaïkin (après la fin de l'histoire, ou dès le début en Balade) */
-const wingsOk = () => endingSeen || phase === 'returned' || level === 'balade';   // les ailes de Gaïkin : après son retour, ou en Balade
+const wingsOk = () => endingSeen || (phase === 'returned' && !storyOn()) || level === 'balade';   // les ailes de Gaïkin : après son retour, ou en Balade
 const FLYC = Object.assign(new Image(), { src: 'assets/myah/fly/cloud.png' }), FLYI = {}, FLYM = {};
 const flySet = (u0, n, e, q, a) => Array.from({ length: n }, (_, i) => { const u = u0 + i + e, im = Object.assign(new Image(), { src: u }); im._u = u; im._a = a; FLYM[u] = { ov: Object.assign(new Image(), { src: u0 + i + '_ov' + e }), shoe: Object.assign(new Image(), { src: u0 + i + '_shoe' + e + q }) }; return im; });
 // Myah en vol (GIF) : [taille d'un pixel, x du corps, y des pieds]  ; l'animation boucle
@@ -5050,7 +5106,7 @@ function tvDraw(m) {   // assis derrière son bureau ; m : ses mains, dessinées
 function tvAccueil() { const b = ileSt(); if (b.tvVu || !tvLa()) return; b.tvVu = 1; save(); setTimeout(() => { if (mzK !== 'arbre' || SC !== SC_MZI) return; clearInput(); player.state = 'talk'; openDialog('Monsieur Trouvetout', ['Hou hou ! Bienvenue dans mon cabinet, Myah !', 'J\'habite en haut, et je travaille en bas. Comme promis à ta grand-mère, je t\'aide à rendre l\'île toute belle.', 'De temps en temps, quelqu\'un viendra au ponton te demander une place sur ton île : tu choisiras si tu l\'accueilles, et où poser sa maison. Pour ta maison, choisis tes meubles à mon bureau : huit par jour !'], () => { player.state = 'free'; }); }, 900); }
 function hibRaconte(fin) {   // le secret de grand-mère
   const neuf = !ileSue(); player.state = 'talk';
-  openDialog('Monsieur Trouvetout', ['Hou hou, Myah ! Approche, je vais te confier un secret.', 'Tout près d\'ici, il y a deux petites îles. Elles étaient à ta grand-mère, et elle les a gardées pour vous : une pour toi, et une pour ton petit frère, Nijan.', 'Elle m\'a demandé de veiller dessus en attendant que vous soyez assez grands. Alors j\'ai ouvert l\'œil, et même les deux !'].concat(neuf ? ['Nijan est encore petit, mais toi, ton île t\'attend. Les herbes ont poussé, et il n\'y a plus de maison…', 'Si tu veux, je m\'installe là-bas et je t\'aide à la rendre toute belle !'] : ['Et regarde comme tu t\'occupes bien de la tienne ! Ta grand-mère serait très fière de toi.']), () => { player.state = 'free'; mini.hibIle = 1; save(); if (fin) fin(neuf); });
+  openDialog('Monsieur Trouvetout', ['Hou hou, Myah ! Approche, je vais te confier un secret.', 'Tout près d\'ici, il y a deux petites îles. Elles étaient à ta grand-mère, et elle les a gardées pour vous : une pour toi, et une pour ton petit frère, Nijan.', 'Elle m\'a demandé de veiller dessus en attendant que vous soyez assez grands. Alors j\'ai ouvert l\'œil, et même les deux !'].concat(neuf ? ['Nijan est encore petit, mais toi, ton île t\'attend. Les herbes ont poussé, et il n\'y a plus de maison…', 'Si tu veux, je m\'installe là-bas et je t\'aide à la rendre toute belle !'] : ['Et regarde comme tu t\'occupes bien de la tienne ! Ta grand-mère serait très fière de toi.']), () => { player.state = 'free'; mini.hibIle = 1; save(); if (fin) fin(neuf); }, 'assets/ui/carre/trouvetout.webp?v=1');
 }
 function hibConte() { bedBtns(); hibRaconte(neuf => { if (!neuf) return; const tard = () => { bedBtns(); player.state = 'free'; say('Quand tu voudras voir ton île, demande à Zyno, le vieux pêcheur !', 6); }; if (isSick('pecheur')) return tard(); setTimeout(() => askYN('L\'île secrète', 'Zyno peut t\'y emmener en bateau. On y va ?', () => { bedBtns(); player.state = 'free'; kobTest(SC_ILE); }, tard, 'Oui, on y va !', 'Plus tard'), 250); }); }
 /* l'offre de bienvenue : toute la première collection contre quelques trouvailles. Elle dure une semaine ; si elle est finie, le hibou la prolonge. Sauvegarde : mini.hibOf = { f: dernier jour } */
@@ -9419,12 +9475,14 @@ function update(dt) {
   const moving = mag > 0.12 && !cine && !dlg.open && p.state !== 'talk';
   p.mvx = moving ? ix : 0; p.mvy = moving ? iy : 0;
   if (moving) p.dir4 = Math.abs(iy) > Math.abs(ix) * 1.2 ? (iy > 0 ? 'down' : 'up') : (ix > 0 ? 'right' : 'left');
+  if (party) { swanQueued = false; jumpQueued = false; if (!dlg.open) actQueued = false; }   // pendant la fête : pas d'action, la scène se déroule
   if (swanQueued) { swanQueued = false; summon(); }
   if (jumpQueued) {
     jumpQueued = false;
     if (!cine && !dlg.open) { if (p.mount === 'wings') { /* en vol avec les ailes : rien */ } else if (p.mount) toggleFlight(); else if (p.state === 'free') { p.state = 'jump'; setAnim('jump'); sfx.hop(); } }
   }
-  if (storyOn() && wingsOk() && !post.flyTip && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 3) { post.flyTip = 1; save(); openDialog('Gaïkin, le grand Cygne', ['Myah, les ailes que je t\'ai offertes ne sont pas qu\'un joli cadeau : elles te permettent de voler !', 'Touche le bouton « Voler » pour t\'envoler au-dessus de l\'île et aller plus vite d\'un endroit à l\'autre.', 'Quand tu veux te poser, touche-le encore : tu atterriras sur la terre ferme.'], null); }
+  partyTick(dt); if (storyOn() && phase === 'returned' && !endingSeen && !party && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 4 && !document.getElementById('stOv')) startParty();   // partie quittée pendant la fête : elle reprend
+  if (storyOn() && endingSeen && wingsOk() && !post.flyTip && p.state === 'free' && !p.mount && !dlg.open && !cine && !IN.on && time > 3) { post.flyTip = 1; save(); openDialog('Gaïkin, le grand Cygne', ['Myah, les ailes que je t\'ai offertes ne sont pas qu\'un joli cadeau : elles te permettent de voler !', 'Touche le bouton « Voler » pour t\'envoler au-dessus de l\'île et aller plus vite d\'un endroit à l\'autre.', 'Quand tu veux te poser, touche-le encore : tu atterriras sur la terre ferme.'], null); }
   if (actQueued) { actQueued = false; if (dlg.open) advanceDialog(); else if (time >= actBlock) doAction(); }
 
   const tryMove = (speed) => {
@@ -9453,7 +9511,7 @@ function update(dt) {
     p.alt += (p.altT - p.alt) * Math.min(1, dt * 5);
     if (p.wland && p.alt < 2) { const w = walkable(p.x, p.y) ? [p.x, p.y] : nearestWalk(p.x, p.y, 200); if (w) { $('#flyAsk').classList.remove('on'); p.x = w[0]; p.y = w[1]; p.puff = time; p.mount = null; p.alt = 0; p.wland = false; setAnim('idle'); } else { p.altT = 34; p.wland = false; say('Pas d\'endroit où se poser ici : vole jusqu\'à la terre ferme !', 3); } }
   } else if (p.mount) {
-    if (phase === 'returned' && !endingSeen && storyOn() && p.state === 'free' && !dlg.open && !cine && !document.getElementById('stOv')) { rideT += dt; if (rideT > 28) { rideT = 0; startEnding(); } }
+    if (phase === 'returned' && !endingSeen && storyOn() && !party && p.state === 'free' && !dlg.open && !cine && !document.getElementById('stOv')) { rideT += dt; if (rideT > 28) { rideT = 0; startEnding(); } }
     if (moving) tryMove(p.mount === 'fly' ? (run ? 140 : 95) : (run ? 66 : 47));   /* vol sur Gaïkin plus calme */
     p.alt += (p.altT - p.alt) * Math.min(1, dt * 5); if (Math.abs(p.altT - p.alt) < .6) p.alt = p.altT;
     if (p.waitLand && p.alt < 3) { p.waitLand = false; p._landed = true; swanWaitHere(); p._landed = false; }
@@ -9558,8 +9616,8 @@ function update(dt) {
   // caméra
   const vw = cv.width / dpr, vh = cv.height / dpr;
   { const ft = p.mount === 'fly' || p.mount === 'wings' ? .82 : p.mount === 'float' ? .95 : 1; cam.fz = (cam.fz || 1) + (ft - (cam.fz || 1)) * Math.min(1, dt * 1.6); }   // en vol on prend de la hauteur : la caméra recule doucement, puis revient à l'atterrissage
-  let z = camZ(vw, vh) * cam.fz; if (vh / z > H) z = vh / H; cam.z = z;
-  const fx = cine && cine.focus ? cine.focus[0] : p.x, fy = cine && cine.focus ? cine.focus[1] : p.y - 22 - p.alt * .4;
+  let z = camZ(vw, vh) * cam.fz; if (party && party.vol == null) z = Math.min(z, vw / 385); if (vh / z > H) z = vh / H; cam.z = z;   // la fête : la caméra recule pour montrer toute la plage
+  const pf = party && party.vol == null, fx = pf ? (vw / z < 300 ? 396 : 368) : cine && cine.focus ? cine.focus[0] : p.x, fy = pf ? (dlg.open ? 312 : 298) + vh / 2 / z : cine && cine.focus ? cine.focus[1] : p.y - 22 - p.alt * .4;
   const tx = fx - vw / 2 / z, ty = fy - vh / 2 / z, sm = cine ? 2.2 : 6;
   cam.x += (tx - cam.x) * Math.min(1, dt * sm); cam.y += (ty - cam.y) * Math.min(1, dt * sm);
   cam.x = (W - vw / z) < 0 ? (W - vw / z) / 2 : clamp(cam.x, 0, W - vw / z);
@@ -10364,7 +10422,7 @@ function render() {
   });
   if (owlHere() && inV(STAND_H.x, STAND_H.y) && STAND_H.im.naturalWidth) items.push({ y: 391, draw() { const w = STAND_H.w, h = w * STAND_H.im.naturalHeight / STAND_H.im.naturalWidth; ctx.save(); ctx.translate(STAND_H.x, STAND_H.y); ctx.rotate(STAND_H.r * Math.PI / 180); if (STAND_H.fl) ctx.scale(-1, 1); ctx.drawImage(STAND_H.im, -w / 2, -h * .93, w, h); ctx.restore(); } });   // le stand du hibou, seulement ses soirs
   if (owlHere() && inV(HIB.x, HIB.y)) items.push({ y: zS(HIB.x, HIB.y), draw() { owlStep(); const im = HIB_F[HIB.dir][HIB.walk ? Math.floor(time * 12) % 30 : 0]; shadow(HIB.x, HIB.y, HIB.h * .26); if (im.complete && im.naturalWidth) { const h = HIB.h, w = h * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.translate(HIB.x, HIB.y); if (HIB.fl) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); if (ileSecret()) marker(HIB.x, HIB.y - h - 8, '★', '#ffd54a'); } } });   // Monsieur Trouvetout, le soir sur la plage
-  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && items.push({ y: zS(e.x, e.y), draw() { if (!sitShown(e)) { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(npcPick(e), e.x, e.y, time, false); ctx.restore(); } postMark(e); if (e.key === 'kahn' && e.y < 373) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
+  EXTRAS.forEach(e => inV(e.x, e.y) && shopOut(e) && !(party && e.key === 'kito') && items.push({ y: zS(e.x, e.y), draw() { if (!sitShown(e)) { shadow(e.x, e.y, e.sprite.h * .26); ctx.save(); ctx.globalAlpha = 1; drawNpcSprite(party && e.key === 'kykah' ? npcSprite('kykah_k') : npcPick(e), e.x, e.y, time, false); ctx.restore(); } postMark(e); if (e.key === 'kahn' && e.y < 373 && !party) stallFront(); if (e.hi) npcPill(e.hi.txt, e.x, e.y - e.sprite.h - 8, 12 / cam.z); } }));
   if (!IN.on && inV(GX, GY - 40) && gd.some(p => p.c >= 0) && gd.every(p => p.c < 0 || gStage(p) === 4)) items.push({ y: GY + 400, draw() { const bob = Math.sin(time * 3) * 2.2, cx = GX + 3, cy = GY - 32 + bob; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 4; ctx.fillStyle = '#3fbf5a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, 9, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(cx - 4.5, cy + .4); ctx.lineTo(cx - 1.2, cy + 3.8); ctx.lineTo(cx + 5, cy - 3.3); ctx.stroke(); ctx.restore(); } });
   for (const j of jarsL()) { if (j.at === 'bag' || j.at === 'tbl') continue; const n = ALLNPC().find(o => npcKeyOf(o) === j.at); if (!n || !(n.hx > 0) || !inV(n.hx + 16, n.hy)) continue; items.push({ y: n.hy + 3, draw() { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(n.hx + 16, n.hy + 2, 6, 2.2, 0, 0, 7); ctx.fill(); ctx.translate(n.hx + 16 - 9, n.hy + 2 - 22); jarDraw(ctx, j, 18, 22, time); ctx.restore(); } }); }
   butterflies.forEach(b => b.alive && inV(b.x, b.y) && items.push({ y: b.y + 30, draw() {
@@ -10374,9 +10432,9 @@ function render() {
   } }));
   if (perchVisible() && !perchAway()) items.push({ y: swanSpot()[1], draw() {
     if (gkTake) { drawGkTake(); return; }
-    const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && lk ? 1 : undefined, land: !!swanWait, float1: !lk });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
+    const sp = swanSpot(), lk = swanLake(); drawLegendSpr(ctx, { x: sp[0] + (lk ? .23 * 638.6 * SW_SMALL : 0), y: sp[1] + (lk ? .05 * 409 * SW_SMALL : 0), s: swanLake() ? SW_SMALL : SW_PERCH, t: time, dir: 1, mode: 'perch', alt: swanAlt, sparkle: swanSparkle, feathers: swanFeathers, pose: swanAlt < 2 && (lk || party) ? 1 : undefined, land: !!swanWait, float1: !lk && !party, first: !!swanWait });   /* première rencontre et quand il attend Myah : sa pose sur terre */   /* première rencontre et quand il attend Myah : debout sur ses pattes */ if (lk && !swanWait) { gkHutFg(); gkBridgeFg(); }
   } });
-  if (party && !IN.on) items.push({ y: PARTY.T[1], draw: drawPartyTable });
+  partyDraw(items);
   postDraw(items); feteDrawCy(items); brWorld(items, inV);
   MI.animals.forEach(a => items.push({ y: a.y, draw() { drawAnimal(a); } }));
   MI.items.forEach(it => it.kind === 'shell' && items.push({ y: it.y - 10, draw() { drawMiniItem(it, 1); } }));   // coquillages triés avec Myah : elle passe devant
