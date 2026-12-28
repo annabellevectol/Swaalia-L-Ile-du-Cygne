@@ -127,6 +127,14 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 53 :
+- Le dimanche, Kito est chez lui (maison Ukai) avec sa maman Kykah ; l'epicerie est fermee ce jour-la.
+- Kito n'est jamais seul dans une maison.
+- L'heure du dodo : 20h30 pour Kito, 21h pour les autres, chacun dans son lit (aussi sur l'ile Koala). Ceux qui n'ont pas de lit dans les decors sont rentres dormir. Pas la nuit de la fete du Cygne.
+- Zyno fait monter sur le bateau (plus de halo) : bateau, voyager, discuter. Voyage possible jusqu'a 20h.
+- Acces : Myah glisse le long des bords, la plage est degagee, elle ne monte plus sur le tonneau, le grand lit d'Ukai, les paniers, les trappes...
+- Telephone : pas d'appel pendant une mission ni pendant la decoration.
+
 Version 52 :
 - Maison de Myah : elle passe bien devant ou derriere chaque meuble, jamais au travers.
 - Maman reste a la maison toute la journee : Kito n'est plus jamais seul.

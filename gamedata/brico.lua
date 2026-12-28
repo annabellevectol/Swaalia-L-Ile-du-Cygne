@@ -215,7 +215,7 @@ local function who(k) for _, o in ipairs(DATA.npcList()) do if o.d.k == k then r
 BR.who = who
 local function sat(k) local o = who(k); return o and o.sit and not o.house and not o.eveRoute and not DATA.party and DATA.clock < 420 and o or nil end
 local function full(k) if k == "banc" then return sat("lila") and sat("frere") elseif k == "balancelle" then return sat("romi") elseif k == "transat" then return sat("pecheur") end end
-local function rides() local s, o = st(), who("kito"); return s and s.pose.cheval and o and o.house == "ukai" and DATA.clock >= 420 and DATA.clock < 640 and not DATA.party and o or nil end   -- le soir, Kito joue sur son cheval jusqu'au coucher
+local function rides() local s, o = st(), who("kito"); return s and s.pose.cheval and o and o.house == "ukai" and (DATA.clock >= 420 or DATA.dimanche()) and not o.abed and DATA.clock < DATA.DO.PETIT and not DATA.party and o or nil end   -- le soir, Kito joue sur son cheval jusqu'au coucher
 function BR.hides(o) return o.sit and SEAT[o.d.k] and full(o.sit) and sat(o.d.k) and true or o.d.k == "kito" and rides() == o end
 function BR.sync()   -- le cheval et le portemanteau prennent la place : les habitants passent ailleurs
   local s = st(); if not s then return end

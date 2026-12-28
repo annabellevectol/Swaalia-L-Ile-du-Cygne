@@ -52,16 +52,26 @@ return function(DATA, love, T)
   end
   function DATA.telRing(i) ring = { p = P[i], t = 14, n = 0 } end
   function DATA.telRinging() return ring ~= nil end
+  -- Bebelita 2026-12-28 : pas d'appel pendant une mission (quete, petit service, defi, mission des koalas) ni pendant la decoration
+  function DATA.telOccupee()
+    local S = T.S(); if not S then return true end
+    local sc = T.scene(); if sc ~= "world" and sc ~= "inside" and sc ~= "dialog" then return true end   -- elle decore, joue ou cuisine
+    for _, v in pairs(S.quest or {}) do if v == "active" then return true end end
+    if S.chal then return true end
+    local d = S.side; if type(d) == "table" then if d.active then return true end; for _, v in pairs(type(d.balActive) == "table" and d.balActive or {}) do if v then return true end end end
+    local k = S.kob; if type(k) == "table" and type(k.met) == "table" and next(k.met) and (k.q or 0) > 0 and (k.q or 0) < 3 then return true end
+    return false
+  end
   function DATA.telTick(dt)
     local S = T.S(); if not S then return end
     if ring then
       ring.t = ring.t - dt; ring.n = ring.n - dt
       if ring.n <= 0 and ring.t > 9 then ring.n = 1.3; T.tone(3) end
-      if ring.t <= 0 or T.evening() or not T.dayOk() then ring = nil end
+      if ring.t <= 0 or T.evening() or not T.dayOk() or DATA.telOccupee() then ring = nil end
       return
     end
     local d = S.telDay or 0; local half = math.floor(d / 7) * 2 + (d % 7 >= 4 and 1 or 0)
-    if S.telHalf == half or T.evening() or not T.dayOk() then return end
+    if S.telHalf == half or T.evening() or not T.dayOk() or DATA.telOccupee() then return end
     at = at or 90 + math.random(150)
     if DATA.clock < at then return end
     local i; repeat i = math.random(2, #P) until i ~= last and not near(P[i])
@@ -99,9 +109,9 @@ return function(DATA, love, T)
     end
     pill(200, "A", "appeler"); pill(360, "B", "ranger")
   end
-  function DATA.telRingDraw()
+  function DATA.telRingDraw(bas)   -- bas : sous le message affiche, jamais par-dessus
     local sc = T.scene(); if not ring or not (sc == "world" or sc == "inside") then return end
-    local x, y, w, h = T.W / 2 - 200, 108, 400, 84
+    local x, y, w, h = T.W / 2 - 200, math.max(108, bas or 0), 400, 84
     love.graphics.setColor(1, 0.98, 0.92, 0.98); love.graphics.rectangle("fill", x, y, w, h, 42)
     love.graphics.setColor(0.48, 0.78, 0.48); love.graphics.setLineWidth(4); love.graphics.rectangle("line", x, y, w, h, 42); love.graphics.setLineWidth(1)
     face(ring.p, x + 44 + math.sin(love.timer.getTime() * 22) * 2, y + h / 2, 33, false)

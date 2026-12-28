@@ -273,7 +273,7 @@ function KO.near(maxd)
   if not place or place.up then return nil, maxd end
   local best, bd
   for _, o in ipairs(NL) do
-    if o.house == place.id then
+    if o.house == place.id and not o.abed then
       local d = dist(o.x, o.y, p.x, p.y)
       if d < maxd then best, bd, maxd = o, d, d end
     end
@@ -285,7 +285,7 @@ function KO.blocks(x, y, k)
   if not place or place.up then return false end
   local r = 8 * k
   for _, o in ipairs(NL) do
-    if o.house == place.id and dist(o.x, o.y, x, y) < r and dist(o.x, o.y, p.x, p.y) >= r - 0.5 then return true end
+    if not o.abed and o.house == place.id and dist(o.x, o.y, x, y) < r and dist(o.x, o.y, p.x, p.y) >= r - 0.5 then return true end
   end
   return false
 end
@@ -321,7 +321,7 @@ local function gest(o, dt, near)   -- vrai tant qu'il est occupe
 end
 function KO.sort(place)   -- Mako rejoint la plage en journee ; il change de lieu seulement quand Myah n'est ni ici ni la
   for _, o in ipairs(NL) do
-    if o.k == "kev" then
+    if o.k == "kev" and not o.abed then
       local want = DATA.clock > 60 and DATA.clock < 400 and "kobhak" or "kmk1"
       if o.house ~= want and not (place and (place.id == "kobhak" or place.id == "kmk1")) then
         o.house, o.ac = want, nil
@@ -335,7 +335,7 @@ function KO.update(dt)
   local place, p = G.place(), G.player
   if not place then return end
   for _, o in ipairs(NL) do
-    if o.house == place.id then
+    if o.house == place.id and not o.abed then
       o.t = o.t + dt
       local near = dist(o.x, o.y, p.x, p.y) < 26 * place.K
       o.moving = false
@@ -396,7 +396,7 @@ end
 function KO.addDraw(list)
   local place = G.place()
   for _, o in ipairs(NL) do
-    if o.house == place.id then list[#list + 1] = { y = o.y, f = function() drawOne(o, place.K) end } end
+    if o.house == place.id and not o.abed then list[#list + 1] = { y = o.y, f = function() drawOne(o, place.K) end } end
   end
   if place.id == "kobhak" then
     local im, s = img("assets/koa/plantes.png"), st()
@@ -425,7 +425,8 @@ end
 -- ---------- interactions ----------
 function KO.spot(sp)
   if sp.act == "kobIn" then
-    if not DATA.rangeTool("avant d'entrer.") then G.askConfirm("Entrer : " .. sp.p.name .. " ?", function() KO.enter(sp.p) end) end
+    if DATA.DO.ferme(sp.p.id) then G.say(DATA.DO.ferme(sp.p.id), 4)
+    elseif not DATA.rangeTool("avant d'entrer.") then G.askConfirm("Entrer : " .. sp.p.name .. " ?", function() KO.enter(sp.p) end) end
   elseif sp.act == "kobPlant" then
     local s, p = st(), sp.p
     s.pl[p.k] = true; G.saveGame(); G.tone(3)

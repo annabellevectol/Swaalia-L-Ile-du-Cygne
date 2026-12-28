@@ -532,7 +532,7 @@ local function blockedByNpc(x, y, k)   -- Myah ne traverse pas les habitants
   if DATA.BR and DATA.BR.blocks(x, y) then return true end
   if DATA.FETE.bloque(x, y) then return true end
   for _, o in ipairs(npcs) do
-    if o.house == (place and place.id or nil) and dist(o.x, o.y, x, y) < 8 * (k or 1) and dist(o.x, o.y, player.x, player.y) >= 8 * (k or 1) - 0.5 then return true end
+    if not o.abed and o.house == (place and place.id or nil) and dist(o.x, o.y, x, y) < 8 * (k or 1) and dist(o.x, o.y, player.x, player.y) >= 8 * (k or 1) - 0.5 then return true end
   end
   return false
 end
@@ -711,13 +711,17 @@ end
 -- Lila, Romi et Nijan sont dehors (le web les fait visiter des lieux selon l'heure ;
 -- la console n'a pas de cycle jour/nuit, ils restent a leur place de plage).
 local HOME_POS = { maman = { "home", 300, 640 }, kito = { "home", 682, 714 }, juliana = { "museum", 392, 668 }, soigneuse = { "care", 420, 820 }, maima = { "hall", 610, 690 }, kykah = { "epicerie", 610, 468 }, kahn = { "poissonnerie", 925, 672 }, gardien = { "obs", 292, 862 } }   -- Yurii passe ses journees a l'observatoire, en interieur (V mobile), jamais devant la porte
+-- Bebelita 2026-12-28 : le dimanche, Kito est chez lui, a la maison Ukai, avec sa maman Kykah ; l'epicerie est fermee
+DATA.DIM = { kito = { "ukai", 545, 463 }, kykah = { "ukai", 520, 730 } }
+function DATA.dimanche() return S and (S.telDay or 0) % 7 == 6 or false end
+function DATA.placeDuJour(k) return DATA.dimanche() and DATA.DIM[k] or HOME_POS[k] end
 local function setupNpcs()
   npcs = {}
   for _, n in ipairs(DATA.npcs) do
     local o = { d = n, x = n.x, y = n.y, house = nil, hx = n.x, hy = n.y, wait = 1 + math.random() * 5, tx = n.x, ty = n.y, moving = false, row = 0, walkT = 0 }
     if n.k == "poggi" then o.x, o.y, o.hx, o.hy = 458, 185, 458, 185 end   -- sa place web (haut3), pas pres d'Ukaï
     if n.k == "pecheur" then o.x, o.y, o.hx, o.hy = 132, 428, 132, 428 end   -- Zyno au bout du ponton (web) : il ne bloque plus l'acces au bateau
-    local hp = HOME_POS[n.k]
+    local hp = DATA.placeDuJour(n.k)
     if hp then o.house, o.x, o.y = hp[1], hp[2], hp[3]; o.hx, o.hy = hp[2], hp[3] end
     if n.k == "maman" then o.wp, o.wi, o.wait = { { 300, 640 }, { 400, 600 }, { 540, 625 }, { 620, 600 }, { 780, 650 }, { 960, 700 } }, 1, 5 end   -- trajet web de Miraai, 2 derniers points web dans les meubles ecartes
     if not o.house then o.x, o.y = unstickWorld(o.x, o.y); o.hx, o.hy, o.tx, o.ty = o.x, o.y, o.x, o.y end
@@ -1424,6 +1428,9 @@ function DATA.talkMaima(o)
   end)
 end
 function DATA.kobVoyGo(o)
+  if DATA.clock >= 420 + 1 / 12 * 380 then   -- Bebelita 2026-12-28 : plus de depart apres 20h, le billet reste dans le sac
+    openDialog(o.d.who, { inv("ticket") > 0 and "Il est tard, Myah. Reviens demain matin ! Garde bien ton billet." or "Il est tard, Myah. Reviens demain matin !" }); return
+  end
   if inv("ticket") > 0 then
     S.inv.ticket = inv("ticket") - 1; saveGame(); tone(4)
     openDialog(o.d.who, { "Zyno prend ton ticket. En route pour l'île Koala !" },
@@ -1433,20 +1440,31 @@ function DATA.kobVoyGo(o)
       "Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco." })
   end
 end
-function DATA.talkZyno(o)
-  local ch = { "Voyager", "Discuter" }
+function DATA.talkZyno(o, quete)   -- quete : il a encore quelque chose a raconter (mode Histoire)
+  local ch = {}
+  if not place then ch[1] = "Monter sur le bateau" end
+  if DATA.kobOpen() then ch[#ch + 1] = "Voyager" end
+  ch[#ch + 1] = "Discuter"
+  if quete then
+    ch[#ch + 1] = "Au revoir"
+    openDialog(o.d.who, { "Bonjour Myah ! Que veux-tu faire ?" }, nil, ch, function(i)
+      if ch[i] == "Monter sur le bateau" then DATA.monterBateau() elseif ch[i] == "Voyager" then DATA.kobVoyGo(o) elseif ch[i] == "Discuter" then quete() end
+    end)
+    return
+  end
   if isBalade() and DATA.sideFor("pecheur") then ch[#ch + 1] = "Un petit service ?" end
   if #DATA.dishOwned() > 0 then ch[#ch + 1] = "Offrir un plat" end
   ch[#ch + 1] = "Au revoir"
-  openDialog(o.d.who, { "Tu veux voyager vers l'île Koala, ou discuter ?" }, nil, ch, function(i)
-    if ch[i] == "Voyager" then DATA.kobVoyGo(o)
+  openDialog(o.d.who, { "Bonjour Myah ! Que veux-tu faire ?" }, nil, ch, function(i)
+    if ch[i] == "Monter sur le bateau" then DATA.monterBateau()
+    elseif ch[i] == "Voyager" then DATA.kobVoyGo(o)
     elseif ch[i] == "Discuter" then openDialog(o.d.who, chatterOf("pecheur"), function() DATA.talkZyno(o) end)
     elseif ch[i] == "Un petit service ?" then DATA.sideBaladeTalk(o, nil, function() DATA.talkZyno(o) end)
     elseif ch[i] == "Offrir un plat" then DATA.dishOffer(o, function() DATA.talkZyno(o) end) end
   end)
 end
 local talkTo
-function talkTo(o, noAloe, noBr)
+function talkTo(o, noAloe, noBr, noZy)
   local n = o.d
   if o.wp and n.k:sub(1, 4) == "kob_" then DATA.KO.talk(o); return end
   if not noAloe and not DATA.party and DATA.KO.aloe(o, function() talkTo(o, true) end) then return end
@@ -1460,7 +1478,10 @@ function talkTo(o, noAloe, noBr)
   if not noBr and DATA.BR.offer(n.k, function() talkTo(o, true, true) end) then return end
   if DATA.party then chat(); return end   -- fete : on discute, aucune quete/demande/defi propose
   if n.k == "maima" and DATA.kobOpen() then DATA.talkMaima(o); return end
-  if n.k == "pecheur" and DATA.kobOpen() and (isBalade() or S.quest.toto == "done") then DATA.talkZyno(o); return end
+  if n.k == "pecheur" and not noZy then
+    if DATA.kobOpen() and (isBalade() or S.quest.toto == "done") then DATA.talkZyno(o) else DATA.talkZyno(o, function() talkTo(o, true, true, true) end) end
+    return
+  end
   -- Balade : marchands en menu libre, le petit service est un choix parmi
   -- d'autres, jamais impose avant la boutique. Histoire inchangee.
   if n.k == "kykah" then if not isBalade() and DATA.sideTalk(o, function() talkKykah(o) end) then return end; talkKykah(o); return end
@@ -1916,7 +1937,7 @@ end
 local function nearestNpc(maxd)
   local best, bd = nil, maxd
   for _, o in ipairs(npcs) do
-    if o.house == (place and place.id or nil) and not (place and place.up) then
+    if not o.abed and o.house == (place and place.id or nil) and not (place and place.up) then
       local d = dist(o.x, o.y, player.x, player.y)
       if d < bd then best, bd = o, d end
     end
@@ -3298,6 +3319,32 @@ end
 function DATA.bunkFront()
   if not place or place.id ~= "home" then return end
   for _, q in ipairs(DATA.decoSLOTS) do if q[1] == "litE" then drawSlot(q, 0, 0, place.W / 1376, true) end end
+end
+-- la couleur des draps du lit choisi (pour la couverture des dormeurs)
+function DATA.litCouleur(key, x, y)
+  local st = decoState(); local c = st and st.slots[key]; local id = key .. y .. "_" .. tostring(c and c.m) .. "_" .. tostring(c and c.c)
+  DATA.litCol = DATA.litCol or {}
+  if not DATA.litCol[id] then
+    local col = { .86, .78, .92 }
+    pcall(function()
+      local cv = love.graphics.newCanvas(9, 9); local old = love.graphics.getCanvas()
+      love.graphics.push("all"); love.graphics.reset(); love.graphics.setCanvas(cv); love.graphics.clear(0, 0, 0, 0)
+      for _, q in ipairs(DATA.decoSLOTS) do if q[1] == key then drawSlot(q, 4 - x, 4 - y, 1) end end
+      love.graphics.pop(); love.graphics.setCanvas(old)
+      local d, r, g, b, n = cv:newImageData(), 0, 0, 0, 0
+      for i = 0, 8 do for j = 0, 8 do local R, V, B, A = d:getPixel(i, j); if A > .8 then r, g, b, n = r + R, g + V, b + B, n + 1 end end end
+      if n > 20 then col = { math.min(1, r / n * 1.12), math.min(1, g / n * 1.12), math.min(1, b / n * 1.12) } end
+      cv:release(); d:release()
+    end)
+    DATA.litCol[id] = col
+  end
+  return DATA.litCol[id]
+end
+function DATA.litEchelle()   -- l'echelle et le montant du lit superpose passent devant le dormeur du haut
+  local P = { { 896, 137, 902.3, 137, 902.3, 170, 896, 170 }, { 898.5, 166, 904.8, 166, 901.6, 190, 896, 240, 888, 268, 889.3, 250, 895.5, 190 } }
+  love.graphics.stencil(function() for _, p in ipairs(P) do love.graphics.polygon("fill", p) end end, "replace", 1); love.graphics.setStencilTest("greater", 0)
+  for _, q in ipairs(DATA.decoSLOTS) do if q[1] == "litE" then drawSlot(q, 0, 0, place.W / 1376) end end
+  love.graphics.setStencilTest()
 end
 function DATA.bunkModel() local st = decoState(); local c = st and st.slots.litE; return c and c.m or 1 end
 function DATA.loftPoly(ox, oy, sc) for _, P in ipairs(DATA.LOFT) do local t = {}; for i = 1, #P, 2 do t[i] = ox + P[i] * sc; t[i + 1] = oy + P[i + 1] * sc end; love.graphics.polygon("fill", t) end end
@@ -5283,7 +5330,7 @@ local INTRO_PAGES = {
   { img = "depart", text = "Gaïkin a eu très peur…" },
   { img = "depart", text = "Il s'est envolé loin, très loin de l'île, pour être en sécurité." },
   { img = "promesse", text = "Quelques jours plus tard, Gaïkin est revenu en secret." },
-  { img = "promesse", text = "Il a confié ses plumes les plus précieuses à des habitants de confiance." },
+  { img = "promesse", text = "Il a confié ses plus belles plumes à des habitants de confiance." },
   { img = "promesse", text = "« Le jour où quelqu'un de confiance les réunira, je reviendrai. »" },
   { img = "trouble", text = "Depuis, les années ont passé." },
   { img = "trouble", text = "Sans Gaïkin, le lac et toute l'île se sont affaiblis." },
@@ -5676,11 +5723,13 @@ DATA.treeFirst = function()   -- panier en main, au pied d'un arbre : on cueille
   for _, t in ipairs(trees) do local d = dist(t.x, t.y, player.x, player.y); if t.fruits > 0 and not DATA.BR.isCut(t) and d < (t.kind == "plantain" and 36 or 28) and d < dist(241, 156, player.x, player.y) then return true end end
   return false
 end
+DATA.APLAT = { { 349, 419, 361, 430 }, { 361, 413, 384, 431 }, { 293, 401, 310, 414 }, { 450, 413, 463, 428 } }
 DATA.traceAccessOut = function(x, y)
   for _, h in ipairs(DATA.houses) do
     if not h.sub and (dist(x, y, h.door[1], h.door[2]) <= 45 or dist(x, y, h.exit[1], h.exit[2]) <= 45) then return true end
   end
   if dist(x, y, 241, 156) <= 45 or dist(x, y, DATA.start[1], DATA.start[2]) <= 45 then return true end
+  for _, z in ipairs(DATA.APLAT) do if x >= z[1] and x <= z[3] + 4 and y >= z[2] and y <= z[4] + 4 then return true end end   -- posé à plat sur le sable
   for _, t in ipairs(trees) do if dist(x, y, t.x, t.y) <= 45 then return true end end
   for _, f in ipairs(flowers) do if dist(x, y, f.x, f.y) <= 45 then return true end end
   for _, c in ipairs(shells) do if dist(x, y, c.x, c.y) <= 45 then return true end end
@@ -5715,11 +5764,13 @@ end
 -- Bebelita : rentrer en appuyant sur A pres du halo, meme pas parfaitement
 -- dessus. Zone A genereuse (ellipse 42x32) mais seulement sur appui :
 -- marcher sur un chemin ou un pont ne declenche jamais l'entree tout seul.
+-- Bebelita 2026-12-28 : plus de halo au bateau, c'est Zyno qui fait monter a bord. S'il n'est pas sur le ponton (le soir, ou deja a bord), la porte du bateau reste ouverte.
+function DATA.zynoLa() if DATA.party then return true end; for _, o in ipairs(npcs) do if o.d.k == "pecheur" then return not o.house end end return false end
 DATA.nearDoor = function()
   if place then return nil end
   local best, bs = nil, 1
   for _, h in ipairs(DATA.houses) do
-    if h.floor and not h.sub then
+    if h.floor and not h.sub and not (h.id == "boat" and DATA.zynoLa()) then
       local dx, dy = (player.x - h.door[1]) / 22, (player.y - (h.door[2] - 3)) / 17
       local s = dx * dx + dy * dy
       if s < bs then best, bs = h, s end
@@ -5727,6 +5778,7 @@ DATA.nearDoor = function()
   end
   return best
 end
+function DATA.monterBateau() if not DATA.rangeTool("avant d'entrer.") then enterHouse(houseById("boat")) end end
 DATA.tryDoor = function(h)
   if not h then return false end
   if h.id == "cabanon" and not DATA.BR.openOk() then say("L'atelier est fermé à clé. Il s'ouvrira quand tu auras sauvé l'île !", 4.5); return true end
@@ -5735,8 +5787,9 @@ DATA.tryDoor = function(h)
     return true
   end
   if DATA.rangeTool("avant d'entrer.") then return true end
-  if DATA.clock >= 420 and (h.id == "epicerie" or h.id == "poissonnerie") then
-    say(h.id == "epicerie" and "La boutique est fermée : Kykah est rentrée chez elle. Reviens demain, dès 07:00 !" or "La poissonnerie est fermée pour la nuit. Reviens demain, dès 07:00 !", 4)
+  if DATA.DO.ferme(h.id) then say(DATA.DO.ferme(h.id), 4); return true end
+  if DATA.clock >= 420 and (h.id == "epicerie" or h.id == "poissonnerie") or h.id == "epicerie" and DATA.dimanche() then
+    say(h.id == "epicerie" and DATA.clock < 420 and "C'est dimanche : l'épicerie est fermée. Kykah est à la maison avec Kito !" or h.id == "epicerie" and "La boutique est fermée : Kykah est rentrée chez elle. Reviens demain, dès 07:00 !" or "La poissonnerie est fermée pour la nuit. Reviens demain, dès 07:00 !", 4)
   else askConfirm("Entrer dans " .. h.name .. " ?", function() enterHouse(h) end) end
   return true
 end
@@ -5776,7 +5829,7 @@ function DATA.startLie(sp)
   -- Bebelita : Myah se couche comme dans le jeu web, vraie pose endormie
   -- (assets/myah/sleep2.png, SLP web : w 150, dx 14, dy -22, rot 0.24),
   -- pas juste du texte. Lits superposes : tete web (802, 186) couchette bas.
-  local bunk = (sp.hx or sp.x) > 700
+  local bunk = (sp.hx or sp.x) > 700 or DATA.DO.dort("maman") or DATA.DO.dort("kahn")   -- ses parents dorment dans le grand lit : elle va dans le sien
   DATA.lieAct = { t = 0, hx = bunk and 810 or 590, hy = bunk and 209 or 160, bunk = bunk }
   player.moving = false; toast, toastT = nil, 0; tone(2)
 end
@@ -5867,7 +5920,7 @@ local function actionA()
   end
   if place then
     local sp = nearestSpot()
-    if sp then doSpot(sp) end
+    if sp then doSpot(sp) elseif DATA.DO.pres() then say("Chut… " .. DATA.DO.pres() .. " dort.", 3) end
     return
   end
   for _, a in ipairs(animals) do
@@ -5933,8 +5986,8 @@ DATA.PARTY_AT = DATA.FETE.at
 DATA.FIN_PAGES = {
   { img = "retour", text = "Myah a rendu ses cinq plumes à Gaïkin. Grâce aux nutriments naturels des plumes, l'eau du lac redevient claire et propre. Le grand cygne est enfin de retour pour soigner la nature de l'île !" },
   { img = "envol", text = "Ses plumes bien en place, Gaïkin déploie ses ailes aux mille couleurs. Porté par la douce lumière du soleil couchant, il s'envole au-dessus du lac : le grand gardien est de retour." },
-  { img = "fete", text = "Toute l'île fait la fête sous les étoiles pour célébrer son retour. La nature est sauvée, tout le monde est heureux. Bravo et merci, Myah !" },
-  { img = "vol", text = "Pour la remercier, Gaïkin lui offre une magnifique paire d'ailes douces et légères : désormais, Myah pourra voler au-dessus de l'île ! Puis il l'emmène faire un grand tour sur son dos, tout en haut du ciel." },
+  { img = "fete", text = "Toute l'île fête son retour sous les étoiles. La nature est sauvée, tout le monde est heureux. Bravo et merci, Myah !" },
+  { img = "vol", text = "Pour la remercier, Gaïkin lui offre une magnifique paire d'ailes. Désormais, Myah pourra voler au-dessus de l'île ! Puis il l'emmène faire un grand tour sur son dos, tout en haut du ciel." },
   { img = "dort", text = "Mais très loin de l'île, dans une petite chambre bien calme, une petite fille dort paisiblement avec un grand sourire. Elle s'appelle Jaël." },
   { img = "reve", text = "Dans son rêve, elle vole très haut sur le dos d'un grand cygne, parmi les étoiles." },
   { img = "reve", text = "Myah, c'était elle. Tout ce voyage, c'était son beau rêve : celui d'une petite fille curieuse, courageuse, pleine d'imagination et d'aventures." },
@@ -6717,7 +6770,14 @@ function love.load()
       local b = {}
       for i = 1, #mask do b[i] = mask:sub(i, i) end
       for _, i in ipairs(cells) do b[i] = "\1" end
+      for _, z in ipairs({ { 266, 358, 290, 374 }, { 293, 360, 311, 375 } }) do   -- les paniers de poissons devant l'etal : on ne marche pas dessus
+        for cy = math.floor(z[2] / CELL), math.floor(z[4] / CELL) do for cx = math.floor(z[1] / CELL), math.floor(z[3] / CELL) do b[cy * GW + cx + 1] = "\0" end end
+      end
       return table.concat(b)
+    end
+    -- Bebelita 2026-12-28 : sur la plage, ce qui est pose a plat (livre, coussins, coquillage) n'arrete plus Myah
+    for _, z in ipairs(DATA.APLAT) do
+      for cy = math.floor(z[2] / CELL), math.floor(z[4] / CELL) do for cx = math.floor(z[1] / CELL), math.floor(z[3] / CELL) do cells[#cells + 1] = cy * GW + cx + 1 end end
     end
     walkMask, wideMask = patched(walkMask), patched(wideMask)
   end
@@ -7328,7 +7388,7 @@ function NM.routeInside(h, up, x0, y0, x1, y1)   -- trajet de Miraai dans ses tr
   return sm
 end
 function NM.updateMaman(dt)   -- son trajet aussi se calcule par petits bouts
-  for _, o in ipairs(npcs) do if o.d.k == "maman" and o.house == "home" then NM.think(o, NM.mamanOne, dt) end end
+  for _, o in ipairs(npcs) do if o.d.k == "maman" and o.house == "home" and not o.abed then NM.think(o, NM.mamanOne, dt) end end
 end
 function NM.mamanOne(o, dt)   -- Miraai se promene dans les traces turquoise de Bebelita, jamais sur table, echelle ni salle de bain
   if DATA.party then return end   -- pendant la fete, Miraai reste sur la plage avec tout le monde
@@ -7844,7 +7904,7 @@ function NM.updateInsideAll(dt)   -- habitants dedans, dans leurs traces
   if DATA.party then return end
   for _, o in ipairs(npcs) do
     local k = o.d.k
-    if o.house and not (k == "maman" and o.house == "home") and k ~= "kito" and k ~= "juliana" and k ~= "maima" then
+    if o.house and not o.abed and not (k == "maman" and o.house == "home") and k ~= "kito" and k ~= "juliana" and k ~= "maima" then
       if o.house == "home" and not o.wp then
         o.wp = { { 300, 675 }, { 255, 690 }, { 420, 740 }, { 600, 582 }, { 850, 695 }, { 930, 710 } }
       end
@@ -7868,6 +7928,7 @@ DATA.JOURS = { "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dim
 function DATA.heure() local c = DATA.clock or 0; return c < 420 and 7 + c / 35 or (19 + (c - 420) / 380 * 12) % 24 end
 function DATA.heureTxt() local m = math.floor(DATA.heure() * 60 + 0.001) % 1440; return string.format("%02d:%02d", math.floor(m / 60), m % 60) end
 function DATA.jourTxt() local h = DATA.heure(); return DATA.JOURS[((S and S.telDay or 0) + (h < 7 and 1 or 0)) % 7 + 1] end   -- apres minuit, c'est deja le lendemain
+require("dodo")({ DATA = DATA, img = img, npcs = function() return npcs end, place = function() return place end, player = function() return player end, fonts = function() return fonts end, dire = function(t) say(t, 4) end })
 require("hibou")(DATA, love, { player = function() return player end, place = function() return place end, evening = NM.evening, openDialog = openDialog, startDeco = function() WAVE.startDeco() end })
 -- Visites occasionnelles du jour (demandes de Bebelita) : Lila chez sa
 -- maman a l'epicerie, Nijan et son papa Kahn sur le ponton du bateau,
@@ -7889,9 +7950,20 @@ DATA.visitPat = {
 DATA.kidPat = DATA.visitPat
 DATA.npcList = function() return npcs end
 require("anim")({ DATA = DATA, NM = NM, player = player, npcs = function() return npcs end, trees = function() return trees end, flowers = function() return flowers end, wants = function(d) return wantsBubble(d) end, water = DATA.isWater })
+function DATA.dimancheSync(force)   -- partie reprise en cours de journee : Kito et Kykah sont au bon endroit, sans disparaitre sous les yeux de Myah
+  for _, o in ipairs(npcs) do
+    if DATA.DIM[o.d.k] then
+      local q = DATA.placeDuJour(o.d.k)
+      if o.house ~= q[1] and (force or not (place and (place.id == o.house or place.id == q[1]))) then
+        o.house, o.x, o.y, o.hx, o.hy, o.up, o.route, o.eveRoute, o.pendingIn, o.inSet, o.moving, o.row, o.wait = q[1], q[2], q[3], q[2], q[3], nil, nil, nil, nil, nil, false, 0, 3
+      end
+    end
+  end
+end
 function NM.visitRoutine()
   if scene == "dialog" then return end   -- jamais pendant une conversation
   local seg = math.min(6, math.floor(DATA.clock / 70) + 1)
+  DATA.dimancheSync()
   for _, o in ipairs(npcs) do NM.think(o, NM.visitOne, seg) end
 end
 function NM.visitOne(o, seg)
@@ -7899,6 +7971,7 @@ function NM.visitOne(o, seg)
     local pat = DATA.visitPat[o.d.k]
     if pat then
       local dest = DATA.BR.seatDest(o, seg) or pat[seg]
+      if dest and dest[1] == "epicerie" and DATA.dimanche() then dest = DATA.eveHome[o.d.k] end   -- dimanche : Lila est a la maison avec sa maman
       local want = dest and dest[1] or nil
       local cur = o.house or (o.ponton and "ponton") or nil
       if o.pendingIn then
@@ -7949,7 +8022,7 @@ function NM.eveUpdate(dt)
   if NM.evening() or DATA.clock > 400 then DATA.preload("assets/hibou_marche.png"); DATA.preload("assets/hibou_stand.png") end
   if scene ~= "world" and scene ~= "inside" then return end
   NM.thinkTick()
-  if S and DATA.hrS ~= S then DATA.hrS = S; DATA.clock = tonumber(S.clock) or (DATA.party and DATA.clock) or 0 end   -- une partie reprend a l'heure ou on l'a laissee
+  if S and DATA.hrS ~= S then DATA.hrS = S; DATA.clock = tonumber(S.clock) or (DATA.party and DATA.clock) or 0; if not DATA.party and DATA.clock < 420 then DATA.dimancheSync(true) end end   -- une partie reprend a l'heure ou on l'a laissee
   local was = NM.evening()
   DATA.clock = DATA.clock + dt
   if DATA.feteOn and DATA.feteOn() and not DATA.party and DATA.balDay and DATA.balDay() >= 6 and NM.evening() then DATA.startBalFete() end   -- soir du 6e jour : fete du Cygne, Balade et Histoire apres la fin
@@ -7965,12 +8038,15 @@ function NM.eveUpdate(dt)
     return
   end
   if DATA.party then return end   -- nuit de fete : personne ne rentre, table et habitants web restent sur la plage
-  if not NM.evening() then NM.kidRoutine(); return end
-  for _, o in ipairs(npcs) do NM.think(o, NM.eveOne, dt) end
+  if not NM.evening() then DATA.DO.tick(); NM.kidRoutine(); return end
+  DATA.DO.tick()
+  for _, o in ipairs(npcs) do if not o.abed then NM.think(o, NM.eveOne, dt) end end
 end
+function DATA.adulteUkai() for _, o in ipairs(npcs) do if (o.d.k == "kykah" or o.d.k == "poggi") and o.house == "ukai" then return true end end return false end
 function NM.eveOne(o, dt)
   do
     local dest = DATA.eveHome[o.d.k]
+    if o.d.k == "kito" and o.house ~= "ukai" and not DATA.adulteUkai() then return end   -- Kito n'est jamais seul : il attend sa maman ou son papa
     if dest and o.house ~= dest[1] then
       if o.house then
         -- vendeur dans sa boutique : il part quand Myah n'est plus dedans
@@ -8014,8 +8090,18 @@ local function moveMyah(dt, canWalk, speed)
   local sp = speed * (run and 1.7 or 1) * dt
   local nx, ny = player.x + dx * sp, player.y + dy * sp
   if canWalk(nx, ny) then player.x, player.y = nx, ny
-  elseif canWalk(nx, player.y) then player.x = nx
-  elseif canWalk(player.x, ny) then player.y = ny end
+  elseif math.abs(dx) > 0.3 and canWalk(nx, player.y) then player.x = nx
+  elseif math.abs(dy) > 0.3 and canWalk(player.x, ny) then player.y = ny
+  else   -- Bebelita 2026-12-28 : contre un bord, Myah glisse le long au lieu de rester accrochee
+    local s1 = DATA.glisse or 1
+    for i = 1, 8 do
+      local a = (i % 2 == 1 and s1 or -s1) * math.ceil(i / 2) * 0.35
+      local c, s = math.cos(a), math.sin(a); local ux, uy = dx * c - dy * s, dx * s + dy * c
+      if canWalk(player.x + ux * sp, player.y + uy * sp) and canWalk(player.x + ux * sp * 3, player.y + uy * sp * 3) then
+        player.x, player.y = player.x + ux * sp, player.y + uy * sp; DATA.glisse = a > 0 and 1 or -1; break
+      end
+    end
+  end
   if math.abs(dx) > 0.35 and math.abs(dy) > 0.35 and dy > 0 then player.dir = dx > 0 and "dr" or "dl"
   elseif math.abs(dx) > math.abs(dy) then player.dir = dx > 0 and "right" or "left"
   else player.dir = dy > 0 and "down" or "up" end
@@ -8254,13 +8340,14 @@ function love.update(dt)
       -- chemin ou la plage ne propose plus d'entrer (retour Bebelita)
       local hr = math.min(h.r or 11, 16)
       local hdx, hdy = (player.x - h.door[1]) / hr, (player.y - (h.door[2] - 3)) / (hr * 0.8)
-      if h.floor and not h.sub and h.id ~= doorLock and fade.dir == 0 and hdx * hdx + hdy * hdy < 1 then
+      if h.floor and not h.sub and not (h.id == "boat" and DATA.zynoLa()) and h.id ~= doorLock and fade.dir == 0 and hdx * hdx + hdy * hdy < 1 then
         doorLock = h.id
         if DATA.party and h.id ~= "home" then
           say("Ce soir, tout le monde fait la fête sur la plage !", 4)
         elseif DATA.rangeTool("avant d'entrer.") then doorLock = nil   -- des qu'elle range, la porte se propose
-        elseif NM.evening() and (h.id == "epicerie" or h.id == "poissonnerie") then
-          say(h.id == "epicerie" and "La boutique est fermée : Kykah est rentrée chez elle. Reviens demain, dès 07:00 !" or "La poissonnerie est fermée pour la nuit. Reviens demain, dès 07:00 !", 4)
+        elseif DATA.DO.ferme(h.id) then say(DATA.DO.ferme(h.id), 4)
+        elseif NM.evening() and (h.id == "epicerie" or h.id == "poissonnerie") or h.id == "epicerie" and DATA.dimanche() then
+          say(h.id == "epicerie" and DATA.clock < 420 and "C'est dimanche : l'épicerie est fermée. Kykah est à la maison avec Kito !" or h.id == "epicerie" and "La boutique est fermée : Kykah est rentrée chez elle. Reviens demain, dès 07:00 !" or "La poissonnerie est fermée pour la nuit. Reviens demain, dès 07:00 !", 4)
         else askConfirm("Entrer dans " .. h.name .. " ?", function() enterHouse(h) end) end
         break
       end
@@ -8804,7 +8891,7 @@ local function drawWorld()
   for _, f in ipairs(flowers) do if f.on then sprite("flower" .. f.c, f.x, f.y + 1, 0.42) end end -- taille web
   drawChests(nil)
   for _, h in ipairs(DATA.houses) do
-    if h.floor and not h.sub and dist(player.x, player.y, h.door[1], h.door[2]) < 60 then glow(h.door[1], h.door[2] - 4, 16) end   -- halo genereux, A pres du halo pour entrer
+    if h.floor and not h.sub and not (h.id == "boat" and DATA.zynoLa()) and dist(player.x, player.y, h.door[1], h.door[2]) < 60 then glow(h.door[1], h.door[2] - 4, 16) end   -- halo genereux, A pres du halo pour entrer
   end
   if dist(241, 156, player.x, player.y) < 66 then glow(241, 158, 16) end -- jardiniere : meme halo jaune
   local list = {}
@@ -9198,13 +9285,13 @@ local function drawInside()
   if spHalo and not DATA.lieAct then glow(spHalo.hx or spHalo.x, spHalo.hy or (spHalo.y - 18), spHalo.hr or 22) end -- meme halo jaune ; dormir : sur le lit lui-meme (hx, hy)
   drawChests(place.id)
   local list = {}
-  for _, o in ipairs(npcs) do if o.house == place.id then
+  for _, o in ipairs(npcs) do if o.house == place.id and not o.abed then
     -- Kito bebe reste sur le canape : trie juste apres lui, position inchangee
     local oy = (o.d.k == "kito" and place.id == "home") and 763 or o.y
     list[#list + 1] = { y = oy, x = o.x, f = function() drawNpc(o, insideCharK(place)) end }
   end end   -- visibles quel que soit l'etage de Myah : personne ne se volatilise a l'echelle
   -- Myah endormie : triee apres la rambarde, jamais barree par elle
-  DATA.KO.addDraw(list)
+  DATA.KO.addDraw(list); DATA.DO.addDraw(list)
   if place.id == "kobhak" then DATA.FETE.addKob(list) end
   list[#list + 1] = { y = DATA.climb and 1e5 or DATA.lieAct and 441 or player.y, x = player.x, me = true, f = function() drawMyahAt(player.x, player.y, MS * insideCharK(place)) end }
   DATA.BR.addHouse(list, place)
@@ -9516,6 +9603,7 @@ local function drawHud()
     -- meme pour les phrases longues de la fete (retour Bebelita).
     local _, tw2 = fonts.dlg:getWrap(toast, W - 116)
     local th = math.max(48, #tw2 * 30 + 18)
+    DATA.toastBas = hudTop + th + 8   -- l'appel du telephone se met dessous
     love.graphics.setFont(fonts.dlg); panel(36, hudTop, W - 72, th); love.graphics.setColor(PURPLE); love.graphics.printf(toast, 58, hudTop + 9, W - 116, "center")
   elseif toastT > 0 and toast and (scene == "kitchen" or scene == "shop") and not (DATA.pickups and DATA.pickups[1]) then
     local _, tw3 = fonts.m:getWrap(toast, W - 164)
@@ -10592,7 +10680,7 @@ function love.draw()
     end
     -- Bebelita : aucune etoile filante dehors dans le ciel de l'ile.
     -- Elle ne parait que dans la longue-vue de Myah, toute petite.
-    drawHud(); DATA.telRingDraw(); DATA.colisBanner()
+    drawHud(); DATA.telRingDraw(toastT > 0 and toast and DATA.toastBas or nil); DATA.colisBanner()
     if scene == "scope" then drawScope()
     elseif scene == "dialog" then drawDialog()
     elseif scene == "confirm" then drawConfirm()
@@ -10661,6 +10749,23 @@ require("koala")({ DATA = DATA, talking = function(o) return scene == "dialog" a
   openDialog = openDialog, askConfirm = askConfirm, startKitchen = function(w) startKitchen(w) end,
   unstickInside = unstickInside,
   showInside = function(h) exitLock = true; scene = "inside"; local z = insideZoom(h); cam.zoom = z; centerCamInside(h, z) end })
+-- Bebelita 2026-12-28 : Myah ne monte plus sur ces objets (tonneau, grand lit d'Ukai, lanterne, tabouret, bacs de fleurs) ni sur les trappes ouvertes
+do
+  local function bloc(id, up, P) local I = D2.inside[id]; if not I then I = {}; D2.inside[id] = I end; local k = up and "blocks1" or "blocks"; local L = {}; for _, b in ipairs(I[k] or {}) do L[#L + 1] = b end; L[#L + 1] = P; I[k] = L end
+  bloc("boat", false, { { 885, 478 }, { 940, 478 }, { 940, 524 }, { 885, 524 } })
+  bloc("ukai", true, { { 452, 214 }, { 555, 145 }, { 690, 180 }, { 690, 214 }, { 592, 284 }, { 560, 284 }, { 455, 240 } })
+  bloc("care", false, { { 442, 560 }, { 502, 560 }, { 502, 640 }, { 442, 640 } })
+  bloc("hall", false, { { 466, 812 }, { 536, 812 }, { 536, 862 }, { 466, 862 } })
+  bloc("kmk2", false, { { 340, 610 }, { 440, 580 }, { 542, 635 }, { 542, 692 }, { 455, 716 }, { 340, 655 } })
+  bloc("kmk2", true, { { 780, 373 }, { 800, 356 }, { 837, 349 }, { 874, 356 }, { 894, 373 }, { 874, 390 }, { 837, 396 }, { 800, 390 } })
+  -- ile Koala : derriere la maison de Tomba, la boutique et dans les grands arbres
+  bloc("kobhak", false, { { 1003, 488 }, { 1045, 425 }, { 1108, 410 }, { 1152, 470 }, { 1150, 500 }, { 1068, 520 }, { 1003, 530 } })
+  bloc("kobhak", false, { { 286, 485 }, { 318, 428 }, { 405, 425 }, { 436, 470 }, { 420, 500 }, { 300, 505 } })
+  bloc("kobhak", false, { { 356, 200 }, { 430, 200 }, { 430, 300 }, { 385, 290 }, { 360, 262 } })
+  bloc("kobhak", false, { { 950, 225 }, { 1030, 190 }, { 1040, 250 }, { 1022, 330 }, { 1000, 380 }, { 985, 425 }, { 945, 425 }, { 915, 385 }, { 950, 370 } })
+  bloc("kobhak", false, { { 795, 300 }, { 870, 300 }, { 870, 385 }, { 800, 380 } })
+  bloc("cabin", false, { { 628, 572 }, { 722, 510 }, { 788, 558 }, { 674, 628 } })
+end
 -- les erreurs : on les montre (et on les écrit dans erreur.txt) au lieu de fermer le jeu
 local errMsg
 function DATA.memTick(force)
