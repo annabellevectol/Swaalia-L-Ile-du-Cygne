@@ -335,7 +335,12 @@ startMemory = function(lvl)
   for i = 12, 2, -1 do local j = math.random(i); pick[i], pick[j] = pick[j], pick[i] end
   local cards = {}
   for i = 1, L.pairs do cards[#cards + 1] = pick[i]; cards[#cards + 1] = pick[i] end
-  for i = #cards, 2, -1 do local j = math.random(i); cards[i], cards[j] = cards[j], cards[i] end
+  for _ = 1, 400 do   -- on remelange tant que deux cartes pareilles se touchent (cote a cote ou l'une sous l'autre)
+    for i = #cards, 2, -1 do local j = math.random(i); cards[i], cards[j] = cards[j], cards[i] end
+    local colle = false
+    for i = 1, #cards do if i % L.cols ~= 0 and cards[i] == cards[i + 1] or cards[i + L.cols] == cards[i] then colle = true; break end end
+    if not colle then break end
+  end
   local names = old.names and #old.names > 0 and old.names or { "Myah" }
   local players = {}
   for i, n in ipairs(names) do
@@ -529,6 +534,7 @@ local function colPress(b)
     g.color = DATA.nextColor(COL_COLORS, g.color, dir); tone(1); return
   end
   if b == "a" then
+    if math.abs(axis("leftx")) > .5 or math.abs(axis("lefty")) > .5 then say("Arrête-toi, puis appuie sur A.", 2); return end   -- le joystick vise, il ne colorie jamais
     local n, fx, fy = colFlood(g.data, g.cx, g.cy, COL_COLORS[g.color], g.tool, g.line)
     if n > 0 then
       if g.image then g.image:release() end; g.image = love.graphics.newImage(g.data); tone(3)
@@ -573,11 +579,11 @@ local function drawColoring()
   love.graphics.setColor(1, 1, 1); love.graphics.rectangle("fill", 14, 62, 444, 338, 10)
   if g.image then love.graphics.draw(g.image, 16, 64, 0, 440 / 480, 334 / 360) end
   local px, py = 16 + g.cx * 440 / 480, 64 + g.cy * 334 / 360
-  local col = COL_COLORS[g.color].c
-  love.graphics.setColor(0.2, 0.15, 0.3); love.graphics.setLineWidth(3)
-  love.graphics.line(px - 13, py, px + 13, py); love.graphics.line(px, py - 13, px, py + 13); love.graphics.setLineWidth(1)
-  love.graphics.setColor(col[1], col[2], col[3]); love.graphics.circle("fill", px, py, 7)
-  love.graphics.setColor(0.2, 0.15, 0.3); love.graphics.circle("line", px, py, 7)
+  for k = 1, 2 do   -- un viseur vide au milieu : aucune couleur ne se pose avant A
+    if k == 1 then love.graphics.setColor(1, 1, 1); love.graphics.setLineWidth(6) else love.graphics.setColor(0.2, 0.15, 0.3); love.graphics.setLineWidth(2) end
+    love.graphics.circle("line", px, py, 8); love.graphics.line(px - 17, py, px - 8, py); love.graphics.line(px + 8, py, px + 17, py); love.graphics.line(px, py - 17, px, py - 8); love.graphics.line(px, py + 8, px, py + 17)
+  end
+  love.graphics.setLineWidth(1)
   DATA.toolIcon("assets/outils-coloriage.png", g.tool, px + 24, py - 24, 40)
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   love.graphics.printf(COL_PAGES[g.page].n, 470, 60, 156, "center")
@@ -829,7 +835,7 @@ local function solitReset(g)
   g.board, g.hist, g.sel, g.cursor, g.done, g.paid = {}, {}, nil, { 3, 2 }, false, false
   for r = 1, 5 do g.board[r] = {}; for c = 1, r do g.board[r][c] = math.random(1, 6) end end
   local holes = { { 1, 1 }, { 3, 2 }, { 5, 3 } }
-  g.hole = (g.hole or 0) % 3 + 1
+  g.hole = g.hole and g.hole % 3 + 1 or math.random(3)   -- le trou de depart change aussi d'une partie a l'autre
   local h = holes[g.hole]; g.board[h[1]][h[2]] = 0
   g.cursor = { h[1], h[2] }
 end

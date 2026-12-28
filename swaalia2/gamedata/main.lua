@@ -1,4 +1,9 @@
 -- Swaalia 2 : base de depart. Marcher, parler, cueillir, acheter, poser, ranger, jour et nuit, sauvegarde.
+do   -- un vrai hasard a chaque lancement (l'horloge de la console repart souvent de la meme date : on demande aussi au systeme)
+  local n = os.time() % 1e6 * 1000 + math.floor(love.timer.getTime() * 1e6) % 1e6
+  local ok, f = pcall(io.open, "/dev/urandom", "rb"); if ok and f then local s = f:read(4); f:close(); if s and #s == 4 then local a, b, c, d = s:byte(1, 4); n = n + a + b * 256 + c * 65536 + d * 16777216 end end
+  n = n % 4294967296; math.randomseed(n); love.math.setRandomSeed(n); for _ = 1, 9 do math.random() end
+end
 local ECRIT = require("touches")   -- pastilles de couleur des touches
 local G = love.graphics
 local C = require("couleurs")   -- repeindre

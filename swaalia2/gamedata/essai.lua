@@ -35,7 +35,9 @@ return function(T)
     function() T.appui("a"); assert(S.sm.cygne.mur3 == nil, "enlever"); T.appui("up"); T.appui("a"); S.noix, S.coq, S.ach = 60, 60, nil; T.appui("right"); T.appui("y"); T.appui("y"); assert(S.mz.cygne.bain, "tout"); T.appui("b") end, photo,
     function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 860, 535, true; S.min = 13 * 60; T.appui("a"); assert(T.INT.dort() and not T.INT.dort().nuit, "sieste"); pas(40) end, photo,
     function() T.appui("a"); assert(not T.INT.dort()); S.min = 21 * 60; local j = S.jour; T.appui("a"); assert(T.INT.dort().nuit, "nuit"); pas(220); assert(not T.INT.dort() and S.jour == j + 1 and math.floor(S.min / 60) == 7, "matin") end, photo,
-    function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 1230, 850, false; T.appui("a"); assert(T.INT.lave(), "bain"); pas(30) end, photo,
+    function() local I = T.INT; I.moi.haut = false; local pres, loin, n = nil, 0, 0
+      for _, k in ipairs({ "k_cygne_dch", S.mz.cygne.bain }) do S.mz.cygne.bain = k; pres = nil; for y = 700, 960, 6 do for x = 900, 1330, 6 do if I.libre(x, y) then I.moi.x, I.moi.y = x, y; if I.geste() == "eau" then n = n + 1; pres = { x, y } end end end end; assert(pres, "on n'atteint pas " .. k); print("douche", k, n) end
+      I.moi.x, I.moi.y = 1000, 900; assert(I.geste() ~= "eau", "la douche se propose de trop loin"); I.moi.x, I.moi.y = pres[1], pres[2]; T.appui("a"); assert(I.lave(), "bain"); pas(30) end, photo,
     function() T.appui("a"); assert(not T.INT.lave()); S.mz.cygne.bain = "k_cygne_dch"; T.appui("a"); pas(30) end, photo,
     function() T.appui("a"); S.mz.cygne.lit2 = "k_chat_lit2"; S.o[#S.o].c = { 23, 5, 21 }; T.INT.entrer("cygne", S.o[#S.o]) end, photo,
     function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 1130, 535, true; T.appui("a"); assert(T.INT.dort(), "2e lit"); pas(30); T.appui("a"); S.sac.x = nil; T.appui("x") end, photo,
@@ -355,6 +357,7 @@ return function(T)
     if (os.getenv("SWA_PART") or "1") == "1" then
       plus(function() jeu(1) end); plus(function() A("a", "a"); end); plus(function() A("a"); local g = J.etat().mem; assert(g.mode == "play", g.mode); g.sel = 1; A("a") end)
       plus(function() local c = gain(memoire); assert(c == 2, "cadeau memory " .. c) end); plus(function() A("a"); local c = gain(memoire); assert(c == 0, "un seul cadeau par jour"); fuit() end, false)
+      plus(function() for l = 1, 3 do for _ = 1, 150 do jeu(1); A("a", "a"); for _ = 2, l do A("right") end; A("a"); local g = J.etat().mem; assert(g.mode == "play" and g.lvl == l, "niveau"); for i, k in ipairs(g.cards) do assert(not (i % g.cols ~= 0 and g.cards[i + 1] == k or g.cards[i + g.cols] == k), "deux cartes pareilles se touchent") end; fuit() end end end, false)
       plus(function() jeu(1); A("left", "a", "a", "a", "a"); local g = J.etat().mem; assert(g.robotLvl and g.mode == "play"); memoire() end); plus(function() fuit() end, false)
       plus(function() jeu(2); pas(40) end); plus(function() local g = J.etat().ryt; local K = { "a", "b", "y", "x" }; local c, p = gain(function() local n = 0; while g.mode ~= "end" and n < 9000 do n = n + 1; pas(1); if g.mode == "play" then A(K[g.seq[g.i + 1]]) end end end); assert(g.win and c == 2 and p == 1, "coquillages chantants " .. c .. " " .. p) end); plus(fuit, false)
       plus(function() jeu(3) end); plus(function() A("a"); local n = 0; for _, p in ipairs({ { 240, 180 }, { 60, 40 }, { 300, 250 }, { 180, 120 } }) do A("r1"); n = n + 1; T.JOU.vise(p[1], p[2]); A("a") end; A("select", "select", "r1"); T.JOU.vise(400, 60); A("a"); local d = 0; for _, f in pairs(S.mj.coloring) do d = d + #f end; assert(d >= 4, "dessin garde " .. d); for i = 1, 40 do up(1 / 30) end end); plus(function() A("b", "a") end); plus(fuit, false)

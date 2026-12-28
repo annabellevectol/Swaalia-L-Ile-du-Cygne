@@ -127,7 +127,7 @@ return function(T)
   end
   local function eauPres()
     local k = not moi.haut and not ami() and meubles().bain; if not k or moi.x < 1090 then return end
-    local x, y, w, h = cadre(k, "bain"); return (moi.x - x - w / 2) ^ 2 + ((moi.y - y - h) * 1.1) ^ 2 < 160 ^ 2
+    local x, y, w, h = cadre(k, "bain"); local r = w * .42; return ((moi.x - x - w / 2) / (r + 40)) ^ 2 + ((moi.y - y - h + r * .35) / (r * .42 + 30)) ^ 2 < 1   -- tout contre la douche ou la baignoire
   end
   local function siegePres()   -- le canape ou le fauteuil, s'il est libre
     if moi.haut then return end
