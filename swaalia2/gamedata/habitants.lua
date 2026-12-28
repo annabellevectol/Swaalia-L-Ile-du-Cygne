@@ -213,7 +213,7 @@ return function(T)
     L[#L + 1] = H.e and "Est-ce qu'on peut s'installer ici ? Tu choisiras la place de notre maison !" or "Est-ce que je peux m'installer ici ? Tu choisiras la place de ma maison !"
     T.parler(H.n, L, k, function(oui)
       if not oui then S.refus = S.jour; V.part = true; T.sauver(); return T.parler(H.n, { "Pas de souci, je comprends ! Je repasserai te voir un autre jour." }, k) end
-      if #S.o >= T.MAX then return T.parler(H.n, { "Oh, il n'y a plus assez de place pour ma maison. Range un ou deux objets, puis reviens me voir !" }, k) end
+      if T.plein("m_" .. k) then return T.parler(H.n, { "Oh, il n'y a plus assez de place pour ma maison. Range un ou deux objets, puis reviens me voir !" }, k) end
       T.poserMaison("m_" .. k)
     end, "A : bienvenue !   B : pas maintenant")
   end

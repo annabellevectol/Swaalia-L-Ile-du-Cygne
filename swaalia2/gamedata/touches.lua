@@ -54,7 +54,8 @@ function G.printf(t, x, y, w, al, r, ...)
 end
 
 -- Les icones dans un texte : [noix], [coq], [fleur], [poi], suivis du nombre, sans espace (« [noix]12  [coq]4 »).
-local ICO = { noix = "coconut", coq = "shell", fleur = "fleur0", poi = "fish" }
+local ICO = { noix = "coconut", coq = "shell", fleur = "fleur0", poi = "fish", pap = "butterfly", luc = "firefly", perle = "perle", bois = "bois",
+  citron = "fr_citron", goyave = "fr_goyave", papaye = "fr_papaye", carambole = "fr_carambole", pain = "fr_pain", cacao = "fr_cacao" }
 local images = {}
 local print1, printf1 = G.print, G.printf
 local function icone(n)
@@ -84,4 +85,4 @@ function G.printf(t, x, y, w, al, ...)   -- une seule ligne
   if not aIcone(t) then return printf1(t, x, y, w, al, ...) end
   local l = trace(t, x, y); trace(t, al == "center" and x + (w - l) / 2 or al == "right" and x + w - l or x, y, true)
 end
-return { largeur = function(s) return trace(s, 0, 0) end }
+return { largeur = function(s) return trace(s, 0, 0) end, icone = icone }

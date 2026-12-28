@@ -120,8 +120,11 @@ return function(T)
   end
 
   ---------------------------------------------------------------- offrir quelque chose du sac
-  local SAC = { { "noix", "coconut", "Mmm, un fruit ! Je vais me régaler." }, { "fleurs", "fleur0", "Une fleur ! Elle sent si bon. Je vais la mettre dans un vase." }, { "poi", "fish", "Oh, le beau poisson ! Merci, Myah." }, { "coq", "shell", "Quel joli coquillage ! Je le garde précieusement." } }
-  local function sac() local L = {}; for _, q in ipairs(SAC) do if (S[q[1]] or 0) > 0 then L[#L + 1] = q end end return L end
+  local FR = { "citron", "goyave", "papaye", "carambole", "pain", "cacao" }
+  local function fruit() local b; for _, k in ipairs(FR) do local n = S.fr and S.fr[k] or 0; if n > 0 and (not b or n > S.fr[b]) then b = k end end return b end   -- le fruit que Myah a en plus grand nombre
+  local function nb(k) if k ~= "fruit" then return S[k] or 0 end local f = fruit(); return f and S.fr[f] or 0 end
+  local SAC = { { "fruit", nil, "Mmm, un fruit de ton jardin ! Il sent si bon." }, { "noix", "coconut", "Mmm, un fruit ! Je vais me régaler." }, { "fleurs", "fleur0", "Une fleur ! Elle sent si bon. Je vais la mettre dans un vase." }, { "poi", "fish", "Oh, le beau poisson ! Merci, Myah." }, { "coq", "shell", "Quel joli coquillage ! Je le garde précieusement." } }
+  local function sac() local L = {}; for _, q in ipairs(SAC) do if nb(q[1]) > 0 then L[#L + 1] = q end end return L end
   function O.peutOffrir() return #sac() > 0 end
   function O.offrir(k, a) CAD = { k = k, a = a, i = 1, L = sac() }; if #CAD.L == 0 then CAD = nil end end
   function O.ouvert() return CAD end
@@ -131,20 +134,20 @@ return function(T)
     elseif b == "b" then CAD = nil
     elseif b == "a" then
       local k, a, q = CAD.k, CAD.a, CAD.L[CAD.i]; CAD = nil; local s, L = etat(k), {}
-      S[q[1]] = S[q[1]] - 1; s.of = (s.of or 0) + 1; if a then a.joie = 2.5 end
-      if AIME[k] == q[1] then L[1] = "Oh, Myah ! C'est exactement ce que je préfère !" end; L[#L + 1] = q[3]
+      if q[1] == "fruit" then local f = fruit(); S.fr[f] = S.fr[f] - 1 else S[q[1]] = S[q[1]] - 1 end; s.of = (s.of or 0) + 1; if a then a.joie = 2.5 end
+      if AIME[k] == q[1] or AIME[k] == "noix" and q[1] == "fruit" then L[1] = "Oh, Myah ! C'est exactement ce que je préfère !" end; L[#L + 1] = q[3]
       if s.of % 3 == 0 then L[#L + 1] = "Tu es si généreuse… Moi aussi, j'ai quelque chose pour toi !"; local _, t = don(); L[#L + 1] = t end
       T.sauver(); T.parler(HAB[k].n, L, k)
     end
   end
   function O.dessin(boite, F)   -- une image et le nombre a cote
-    local n = #CAD.L; local w = math.max(420, n * 130 + 30); local x0 = 320 - w / 2
+    local n = #CAD.L; local E = n > 4 and 118 or 130; local w = math.max(420, n * E + 30); local x0 = 320 - w / 2
     boite(x0, 322, w, 146); G.setFont(F.m); G.printf("Offrir à " .. HAB[CAD.k].n, x0, 328, w, "center")
     for i, q in ipairs(CAD.L) do
-      local x = 320 + (i - (n + 1) / 2) * 130; local t = tostring(S[q[1]])
-      if i == CAD.i then G.setColor(1, .9, .68); G.rectangle("fill", x - 62, 364, 124, 66, 12); G.setColor(.79, .64, .35); G.setLineWidth(3); G.rectangle("line", x - 62, 364, 124, 66, 12) end
+      local x = 320 + (i - (n + 1) / 2) * E; local t = tostring(nb(q[1]))
+      if i == CAD.i then G.setColor(1, .9, .68); G.rectangle("fill", x - E / 2 + 3, 364, E - 6, 66, 12); G.setColor(.79, .64, .35); G.setLineWidth(3); G.rectangle("line", x - E / 2 + 3, 364, E - 6, 66, 12) end
       local g = x - (62 + F.m:getWidth(t)) / 2
-      G.setColor(1, 1, 1); local im = img("assets/ui/items/" .. q[2] .. ".png"); if im then local z = math.min(54 / im:getWidth(), 50 / im:getHeight()); G.draw(im, g + 27, 397, 0, z, z, im:getWidth() / 2, im:getHeight() / 2) end
+      G.setColor(1, 1, 1); local im = img("assets/ui/items/" .. (q[2] or "fr_" .. fruit()) .. ".png"); if im then local z = math.min(54 / im:getWidth(), 50 / im:getHeight()); G.draw(im, g + 27, 397, 0, z, z, im:getWidth() / 2, im:getHeight() / 2) end
       G.setColor(.3, .2, .15); G.print(t, g + 62, 382)
     end
     G.setFont(F.s); G.printf("A : offrir   B : retour", x0, 438, w, "center")

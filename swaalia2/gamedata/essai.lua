@@ -118,6 +118,51 @@ return function(T)
       for j = 30, 395 do S.jour, S.min = j, 600; for _ = 1, 8 do up(1) end; local p = BO.promo(); if p then n = n + 1; if p.c then c = c + 1 end; for k in pairs(p.m) do local x, y = BO.prix(k); assert(x >= 0 and y >= 0 and x + y > 0, "gratuit " .. k) end; if de and de ~= p then assert(p.fin == j + 2) end; de = p end end
       print("jours de promo sur un an", n, "dont collections", c); assert(n > 90 and n < 250 and c > 10, "promos")
       local f = love.filesystem.load("ile.lua")(); assert(f.tvVu and f.bienv, "sauvegarde"); print("BOUTIQUE OK"); love.event.quit() end } end
+  -- SWA_TEST=outils : cueillir, attraper, pecher, couper du bois, planter, plonger
+  if os.getenv("SWA_TEST") == "outils" then local O, M = T.OUT, T.MER
+    local function outil(n) for _ = 1, 8 do if (S.outil or "rien") == n then return end; T.appui("r1") end; error("outil " .. n) end
+    local function va(x, y, c) S.x, S.y, T.me.dir = x, y, c or "right"; T.cam.x, T.cam.y = math.max(214, math.min(1162, x)), math.max(160, math.min(614, y - 20)); pas(2) end
+    local arb = {}
+    local function mer(s) for _ = 1, s * 30 do up(1 / 30) end end
+    local function vers(f) local n = 0; while not f() and n < 900 do M.pas(1 / 30, 1, .25); n = n + 1 end; assert(n < 900, "rien trouve en mer") end
+    E = { function()
+      love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())
+      S.jour, S.min, S.noix, S.coq, S.fleurs, S.pro, S.habJ = 8, 600, 9, 9, 0, { nx = 999 }, 99
+      S.o = { { k = "coco", x = 520, y = 420, v = 0 }, { k = "fleur", x = 600, y = 440, v = 0 }, { k = "m_chat", x = 430, y = 330, v = 0 } }
+      for i, k in ipairs({ "citron", "goyave", "papaye", "carambole", "pain", "cacao" }) do arb[i] = { k = "f_" .. k, x = 640 + i % 3 * 90, y = 330 + math.floor((i - 1) / 3) * 75, v = 0, pj = 8 - i + 1 }; S.o[#S.o + 1] = arb[i] end
+      va(545, 440, "left"); assert(O.cible() == "cueillir", "cocotier") end, photo,
+    function() T.appui("a"); assert(O.geste()); pas(18) end, photo,
+    function() pas(30); assert(S.noix == 10 and not O.geste(), "noix"); assert(not O.cible()); T.appui("a"); va(585, 450); T.appui("a"); pas(50); assert(S.fleurs == 1, "fleur"); S.cu6.n = 6; S.o[1].cu = 7; va(545, 440); T.appui("a"); assert(not O.geste(), "6 par jour") end,
+    function() assert(O.etat(arb[1]) == 0 and O.etat(arb[2]) == 0 and O.etat(arb[3]) == 1 and O.etat(arb[4]) == 2 and O.etat(arb[5]) == 3); S.x, S.y = 700, 560; for i, a in ipairs(arb) do a.ax, a.ay = a.x, a.y; a.x, a.y = 480 + i * 62, 520 - i % 2 * 26 end; T.cam.x, T.cam.y = 700, 470 end, photo,
+    function() for _, a in ipairs(arb) do a.x, a.y = a.ax, a.ay end; outil("panier"); va(arb[5].x + 20, arb[5].y + 12); assert(O.cible() == "cueillir", "arbre fruitier"); T.appui("a"); pas(20) end, photo,
+    function() pas(30); assert(S.fr.pain == 3 and O.etat(arb[5]) == 1, "fruits"); S.jour = 9; assert(O.etat(arb[5]) == 2); S.jour = 10; assert(O.etat(arb[5]) == 3); S.jour = 8
+      outil("filet"); local a; for _ = 1, 3000 do S.x, S.y = 560, 520; pas(1); if O.cible() then a = true; break end end; assert(a, "pas de papillon") end, photo,
+    function() T.appui("a"); pas(8) end, photo,
+    function() pas(50); assert(S.pap == 1 and next(S.vu), "papillon"); S.min = 22 * 60; local a; for _ = 1, 3000 do S.x, S.y = 690, 420; pas(1); if O.cible() then a = true; break end end; assert(a, "pas de luciole"); T.cam.x, T.cam.y = S.x, S.y - 20 end, photo,
+    function() T.appui("a"); pas(50); assert(S.luc == 1, "luciole"); S.min = 600; outil("hache"); va(500, 430); assert(O.cible() == "couper du bois"); T.appui("a"); pas(17) end, photo,
+    function() pas(66) end, photo,
+    function() pas(60); assert(S.bois == 1 and not O.geste(), "bois"); assert(not O.cible(), "une fois par arbre"); outil("canne"); va(650, 650, "right"); assert(O.cible() == "pêcher", "plage"); T.appui("a"); pas(10) end, photo,
+    function() pas(30); assert(O.geste().e == "attend"); T.appui("b"); assert(not O.geste(), "arreter"); T.appui("a"); local n = 0; while not O.mord() and n < 400 do pas(1); n = n + 1 end; assert(O.mord(), "ne mord pas"); pas(8) end, photo,
+    function() T.appui("a"); pas(10) end, photo,
+    function() pas(30) end, photo,
+    function() pas(70); assert(S.poi == 1 and not O.geste(), "poisson"); va(800, 470, "right"); pas(60) end, photo,
+    function() local n = 0; for x = 230, 1150, 12 do for y = 230, 680, 12 do if T.libre(x, y) then S.x, S.y = x, y; if O.cible() == "pêcher" then n = n + 1; T.appui("a"); local g = O.geste(); assert(not T.libre(g.x, g.y), "bouchon sur la terre"); T.appui("b"); pas(1); while O.geste() do pas(8); T.appui("b") end end end end end; print("places pour pecher", n); assert(n > 50) end,
+    function() outil("tenue"); local e = 0; for x = 230, 1150, 12 do for y = 230, 680, 12 do if T.libre(x, y) then S.x, S.y = x, y; if O.cible() then e = e + 1 end end end end; assert(e > 30, "plonger " .. e)
+      va(790, 460); pas(3); local p = O.cible(); T.appui("a"); if not p then assert(not M.occupe(), "etang") end; va(700, 660, "down"); assert(O.cible() == "plonger"); S.fdk = true; S.min = 600; T.appui("a"); pas(13) end, photo,
+    function() pas(60); assert(M.on(), "au fond"); T.appui("x"); assert(not T.etat(), "menu sous l'eau") end, photo,
+    function() local c = S.coq; local n = 0; for f = 1, 40 do local d = M.etat(); vers(function() d = M.etat(); return not d.va and not d.pk and #M.cibles(90) > 0 end); local n0 = S.coq + (S.perles or 0); T.appui("a"); mer(4.2); assert(S.coq + (S.perles or 0) > n0 or next(S.rare), "rien ramasse"); n = n + 1; if n == 9 then break end end
+      print("tresors", n, "coquillages", S.coq - c, "perles", S.perles, "rare", next(S.rare)); assert(S.coq >= c + 22 and S.perles >= 15, "comptes") end,
+    function() S.palo, S.tr, S.fdk = nil, nil, true; local d = M.etat(); d.cof, d.co = true, nil; d.n, d.x, d.y = d.cm % 2 == 0 and d.cm or d.cm, 280, 250; d.cx, d.cy = d.x, d.y; mer(1) end, photo,
+    function() local d = M.etat(); d.x, d.y = 330, 280; local n = 0; while not d.co and n < 400 do if not d.va then T.appui("a") end; mer(.2); n = n + 1 end; mer(1) end, photo,
+    function() local d = M.etat(); mer(4); d.n, d.x, d.y = 0, 230, 300; mer(1) end, photo,
+    function() T.appui("a"); mer(1.3) end, photo,
+    function() mer(4); S.jour = 10; S.rare = nil; S.tr = nil; local r = M.rare(); assert(r, "rare"); local d = M.etat(); local i = (6 + 10) % 9 + 1; d.n = 1 + math.floor((i - 1) / 3); d.x, d.y = 120, 290; S.min = 600; mer(1) end, photo,
+    function() T.appui("a"); mer(1.6); assert(next(S.rare), "grand tresor") end, photo,
+    function() S.min = 23 * 60; mer(1) end, photo,
+    function() S.min = 600; mer(3); T.appui("b"); mer(2.5); assert(not M.occupe(), "remonter"); assert(T.libre(S.x, S.y)); S.sac.t_conque = 1; T.appui("x"); local L = T.RUB; assert(L[#L].court == "Trésors", "tresors"); T.appui("b"); S.fr.cacao = 2; S.fr.citron = 5; T.appui("select"); assert(O.sac()) end, photo,
+    function() T.appui("b"); assert(not O.sac()); T.DEM.offrir("noix"); assert(T.DEM.ouvert().L[1][1] == "fruit") end, photo,
+    function() local n = S.fr.citron; T.appui("a"); assert(S.fr.citron == n - 1, "offrir un fruit"); for _ = 1, 9 do if select(3, T.etat()) then T.appui("b") end end
+      outil("rien"); assert(T.ouvrir("f_citron")); T.appui("a"); local _, p = T.etat(); assert(p); p.x, p.y = 560, 520; S.x, S.y = 480, 520; T.appui("a"); assert(S.o[#S.o].pj == S.jour and O.etat(S.o[#S.o]) == 0, "planter"); T.appui("start"); local f = love.filesystem.load("ile.lua")(); assert(f.fr.citron and f.vu and f.palo, "sauvegarde"); print("OUTILS OK"); love.event.quit() end } end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()
       love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())
