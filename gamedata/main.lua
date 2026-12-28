@@ -363,7 +363,7 @@ if not houseById("cabin") then
       D2.inside[h.id].blocks, D2.inside[h.id].walls = DATA.webzones[h.id].blocks, DATA.webzones[h.id].walls
       if DATA.webzones[h.id].f1 then D2.inside[h.id].f1 = DATA.webzones[h.id].f1 end
       if DATA.webzones[h.id].ladder then D2.inside[h.id].ladder = DATA.webzones[h.id].ladder end
-      if h.id == "home" then h.entry = nil end   -- arrivee pres de la sortie web
+      if h.id == "home" then h.entry, h.sexit = { 568, 606 }, { 570, 562 } end   -- la sortie est contre le mur, entre la cuisine et l'echelle, loin du canape et de la salle de bain
       if h.id == "ukai" then h.entry = { 880, 710 } end
       if h.id == "obs" then h.sexit = { 450, 1000 } end   -- sortie web (450,1030) hors du sol web
     end
@@ -5826,7 +5826,7 @@ local function actionA()
   if not place and not DATA.treeFirst() and not (TOOLS[tool].k == "hand" and nearestNpc(20)) and DATA.tryDoor(DATA.nearDoor()) then return end   -- A pres du halo = entrer, sauf dialogue tout proche
   if place then local sp0 = nearestSpot()
     if sp0 and sp0.act ~= "counter" and sp0.act ~= "vitrine" and dist(sp0.x, sp0.y, player.x, player.y) < 64 * (K / 3.5) then doSpot(sp0); return end end
-  if place and not place.up and dist(player.x, player.y, place.sexit[1], place.sexit[2]) < (place.id == "home" and 95 or 70) then
+  if place and not place.up and dist(player.x, player.y, place.sexit[1], place.sexit[2]) < (place.id == "home" and 42 or 70) then
     if place.id == "cabin" then askConfirm("Remonter sur le pont ?", function() DATA.leaveCabin() end)
     elseif place.id == "kobhak" then askConfirm("Rentrer à l'île du Cygne ?", function() DATA.kobStartVoyage("cygne") end)
     else askConfirm("Sortir de " .. place.name .. " ?", function() leaveHouse() end) end
@@ -9434,7 +9434,7 @@ local function drawHud()
       if DATA.lieAct then prompt = nil
       elseif DATA.bathAct then prompt = DATA.bathAct.kind == "toilet" and "A : se lever" or "A : fermer l'eau"
       elseif sp and dist(sp.x, sp.y, player.x, player.y) < 64 * (place.K / 3.5) then prompt = sp.label
-      elseif not place.up and dist(player.x, player.y, place.sexit[1], place.sexit[2]) < (place.id == "home" and 95 or 62) then
+      elseif not place.up and dist(player.x, player.y, place.sexit[1], place.sexit[2]) < (place.id == "home" and 42 or 62) then
         prompt = place.id == "cabin" and "A : remonter sur le pont" or place.id == "kobhak" and "A : rentrer en bateau" or "A : sortir"
       elseif sp then prompt = sp.label end
     elseif fishG and fishG.kind == "fish" and (fishG.phase == "wait" or fishG.phase == "bite") then
