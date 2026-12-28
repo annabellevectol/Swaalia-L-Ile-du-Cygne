@@ -127,6 +127,12 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 45 :
+- Moins de ralentissements : les habitants calculent leur chemin par petits bouts
+  (NM.think, NM.breathe, NM.thinkTick dans main.lua), sans figer le jeu.
+- Les planches de Myah, du chat et du singe se chargent en arriere-plan.
+- Le soir, le message de la longue-vue disparait apres quelques secondes.
+
 Version 44 :
 - L'ecriture du jeu est maintenant la meme que sur le web.
 - Les touches ont leur couleur partout : A rouge, B jaune, X bleu, Y vert.

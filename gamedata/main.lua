@@ -6904,6 +6904,33 @@ function NM.routeFree()   -- un seul trajet long a la fois : jamais dix calculs 
   local t = love.timer.getTime(); if t < (NM.routeAt or 0) then return false end
   NM.routeAt = t + 0.35; return true
 end
+-- Les trajets se calculent par petits bouts, sur plusieurs images : le jeu ne se fige plus. L'habitant reflechit sur place, Myah continue.
+NM.thinks, NM.thinkPool, NM.thinkEnd = {}, {}, 0
+function NM.breathe()   -- appele dans les calculs longs : temps ecoule, la suite a l'image d'apres
+  if NM.thinking and love.timer.getTime() > NM.thinkEnd then coroutine.yield(false) end
+end
+function NM.thinkRun(q, ...)
+  NM.thinking = q; local ok, fini = coroutine.resume(q.co, ...); NM.thinking = nil
+  if not ok then error(debug.traceback(q.co, tostring(fini))) end
+  if fini then NM.thinkPool[#NM.thinkPool + 1] = q.co; return true end
+  local o = q.o; o.moving = false
+  q.S, q.party, q.x, q.y, q.house, q.eve, q.route = S, DATA.party, o.x, o.y, o.house, o.eveRoute, o.route
+end
+function NM.think(o, fn, a)   -- fait fn(o, a) ; s'il faut du temps, NM.thinkTick finira
+  if NM.thinking then return fn(o, a) end
+  for _, q in ipairs(NM.thinks) do if q.o == o then return end end
+  local co = table.remove(NM.thinkPool) or coroutine.create(function(f, x, y) while true do f(x, y); f, x, y = coroutine.yield(true) end end)
+  local q = { o = o, co = co }
+  if not NM.thinkRun(q, fn, o, a) then NM.thinks[#NM.thinks + 1] = q end
+end
+function NM.thinkTick()   -- une fois par image : 4 ms de calcul au plus
+  NM.thinkEnd = love.timer.getTime() + 0.004
+  for i = 1, #NM.thinks do local q = table.remove(NM.thinks, 1); local o = q.o
+    if q.S == S and q.party == DATA.party and q.x == o.x and q.y == o.y and q.house == o.house and q.eve == o.eveRoute and q.route == o.route then   -- sinon, il a ete deplace entre-temps : on oublie ce calcul
+      if not NM.thinkRun(q) then NM.thinks[#NM.thinks + 1] = q end
+    end
+  end
+end
 function NM.routeFind(x0, y0, x1, y1, allowAccess)   -- plus court chemin sur les cases marchables (Nijan, Kahn) ; evite les acces sauf trajet du soir/degagement
   local function nearCell(x, y)
     local cx, cy = math.floor(x / CELL), math.floor(y / CELL)
@@ -6936,7 +6963,7 @@ function NM.routeFind(x0, y0, x1, y1, allowAccess)   -- plus court chemin sur le
     return top
   end
   while #heap > 0 do
-    local top = hpop(); local c0, i = top[1], top[2]
+    NM.breathe(); local top = hpop(); local c0, i = top[1], top[2]
     if c0 <= (cost[i] or 1e9) then
       local cx, cy = i % GW, math.floor(i / GW)
       if cx == bx and cy == by then break end
@@ -6970,7 +6997,7 @@ function NM.routeFind(x0, y0, x1, y1, allowAccess)   -- plus court chemin sur le
   local sm, i = { out[1] }, 1   -- lissage : moins d'escaliers, marche douce sans zigzags
   while i < #out do
     local j = #out
-    while j > i + 1 and not (NM.pathOk(out[i][1], out[i][2], out[j][1], out[j][2]) and NM.segWide(out[i][1], out[i][2], out[j][1], out[j][2])
+    while j > i + 1 and not NM.breathe() and not (NM.pathOk(out[i][1], out[i][2], out[j][1], out[j][2]) and NM.segWide(out[i][1], out[i][2], out[j][1], out[j][2])
       and NM.segOut(out[i][1], out[i][2], out[j][1], out[j][2])
       and (allowAccess or not NM.segAccess(out[i][1], out[i][2], out[j][1], out[j][2]))) do j = j - 1 end
     sm[#sm + 1] = out[j]; i = j
@@ -7215,7 +7242,7 @@ function NM.routeInside(h, up, x0, y0, x1, y1)   -- trajet de Miraai dans ses tr
   local from, q, head = {}, { { ax, ay } }, 1
   from[key(ax, ay)] = false
   while head <= #q do
-    local c = q[head]; head = head + 1
+    NM.breathe(); local c = q[head]; head = head + 1
     if c[1] == bx and c[2] == by then break end
     for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }) do
       local gx, gy = c[1] + d[1], c[2] + d[2]
@@ -7240,7 +7267,7 @@ function NM.routeInside(h, up, x0, y0, x1, y1)   -- trajet de Miraai dans ses tr
     local j = #out
     while j > i + 1 and dist(out[i][1], out[i][2], out[j][1], out[j][2]) > 140 do j = j - 1 end
     while j > i + 1 do
-      local a, b = out[i], out[j]
+      NM.breathe(); local a, b = out[i], out[j]
       local d = dist(a[1], a[2], b[1], b[2]); local n = math.max(1, math.ceil(d / 2)); local ok = true
       for t = 1, n - 1 do
         local X, Y = a[1] + (b[1] - a[1]) * t / n, a[2] + (b[2] - a[2]) * t / n
@@ -7253,10 +7280,13 @@ function NM.routeInside(h, up, x0, y0, x1, y1)   -- trajet de Miraai dans ses tr
   end
   return sm
 end
-function NM.updateMaman(dt)   -- Miraai se promene dans les traces turquoise de Bebelita, jamais sur table, echelle ni salle de bain
+function NM.updateMaman(dt)   -- son trajet aussi se calcule par petits bouts
+  for _, o in ipairs(npcs) do if o.d.k == "maman" and o.house == "home" then NM.think(o, NM.mamanOne, dt) end end
+end
+function NM.mamanOne(o, dt)   -- Miraai se promene dans les traces turquoise de Bebelita, jamais sur table, echelle ni salle de bain
   if DATA.party then return end   -- pendant la fete, Miraai reste sur la plage avec tout le monde
-  for _, o in ipairs(npcs) do
-    if o.d.k == "maman" and o.house == "home" then
+  do
+    do
       local h = houseById("home")
       if o.clearIn and not o.route then o.clearIn = nil end
       if not NM.mamanOk(o.x, o.y) then
@@ -7608,7 +7638,7 @@ function NM.routeIn(h, up, x0, y0, x1, y1)   -- trajet dans les traces (grille 6
     return top
   end
   while #heap > 0 do
-    local top = hpop(); local c = { top[2], top[3] }
+    NM.breathe(); local top = hpop(); local c = { top[2], top[3] }
     if c[1] == bx and c[2] == by then break end
     local c0 = cost[key(c[1], c[2])] or 1e9
     for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }) do
@@ -7639,7 +7669,7 @@ function NM.routeIn(h, up, x0, y0, x1, y1)   -- trajet dans les traces (grille 6
     local j = #out
     while j > i + 1 and dist(out[i][1], out[i][2], out[j][1], out[j][2]) > 220 do j = j - 1 end
     while j > i + 1 do
-      local a, b = out[i], out[j]
+      NM.breathe(); local a, b = out[i], out[j]
       local d = dist(a[1], a[2], b[1], b[2]); local n = math.max(1, math.ceil(d / 0.75)); local ok = true
       for t = 1, n - 1 do
         local X, Y = a[1] + (b[1] - a[1]) * t / n, a[2] + (b[2] - a[2]) * t / n
@@ -7771,7 +7801,7 @@ function NM.updateInsideAll(dt)   -- habitants dedans, dans leurs traces
       if o.house == "home" and not o.wp then
         o.wp = { { 300, 675 }, { 255, 690 }, { 420, 740 }, { 600, 582 }, { 850, 695 }, { 930, 710 } }
       end
-      NM.updateInsideNpc(o, dt)
+      NM.think(o, NM.updateInsideNpc, dt)
     end
   end
 end
@@ -7815,7 +7845,10 @@ require("anim")({ DATA = DATA, NM = NM, player = player, npcs = function() retur
 function NM.visitRoutine()
   if scene == "dialog" then return end   -- jamais pendant une conversation
   local seg = math.min(6, math.floor(DATA.clock / 70) + 1)
-  for _, o in ipairs(npcs) do
+  for _, o in ipairs(npcs) do NM.think(o, NM.visitOne, seg) end
+end
+function NM.visitOne(o, seg)
+  do
     local pat = DATA.visitPat[o.d.k]
     if pat then
       local dest = DATA.BR.seatDest(o, seg) or pat[seg]
@@ -7868,6 +7901,7 @@ function NM.eveUpdate(dt)
   if DATA.clock > 300 then DATA.preload("assets/map_coucher.jpg"); DATA.preload("assets/map_nuit.jpg") end
   if NM.evening() or DATA.clock > 400 then DATA.preload("assets/hibou_marche.png"); DATA.preload("assets/hibou_stand.png") end
   if scene ~= "world" and scene ~= "inside" then return end
+  NM.thinkTick()
   if S and DATA.hrS ~= S then DATA.hrS = S; DATA.clock = tonumber(S.clock) or (DATA.party and DATA.clock) or 0 end   -- une partie reprend a l'heure ou on l'a laissee
   local was = NM.evening()
   DATA.clock = DATA.clock + dt
@@ -7875,7 +7909,7 @@ function NM.eveUpdate(dt)
   if NM.evening() and not was and not DATA.party then say("Le soleil se couche…\nLes habitants rentrent chez eux.", 4.5) end
   if (DATA.starPrompt or 0) > 0 then DATA.starPrompt = DATA.starPrompt - dt end
   if NM.evening() and scene == "world" and S and not S.scopeSeen and not DATA.starPrompt and not DATA.party then
-    DATA.starPrompt = 20; say("Oh, une étoile filante ! Prends ta longue-vue !", 5)
+    DATA.starPrompt = 8; say("Oh, une étoile filante ! Prends ta longue-vue !", 5)
   end
   if DATA.clock >= 800 then
     if DATA.party and DATA.party.balade then DATA.finishBalFete("dawn")   -- fete Balade jusqu'au lever du jour
@@ -7885,7 +7919,10 @@ function NM.eveUpdate(dt)
   end
   if DATA.party then return end   -- nuit de fete : personne ne rentre, table et habitants web restent sur la plage
   if not NM.evening() then NM.kidRoutine(); return end
-  for _, o in ipairs(npcs) do
+  for _, o in ipairs(npcs) do NM.think(o, NM.eveOne, dt) end
+end
+function NM.eveOne(o, dt)
+  do
     local dest = DATA.eveHome[o.d.k]
     if dest and o.house ~= dest[1] then
       if o.house then
@@ -8159,7 +8196,7 @@ function love.update(dt)
       DATA.finaleArm = true; DATA.startFinale()
     end
     -- habitants dehors : balades, pauses et arrets comme la version web, jamais de marche sur place
-    for _, o in ipairs(npcs) do if not o.house then NM.updateOutdoorNpc(o, dt) end end
+    for _, o in ipairs(npcs) do if not o.house then NM.think(o, NM.updateOutdoorNpc, dt) end end
     NM.updateMaman(dt); NM.updateInsideAll(dt)
     moveMyah(dt, function(x, y) return walkable(x, y) and not blockedByNpc(x, y) and DATA.traceGate("out", x, y, DATA.traceAccessOut) end, 55)
     follow(dt, player.x, player.y, WORLD_W, WORLD_H, cam.zoom)
@@ -8418,6 +8455,9 @@ local function drawMyahAt(x, y, s)
     local b = not m or DATA.preload(m)
     if not (a and b) then sh = "walk"; n = (player.act and player.act.kind == "chop" and "right" or player.dir) .. (player.moving and (math.floor(player.t * 11) % 8 + 1) or "0") end
   end
+  local WK = "assets/myah/walk.png"   -- sa planche sans outil revient en arriere-plan : l'outil d'avant reste a l'ecran un court instant, le jeu ne se fige pas
+  if sh ~= "walk" then DATA.lastSh = sh
+  elseif not IMG[WK] and DATA.lastSh and IMG["assets/myah/" .. DATA.lastSh .. ".png"] and frameIndex[DATA.lastSh] and frameIndex[DATA.lastSh][n] and not DATA.preload(WK) then sh = DATA.lastSh end
   local im = DATA.useSheet("assets/myah/" .. sh .. ".png"); if not im then sh = "walk"; im = DATA.useSheet("assets/myah/walk.png"); n = player.dir .. "1" end
   if not im then return end
   local fi = frameIndex[sh] or frameIndex.walk
@@ -8738,7 +8778,7 @@ local function drawWorld()
       return
     end
     local eating = (a.feedT or 0) > 0 and (a.id == "chat" or a.id == "singe")
-    local sheet = (a.moving or eating) and (a.id == "chat" or a.id == "singe") and img("assets/spr/" .. a.id .. "_sheet.png")
+    local sheet = (a.moving or eating) and (a.id == "chat" or a.id == "singe") and DATA.preload("assets/spr/" .. a.id .. "_sheet.png") and img("assets/spr/" .. a.id .. "_sheet.png")
     if sheet then
       -- planche web : ligne 0 = manger (gamelle / banane), ligne 1 = marcher.
       -- La marche utilise toujours la ligne 1, retournee selon le sens ;
@@ -9362,7 +9402,7 @@ local function drawHud()
     local prompt = nil
     if DATA.fly and DATA.fly.on then prompt = nil   -- en vol, aucune invite au sol
     elseif (DATA.starPrompt or 0) > 0 and not place then prompt = "A : prendre ta longue-vue !"
-    elseif not place and TOOLS[tool].k == "scope" then prompt = NM.evening() and "A : regarder les étoiles" or nil
+    elseif not place and TOOLS[tool].k == "scope" then prompt = NM.evening() and (DATA.toolT or 0) > 0 and "A : regarder les étoiles" or nil   -- quelques secondes apres avoir pris la longue-vue, puis le message s'en va
     elseif place then
       local sp = nearestSpot()   -- interaction proche d'abord : le lavabo d'Ukai n'est pas vole par la sortie
       if DATA.lieAct then prompt = nil
