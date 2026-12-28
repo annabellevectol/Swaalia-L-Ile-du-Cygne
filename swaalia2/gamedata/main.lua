@@ -1,6 +1,8 @@
 -- Swaalia 2 : base de depart. Marcher, parler, cueillir, acheter, poser, ranger, jour et nuit, sauvegarde.
 require("touches")   -- pastilles de couleur des touches
 local G = love.graphics
+local C = require("couleurs")   -- repeindre
+local CATA = require("donnees.catalogue")
 local OBJ, CARTE = require("donnees.objets"), require("donnees.carte")
 local HAB = require("donnees.habitants").habitants
 local NAMES = love.filesystem.load("assets/walk_names.lua")().walk
@@ -20,7 +22,7 @@ local function img(p)
   local c = cache[p]
   if not c then
     if not love.filesystem.getInfo(p) then print("image absente", p); cache[p] = { t = tick }; return nil end
-    local im = G.newImage(p, { mipmaps = p:sub(-4) == ".png" }); im:setFilter("linear", "linear")
+    local im = G.newImage(p, { mipmaps = p:sub(-4) == ".png" or p:find("^assets/deco/") ~= nil }); im:setFilter("linear", "linear")
     c = { im = im, px = im:getWidth() * im:getHeight() }; cache[p] = c
     local n = 0; for _, q in pairs(cache) do n = n + (q.px or 0) end
     while n > 24e6 do   -- environ 96 Mo en memoire : on oublie la plus ancienne
@@ -56,14 +58,34 @@ local function libre(x, y) return sol(x, y) and not bloque(x, y) end
 
 ---------------------------------------------------------------- objets
 local function image(o) local d = OBJ[o.k]; return d.v and d.v[(o.v or 0) % #d.v + 1] or d.im or d.image end
+local coupes = {}
+local function coupe(k, im, vide)   -- cocotier et manguier : une planche, l'arbre avec ses fruits puis l'arbre cueilli
+  local c = OBJ[k].c; if not c then return end
+  local i = k .. (vide and "v" or ""); local w, h = c[3] / 2, c[4] / 2
+  coupes[i] = coupes[i] or G.newQuad(vide and w or 0, 0, w, h, im:getDimensions()); return coupes[i], w, h
+end
 local function dessine(o)
   local d, p = OBJ[o.k], image(o); local im = p and img(p); if not im then return end
-  local s, w = d.h / im:getHeight(), im:getWidth()
-  G.draw(im, o.x, o.y, 0, o.f and -s or s, s, w * (d.cx and d.cx[(o.v or 0) % #d.cx + 1] or .5), im:getHeight())
+  local q, w, h = coupe(o.k, im, o.cu == S.jour)
+  if q then local s = d.h / h; return G.draw(im, q, o.x, o.y, 0, o.f and -s or s, s, w / 2, h) end
+  w, h = im:getDimensions(); local s = d.h / h
+  C.draw(img, p, nil, o.c, o.x, o.y, 0, o.f and -s or s, s, w * (d.cx and d.cx[(o.v or 0) % #d.cx + 1] or .5), h)
 end
-local CAT = {}
-for k, d in pairs(OBJ) do if not d.dedans and (d.v or d.im) and (d.g or 0) < 18 and (not d.mz or k == "m_nuage" or k == "m_fleur" or k == "m_cygne") then CAT[#CAT + 1] = k end end
-table.sort(CAT, function(a, b) local x, y = OBJ[a], OBJ[b]; if (x.g or 0) ~= (y.g or 0) then return (x.g or 0) < (y.g or 0) end; return a < b end)
+local function vignette(k, x, y, w, h)   -- l'image d'un objet, centree dans une case
+  local p = image({ k = k }); local im = p and img(p); if not im then return end
+  local q, a, b = coupe(k, im); if not q then a, b = im:getDimensions() end
+  local s = math.min(w / a, h / b, 1.2)
+  if q then G.draw(im, q, x, y, 0, s, s, a / 2, b / 2) else C.draw(img, p, nil, S.cou and S.cou[k], x, y, 0, s, s, a / 2, b / 2) end
+end
+local function modeles(k) local d = OBJ[k]; return (d.mz or CATA.modeles[k]) and d.v and #d.v or 1 end
+-- le catalogue : RUB = rubriques en images, puis les objets de chacune
+local RUB, parRub = {}, {}
+for _, q in ipairs(CATA.rubriques) do local u = { n = q[1], ic = q[2], court = q[3] or q[1], L = {} }; RUB[#RUB + 1] = u; parRub[q[1]] = u end
+for k, d in pairs(OBJ) do
+  local u = parRub[d.rubrique]
+  if u and not d.dedans and not CATA.retire[k] and (d.v or d.im) and (d.g or 0) < 17 and (not d.mz or k == "m_nuage" or k == "m_fleur" or k == "m_cygne") then u.L[#u.L + 1] = k end
+end
+for _, u in ipairs(RUB) do table.sort(u.L, function(a, b) local x, y = OBJ[a].prix, OBJ[b].prix; x, y = x and x[1] + x[2] or 0, y and y[1] + y[2] or 0; if x ~= y then return x < y end; return a < b end) end
 local function dire(t) info, infoT = t, 3 end
 
 ---------------------------------------------------------------- sauvegarde
@@ -130,6 +152,7 @@ end
 local FRUIT = { coco = true, mangue = true, banane = true }
 local function appui(b)
   if dit then if b == "a" then dit.i = dit.i + 1; if dit.i > #dit then dit = nil end elseif b == "b" then dit = nil end; return end
+  if C.ouverte() then return C.appui(b) end
   if INT.on then return INT.appui(b) end
   if pose then
     if b == "a" then
@@ -137,35 +160,41 @@ local function appui(b)
       if pose.neuf then S.sac[pose.k] = (S.sac[pose.k] or 1) - 1; if S.sac[pose.k] <= 0 then S.sac[pose.k] = nil end end
       pose.neuf = nil; S.o[#S.o + 1] = pose; pose = nil; sauver()
     elseif b == "x" then pose.f = not pose.f or nil
-    elseif b == "y" then pose.v = ((pose.v or 0) + 1) % (OBJ[pose.k].v and #OBJ[pose.k].v or 1)
+    elseif b == "y" then pose.v = ((pose.v or 0) + 1) % modeles(pose.k)
+    elseif b == "l1" or b == "r1" then
+      pose.c = pose.c or {}; local k, c = pose.k, pose.c
+      C.ouvrir(C.zones(OBJ[k], image(pose)), c, function() S.cou = S.cou or {}; S.cou[k] = { c[1], c[2], c[3] } end)   -- la prochaine fois, meme couleur
     elseif b == "b" then if not pose.neuf then S.sac[pose.k] = (S.sac[pose.k] or 0) + 1 end; pose = nil; sauver() end
     return
   end
   if menu then
-    if b == "b" or b == "x" then menu = nil
-    elseif b == "right" then menu = menu % #CAT + 1 elseif b == "left" then menu = (menu - 2) % #CAT + 1
-    elseif b == "down" then menu = math.min(#CAT, menu + 5) elseif b == "up" then menu = math.max(1, menu - 5)
-    elseif b == "r1" or b == "l1" then
-      local g, p = OBJ[CAT[menu]].g, b == "r1" and 1 or -1; repeat menu = (menu - 1 + p) % #CAT + 1 until OBJ[CAT[menu]].g ~= g
-      if p < 0 then g = OBJ[CAT[menu]].g; while menu > 1 and OBJ[CAT[menu - 1]].g == g do menu = menu - 1 end end
+    local L, col = menu.i and RUB[menu.r].L or RUB, menu.i and 5 or 4; local i = menu.i or menu.r; local n = #L
+    if b == "x" then menu = nil; return
+    elseif b == "b" then if menu.i then menu.i = nil else menu = nil end; return
+    elseif b == "right" then i = i % n + 1 elseif b == "left" then i = (i - 2) % n + 1
+    elseif b == "down" then i = i + col <= n and i + col or math.ceil(i / col) < math.ceil(n / col) and n or i
+    elseif b == "up" then i = i > col and i - col or i
+    elseif b == "l1" or b == "r1" then menu.r = (menu.r - 1 + (b == "r1" and 1 or -1)) % #RUB + 1; if menu.i then menu.i = 1 end; return
+    elseif b == "a" and not menu.i then menu.i = 1; return
     elseif b == "a" then
-      local k = CAT[menu]; local p = OBJ[k].prix or { 0, 0 }
+      local k = L[i]; local p = OBJ[k].prix or { 0, 0 }
       if #S.o >= MAX then return dire("Ton île est bien remplie !") end
       if OBJ[k].mz then for _, o in ipairs(S.o) do if o.k == "m_nuage" or o.k == "m_fleur" or o.k == "m_cygne" then return dire("Myah a déjà sa maison.") end end end
       if not S.sac[k] then
         if S.noix < p[1] or S.coq < p[2] then return dire("Il te manque des noix ou des coquillages.") end
         S.noix, S.coq, S.sac[k] = S.noix - p[1], S.coq - p[2], 1
       end
-      local x, y = devant(); pose = { k = k, x = x, y = y, v = 0, neuf = true }; menu = nil; sauver()
+      local x, y = devant(); local c = S.cou and S.cou[k]; pose = { k = k, x = x, y = y, v = 0, neuf = true, c = c and { c[1], c[2], c[3] } }; menu = nil; sauver(); return
     end
+    if menu.i then menu.i = i else menu.r = i end
     return
   end
-  if b == "x" then menu = 1
+  if b == "x" then menu = { r = 1 }
   elseif b == "a" then
     if (PNJ.x - S.x) ^ 2 + (PNJ.y - S.y) ^ 2 < 60 ^ 2 then
       local L = HAB[PNJ.k].t; dit = { i = 1, nom = HAB[PNJ.k].n, unpack(L[love.math.random(#L)]) }; PNJ.d, PNJ.m = "p", S.x < PNJ.x; return
     end
-    for _, o in ipairs(S.o) do local x, y = porte(o); if x and (x - S.x) ^ 2 + (y - S.y) ^ 2 < 46 ^ 2 then INT.entrer(o.k:sub(3)); return end end
+    for _, o in ipairs(S.o) do local x, y = porte(o); if x and (x - S.x) ^ 2 + (y - S.y) ^ 2 < 46 ^ 2 then INT.entrer(o.k:sub(3), o); return end end
     local i = proche(26); local o = i and S.o[i]
     if o and FRUIT[o.k] then
       if o.cu == S.jour then dire("Déjà cueilli. Reviens demain !") else o.cu = S.jour; S.noix = S.noix + 1; dire("+1 noix de coco"); sauver() end
@@ -201,10 +230,10 @@ function love.update(dt)
   majPnj(dt)
   local x, y = direction(); me.marche = false
   if INT.on then
-    if not INT.edition() and (x ~= 0 or y ~= 0) then me.marche = true; me.t = me.t + dt; me.dir = math.abs(x) >= math.abs(y) and (x < 0 and "left" or "right") or y < 0 and "up" or "down" end
+    if not INT.edition() and not INT.dort() and not INT.lave() and (x ~= 0 or y ~= 0) then me.marche = true; me.t = me.t + dt; me.dir = math.abs(x) >= math.abs(y) and (x < 0 and "left" or "right") or y < 0 and "up" or "down" end
     return INT.pas(dt, x, y)
   end
-  if menu or dit then x, y = 0, 0 end
+  if menu or dit or C.ouverte() then x, y = 0, 0 end
   if pose then
     pose.x = math.max(0, math.min(W, pose.x + x * 130 * dt)); pose.y = math.max(0, math.min(H, pose.y + y * 130 * dt))
   elseif x ~= 0 or y ~= 0 then
@@ -225,6 +254,31 @@ local function decor()
 end
 local function nuit() local h = S.min / 60; return h < 5.5 and 1 or h < 7.5 and (7.5 - h) / 2 or h > 20.5 and 1 or h > 18.5 and (h - 18.5) / 2 or 0 end
 local function boite(x, y, w, h) G.setColor(1, .97, .9); G.rectangle("fill", x, y, w, h, 14); G.setColor(.79, .64, .35); G.setLineWidth(3); G.rectangle("line", x, y, w, h, 14); G.setColor(.3, .2, .15) end
+local function aide(o)
+  return "A : poser   X : retourner   " .. (modeles(o.k) > 1 and (OBJ[o.k].mz and "Y : côté   " or "Y : modèle   ") or "") .. (#C.zones(OBJ[o.k], image(o)) > 0 and "R1 : couleurs   " or "") .. "B : ranger"
+end
+local function dessineMenu()
+  local ob = menu.i; local L, i, col = ob and RUB[menu.r].L or RUB, ob or menu.r, ob and 5 or 4
+  boite(10, 44, 620, 428); G.setFont(F.m); G.printf(ob and RUB[menu.r].n or "Que veux-tu poser ?", 20, 50, 600, "center")
+  local cw, ch, lig = 600 / col, ob and 92 or 114, 3
+  local l0 = math.max(0, math.min(math.floor((i - 1) / col) - 1, math.ceil(#L / col) - lig))   -- la liste suit le choix
+  G.setFont(F.s)
+  for n = l0 * col + 1, math.min(#L, (l0 + lig) * col) do
+    local x, y = 20 + (n - 1) % col * cw, 84 + (math.floor((n - 1) / col) - l0) * ch
+    if n == i then G.setColor(1, .9, .68); G.rectangle("fill", x + 2, y + 1, cw - 4, ch - 3, 12); G.setColor(.79, .64, .35); G.setLineWidth(3); G.rectangle("line", x + 2, y + 1, cw - 4, ch - 3, 12) end
+    G.setColor(1, 1, 1); vignette(ob and L[n] or L[n].ic, x + cw / 2, y + (ob and ch / 2 or 45), cw - 22, ob and ch - 16 or 72)
+    G.setColor(.3, .2, .15); if not ob then G.printf(L[n].court, x, y + 84, cw, "center") end
+  end
+  G.setColor(.79, .64, .35)   -- petites fleches s'il reste des lignes au-dessus ou au-dessous
+  if l0 > 0 then G.polygon("fill", 612, 76, 624, 76, 618, 66) end
+  if (l0 + lig) * col < #L then G.polygon("fill", 612, 428, 624, 428, 618, 438) end
+  G.setColor(.3, .2, .15)
+  if ob then
+    local d = OBJ[L[i]]; local p = d.prix; G.setFont(F.m); G.printf(d.n, 20, 362, 600, "center"); G.setFont(F.s)
+    G.printf(S.sac[L[i]] and "Dans ton sac" or p and (p[1] .. " noix de coco et " .. p[2] .. (p[2] > 1 and " coquillages" or " coquillage")) or "Offert", 20, 394, 600, "center")
+  end
+  G.printf(ob and "A : prendre   L1/R1 : rubrique   B : retour" or "A : ouvrir   B : fermer", 20, ob and 438 or 440, 600, "center")
+end
 function love.draw()
   if INT.on then
     INT.dessin(); if infoT > 0 then boite(130, 12, 380, 34); G.setFont(F.s); G.printf(info, 130, 18, 380, "center") end
@@ -242,16 +296,16 @@ function love.draw()
   end
   G.pop()
   G.setFont(F.s); local hud = ("Jour %d  %02d:%02d   Noix %d  Coq. %d"):format(S.jour, math.floor(S.min / 60), math.floor(S.min % 60), S.noix, S.coq); boite(8, 8, F.s:getWidth(hud) + 24, 30); G.print(hud, 20, 12)
-  if menu then
-    local k = CAT[menu]; local d = OBJ[k]; boite(60, 70, 520, 340); G.setFont(F.m); G.printf(d.rubrique .. " : " .. d.n, 70, 84, 500, "center")
-    local im = img(image({ k = k })); if im then local s = math.min(240 / im:getWidth(), 190 / im:getHeight()); G.setColor(1, 1, 1); G.draw(im, 320, 220, 0, s, s, im:getWidth() / 2, im:getHeight() / 2) end
-    G.setColor(.3, .2, .15); local p = d.prix
-    G.printf(S.sac[k] and "Dans ton sac" or p and (p[1] .. " noix de coco et " .. p[2] .. (p[2] > 1 and " coquillages" or " coquillage")) or "Offert", 70, 330, 500, "center")
-    G.setFont(F.s); G.printf("A : prendre   L1/R1 : rubrique   B : fermer", 66, 374, 508, "center")
+  if menu then dessineMenu()
   elseif dit then boite(30, 350, 580, 112); G.setFont(F.m); G.print(dit.nom, 50, 360); G.printf(dit[dit.i], 50, 390, 540)
-  elseif pose then boite(60, 436, 520, 32); G.setFont(F.s); G.printf("A : poser   X : retourner   Y : autre modèle   B : ranger", 60, 442, 520, "center") end
+  elseif C.ouverte() then C.dessin(boite, F)
+  elseif pose then
+    local s = aide(pose)
+    G.setFont(F.s); local w = F.s:getWidth(s) + 28; boite(320 - w / 2, 436, w, 32); G.printf(s, 320 - w / 2, 442, w, "center")
+  end
   if infoT > 0 then boite(130, 50, 380, 34); G.setFont(F.s); G.printf(info, 130, 57, 380, "center") end
   G.setColor(1, 1, 1)
 end
-INT = require("interieur")({ S = S, OBJ = OBJ, img = img, dans = dans, dire = dire, sauver = sauver, myah = dessineMyah, me = me, boite = boite, F = F })
-if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, appui = appui, me = me, OBJ = OBJ, CAT = CAT, img = img, image = image, libre = libre, pnj = PNJ, etat = function() return menu, pose, dit end, menu = function(i) menu = i end }) end
+INT = require("interieur")({ C = C, S = S, OBJ = OBJ, img = img, dans = dans, dire = dire, sauver = sauver, myah = dessineMyah, me = me, boite = boite, F = F })
+local function ouvrir(k) for r, u in ipairs(RUB) do for i, q in ipairs(u.L) do if q == k then menu = { r = r, i = i }; return true end end end end
+if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, pnj = PNJ, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end
