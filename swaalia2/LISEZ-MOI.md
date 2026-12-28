@@ -2,9 +2,9 @@
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
-Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »), `SWA_TEST=jeux` (« JEUX OK » ; `SWA_PART=1` s'asseoir, `2` jeux de plein air, `3` feu, lampes, canapés) et `SWA_TEST=soiree` (pyjama party, « SOIREE OK » ; `SWA_PART=2` : avec le tipi) `SWA_TEST=carnet` (« CARNET OK ») et `SWA_TEST=console` (enregistrer, quitter, partie abîmée, manette et clavier ensemble, « CONSOLE OK »).
+Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »), `SWA_TEST=jeux` (« JEUX OK » ; `SWA_PART=1` s'asseoir, `2` jeux de plein air, `3` feu, lampes, canapés) et `SWA_TEST=soiree` (pyjama party, « SOIREE OK » ; `SWA_PART=2` : avec le tipi) `SWA_TEST=carnet` (« CARNET OK ») et `SWA_TEST=console` (enregistrer, quitter, partie abîmée, manette et clavier ensemble, « CONSOLE OK »), `SWA_TEST=debut` (parties, prénom, maison, premier habitant, « DEBUT OK »), `SWA_TEST=invites` (téléphone et amis des îles, « INVITES OK » ; `SWA_PART=2` : d'autres amis) et `SWA_TEST=deco` (sections, plusieurs objets à la suite, « DECO OK »).
 
-Pour la console : `sh swaalia2/faire-console.sh` prépare `console-swaalia2/`, à copier dans `ports` à côté de Swaalia 1. Le jeu y est en un seul fichier `.love` : la carte exFAT perd 128 Ko par petit fichier. Le lanceur `Swaalia2.sh` se sert du moteur LÖVE de PortMaster, sinon de celui de Swaalia 1, sans rien y écrire. Sauvegarde : `ports/swaalia2/conf/`, avec une copie de secours `ile_secours.lua`.
+Pour la console : `sh swaalia2/faire-console.sh` prépare `console-swaalia2/`, à copier dans `ports` à côté de Swaalia 1. Le jeu y est en un seul fichier `.love` : la carte exFAT perd 128 Ko par petit fichier. Le lanceur `Swaalia2.sh` se sert du moteur LÖVE de PortMaster, sinon de celui de Swaalia 1, sans rien y écrire. Sauvegarde : `ports/swaalia2/conf/`, avec une copie de secours. Quatre parties : `ile` (la première), `partie2`, `partie3`, `partie4`.
 Sauvegarde séparée (`swaalia2`).
 
 ## L'idée
@@ -38,6 +38,8 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/plongee.lua` | la plongée en mer : fond, poissons, coquillages, palourdes, coffre |
 | `gamedata/jeux.lua` | s'asseoir, s'allonger, jeux de plein air, feu, lampes, petits mots, le film du cygne |
 | `gamedata/soiree.lua` | pyjama party, barbecue, cinéma, intérieur de la tente et du tipi |
+| `gamedata/debut.lua` | l'accueil : les quatre parties, le prénom, la forme de la maison |
+| `gamedata/amis.lua` | les amis de Swaalia 1 et le téléphone |
 | `gamedata/carnet.lua` | le carnet de collection, ses cadeaux, le cygne doré |
 | `gamedata/demandes.lua` | ce qu'ils demandent, leurs mercis, les cadeaux |
 | `gamedata/essai.lua` | le test automatique |
@@ -89,7 +91,7 @@ Goûts d'Annabelle, à suivre partout :
 
 Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour que ce soit pas une galère à placer ») :
 - jamais de meuble à déplacer à la main dans une maison : un emplacement prévu par meuble (`donnees/emplacements.lua`), à la bonne place et à la bonne taille ;
-- on choisit l'emplacement, puis le modèle, montré tout de suite à sa place ; A l'installe ou le range ;
+- on choisit la section, le meuble, puis le modèle en images, montré tout de suite à sa place ; A l'installe ou le range, et on continue jusqu'à « fini » ;
 - Y installe toute une collection d'un coup, 15 % de moins ;
 - pour la suite (couleurs, sols, murs, lampes, petite déco, vases), garder la même idée : choisir dans une liste, le jeu place tout seul.
 
@@ -101,11 +103,11 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 4. **Fait.** Demandes, cadeaux et planning des habitants.
 5. **Fait.** Boutique de Monsieur Trouvetout (`boutique.lua`) : collections, promos, limites par jour, forme de la maison. Tous les prix du jeu passent par `boutique.lua` (`B.prix`, `B.payer`). Test : `SWA_TEST=boutique` (« BOUTIQUE OK »), à lancer sans ancienne sauvegarde.
 6. **Fait.** Outils : panier, filet, canne, hache (`outils.lua`) ; arbres fruitiers ; plongée en mer (`plongee.lua`). `S.vu` compte déjà chaque poisson et papillon attrapé, pour le carnet de l'étape 8. Le bois, les papillons, les lucioles et les perles se gardent dans le sac : ils ne servent pas encore.
-7. **Fait.** Lits, assises, jeux de plein air, feu, lampes (`jeux.lua`) ; barbecue, cinéma, tente, pyjama party (`soiree.lua`). Sauvegarde : `o.on` (feu allumé), `o.off` (lampe éteinte), `S.pyj` (les invités du soir), `S.ten` et `S.tenc` (les objets de la tente et leurs couleurs). Reste pour plus tard : les invités par téléphone, la planche de surf, le piano touche par touche.
+7. **Fait.** Lits, assises, jeux de plein air, feu, lampes (`jeux.lua`) ; barbecue, cinéma, tente, pyjama party (`soiree.lua`). Sauvegarde : `o.on` (feu allumé), `o.off` (lampe éteinte), `S.pyj` (les invités du soir), `S.ten` et `S.tenc` (les objets de la tente et leurs couleurs). Reste pour plus tard : la planche de surf, le piano touche par touche.
 8. **Fait.** Le carnet de collection (`carnet.lua`), dessin validé par Annabelle. Sauvegarde : `S.vu` (combien de chaque), `S.rare` (trésors), `S.carn` (cadeaux ouverts). Le cygne doré est `t_trophee` (`assets/ile/d/statue_or.png`, la statue du cygne royal en doré).
 
 ## Ce qui n'est pas prêt
 
-- La base n'a été essayée que sur ordinateur, pas sur une vraie R36S.
+- Annabelle a lancé une première version sur sa R36S. Les nouveautés (parties, téléphone, sections) n'ont été essayées que sur ordinateur.
 - Les objets « peints par l'atelier » (`t = "b"`) et « dessinés par le jeu » (`t = "p"` : lampadaire, dalle...) n'ont pas d'image toute faite : les premiers sont dans `assets/brico/` (`<nom>_1` à `_3`, zones `_z1` à `_z3`), les seconds sont à dessiner (voir `reference/ile_web.js`). Ils ne sont pas encore dans le catalogue de départ.
 - `k/..._f.png` (le pied des lits, pour passer devant qui dort) est tout blanc : la transparence a été perdue à la conversion. On ne s'en sert pas.

@@ -6,11 +6,11 @@
 |---|---|---|---|
 | A | parler, cueillir, ramasser, s'asseoir, jouer, allumer | ouvrir la rubrique, puis prendre ou acheter | poser |
 | B | | retour, puis fermer | ranger dans le sac |
-| X | catalogue | fermer | retourner |
+| X | aménager l'île (le catalogue) | fini | retourner |
 | Y | reprendre un objet posé | | autre modèle (s'il y en a) |
 | L1, R1 | changer d'outil | rubrique | couleurs |
-| Start | enregistrer, puis A : continuer ou Y : quitter le jeu (partout) | | |
-| Select | le sac de Myah (puis X : le carnet) | | |
+| Start | enregistrer, puis A : continuer, X : mes parties ou Y : quitter le jeu (partout) | | |
+| Select | le sac de Myah (puis X : le carnet, Y : le téléphone) | | |
 
 Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1, Tab = Select.
 
@@ -22,12 +22,27 @@ Près d'une porte de maison, A fait entrer. Dans la maison :
 | B | sortir | fini |
 | X | aménager | couleurs |
 | Y | | toute la collection |
-| L1, R1 | | pièce d'avant, pièce d'après |
-| Flèches | marcher | gauche, droite : emplacement ; haut, bas : modèle |
+| L1, R1 | | section : Chambre, Salon, Cuisine, Bain, Sols et murs |
+| Flèches | marcher | haut, bas : le meuble ; gauche, droite : le modèle, en images |
+
+On installe autant de meubles qu'on veut avant de dire « fini ». Dehors aussi : après chaque objet posé, le catalogue revient à la même section, et l'objet suivant se place à côté du dernier.
+
+Devant une porte : un halo, et « Veux-tu entrer chez ... ? ». On n'entre que devant la porte. Myah contourne les maisons, et on ne peut rien poser qui cache une porte.
 
 Palette de couleurs (dehors et dedans) : haut, bas : la partie à peindre ; gauche, droite : la couleur (L1, R1 : cinq par cinq) ; A : fini. Peindre est gratuit.
 
 Dormir : de 19 h à 6 h, Myah se réveille à 7 h le matin ; dans la journée, c'est une sieste (A pour se lever). Elle dort et se lave chez elle, pas chez un habitant.
+
+## Le début d'une partie
+
+1. « Mes parties » : quatre parties. A : jouer, X : effacer (il demande avant), Y : quitter.
+2. Le prénom de l'enfant (il remplace « Myah » dans les textes), puis la forme de sa maison : nuage, fleur ou cygne.
+3. Elle choisit où poser sa maison. Ensuite Monsieur Trouvetout l'accueille.
+4. On peut aménager l'île tout de suite (X). Après 3 décorations, le premier habitant attend au ponton, et on choisit la place de sa maison.
+
+## Le téléphone
+
+Select, puis Y. Les amis de Swaalia (Nijan, Lila, Romi, Kobi, Mako) et les enfants de l'île. On les appelle pour la pyjama party : 3 invitations par soir. Les amis des îles arrivent au ponton le soir et repartent le matin.
 
 ## Monnaie et gains
 
