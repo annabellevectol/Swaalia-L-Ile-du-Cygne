@@ -127,6 +127,10 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 54 :
+- Echelle du musee : Myah grimpe de dos, barreau par barreau, et ne marche plus sur les rochers a cote.
+- Vol : nouveaux dessins de la version web, seule et sur Gaikin. La tenue et les cheveux choisis gardent leur couleur.
+
 Version 53 :
 - Le dimanche, Kito est chez lui (maison Ukai) avec sa maman Kykah ; l'epicerie est fermee ce jour-la.
 - Kito n'est jamais seul dans une maison.

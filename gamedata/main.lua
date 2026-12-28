@@ -6269,6 +6269,7 @@ function DATA.finFlyUpdate(dt)
 end
 -- Vol sur le dos de Gaikin (web : summon / dismount). Joystick ou croix,
 -- en douceur ; A pour se poser sur la terre ferme, jamais dans l'eau.
+DATA.VOL = require("vol")(DATA, love)
 function DATA.flyToggle()
   if DATA.finFly then return end
   if DATA.fly and DATA.fly.on then DATA.flyLand(); return end
@@ -6331,59 +6332,11 @@ function DATA.flyUpdate(dt)
 end
 function DATA.drawFly()
   local f = DATA.fly; if not f or not f.on then return end
-  if f.solo then   -- vraies images web fly3, battement va-et-vient 11 img/s
-    local bob = math.sin(love.timer.getTime() * 2) * 2
-    love.graphics.setColor(0, 0, 0, 0.22); love.graphics.ellipse("fill", player.x, player.y + 2, 16, 5)
-    local fd = (f.land and f.alt < 10) and "down" or (f.fd or "down")
-    local n = math.floor(love.timer.getTime() * 11) % 28
-    if n >= 15 then n = 28 - n end
-    local base = "assets/myah/fly3/" .. fd .. n
-    local im = img(base .. ".png")
-    if im then
-      local h = fd == "up" and 38.7 or fd == "side" and 39.5 or 37.4   -- FLY_H du web
-      local w = h * im:getWidth() / im:getHeight() * (fd == "side" and 1.12 or 1)
-      local flip = fd == "side" and f.face < 0
-      local gy = player.y - f.alt + bob
-      love.graphics.setColor(1, 1, 1)
-      love.graphics.draw(im, player.x, gy, 0, w / im:getWidth() * (flip and -1 or 1), h / im:getHeight(), im:getWidth() / 2, im:getHeight())
-      -- salopette choisie au miroir, comme le web (flyTint) : surcouche _ov teintee
-      local oc, og = DATA.lookFly()
-      local ov = img(base .. "_ov.png")
-      if ov then love.graphics.setColor(oc[1], oc[2], oc[3]); love.graphics.draw(ov, player.x, gy, 0, w / ov:getWidth() * (flip and -1 or 1), h / ov:getHeight(), ov:getWidth() / 2, ov:getHeight()) end
-      for _, e in ipairs({ "_shoe", "_hair" }) do local c, m = DATA.lookFlyOv(e), img(base .. e .. ".png")   -- chaussures et cheveux choisis
-        if c and m then love.graphics.setColor(c[1], c[2], c[3]); love.graphics.draw(m, player.x, gy, 0, w / m:getWidth() * (flip and -1 or 1), h / m:getHeight(), m:getWidth() / 2, m:getHeight()) end end
-      if og then DATA.glitterAround(player.x, gy - h * 0.45, w * 0.5, h * 0.6) end
-    end
-    if (f.t or 9) < 0.7 then   -- petit nuage de transformation du web
-      local cl = img("assets/myah/fly3/cloud.png")
-      if cl then local k = (f.t or 0) / 0.7; local h = 46 + k * 18; local w = h * cl:getWidth() / cl:getHeight()
-        love.graphics.setColor(1, 1, 1, 0.85 * (1 - k * k)); love.graphics.draw(cl, player.x, player.y - f.alt * 0.5, 0, w / cl:getWidth(), h / cl:getHeight(), cl:getWidth() / 2, cl:getHeight() * 0.9) end
-    end
-    return
-  end
-  -- vraie planche web « Myah assise sur le cygne » (assets/myah/ride,
-  -- fd face / fu dos / fs profil, 30 images, va-et-vient 7 img/s comme le web)
-  local dir = player.dir or "down"
-  local k = dir == "up" and "fu" or dir == "down" and "fd" or "fs"
-  local n = math.floor(love.timer.getTime() * 7) % 58
-  if n >= 30 then n = 58 - n end
-  local base = "assets/myah/ride/" .. k .. n
-  local im = img(base .. ".png")
-  if im then
-    local w = im:getWidth() * 0.44   -- RIDE2_S du web (.22 sur l'image pleine taille), Gaikin pas geant
-    local h = im:getHeight() * 0.44
-    local flip = k ~= "fd" and f.face < 0
-    local gy = player.y - f.alt
-    love.graphics.setColor(0, 0, 0, 0.22); love.graphics.ellipse("fill", player.x, player.y + 3, w * 0.22, w * 0.055)
-    love.graphics.setColor(1, 1, 1)
-    love.graphics.draw(im, player.x, gy + math.sin(love.timer.getTime() * 3) * 2, 0, w / im:getWidth() * (flip and -1 or 1), h / im:getHeight(), im:getWidth() / 2, im:getHeight() * 0.62)
-    -- salopette choisie au miroir, comme le web (flyTint) : surcouche _ov teintee
-    local oc, og = DATA.lookFly()
-    local ov = img(base .. "_ov.png")
-    if ov then love.graphics.setColor(oc[1], oc[2], oc[3]); love.graphics.draw(ov, player.x, gy + math.sin(love.timer.getTime() * 3) * 2, 0, w / ov:getWidth() * (flip and -1 or 1), h / ov:getHeight(), ov:getWidth() / 2, ov:getHeight() * 0.62) end
-    for _, e in ipairs({ "_shoe", "_hair" }) do local c, m = DATA.lookFlyOv(e), img(base .. e .. ".png")   -- chaussures et cheveux choisis
-      if c and m then love.graphics.setColor(c[1], c[2], c[3]); love.graphics.draw(m, player.x, gy + math.sin(love.timer.getTime() * 3) * 2, 0, w / m:getWidth() * (flip and -1 or 1), h / m:getHeight(), m:getWidth() / 2, m:getHeight() * 0.62) end end
-    if og then DATA.glitterAround(player.x, gy - h * 0.42, w * 0.3, h * 0.35) end
+  DATA.VOL.draw(f, player)
+  if f.solo and (f.t or 9) < 0.7 then   -- petit nuage de transformation du web
+    local cl = img("assets/myah/fly3/cloud.png")
+    if cl then local k = (f.t or 0) / 0.7; local h = 46 + k * 18; local w = h * cl:getWidth() / cl:getHeight()
+      love.graphics.setColor(1, 1, 1, 0.85 * (1 - k * k)); love.graphics.draw(cl, player.x, player.y - f.alt * 0.5, 0, w / cl:getWidth(), h / cl:getHeight(), cl:getWidth() / 2, cl:getHeight() * 0.9) end
   end
 end
 
@@ -6834,7 +6787,19 @@ function love.load()
       end end
       return table.concat(b)
     end
-    walkMask = opened(walkMask)   -- acces de Myah ; les habitants gardent wideMask, ils ne grimpent pas l'echelle
+    local function rochers(mask)   -- a cote de l'echelle c'est la falaise : on passe seulement par les barreaux
+      if not mask then return mask end
+      local b = {}
+      for i = 1, #mask do b[i] = mask:sub(i, i) end
+      for cy = 0, GH - 1 do for cx = 0, GW - 1 do
+        local x, y = cx * CELL + 2, cy * CELL + 2
+        if x > 534 and x < 582 and y < 176 and y > 100 + (x - 538) * .5 then
+          b[cy * GW + cx + 1] = math.abs(x - (572.5 - (y - 106) * .2)) < 5 and "\1" or "\0"
+        end
+      end end
+      return table.concat(b)
+    end
+    walkMask = rochers(opened(walkMask))   -- acces de Myah ; les habitants gardent wideMask, ils ne grimpent pas l'echelle
   end
   seaMask = love.filesystem.read("assets/sea.bin") or string.rep("\0", GW * GH)
   names = love.filesystem.load("assets/walk_names.lua")()
@@ -8089,7 +8054,12 @@ local function moveMyah(dt, canWalk, speed)
   local run = down("b", "lshift")
   local sp = speed * (run and 1.7 or 1) * dt
   local nx, ny = player.x + dx * sp, player.y + dy * sp
-  if canWalk(nx, ny) then player.x, player.y = nx, ny
+  if DATA.surEchelle(player.x, player.y) then   -- echelle du musee : elle penche, Myah suit les barreaux
+    if math.abs(dy) < 0.25 then player.moving = false; return end
+    ny = player.y + (dy > 0 and 1 or -1) * sp * 0.8
+    local ax = 572.5 - (ny - 106) * .2; nx = player.x + math.max(-sp, math.min(sp, ax - player.x))
+    if canWalk(nx, ny) or canWalk(ax, ny) then player.x, player.y = nx, ny end
+  elseif canWalk(nx, ny) then player.x, player.y = nx, ny
   elseif math.abs(dx) > 0.3 and canWalk(nx, player.y) then player.x = nx
   elseif math.abs(dy) > 0.3 and canWalk(player.x, ny) then player.y = ny
   else   -- Bebelita 2026-12-28 : contre un bord, Myah glisse le long au lieu de rester accrochee
@@ -8483,6 +8453,9 @@ end
 do
 local SHEET = { basket = "walkbask", net = "walknet", rod = "walkrod", axe = "walkaxe", hand = "walk" }
 local quads = {}
+function DATA.surEchelle(x, y)
+  return not place and scene ~= "title" and not (DATA.fly and DATA.fly.on) and y > 115 and y < 183 and math.abs(x - (572.5 - (y - 106) * .2)) < 8
+end
 local function frameOf()
   if DATA.climb and DATA.climb.t > DATA.climb.g then return DATA.KO.climbFrame() end
   local a = player.act
@@ -8502,6 +8475,7 @@ local function frameOf()
   local sh = SHEET[TOOLS[tool].k] or "walk"
   local d = player.dir; if sh == "walkaxe" then d = d == "dr" and "right" or d == "dl" and "left" or d end
   local nf = (names[sh] and names[sh].nf and names[sh].nf[d]) or 8
+  if DATA.surEchelle(player.x, player.y) then return "climb", "up" .. (math.floor(-player.y / 2.4) % 12 + 1) end   -- echelle du musee : de dos, les barreaux suivent la montee ou la descente
   if not player.moving then return sh, d .. "0" end
   return sh, d .. (math.floor(player.t * 11) % nf + 1)
 end
