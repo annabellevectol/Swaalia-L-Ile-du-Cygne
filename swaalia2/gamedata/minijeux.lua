@@ -1105,7 +1105,7 @@ local function drawMorpion()
     local function mil(i) return bx + bw * (0.075 + (i - 1) % 3 * 0.2989) + cell / 2 + 2, by + bh * (0.074 + math.floor((i - 1) / 3) * 0.2822) + cell / 2 + 2 end
     local x1, y1 = mil(g.line[1]); local x2, y2 = mil(g.line[3]); local d = math.sqrt((x2 - x1) ^ 2 + (y2 - y1) ^ 2); local ux, uy = (x2 - x1) / d * 34, (y2 - y1) / d * 34
     x1, y1, x2, y2 = x1 - ux, y1 - uy, x2 + ux, y2 + uy
-    for _, q in ipairs({ { 8, 1, 1, 1 }, { 4, 0.36, 0.2, 0.55 } }) do
+    for _, q in ipairs({ { 14, 1, 1, 1 }, { 9, 0.36, 0.2, 0.55 } }) do
       love.graphics.setColor(q[2], q[3], q[4]); love.graphics.setLineWidth(q[1]); love.graphics.line(x1, y1, x2, y2); love.graphics.circle("fill", x1, y1, q[1] / 2); love.graphics.circle("fill", x2, y2, q[1] / 2)
     end
     love.graphics.setLineWidth(1)
