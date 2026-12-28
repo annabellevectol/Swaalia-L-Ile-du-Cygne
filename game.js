@@ -783,6 +783,8 @@ function hrTick() {   // la petite horloge dans un coin, et le panneau devant un
   const w = P.offsetWidth / 2 + 6; P.style.left = clamp(b[1], w, innerWidth - w) + 'px'; P.style.top = Math.max(P.offsetHeight + 6, b[2] - (IN.on ? 78 : 58) * (IN.on ? 1 : cam.z / 3)) + 'px';
 }
 const isEve = () => { const t = dayAuto ? dayT : .1; return t >= .55 && t < .92; };   // le soir et la nuit : certains habitants rentrent, des bâtiments ferment
+const PETITS = ['kito', 'bleu', 'frere', 'lila', 'ananas2', 'tobi', 'kev', 'k_tobi', 'k_kev'];   // les plus petits : Kito, Nijan, Lila, Sana, Kobi et Mako
+let DODO = 0; const dodoH = () => !dayAuto ? 0 : hr() < 7 || hr() >= 21 ? 2 : hr() >= 20.5 ? 1 : 0, dodo = k => DODO > (PETITS.includes(k) ? 0 : 1);   // au lit à 20 h 30 pour les plus petits, à 21 h pour les autres
 const nightAmt = () => Math.max(0, Math.min(1, (dayState().tint[3] - .12) / .22));
 
 const CHAT_Z = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/chat_z' + i + '.png' }));
@@ -2411,7 +2413,7 @@ function doAction() {
   if (IN.on && isK() && tool === 'fish' && kobFishAct()) return;   // canne en main sur l'île du Koala
   if (postAct() || tamaAct()) return;
 
-  if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear()) { askBoatChoice(); return; }
+  if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear() && !zyProche()) { askBoatChoice(); return; }
   if (crabAction()) return;   // le crabe passe avant les interactions alentours
   if (foire() && !handsFull() && dist(STAND_H.x, STAND_H.y, player.x, player.y) < R_NPC + 10 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); hibPlage(1); return; }   // toucher le stand : le catalogue du hibou
   if (owlHere() && !handsFull() && dist(HIB.x, HIB.y, player.x, player.y) < R_NPC) {   // Monsieur Trouvetout sur la plage
@@ -3255,7 +3257,7 @@ const wingsOk = () => endingSeen || (phase === 'returned' && !storyOn()) || leve
 const FLYC = Object.assign(new Image(), { src: 'assets/myah/fly/cloud.png' }), FLYI = {}, FLYM = {};
 const flySet = (u0, n, e, q, a) => Array.from({ length: n }, (_, i) => { const u = u0 + i + e, im = Object.assign(new Image(), { src: u }); im._u = u; im._a = a; FLYM[u] = { ov: Object.assign(new Image(), { src: u0 + i + '_ov' + e }), shoe: Object.assign(new Image(), { src: u0 + i + '_shoe' + e + q }) }; return im; });
 // Myah en vol (GIF) : [taille d'un pixel, x du corps, y des pieds]  ; l'animation boucle
-FLYI.down = flySet('assets/myah/vol/mf', 15, '.webp', '', [.1613, 177, 243]); FLYI.side = flySet('assets/myah/vol/ms', 17, '.webp', '', [.1655, 138, 241]); FLYI.up = flySet('assets/myah/vol/mb', 20, '.webp', '', [.1674, 175, 240]);
+FLYI.down = flySet('assets/myah/vol/mf', 15, '.webp', '', [.1613, 177, 243]); FLYI.side = flySet('assets/myah/vol/ms', 17, '.webp?v=2', '', [.1556, 152, 255]); FLYI.up = flySet('assets/myah/vol/mb', 20, '.webp', '', [.1674, 175, 240]);
 const flyFr = set => set[batAile(set.length)];
 function flyPut(im, x, y, K, flip) { const [s, ax, ay] = im._a, k = s * K; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(flyTint(im), -ax * k, -ay * k, im.naturalWidth * k, im.naturalHeight * k); ctx.restore(); }
 const _flyT = {};
@@ -3492,6 +3494,14 @@ function routeFor(n, tgt, toHome) {
   return routeFind(n.x, n.y, tgt[0], tgt[1]);
 }
 function allHome() { return ALLNPC().every(n => { if (n.follow || !(n.kid || NIGHT_AWAY.includes(awayKey(n)))) return true; const w = commDest(n); return !w || n._in === w; }) }   // tous les habitants sont rentrés chez eux
+function soirTick() {   // le soir, quand Myah est à l'intérieur : les habitants rentrent, puis se couchent. S'ils sont dans la même pièce qu'elle, un petit fondu cache le changement
+  const t = dodoH(), H = [SC_HOME, SC_UKAI, SC_CABIN, SC_MK1, SC_MK2, SC_MK3, SC_MZI], L = [];
+  if (isEve() && !party && IN.on) for (const n of ALLNPC()) if (!n.follow && !n._in && (n.kid || NIGHT_AWAY.includes(awayKey(n))) && hr() % 24 > (hr() < 7 ? -1 : n.kid || n.id === 'bleu' ? 19.5 : 20.1)) { const w = commDest(n); if (w && !isSick(kidK(n)) && !ivAbs(kidK(n))) L.push([n, w]); }
+  if (t === DODO && !L.length) return;
+  const go = () => { DODO = dodoH(); L.forEach(([n, w]) => { swFin(n); n.bal = n.nw = n.kb = n._route = n._rt = null; n.carry = false; n._go = 0; n._init = 1; n._in = w; n._away = true; n.x = n.y = -999; n.moving = false; }); if (L.length) { const k = EXTRAS.find(e => e.key === 'kito'); k._in = 'ukai'; k._away = true; k.x = k.y = -999; } };
+  const vu = IN.on && !IN.lie && (t > DODO && H.includes(SC) || L.some(([, w]) => { const s = (houseOf(w) || {}).scene; return s === SC || w === 'boat' && SC === SC_CABIN; }));
+  if (!vu) return go(); if (IN.busy || dlg.open || player.state !== 'free' || bedPickOpen() || IN.climb || ILD || cine) return; swapScene(go);
+}
 function dawnReset() {   // Myah est à l'intérieur et il fait jour : tous les habitants sont déjà dehors, à leur place habituelle
   if (isEve()) return;
   for (const n of ALLNPC()) {
@@ -3502,6 +3512,7 @@ function dawnReset() {   // Myah est à l'intérieur et il fait jour : tous les 
     if (n._in || n._away || n._route) { n._in = null; n._away = false; n._route = null; n._rt = null; n._exitAt = 0; n._go = 0; n.x = n.hx; n.y = n.hy; n.moving = false; n.wait = rnd(2, 6); }
   }
 }
+const kidK = n => n.npc || n.key;
 function commute(dt) {
   const ky = EXTRAS.find(e => e.key === 'kykah'), p = player;
   for (const n of ALLNPC()) {
@@ -3533,6 +3544,7 @@ function commute(dt) {
       }
       continue;
     }
+    if (want && isEve() && dodo(kidK(n)) && (IN.on || !npcOnScreen(n.x, n.y) && !npcOnScreen(houseOf(want).door[0], houseOf(want).door[1]))) { swFin(n); n.nw = n.kb = n._route = n._rt = null; n.carry = false; n._go = 0; n._in = want; n._away = true; n.x = n.y = -999; n.moving = false; continue; }   // l'heure du coucher : les retardataires sont rentrés
     const tgt = want ? houseOf(want).door : [n.hx, n.hy], tkey = want || 'home';
     if (!want && !n._route && (n._sit || dist(n.x, n.y, n.hx, n.hy) < (n.postOut || n._seat ? 3 : 30) || ((n.kb || n.nw) && !n._seat && n._rt !== 'home'))) { n._rt = null; continue; }   // il est chez lui (ou Kahn fait ses allers-retours sur la plage)
     if (!want && (n.ac || n.but || swPlan(n))) { n._rt = null; n._route = null; continue; }   // en pleine activité
@@ -5335,7 +5347,7 @@ function hbEnfantAssis(e) {   // l'enfant, assis sur le canapé
   const im = hbIm(e.k, 'a'), f = hbIm(e.k, 'f'), o = hbSana(); if (!brOk(im) || !brOk(f) || !o) return; const z = 116 * e.h / f.naturalHeight, w = im.naturalWidth * z, h = im.naturalHeight * z; ctx.save(); ctx.translate(o.x + 4, o.y - 20); ctx.scale(o.f ? -1 : 1, 1 + .006 * Math.sin(time * 2.3)); ctx.drawImage(im, -w * .5, -h, w, h); ctx.restore();
 }
 function hbFamille() {   // la nuit : le parent dans son lit, l'enfant dans l'autre lit, à côté de lui dans le lit double, ou sur le canapé
-  const h = hbChez(), E = h && HB[mzK].e; if (!E || h.p !== 'dort') return null; const o = mzLit(), O = mzSt().o, L = [{ k: mzK, o, p: 0 }], b = O.find(q => q !== o && /^lit/.test(ILO[q.k].slot || '')), c = hbSana(); if (pjPris(E.k)) return L; if (b) L.push({ k: E.k, o: b, p: 0 }); else if (/_litd$/.test(ILO[o.k].rd)) L.push({ k: E.k, o, p: 1 }); else if (c) L.push({ k: E.k, o: c, p: 2 }); return L;
+  const h = hbChez(), E = h && HB[mzK].e; const nu = h && h.p === 'dort'; if (!E || !nu && !(dodo(E.k) && mzLit())) return null; const o = mzLit(), O = mzSt().o, L = nu ? [{ k: mzK, o, p: 0 }] : [], b = O.find(q => q !== o && /^lit/.test(ILO[q.k].slot || '')), c = hbSana(); if (pjPris(E.k)) return L; if (b) L.push({ k: E.k, o: b, p: 0 }); else if (/_litd$/.test(ILO[o.k].rd)) L.push({ k: E.k, o, p: 1 }); else if (c) L.push({ k: E.k, o: c, p: 2 }); return L;
 }
 const hbCv = {};
 function hbDort(k, o) {   // couché, sous un drap de la couleur du lit
@@ -5502,12 +5514,12 @@ function ivDraw(k, x, y, K, a, sp0) {   // sp0 : une autre image (Kykah sans Kit
   ctx.restore(); const g = pjA(k) ? pjSt() : ivSt(); if (sp0 !== 'kito' && !ILD && !dlg.open && g && !g.sal[k] && enFace(x, y, 43 * K)) hbBulle(x, y - h * 1.04, 36 * K, motBonjour(k));
 }
 const ivHo = () => ivL().filter(k => !pjA(k)).slice(0, 2);
-const IV_IN = [[1015, 893], [1105, 925]], ivNuit = () => ivSoir() && (hr() >= 21 || hr() < 7), ivDedans = () => SC === SC_MZI && mzK === 'hote' && ivSoir() && !ivNuit() ? ivHo().map((k, i) => ({ k, x: IV_IN[i][0], y: IV_IN[i][1] })) : [];   // le soir, ils sont dans le salon de la maison d'hôtes
-/* de 21h à 7h, les invités dorment : chacun son lit (ou les deux dans un lit double), sinon le canapé */
+const IV_IN = [[1015, 893], [1105, 925]], ivNuit = k => ivSoir() && dodo(k), ivDedans = () => SC === SC_MZI && mzK === 'hote' && ivSoir() ? ivHo().map((k, i) => ({ k, x: IV_IN[i][0], y: IV_IN[i][1] })).filter(q => !ivNuit(q.k)) : [];   // le soir, ils sont dans le salon de la maison d'hôtes
+/* de 21h (20h30 pour les petits) à 7h, les invités dorment : chacun son lit (ou les deux dans un lit double), sinon le canapé */
 const IV_T = { noix: 117, coquillage: 122, ananas: 170, ananas2: 134, rose: 128, kahn: 138, bleu: 108, soleil: 128, plume: 126, maima: 120, kykah: 126, lila: 114, romi: 118, k_maia: 124, k_koki: 124, k_bimba: 124, k_tobi: 104, k_nuna: 124, k_kev: 106, k_okai: 124, k_tomba: 124 };
 function ivLits() {   // [{ k, o, p }] : p 0, l'oreiller de devant ; 1, celui du fond ; 2, le canapé
-  if (SC !== SC_MZI || mzK !== 'hote' || !ivNuit()) return []; const O = mzSt().o, L = O.filter(o => /^lit/.test(ILO[o.k].slot || '') && !(IN.lie && IN.lie.mz === o)).sort((a, b) => a.x - b.x), D = o => /_litd$/.test(ILO[o.k].rd), P = L.map(o => [o, 0]).concat(L.filter(D).map(o => [o, 1])), c = O.find(o => ILO[o.k].slot === 'canape'); if (c) P.push([c, 2]);
-  return ivHo().map((k, i) => P[i] ? { k, o: P[i][0], p: P[i][1] } : { k, o: null, i });
+  if (SC !== SC_MZI || mzK !== 'hote' || !ivNuit('kito')) return []; const O = mzSt().o, L = O.filter(o => /^lit/.test(ILO[o.k].slot || '') && !(IN.lie && IN.lie.mz === o)).sort((a, b) => a.x - b.x), D = o => /_litd$/.test(ILO[o.k].rd), P = L.map(o => [o, 0]).concat(L.filter(D).map(o => [o, 1])), c = O.find(o => ILO[o.k].slot === 'canape'); if (c) P.push([c, 2]);
+  return ivHo().map((k, i) => P[i] ? { k, o: P[i][0], p: P[i][1] } : { k, o: null, i }).filter(q => ivNuit(q.k));
 }
 const ivPl = {};
 function ivDort(o, Q) {   // ceux qui dorment dans ce meuble : couchés sous un drap de sa couleur ; le pied du lit repasse devant
@@ -5691,7 +5703,7 @@ function mzRender(vw, vh) {
   const trace = P => P.forEach((q, i) => ctx[i ? 'lineTo' : 'moveTo'](q[0], q[1])), O = mzSt().o, me = IN.climb ? -1 : IN.floor, SEL = ILD && ILD.o;
   O.filter(o => mzProf(o) == null).forEach(o => ilPut(o)); if (!ILD && !IN.floor) tapHalos();
   const myah = () => { ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.24)'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y - 2, 21, 8, 0, 0, TAU); if (!IN.climb) ctx.fill(); ctx.restore(); const o = myahPose(); myFrame(o.sheet, o.name, IN.x, IN.y, o.flip, o.lift * IN_K, IN_K); };
-  const VL = ILD ? [] : hbFamille() || ivLits(), KB = !ILD && kiBr(), HC = !ILD && hbChez(), HL = HC && !HB[mzK].e && mzLit(), HE = HC && HC.p !== 'dort' && HB[mzK].e && !pjPris(HB[mzK].e.k) && HB[mzK].e, HS = HE && !(HC.joie > 0) && hbSana(); const liste = e => { const D = O.filter(o => mzProf(o) != null && (mzHaut(o.x, o.y) ? 1 : 0) === e).map(o => ({ y: mzProf(o), x: o.x, o })); if (me === e && !IN.lie) D.push({ y: IN.y, x: IN.x, my: 1 }); if (mzK === 'arbre' && !e && tvLa()) D.push({ y: TV.y, x: TV.x, tv: 1 }); if (!e && !ILD) { ivDedans().concat(VL.filter(v => !v.o).map(v => ({ k: v.k, x: IV_IN[v.i][0], y: IV_IN[v.i][1] }))).forEach(q => D.push({ y: q.y, x: q.x, iv: q })); if (kiJeu()) D.push({ y: ki.y, x: ki.x, iv: { k: 'kykah', x: ki.x, y: ki.y, kito: 1 } }); } if (HC && !e && HC.p !== 'dort') D.push(HC.p === 'ass' ? { y: 851, x: 1149, hb: 1 } : { y: HB_DEB[1], x: HB_DEB[0], hb: 1 }); if (HE && !e) D.push(HS ? { y: mzProf(HS) + .1, x: HS.x, na: 1 } : { y: HB_DEB[1] + 6, x: HB_DEB[0] + 52, na: 1 }); return D.sort((a, b) => a.y - b.y); }, un = (q, e) => q.na ? (HS ? ilGr(HS.x, HS.y, 1, () => hbEnfantAssis(HE)) : ilGr(q.x, q.y, MZ_GR, () => hbDraw(HE.k, q.x, q.y, 116, { d: 'f', f: 1, al: 1, ph: 1, joie: HC.joie }))) : q.my ? ilGr(IN.x, IN.y, MZ_GR, myah) : q.iv ? ilGr(q.iv.x, q.iv.y, MZ_GR, () => ivDraw(q.iv.k, q.iv.x, q.iv.y, 1.4 * 116 / 50, q.iv.kito ? ki : { d: 'f', al: 1 }, q.iv.kito ? 'kito' : q.iv.k === 'kykah' && (KB || kiJeu()) ? 'kykah' : null)) : q.hb ? (HC.p === 'ass' ? ilGr(1149, 851, 1.07, () => hbAssis(mzK)) : ilGr(HB_DEB[0], HB_DEB[1], MZ_GR, () => hbDraw(mzK, HB_DEB[0], HB_DEB[1], 116, HC))) : q.tv ? tvDraw() : ilPut(q.o) || (IN.lie && IN.lie.mz === q.o && q.o ? (IN.lie.eau ? mzMyEau : mzDormeuse)(q.o) : HC && HC.p === 'dort' && q.o && q.o === HL ? hbDort(mzK, q.o) : KB && q.o === KB ? kiDort(q.o) : q.o && VL.some(v => v.o === q.o) ? ivDort(q.o, VL.filter(v => v.o === q.o)) : 0);
+  const VL = ILD ? [] : hbFamille() || ivLits(), KB = !ILD && kiBr(), HC = !ILD && hbChez(), HL = HC && !HB[mzK].e && mzLit(), HE = HC && HC.p !== 'dort' && HB[mzK].e && !pjPris(HB[mzK].e.k) && !VL.some(v => v.k === HB[mzK].e.k) && HB[mzK].e, HS = HE && !(HC.joie > 0) && hbSana(); const liste = e => { const D = O.filter(o => mzProf(o) != null && (mzHaut(o.x, o.y) ? 1 : 0) === e).map(o => ({ y: mzProf(o), x: o.x, o })); if (me === e && !IN.lie) D.push({ y: IN.y, x: IN.x, my: 1 }); if (mzK === 'arbre' && !e && tvLa()) D.push({ y: TV.y, x: TV.x, tv: 1 }); if (!e && !ILD) { ivDedans().concat(VL.filter(v => !v.o).map(v => ({ k: v.k, x: IV_IN[v.i][0], y: IV_IN[v.i][1] }))).forEach(q => D.push({ y: q.y, x: q.x, iv: q })); if (kiJeu()) D.push({ y: ki.y, x: ki.x, iv: { k: 'kykah', x: ki.x, y: ki.y, kito: 1 } }); } if (HC && !e && HC.p !== 'dort') D.push(HC.p === 'ass' ? { y: 851, x: 1149, hb: 1 } : { y: HB_DEB[1], x: HB_DEB[0], hb: 1 }); if (HE && !e) D.push(HS ? { y: mzProf(HS) + .1, x: HS.x, na: 1 } : { y: HB_DEB[1] + 6, x: HB_DEB[0] + 52, na: 1 }); return D.sort((a, b) => a.y - b.y); }, un = (q, e) => q.na ? (HS ? ilGr(HS.x, HS.y, 1, () => hbEnfantAssis(HE)) : ilGr(q.x, q.y, MZ_GR, () => hbDraw(HE.k, q.x, q.y, 116, { d: 'f', f: 1, al: 1, ph: 1, joie: HC.joie }))) : q.my ? ilGr(IN.x, IN.y, MZ_GR, myah) : q.iv ? ilGr(q.iv.x, q.iv.y, MZ_GR, () => ivDraw(q.iv.k, q.iv.x, q.iv.y, 1.4 * 116 / 50, q.iv.kito ? ki : { d: 'f', al: 1 }, q.iv.kito ? 'kito' : q.iv.k === 'kykah' && (KB || kiJeu()) ? 'kykah' : null)) : q.hb ? (HC.p === 'ass' ? ilGr(1149, 851, 1.07, () => hbAssis(mzK)) : ilGr(HB_DEB[0], HB_DEB[1], MZ_GR, () => hbDraw(mzK, HB_DEB[0], HB_DEB[1], 116, HC))) : q.tv ? tvDraw() : ilPut(q.o) || (IN.lie && IN.lie.mz === q.o && q.o ? (IN.lie.eau ? mzMyEau : mzDormeuse)(q.o) : HC && HC.p === 'dort' && q.o && q.o === HL ? hbDort(mzK, q.o) : KB && q.o === KB ? kiDort(q.o) : q.o && VL.some(v => v.o === q.o) ? ivDort(q.o, VL.filter(v => v.o === q.o)) : 0);
   ctx.save(); ctx.beginPath(); trace(MZ_TOIT[mzFic(mzK)] || MZ_HAUT); ctx.closePath(); ctx.clip(); const H = liste(1); H.filter(q => q.my || q.y < 585).forEach(q => un(q, 1)); ctx.restore(); if (mzC.ram) ctx.drawImage(mzC.ram, 700, 380); H.filter(q => !q.my && q.y >= 585).forEach(q => un(q, 1)); if (!ILD && IN.floor) tapHalos();
   let ech = false; const E = () => { if (!ech && mzC.ech) ctx.drawImage(mzC.ech, 700, 380); ech = true; };
   liste(0).forEach(q => { if (q.y > 800) E(); ctx.save(); const cache = P => { ctx.beginPath(); ctx.rect(300, -200, 1500, 1500); trace(P); ctx.closePath(); ctx.clip('evenodd'); }; const tp = q.o && ILO[q.o.k].sol && !q.o.d; if (q.o && (ILO[q.o.k].slot === 'evier' || ILO[q.o.k].coq)) { ctx.beginPath(); trace(ILO[q.o.k].coq === 2 ? TV_COQ : MZ_COQ); ctx.closePath(); ctx.clip(); } if (q.y < 775) cache(MZ_ETAGE); mzMurs().forEach(w => { if ((tp ? q.o.y : q.y) < mzPied(w, q.x)) cache(w.p); }); un(q, 0); if (q.o && q.o.k === 'tv_bureau' && tvLa()) tvDraw(1); ctx.restore(); }); E(); if (IN.climb) ilGr(IN.x, IN.y, MZ_GR, myah);
@@ -6097,13 +6109,13 @@ function tenQui(l) {
   dess();
 }
 function tenDort(l, S) { const sp = [IN.x, IN.y], A = tenLits().filter(o => o !== l).sort((a, b) => Math.abs(a.x - l.x) - Math.abs(b.x - l.x)); swapScene(() => { IN.lie = { bed: 'mz', kob: 1, mz: l, ten: 1, t: 0, sp, am: S.map((k, i) => ({ k, o: A[i] })).filter(q => q.o) }; tenMerci = S.slice(); tenMerci0 = ilNuit() || hr() >= 18 || hr() < 6; setTool('none'); player.dir4 = 'down'; setActLabel('Se lever'); if (S.length) setTimeout(() => { if (IN.lie && IN.lie.ten) say(ilNuit() ? 'Bonne nuit, tout le monde ! Regardez toutes ces étoiles…' : 'Chut… c\'est l\'heure de la sieste.', 4); }, 1200); }); }
-/* ----- la pyjama party : par téléphone (les enfants des deux autres îles) ou en discutant (Coco, Coraline et Sana), Myah invite un à trois amis. De 18 h à 21 h ils la suivent partout sur l'île, puis ils l'attendent dans la tente, dorment avec elle et repartent le lendemain. Sauvegarde : mini.ile.pyj = { d: jour, l: [clés], sal: { clé: 1 } } ----- */
+/* ----- la pyjama party : par téléphone (les enfants des deux autres îles) ou en discutant (Coco, Coraline et Sana), Myah invite un à trois amis. De 18 h à 22 h 30 ils la suivent partout sur l'île, puis ils l'attendent dans la tente, dorment avec elle et repartent le lendemain. Sauvegarde : mini.ile.pyj = { d: jour, l: [clés], sal: { clé: 1 } } ----- */
 let pjNon = 0; const pjTr = [], pjAt = {};
 function pjSt() { const b = mini.ile; return b && b.pyj && Array.isArray(b.pyj.l) ? b.pyj : null; }
 function pjL() { const g = pjSt(); return g ? g.l.filter(k => TEN_ENF.includes(k)) : []; }
 function pjA(k) { return pjL().includes(k); }
 function pjTemps() { return !dayAuto || hr() >= 18 || hr() < 7; }
-function pjSoir() { return dayAuto && (hr() >= 21 || hr() < 7); }
+function pjSoir() { return dayAuto && (hr() >= 22.5 || hr() < 7); }   // soir de fête : on veille jusqu'à 22 h 30
 function pjPris(k) { return pjA(k) && pjTemps(); }   // un enfant de l'île, en ce moment à la fête
 function pjTentes() { return ileSt().o.filter(o => ILO[o.k] && ILO[o.k].ac === 'tente'); }
 function pjPorte() { const o = pjTentes()[0]; return o ? [o.x, o.y + 10] : null; }
@@ -6137,10 +6149,10 @@ function pjDans() {   // ils attendent dans la tente, devant les lits, de chaque
 function pjParle(k) {
   const g = pjSt(); if (!g || IN.busy || dlg.open || bedPickOpen() || ILD) return; clearInput(); player.mvx = player.mvy = 0; player.state = 'talk'; const M = PJ_MOT[k], n = tenAmi(k).n, der = !g.sal[k]; g.sal[k] = 1; save();
   if (!der && paPeut()) { player.state = 'free'; const D = () => { bedBtns(); player.state = 'talk'; openDialog(n, [M[Math.floor(Math.random() * M.length)]], () => { player.state = 'free'; }, ivPortrait(k)); }; paChoix(); $('#bedPickT').textContent = n; bedBtns('Barbecue', 'Film en plein air', 'Discuter'); askQ.alt = D; return; }
-  const L = der ? ['Merci pour l\'invitation, Myah !', !dayAuto || pjTemps() ? 'Vive la pyjama party ! Je te suis partout.' : 'À 18 heures, la fête commence. Je te suivrai partout !'] : [SC === SC_TEN && (!dayAuto || hr() >= 21 || hr() < 7) ? 'Choisis ton lit, Myah, et on dort tous ensemble !' : M[Math.floor(Math.random() * M.length)]];
+  const L = der ? ['Merci pour l\'invitation, Myah !', !dayAuto || pjTemps() ? 'Vive la pyjama party ! Je te suis partout.' : 'À 18 heures, la fête commence. Je te suivrai partout !'] : [SC === SC_TEN && (!dayAuto || pjSoir()) ? 'Choisis ton lit, Myah, et on dort tous ensemble !' : M[Math.floor(Math.random() * M.length)]];
   openDialog(n, L, () => { player.state = 'free'; }, ivPortrait(k));
 }
-/* ----- les activités de la pyjama party (18 h - 21 h) : le barbecue (on grille, puis on mange assis) et le cinéma en plein air. IN.pa = { t: 'bbq' | 'cine', o: l'objet montré, o0: celui de l'île, ph: 'va' | 'gril' | 'assis', P: { my, clé: { x, y, f } } }. Tout le monde marche jusqu'à sa place. ----- */
+/* ----- les activités de la pyjama party (18 h - 22 h 30) : le barbecue (on grille, puis on mange assis) et le cinéma en plein air. IN.pa = { t: 'bbq' | 'cine', o: l'objet montré, o0: celui de l'île, ph: 'va' | 'gril' | 'assis', P: { my, clé: { x, y, f } } }. Tout le monde marche jusqu'à sa place. ----- */
 const PA_T = {"my":[[296,297,121],[320,335,148],[330,354,113],[333,330,166]],"bleu":[[295,277,156],[309,298,171],[347,329,164],[330,289,165]],"lila":[[294,276,134],[365,309,205],[379,344,173],[432,298,216]],"romi":[[423,275,199],[432,289,236],[383,345,175],[179,291,94]],"k_tobi":[[227,271,89],[205,291,108],[295,329,76],[214,286,108]],"k_kev":[[227,276,89],[205,297,112],[294,339,76],[219,295,108]],"noix":[[259,311,109],[276,317,128],[310,352,100],[286,329,152]],"coquillage":[[278,290,140],[275,301,137],[337,330,128],[233,302,97]],"ananas2":[[244,287,88],[258,315,115],[315,345,69],[229,311,115]]}, paC = new Map();   // pour chaque pose : largeur, hauteur, milieu du corps
 const paIm = (k, p) => ilImg('assets/ile/hab/pj_' + (k === 'my' ? 'myah' : k) + '_' + p + '.webp?v=' + (k === 'lila' ? 2 : 1));
 function paH(k) { if (k === 'my') return PA_MY; if (!IV[k]) return 50 * hbHt(k); if (IV[k].k) return KOB_H[IV[k].k]; const z = IV[k].s, Q = ivSp[z] || (ivSp[z] = { f: npcSprite(z), W: npcWalkSet(z) }); return Q.f.h * 1.4; }
@@ -6195,7 +6207,7 @@ function paStep(dt, ix, iy, moving, act) {   // vrai tant que l'activité dure
     if (!g.fa && (IN.paW = (IN.paW || 0) + dt) > 2.5) { g.fa = {}; save(); paChoix(); } else if (g.fa && g.fa.bbq && !g.fa.cine && !g.fa.d && IN.paT && time > IN.paT) { g.fa.d = 1; save(); askYN('La pyjama party', 'Miam, c\'était bon ! On regarde un film sous les étoiles ?', () => { bedBtns(); p.state = 'free'; paGo('cine'); }, () => { bedBtns(); p.state = 'free'; }); }
     return false;
   }
-  p.mvx = p.mvy = 0; if (A.fin) { setAnim('idle'); return true; } if (ILD || IN.sw || IN.wf) { IN.pa = null; setActLabel(''); return false; } A.T += dt; if (pjSoir()) { paFin('Il est 21 heures. Tout le monde à la tente !'); return true; }
+  p.mvx = p.mvy = 0; if (A.fin) { setAnim('idle'); return true; } if (ILD || IN.sw || IN.wf) { IN.pa = null; setActLabel(''); return false; } A.T += dt; if (pjSoir()) { paFin('Il est 22 heures 30. Tout le monde à la tente !'); return true; }
   if (A.ph === 'va' || A.ph === 'table') {
     let n = 0; const r = paVers(IN, A.P.my, dt, 58); if (r) { n++; p.mvx = r[0]; p.mvy = r[1]; p.dir4 = Math.abs(r[1]) > Math.abs(r[0]) * 1.2 ? (r[1] > 0 ? 'down' : 'up') : r[0] > 0 ? 'right' : 'left'; p.face = r[0] >= 0 ? 1 : -1; setAnim('walk'); A.P.my.la = 0; } else { setAnim('idle'); A.P.my.la = 1; p.face = A.P.my.f; }
     for (const k in A.P) { if (k === 'my') continue; const a = ivAg[k], q = A.P[k]; if (!a) continue; const z = paVers(a, q, dt, 58); if (z) { n++; q.la = 0; a.mv = 1; a.ph = IV[k] ? (a.ph + dt * 1.5) % 1 : a.ph + z[2] / HB_PAS; if (Math.abs(z[0]) > Math.abs(z[1]) * .8) { a.d = 'p'; a.f = z[0] < 0 ? -1 : 1; } else a.d = z[1] < 0 ? 'd' : 'f'; } else { a.mv = 0; q.la = 1; } }
@@ -6481,7 +6493,15 @@ const KOB_KEV = mkInh('kev', 300, 900, [[300, 900], [345, 925], [275, 885], [330
 KOB_TALK.kev = { who: 'Mako', first: ['Oh ! Bonjour ! Je suis Mako, le petit-fils d\'Okaï.', 'Papi Okaï m\'apprend le nom de toutes les plantes de l\'île. Je les dessine dans mon cahier !', 'Quand les koalas iront mieux, on ira tous pique-niquer sur la plage.'], again: ['Papi dit que tu es très courageuse.', 'Tu veux voir mon dessin d\'eucalyptus ? Il est un peu tordu, hihi.'] };
 const KOB_OK_HOME = { k: 'okai', x: 330, y: 850, r: 40, wp: [[330, 850]], wi: 0, wait: 3, fl: false, walk: false, get() { return this; }, sprite: null };   // le soir, Okaï rentre chez lui (la maison à gauche du dispensaire)
 const KOB_NIGHT = [{ k: 'maia', x: 790, y: 682 }, { k: 'tobi', x: 850, y: 672 }].map(o => Object.assign(mkInh(o.k, o.x, o.y, [[o.x, o.y]]), { k: o.k }));   // la nuit, le docteur Tarah et Kobi rentrent dans la maison dans l'arbre
-const kobList = () => kobList0().filter(n => !ivAbs(n.k)), kobList0 = () => SC === SC_KOBHAK ? (isEve() ? KOB_N.filter(n => n.k !== 'tobi' && n.k !== 'okai') : KOB_N) : SC === SC_DISP ? (isEve() ? [] : dispList()) : SC === SC_MK1 ? (isEve() ? [KOB_OK_HOME, KOB_KEV] : [KOB_KEV]) : SC === SC_MK3 ? KOB_G : SC === SC_MK5 ? KOB_S : SC === SC_MK2 ? (isEve() ? KOB_T.concat(KOB_NIGHT) : KOB_T) : [];
+const KOB_LITS = () => SC === SC_MK1 ? [['okai', 'p', [1085, 975], 138, .02, 1], ['kev', 'p', [1432, 1100], 106, .02, 1]] : SC === SC_MK3 ? [['tomba', 'j', [680, 1042], 124, .02, 1]] : SC === SC_MK2 ? [['tobi', 'a', [1226, 850], 118, .33]] : [];   // [qui, lieu, visage, largeur, angle, tête à droite]
+const KOB_NATTES = [['nuna', [560, 1150], 0], ['maia', [800, 1075], 0]].map(([who, p, f]) => ({ who, p, o: { k: 'te_b9', x: 0, y: 0, f } }));
+function kobDodo() {   // la nuit, les habitants du Koala dorment : dans leur lit, ou sur une natte dans la chambre de l'arbre
+  const L = KOB_LITS(); if (!L.length || !isEve()) return;
+  L.forEach(([k, z, p, W, a, fl]) => { if (!dodo(k) || ivAbs(k)) return; const im = hbIm('dodo', 'k_' + k), pl = slDrap('c2', ktCols()[0] || '#efe6d2'); if (!brOk(im) || !pl) return; const [x, y] = KLP(z, p), H = W * 416 / 576; ctx.save(); ctx.translate(x, y); if (fl) ctx.scale(-1, 1); ctx.rotate(a); ctx.scale(1, 1 + .012 * Math.sin(time * 1.6 + x)); ctx.drawImage(im, -W * .3125, -H * .452, W, H); ctx.drawImage(pl, -W * .3125, -H * .452, W, H); ctx.restore(); });
+  if (SC === SC_MK2) { devantLit(SC.ech || MK2_ECH, klImg()); KOB_NATTES.forEach(({ who, p, o }) => { const im = !dodo(who) || ivAbs(who) ? null : ilSprite(o); if (!im) return; const [x, y] = KLP('a', p), h = ilH(o), w = h * im.width / im.height; ctx.save(); ctx.translate(x, y); ctx.scale(.36, .36); ctx.save(); if (o.f) ctx.scale(-1, 1); ctx.drawImage(im, -w / 2, -h, w, h); ctx.restore(); tenDormeur(o, 'k_' + who); ctx.restore(); }); }
+}
+const kobLeve = n => { if (!dodo(n.k)) { n._dodo = 0; return true; } if (SC === SC_KOBHAK) { if (n.k !== 'bimba' || n._dodo) return n.k !== 'bimba'; const v = IN.view, x = v ? n.x * v.s + v.ox : -999, y = v ? n.y * v.s + v.oy : -999; if (x < -60 || y < -20 || x > innerWidth + 60 || y > innerHeight + 200) n._dodo = 1; return !n._dodo; } return false; };   // Bimba ne rentre que quand on ne la regarde pas
+const kobList = () => kobList0().filter(n => !ivAbs(n.k) && kobLeve(n)), kobList0 = () => SC === SC_KOBHAK ? (isEve() ? KOB_N.filter(n => n.k !== 'tobi' && n.k !== 'okai') : KOB_N) : SC === SC_DISP ? (isEve() ? [] : dispList()) : SC === SC_MK1 ? (isEve() ? [KOB_OK_HOME, KOB_KEV] : [KOB_KEV]) : SC === SC_MK3 ? KOB_G : SC === SC_MK5 ? KOB_S : SC === SC_MK2 ? (isEve() ? KOB_T.concat(KOB_NIGHT) : KOB_T) : [];
 const kobScene = () => SC === SC_KOBHAK || KOB_PL.some(q => q.sc === SC);
 const KOB_EXCL = [492, 290];   // le point d'exclamation au-dessus du dispensaire : c'est là qu'il faut aller d'abord
 const KOB_KOA = new Image();
@@ -7907,7 +7927,7 @@ function icTouch(q) {
   };   // le soir, Nijan et Kahn sont rentrés à la maison
   const nearestN = L => L.length ? L.reduce((a, b) => dist(IN.x, IN.y, a.x, a.y) <= dist(IN.x, IN.y, b.x, b.y) ? a : b) : null;
   Object.assign(N_LU, { x: 860, y: 308, wp: null, up: true, fl: true });   // le soir, Lila est à l'étage de la maison Ukaï, près du petit lit vert
-  SC_UKAI.all = () => { const L = []; if (gx('poggi')._in === 'ukai') L.push(N_P); if (gx('kykah')._in === 'ukai') L.push(N_K); const kk = gx('kito')._in === 'ukai' && gx('kykah')._in === 'ukai' && !sleepNow(); const kh = kitoHorse(); N_K.get = kk && !kh ? () => KYK_K : KYK_GET; if (gx('kito')._in === 'ukai' && !kk && !kh) L.push(N_KT); /* le soir, Kykah garde Kito dans ses bras jusqu'au coucher */ if (gx('lila')._in === 'ukai') L.push(N_LU); if (gx('romi')._in === 'ukai') L.push(N_RU); return L; };
+  SC_UKAI.all = () => { const L = []; if (gx('poggi')._in === 'ukai') L.push(N_P); if (gx('kykah')._in === 'ukai') L.push(N_K); const kk = gx('kito')._in === 'ukai' && gx('kykah')._in === 'ukai' && !sleepNow('kito'); const kh = kitoHorse(); N_K.get = kk && !kh ? () => KYK_K : KYK_GET; if (gx('kito')._in === 'ukai' && !kk && !kh) L.push(N_KT); /* le soir, Kykah garde Kito dans ses bras jusqu'au coucher */ if (gx('lila')._in === 'ukai') L.push(N_LU); if (gx('romi')._in === 'ukai') L.push(N_RU); return L; };
   SC_UKAI.npcs = () => { const up = IN.floor === 1 || (IN.climb && IN.climb.u > .5); return SC_UKAI.all().filter(n => !!n.up === !!up); };   // Lila passe la soirée à l'étage, les autres en bas
   Object.defineProperty(SC_HOME, 'npc', { configurable: true, get: () => nearestN(SC_HOME.npcs()) });
   Object.defineProperty(SC_UKAI, 'npc', { configurable: true, get: () => nearestN(SC_UKAI.npcs()) });
@@ -7933,13 +7953,13 @@ function kitoBlanket(kw, kh) {   // petite couverture sur Kito endormi, de la co
 }
 const KZZ = Array.from({ length: 30 }, (_, i) => Object.assign(new Image(), { src: 'assets/spr/kito_zz' + i + '.png' }));
 const SLP_IMG = new Image(); SLP_IMG.src = 'assets/sleepers.png?v=64'; const SLP_M = {"maman": [0, 0, 260, 198], "kahn": [262, 0, 260, 184], "frere": [524, 0, 260, 188], "pecheur": [786, 0, 260, 189], "couple": [0, 200, 260, 152], "romi": [262, 200, 260, 206], "lila": [524, 200, 260, 184], "kito": [786, 200, 260, 248], "parents": [0, 450, 260, 153]};
-const sleepNow = () => isEve() && dayT > .72;
+const sleepNow = k => isEve() && !party && dodo(k);
 {
   const gx = k => EXTRAS.find(e => e.key === k), ZYN = QUESTS.find(q => q.id === 'toto'), NJN = QUESTS.find(q => q.id === 'bleu');
   const inH = (o, h) => o && o._in === h;
   const SL = [   // [image, décor, x, y, largeur, angle, miroir, condition] — chaque dormeur à la taille de son lit, la tête sur l'oreiller
-    ['maman', SC_HOME, 552, 161.5, 106, -.1, 0, () => true], ['kahn', SC_HOME, 506.1, 188.5, 108, -.1, 0, () => true],
-    ['frere', SC_HOME, 865.8, 102.1, 88, -.28, 0, () => !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 862.7, 188.3, 88, -.28, 0, () => IN.lie && IN.lie.bed === 'top'],
+    ['maman', SC_HOME, 552, 161.5, 106, -.1, 0, () => !party && !(MAN.x > -500)], ['kahn', SC_HOME, 506.1, 188.5, 108, -.1, 0, () => inH(gx('kahn'), 'home')],
+    ['frere', SC_HOME, 865.8, 102.1, 88, -.28, 0, () => inH(NJN, 'home') && !(IN.lie && IN.lie.bed === 'top')], ['frere', SC_HOME, 862.7, 188.3, 88, -.28, 0, () => inH(NJN, 'home') && IN.lie && IN.lie.bed === 'top'],
     ['couple', SC_UKAI, 548, 182, 210, -0.279, 0, () => inH(gx('kykah'), 'ukai') || inH(gx('poggi'), 'ukai')],
     ['romi', SC_UKAI, 562, 432, 137, 0.262, 0, () => inH(gx('romi'), 'ukai')], ['lila', SC_UKAI, 853, 178, 125, -0.035, 0, () => inH(gx('lila'), 'ukai')], ['kito', SC_UKAI, 932, 237, 59, -0.105, 1, () => inH(gx('kito'), 'ukai')],
     ['pecheur', SC_CABIN, 480, 385, 210, -0.42, 1, () => inH(ZYN, 'boat')],
@@ -7971,8 +7991,8 @@ const sleepNow = () => isEve() && dayT > .72;
       g.putImageData(P, 0, 0); return (QC[key] = c);
     } catch (er) { return (QC[key] = null); }
   }
-  window.drawSleepers = () => { if (!sleepNow() || !SLP_IMG.complete || !SLP_IMG.naturalWidth) return; let any = false; const apres = [];
-    SL.forEach(([k, sc, x, y, w, a, fl, ok]) => { if (sc !== SC || !ok()) return; any = true; if ((sc === SC_HOME || sc === SC_CABIN) && dort(k, sc, y)) return; if (sc === SC_UKAI && DO[k] && brOk(hbIm('dodo', DO[k][0])) && brOk(hbIm('dodo', 'c1'))) { if (k === 'couple') { if (inH(gx('poggi'), 'ukai')) apres.push(['couple2', sc, y]); if (inH(gx('kykah'), 'ukai')) apres.push([k, sc, y]); return; } apres.push([k, sc, y]); return; } const m = SLP_M[k], h = w * m[3] / m[2], mk = MK[k];
+  window.drawSleepers = () => { kobDodo(); if (!sleepNow('kito') || !SLP_IMG.complete || !SLP_IMG.naturalWidth) return; let any = false; const apres = [];
+    SL.forEach(([k, sc, x, y, w, a, fl, ok]) => { if (sc !== SC || !sleepNow(k) || !ok() || k !== 'couple' && (ivAbs(k) || isSick(k))) return; any = true; if ((sc === SC_HOME || sc === SC_CABIN) && dort(k, sc, y)) return; if (sc === SC_UKAI && DO[k] && brOk(hbIm('dodo', DO[k][0])) && brOk(hbIm('dodo', 'c1'))) { if (k === 'couple') { if (inH(gx('poggi'), 'ukai')) apres.push(['couple2', sc, y]); if (inH(gx('kykah'), 'ukai')) apres.push([k, sc, y]); return; } apres.push([k, sc, y]); return; } const m = SLP_M[k], h = w * m[3] / m[2], mk = MK[k];
       if (k === 'kito') { const f = (n => n < 30 ? n : 58 - n)(Math.floor(time * 6) % 58), im = KZZ[f]; if (im.complete && im.naturalWidth) { const kh = w * .6, kw = kh * im.naturalWidth / im.naturalHeight; ctx.save(); ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (!fl) ctx.scale(-1, 1); ctx.drawImage(im, -kw / 2, -kh / 2, kw, kh); kitoBlanket(kw, kh); ctx.restore(); return; } }   /* Kito dort (GIF), sous une petite couverture */
       if (QZ[k] && sc !== SC_HOME) { const c = quilt(k + '_' + x + '_' + y, k, sc, x, y, w, h, a, m, fl); if (c) { const cl = null; ctx.save(); if (cl) { poly(cl); ctx.clip(); } ctx.drawImage(c, 0, 0); ctx.restore(); return; } }
       ctx.save(); ctx.filter = 'brightness(.88) saturate(.9)'; ctx.translate(x, y); ctx.rotate(a); if (fl) ctx.scale(-1, 1); ctx.drawImage(SLP_IMG, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); if (sc === SC_HOME) { ctx.filter = 'none'; const pl = plaidOf(PLAID_S, k !== 'frere' ? [607, 203] : y < 150 ? [918, 137] : [880, 207]); if (pl) ctx.drawImage(pl, m[0], m[1], m[2], m[3], -w / 2, -h / 2, w, h); } ctx.restore(); });
@@ -7983,7 +8003,7 @@ const sleepNow = () => isEve() && dayT > .72;
   const dort = (k, sc, y) => { const D = DO[k]; if (!D || (sc !== SC_HOME && sc !== SC_UKAI && sc !== SC_CABIN)) return false; const im = hbIm('dodo', D[0]), c1 = hbIm('dodo', 'c1'); if (!brOk(im) || !brOk(c1)) return false; const top = y < 150, kc = sc === SC_UKAI && ktCols()[k === 'romi' ? 3 : k === 'lila' ? 2 : 0], pl = kc || D[4] ? slDrap('c1', kc || D[4]) : plaidOf(c1, k !== 'frere' ? [560, 200] : top ? [918, 137] : [880, 207]); if (!pl) return false;
     const W = D[3], H = W * 416 / 576; ctx.save(); ctx.translate(D[1], k === 'frere' ? (top ? 97.4 : 182.6) : D[2]); ctx.rotate(D[5]); ctx.scale(D[6] ? -1 : 1, 1 + .012 * Math.sin(time * 1.6 + D[1])); ctx.filter = 'brightness(.94)'; ctx.drawImage(im, -W * .3125, -H * .452, W, H); ctx.drawImage(pl, -W * .3125, -H * .452, W, H); ctx.restore(); return true; };
   const SLK = ['maman', 'kahn', 'frere', 'kykah', 'poggi', 'kito', 'romi', 'lila'], kOf = n => { const o = n.get ? n.get() : n; return o && (o.npc || o.key); };
-  const hn = SC_HOME.npcs, ua = SC_UKAI.all; SC_HOME.npcs = () => sleepNow() ? hn().filter(n => !SLK.includes(kOf(n))) : hn(); SC_UKAI.all = () => sleepNow() ? ua().filter(n => !SLK.includes(kOf(n))) : ua();
+  const hn = SC_HOME.npcs, ua = SC_UKAI.all; const leve = n => !(SLK.includes(kOf(n)) && sleepNow(kOf(n))); SC_HOME.npcs = () => hn().filter(leve); SC_UKAI.all = () => ua().filter(leve);
   const cd = Object.getOwnPropertyDescriptor(SC_CABIN, 'npc'); Object.defineProperty(SC_CABIN, 'npc', { configurable: true, get: () => sleepNow() ? null : cd.get() });
 }
 const nearHatch = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, HATCH_SPOT[0], HATCH_SPOT[1]) < 42;
@@ -9551,6 +9571,8 @@ const doorNear = () => IN.on || !started ? null : HOUSES.find(h => h.id !== 'boa
 const doorAt = () => IN.on || !started ? null : HOUSES.find(h => h.id !== 'boat' && h.scene && dist(player.x, player.y, h.door[0], h.door[1]) < h.r);
 const doorHalo = h => h.id === 'boat' ? BOAT_HALO : h.hl ? h.hl : [h.door[0], h.door[1] - 4];
 const boatTapNear = () => !IN.on && (!storyOn() || qState.toto === 'done') && dist(player.x, player.y, BOAT_SPOT[0], BOAT_SPOT[1]) < 70;
+const zyProche = () => { const z = QUESTS.find(q => q.id === 'toto'); if (z._in || z._away || isSick(z.npc) || ivAbs(z.npc) || talkCool(z)) return false; const d = dist(z.x, z.y, player.x, player.y); return d < R_NPC && (d <= dist(player.x, player.y, BOAT_SPOT[0], BOAT_SPOT[1]) || zyAttend(z)); };   // près de Zyno (ou s'il attend quelque chose), le bouton Action lui parle ; le bateau s'ouvre en le touchant ou en s'approchant de lui
+const zyAttend = z => { const a = brAsk(), t = qState.toto; return !!(a && a.to === pKey(z)) || !!postReq(z) || zyAppel() || (t === 'new' && unlocked(z)) || t === 'active' || !!(MI.deliv && MI.deliv.to.ref === z); };
 function bedBtns(y, n, a) { $('#bedYes').textContent = y || 'Oui'; $('#bedNo').textContent = n || 'Non'; const b = $('#bedAlt'); b.style.display = a ? '' : 'none'; b.textContent = a || ''; }
 function askBoatChoice() { actQueued = false; actBlock = time + 5;   // toucher le bateau : y entrer, ou partir pour l'île aux Koalas
   if (IN.on || bedPickOpen() || IN.busy || (storyOn() && qState.toto !== 'done')) return;
@@ -11521,7 +11543,7 @@ function frame(now) {
   else if (IN.lie && IN.lie.fast && !IN.lie.waking && (dayT >= .92 || dayT < .62)) { IN.lie.waking = true; say('Bonjour Myah ! Il fait jour.', 3.2); getUp(); }
   try { rainTick(dt); } catch (e) {}
   if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 120 : 1) * dayRate(dayT)) % 1; if (d0 < .92 && dayT >= .92) { hrBan = time + 1.6; mini.dayNo = (mini.dayNo || 0) + 1; brNewDay(); MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
-  if (started) update(dt);
+  if (started) { try { soirTick(); } catch (e) { window.__soE = e; } update(dt); }
   else { time += dt; const vw = cv.width / dpr; cam.z = Math.max(vw / W, 1.5); cam.x = (W - vw / cam.z) / 2; cam.y = Math.max(0, (H - cv.height / dpr / cam.z) / 2); for (const f of fishes) updateFish(f, dt); for (const s of swans) updateSwan(s, dt); butterflies.forEach((b, i) => updateButterfly(b, dt, i)); }
   render(); try { hrTick(); } catch (e) { window.__hrE = e; } scheduleFrame();
 }
@@ -12837,7 +12859,7 @@ function brSit(o, sp, im, x, y) {
   ctx.drawImage(i, X + dx, Y + dx * .35 + (o.k === 'banc' ? Math.sin(time * 1.4) * 1.2 : 0), W, H); ctx.restore();
   if (o.k === 'balancelle') [0, .5].forEach((v, j) => { const u = (time * .35 + v) % 1; ctx.save(); ctx.globalAlpha = Math.sin(u * Math.PI) * .9; ctx.fillStyle = j ? '#7a4fc0' : '#e2609a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.2; ctx.font = 'bold 9px Swa,sans-serif'; const nx = x + 16 + Math.sin(u * 6 + j * 2) * 4, ny = y - o.h * .72 - u * 18; ctx.strokeText(j ? '♫' : '♪', nx, ny); ctx.fillText(j ? '♫' : '♪', nx, ny); ctx.restore(); });
 }
-const kitoHorse = () => SC === SC_UKAI && !!brSt().pose.cheval && !sleepNow() && brOk(brImg('kito_cheval')) && brOk(brImg('cheval_3')) && EXTRAS.some(e => e.key === 'kito' && e._in === 'ukai');   // le soir, Kito joue sur son cheval jusqu'au coucher
+const kitoHorse = () => SC === SC_UKAI && !!brSt().pose.cheval && !sleepNow('kito') && brOk(brImg('kito_cheval')) && brOk(brImg('cheval_3')) && EXTRAS.some(e => e.key === 'kito' && e._in === 'ukai');   // le soir, Kito joue sur son cheval jusqu'au coucher
 // quand la balancelle est installée près du potager, l'abri dessiné sur la carte laisse place à des buissons (une image par moment de la journée)
 function brCoin(n, k) { if (!((mini.br || {}).pose || {}).balancelle) return; const i = brImg('coin_' + n.replace('mapx_', 'map_')); if (brOk(i)) ctx.drawImage(i, 620 / k, 230 / k, 300 / k, 200 / k); }
 // l'ombre collée aux pieds : les points où chaque objet touche le sol (gauche, devant, droite), en fraction de son image

@@ -86,8 +86,8 @@ Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumer
 #inv.open .btabs{left:0!important;top:0!important;width:100%!important;height:100%!important;display:block!important;pointer-events:none}
 #inv.open .btab{position:absolute!important;left:83%!important;width:12.5%!important;height:5.9%!important;pointer-events:auto;background:none!important;box-shadow:none!important;border-radius:6px!important}
 #inv.open .btab.sel{box-shadow:none!important;background:none!important}
-#inv.open .btab>*{visibility:hidden}
-#inv.open .btab>small{visibility:visible;position:absolute;right:-6px;top:-6px;min-width:16px;height:16px;padding:0 3px;border-radius:8px;background:#fff8ec;border:1.5px solid #c9a35a;font:800 10px/14px Swa,system-ui;color:#5a3a1e;text-align:center}
+#inv.open .btab{overflow:visible!important}#inv.open .btab>*{visibility:hidden}
+#inv.open .btab>small{visibility:visible;position:absolute;left:72%;right:auto;top:-14%;z-index:2;box-sizing:border-box;min-width:clamp(11px,2.1vh,18px);height:clamp(11px,2.1vh,18px);padding:0 .28em;border-radius:99px;background:#fff8ec;border:1px solid #c9a35a;font:800 clamp(7.5px,1.35vh,11.5px)/calc(clamp(11px,2.1vh,18px) - 2px) Swa,system-ui;color:#5a3a1e;text-align:center;white-space:nowrap}
 #inv.open .bitems{left:14.5%!important;top:22%!important;width:59.5%!important;height:46%!important}
 #inv.open .mapOpen{left:13.1%!important;top:70.8%!important;width:62.4%!important;height:9.9%!important;color:transparent!important;padding:0!important}
 #inv.open .icoRow{left:30.5%!important;top:82%!important;width:27.5%!important;height:6.5%!important}
@@ -1334,7 +1334,7 @@ body{font-family:Swa,"Trebuchet MS",system-ui,sans-serif;font-synthesis:none;-we
 <script defer src="livres.js?v=9"></script>
 <script defer src="comptoir.js?v=5"></script>
 <script defer src="cygnette.js?v=5"></script>
-<script defer src="game.js?v=966"></script>
+<script defer src="game.js?v=967"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>
