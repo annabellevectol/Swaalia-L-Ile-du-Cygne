@@ -33,7 +33,7 @@ return function(DATA, love, T)
     if sc == "tel" then
       if b == "dpleft" then sel = (sel - 2) % #P + 1; T.tone(1) elseif b == "dpright" then sel = sel % #P + 1; T.tone(1)
       elseif b == "dpup" or b == "dpdown" then sel = (sel + 4) % #P + 1; T.tone(1)
-      elseif b == "a" then talk(P[sel]) elseif b == "b" or b == "start" then T.setScene(T.back()) end
+      elseif b == "a" then talk(P[sel]) elseif b == "b" then T.setScene("bag") elseif b == "start" then T.setScene(T.back()) end   -- B : on le range dans le sac
       return true
     end
     if ring and (sc == "world" or sc == "inside") and (b == "a" or b == "b") then
@@ -76,6 +76,16 @@ return function(DATA, love, T)
     if on then love.graphics.setColor(0.95, 0.6, 0.15); love.graphics.setLineWidth(5) else love.graphics.setColor(0.79, 0.64, 0.35); love.graphics.setLineWidth(3) end
     love.graphics.circle("line", x, y, r + 2); love.graphics.setLineWidth(1)
   end
+  function DATA.telIcon(x, y, h)   -- le petit telephone lilas, dessine dans le sac
+    local w = h * 0.58; local l, t = x - w / 2, y - h / 2
+    love.graphics.setColor(0.54, 0.39, 0.83); love.graphics.rectangle("fill", l, t, w, h, h * 0.13)
+    love.graphics.setColor(0.8, 0.7, 0.95); love.graphics.rectangle("fill", l + 3, t + 3, w - 6, h - 6, h * 0.1)
+    love.graphics.setColor(1, 0.98, 0.92); love.graphics.rectangle("fill", l + w * 0.13, t + h * 0.12, w * 0.74, h * 0.66, h * 0.05)
+    love.graphics.setColor(0.95, 0.5, 0.62); local cx, cy, c = x, t + h * 0.43, h * 0.1
+    love.graphics.circle("fill", cx - c * 0.85, cy, c); love.graphics.circle("fill", cx + c * 0.85, cy, c)
+    love.graphics.polygon("fill", cx - c * 1.72, cy + c * 0.5, cx + c * 1.72, cy + c * 0.5, cx, cy + c * 2.2)
+    love.graphics.setColor(1, 0.98, 0.92); love.graphics.circle("fill", x, t + h * 0.88, h * 0.055)
+  end
   function DATA.telDraw()
     love.graphics.setColor(1, 0.97, 0.89, 0.98); love.graphics.rectangle("fill", 20, 60, 600, 350, 24)
     love.graphics.setColor(0.6, 0.45, 0.75); love.graphics.setLineWidth(3); love.graphics.rectangle("line", 20, 60, 600, 350, 24); love.graphics.setLineWidth(1)
@@ -87,7 +97,7 @@ return function(DATA, love, T)
     local function pill(x, b, t)
       DATA.btnPill(x, 385, b, 14); love.graphics.setFont(T.fonts.m); love.graphics.setColor(T.purple); love.graphics.print(t, x + 24, 374)
     end
-    pill(200, "A", "appeler"); pill(360, "B", "fermer")
+    pill(200, "A", "appeler"); pill(360, "B", "ranger")
   end
   function DATA.telRingDraw()
     local sc = T.scene(); if not ring or not (sc == "world" or sc == "inside") then return end

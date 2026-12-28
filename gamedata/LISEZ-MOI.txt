@@ -46,7 +46,7 @@ Version 19 :
 - premiere partie : Myah commence a l'etage de la maison, entre les lits,
   exactement comme sur le web.
 - menu START range : carnets, vol et reglages dans des petits sous-menus.
-- telephone (menu START) : portraits a choisir, A appelle, B ferme. Un
+- telephone (dans le sac, bouton X) : portraits a choisir, A appelle, B ferme. Un
   habitant appelle deux fois par semaine de jeu, jamais le soir.
   Appeler Monsieur Trouvetout ouvre son catalogue.
 - moins de lags : images chargees en arriere-plan, trajets etales le soir.
@@ -126,6 +126,11 @@ Versions 22 a 29 :
   3 achats par jour, avec une question avant d'acheter.
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
+
+Version 46 :
+- Le telephone est dans le sac de Myah : Y ouvre le sac, X le telephone.
+- Les mini-jeux sont dans le coffre a jouets, a l'etage de la maison de Myah.
+  Ils ne sont plus dans le menu START.
 
 Version 45 :
 - Moins de ralentissements : les habitants calculent leur chemin par petits bouts

@@ -3933,13 +3933,13 @@ local function puzzlePress(b)
     elseif b == "dpright" or b == "dpdown" then g.sel = (g.sel - lo + 1) % n + lo
     elseif b == "a" and g.shop then
       local p = PUZZLES[g.sel]
-      if PUZZLES.has(p) then g.msg = "Tu as déjà ce puzzle, il est dans les mini-jeux."; tone(1)
+      if PUZZLES.has(p) then g.msg = "Tu as déjà ce puzzle, il est dans ton coffre à jouets."; tone(1)
       elseif DATA.BR.left() < 1 then g.msg = "Déjà 2 achats aujourd'hui. Reviens demain !"; tone(1)
       elseif inv("shell") < p.px then g.msg = "Il te faut " .. p.px .. " coquillages. Cherche sur la plage !"; tone(1)
       elseif not g.ask then g.ask, g.msg = true, nil; tone(2)   -- confirmer l'achat
       else
         g.ask = nil; S.inv.shell = inv("shell") - p.px; local s = DATA.BR.st(); s.achat = (s.achat or 0) + 1; s.puz = s.puz or {}; s.puz[p.k] = true
-        saveGame(); tone(4); g.msg = "Merci ! Le puzzle t'attend dans les mini-jeux."
+        saveGame(); tone(4); g.msg = "Merci ! Le puzzle t'attend dans ton coffre à jouets."
       end
     elseif b == "a" and not PUZZLES.has(PUZZLES[g.sel]) then g.msg = "Ce puzzle s'achète au comptoir de Maïmaï."; tone(1)
     elseif b == "a" then g.mode = "play"; local p = PUZZLES[g.sel]; g.img = p
@@ -5186,7 +5186,7 @@ local function waveUpdate(dt)
   end
 end
 
--- liste unique des jeux du coffre / menu Mini-jeux
+-- liste unique des jeux du coffre a jouets
 local GAMES = {
   { n = "Memory", start = function() startMemory() end },
   { n = "Coquillages chantants", start = function() startRythme() end },
@@ -5293,7 +5293,7 @@ local function tutoPages()
     { btn = "+", col = { 0.45, 0.4, 0.6 }, t = "Marcher", d = "La croix ou le stick de gauche pour marcher. Le stick de droite pour regarder autour." },
     { btn = "A", col = { 0.88, 0.3, 0.3 }, t = "Bouton A, le rouge", d = "Parler aux habitants, agir, ramasser, valider. C'est le bouton le plus important !" },
     { btn = "B", col = { 0.95, 0.8, 0.25 }, t = "Bouton B, le jaune", d = "Garde B appuyé pour courir. B sert aussi à revenir en arrière." },
-    { btn = "Y", col = { 0.35, 0.75, 0.4 }, t = "Bouton Y, le vert", d = "Y ouvre ton sac à dos. Le soir, prends ta longue-vue avec L1/R1 et appuie sur A pour les étoiles !" },
+    { btn = "Y", col = { 0.35, 0.75, 0.4 }, t = "Bouton Y, le vert", d = "Y ouvre ton sac à dos. Ton téléphone est dedans : appuie sur X. Le soir, L1/R1 pour ta longue-vue." },
     { btn = "L1 R1", col = { 0.4, 0.65, 0.85 }, t = "Changer d'outil", d = "L1 et R1 changent d'outil : main libre, panier, filet, canne à pêche, longue-vue le soir." },
     { btn = "L2 R2", col = { 0.55, 0.45, 0.8 }, t = "Sac et bloc-notes", d = "L2 ouvre ton sac. R2 ouvre ton bloc-notes, avec tes missions et leurs cases à cocher." },
     { btn = "X", col = { 0.35, 0.55, 0.9 }, t = "Bouton X, le bleu", d = "X montre la carte de l'île. START ouvre le menu. SELECT montre l'aide des touches." },
@@ -6306,7 +6306,7 @@ function DATA.menuRows()
       say(isBalade() and "Mode Balade : promène-toi librement, rien d'obligatoire !" or "Mode Histoire : l'histoire des plumes de Gaïkin !", 4); scene = backScene() end },
     { "Musique du générique : " .. (S.music == false and "non" or "oui"), function() DATA.musicToggle() end },
     { "Sauvegarder", function() saveGame(); say("Partie sauvegardée !"); scene = backScene() end } } end
-  local L = { { "Reprendre", function() scene = backScene() end }, { "Carte et carnets", sub("carnets"), true }, { "Mini-jeux", function() DATA.menuFrom = menuSel; scene = "games"; menuSel = 1 end }, { "Téléphone", function() DATA.telOpen() end } }
+  local L = { { "Reprendre", function() scene = backScene() end }, { "Carte et carnets", sub("carnets"), true } }   -- Bebelita 2026-12-28 : les mini-jeux sont dans le coffre a jouets, le telephone dans le sac
   if DATA.flyOk() then L[#L + 1] = { "Voler", sub("voler"), true } end
   L[#L + 1] = { "Coincée ? Sauvetage", function() DATA.rescue(); scene = backScene() end }
   L[#L + 1] = { "Réglages", sub("reglages"), true }
@@ -6537,6 +6537,7 @@ local function press(b)
   if scene == "bag" then
     DATA.bagSec = DATA.bagSec or 1; DATA.bagSel = DATA.bagSel or 1
     if b == "y" or b == "b" or b == "lefttrigger" then scene = backScene()
+    elseif b == "x" then tone(1); DATA.telOpen()   -- le telephone est dans le sac
     elseif b == "leftshoulder" then DATA.bagSec = (DATA.bagSec - 2) % 9 + 1; DATA.bagSel = 1; tone(1)
     elseif b == "rightshoulder" then DATA.bagSec = DATA.bagSec % 9 + 1; DATA.bagSel = 1; tone(1)
     elseif b == "dpleft" then DATA.bagSel = math.max(1, DATA.bagSel - 1); tone(1)
@@ -6559,12 +6560,12 @@ local function press(b)
     elseif b == "a" and L[menuSel] then L[menuSel][2]() end
     return
   end
-  if scene == "games" or scene == "toys" then
+  if scene == "toys" then
     local n = #WAVE.GAMES
     if b == "dpleft" then menuSel = (menuSel - 2) % n + 1 elseif b == "dpright" then menuSel = menuSel % n + 1
     elseif b == "dpup" and menuSel > 3 then menuSel = menuSel - 3 elseif b == "dpdown" then if menuSel + 3 <= n then menuSel = menuSel + 3 elseif math.ceil(menuSel / 3) < math.ceil(n / 3) then menuSel = n end end
     if b == "b" or b == "start" then
-      if scene == "games" then scene = "menu"; menuSel = DATA.menuFrom or 3 else scene = backScene() end
+      scene = backScene()
     elseif b == "a" then WAVE.GAMES[menuSel].start() end
     return
   end
@@ -10030,6 +10031,11 @@ local function drawBag()
     love.graphics.printf(ITEM[sel] .. "  x" .. inv(sel), 190, 309, 223, "center")
   end
 DATA.plumeHud(8, 10, S.plumes)
+  DATA.telIcon(82, 215, 96)
+  love.graphics.setColor(1, 0.98, 0.92); love.graphics.rectangle("fill", 10, 276, 144, 34, 17)
+  love.graphics.setColor(0.54, 0.39, 0.83); love.graphics.setLineWidth(2); love.graphics.rectangle("line", 10, 276, 144, 34, 17); love.graphics.setLineWidth(1)
+  DATA.btnPill(29, 293, "X", 12)
+  love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE); love.graphics.printf("téléphone", 44, 293 - fonts.m:getHeight() / 2, 104, "center")
   love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 24, H - 42, W - 48, 36, 18)
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   love.graphics.printf("L1/R1 : onglet   Flèches : choisir   B : fermer", 24, H - 34, W - 48, "center")
@@ -10081,7 +10087,7 @@ end
 local function drawHelp()
   panel(56, 16, 528, 448)
   love.graphics.setFont(fonts.b); love.graphics.setColor(PURPLE); love.graphics.printf("Les touches", 56, 30, 528, "center")
-  local rows = { { { .88, .3, .3 }, "A", "Parler, agir, valider" }, { { .95, .8, .25 }, "B", "Courir (garder appuyé), retour" }, { { .35, .75, .4 }, "Y", "Sac à dos" }, { { .35, .55, .9 }, "X", "Carte de l'île" } }
+  local rows = { { { .88, .3, .3 }, "A", "Parler, agir, valider" }, { { .95, .8, .25 }, "B", "Courir (garder appuyé), retour" }, { { .35, .75, .4 }, "Y", "Sac à dos et téléphone" }, { { .35, .55, .9 }, "X", "Carte de l'île" } }
   for i, r in ipairs(rows) do
     local y = 76 + (i - 1) * 34
     love.graphics.setColor(r[1]); love.graphics.circle("fill", 104, y + 11, 13)
@@ -10562,7 +10568,6 @@ function love.draw()
       local mi = {}
       for i, e in ipairs(DATA.menuRows()) do mi[i] = e[1] .. (e[3] and "  >" or "") end
       drawMenu(({ carnets = "Carte et carnets", voler = "Voler", reglages = "Réglages" })[DATA.menuTab] or "Menu", mi)
-    elseif scene == "games" then DATA.toyMenu("Mini-jeux", menuSel)
     elseif scene == "toys" then DATA.toyMenu("Coffre à jouets", menuSel)
     elseif scene == "songs" then drawMenu("Quel morceau ?", { "Berceuse (facile)", "Danse des koalas", "Fête des lucioles" })
     elseif scene == "ending" then
