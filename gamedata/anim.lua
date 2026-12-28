@@ -105,28 +105,32 @@ function AN.update(o, dt)   -- vrai s'il est occupe (pas de balade en meme temps
 end
 function AN.draw(o, k)   -- vrai si le geste est dessine a la place de l'habitant
   local c = o.ac; if not c or not c.on or o.house or o.moving or o.clearing or o.eveRoute then return false end
-  local N = T[o.d.k][c.t]; local im = DATA.useSheet(path(o, c.t), true); if not im then return false end
-  local s = size(o) * k * N[4]; local w, h = math.floor((N[1] + 1) / 2), math.floor((N[2] + 1) / 2); local z = s * 2
+  return AN.paint(o.d.k, c, o.x, o.y, size(o), k)
+end
+AN.path = path
+function AN.paint(who, c, X, Y, H, k)   -- H : sa taille debout ; k : l'echelle du decor
+  local N = T[who][c.t]; local im = DATA.useSheet("assets/anim/" .. who .. "_" .. c.t .. ".png", true); if not im then return false end
+  local s = H * N[4]; local w, h = math.floor((N[1] + 1) / 2), math.floor((N[2] + 1) / 2); local z = s * 2
   AN.q = AN.q or {}
-  lg.setColor(0, 0, 0, .2); lg.ellipse("fill", o.x, o.y, c.t == "fleur" and 10 * k or 8 * k, 3 * k)
+  lg.setColor(0, 0, 0, .2); lg.ellipse("fill", X, Y, c.t == "fleur" and 10 * k or 8 * k, 3 * k)
   local i, av, v = pose(c.t, c.T)
   local function put(p, a)
     if a <= 0 then return end
-    local key = o.d.k .. c.t .. p; if not AN.q[key] then AN.q[key] = lg.newQuad(p * (w + 2), 0, w, h, im:getDimensions()) end
-    lg.setColor(1, 1, 1, math.min(1, a)); lg.draw(im, AN.q[key], o.x, o.y, 0, z * c.f, z, N[3] / 2, h)
+    local key = who .. c.t .. p; if not AN.q[key] then AN.q[key] = lg.newQuad(p * (w + 2), 0, w, h, im:getDimensions()) end
+    lg.setColor(1, 1, 1, math.min(1, a)); lg.draw(im, AN.q[key], X, Y, 0, z * c.f, z, N[3] / 2, h)
   end
   if v < 1 and av ~= i then put(av, 2 - 2 * v); put(i, 2 * v) else put(i, 1) end
   if c.t == "peche" then   -- le fil et le bouchon, qui plonge de temps en temps
     local P = N[5]; local A, B = P[av + 1], P[i + 1]
     local rx, ry = A[1] + (B[1] - A[1]) * v, A[2] + (B[2] - A[2]) * v
-    local px, py = o.x + c.f * (rx - N[3]) * s, o.y - (N[2] - ry) * s
+    local px, py = X + c.f * (rx - N[3]) * s, Y - (N[2] - ry) * s
     local q = c.T * AN.V % 9; local dip = q > 5.9 and q < 7 and math.sin((q - 5.9) / 1.1 * math.pi) * 1.6 or 0
     local bx, by = c.ex, c.ey + math.sin(c.T * 2.2) * .4 + dip
     local cv = {}
     for n = 0, 12 do local t = n / 12; local a, b, d = (1 - t) ^ 2, 2 * t * (1 - t), t * t; cv[#cv + 1] = a * px + b * (px + bx) / 2 + d * bx; cv[#cv + 1] = a * py + b * (by - 3) + d * (by - 1) end
-    lg.setLineWidth(.45); lg.setColor(1, 1, 1, .85); lg.line(cv)
-    for n = 0, 1 do local t = (c.T * .5 + n / 2) % 1; lg.setColor(1, 1, 1, (1 - t) * .7); lg.ellipse("line", bx, by, 1.4 + t * 5, .6 + t * 2) end
-    lg.setLineWidth(1); lg.setColor(1, 1, 1); lg.circle("fill", bx, by - .4, 1.15); lg.setColor(.886, .34, .3); lg.arc("fill", "pie", bx, by - .4, 1.15, math.pi, 2 * math.pi)
+    lg.setLineWidth(.45 * k); lg.setColor(1, 1, 1, .85); lg.line(cv)
+    for n = 0, 1 do local t = (c.T * .5 + n / 2) % 1; lg.setColor(1, 1, 1, (1 - t) * .7); lg.ellipse("line", bx, by, (1.4 + t * 5) * k, (.6 + t * 2) * k) end
+    lg.setLineWidth(1); lg.setColor(1, 1, 1); lg.circle("fill", bx, by - .4 * k, 1.15 * k); lg.setColor(.886, .34, .3); lg.arc("fill", "pie", bx, by - .4 * k, 1.15 * k, math.pi, 2 * math.pi)
   end
   lg.setColor(1, 1, 1); return true
 end

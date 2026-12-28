@@ -7860,6 +7860,7 @@ end
 NM.kidRoutine = NM.visitRoutine
 function NM.eveUpdate(dt)
   DATA.telTick(dt); DATA.colisTick(dt); DATA.BR.sync()
+  DATA.KO.sort(place)
   if DATA.clock > 300 then DATA.preload("assets/map_coucher.jpg"); DATA.preload("assets/map_nuit.jpg") end
   if NM.evening() or DATA.clock > 400 then DATA.preload("assets/hibou_marche.png"); DATA.preload("assets/hibou_stand.png") end
   if scene ~= "world" and scene ~= "inside" then return end
@@ -10560,7 +10561,7 @@ require("trouve")({ DATA = DATA, img = img, fonts = fonts, ICON = ICON, inv = in
 require("boutique")({ DATA = DATA, img = img, fonts = fonts, ICON = ICON, ITEM = ITEM, inv = inv, tone = tone, give = give, save = saveGame, S = function() return S end, setScene = function(x) scene = x end, back = function() scene = backScene() end })
 require("jouets")({ DATA = DATA, ICON = ICON, img = img, fonts = fonts, moveInput = moveInput, S = function() return S end, setScene = function(s) scene = s end, tone = tone, saveGame = saveGame })
 -- l'ile Koala (koala.lua)
-require("koala")({ DATA = DATA, D2 = D2, img = img, fonts = fonts, ITEM = ITEM, SPOTS = SPOTS, WAVE = WAVE, player = player,
+require("koala")({ DATA = DATA, talking = function(o) return scene == "dialog" and dist(o.x, o.y, player.x, player.y) < 90 end, D2 = D2, img = img, fonts = fonts, ITEM = ITEM, SPOTS = SPOTS, WAVE = WAVE, player = player,
   S = function() return S end, place = function() return place end, setPlace = function(h) place = h end,
   give = give, say = say, tone = tone, saveGame = saveGame, goTo = goTo, houseById = houseById,
   openDialog = openDialog, askConfirm = askConfirm, startKitchen = function(w) startKitchen(w) end,
@@ -10600,7 +10601,7 @@ end
 function DATA.box(fin)
   local free = "?"
   local f = io.open("/proc/meminfo", "r"); if f then free = (f:read("*a") or ""):match("MemAvailable:%s+(%d+)"); f:close(); free = free and math.floor(free / 1024) or "?" end
-  love.filesystem.write("boite.txt", fin and "ok" or string.format("v42 %s/%s libre %s img %d lua %d jit %s o%s %s", scene, place and place.id or "ile", free, love.graphics.getStats().texturememory / 1e6, collectgarbage("count") / 1024, tostring(jit and jit.status()), tostring(tool), tostring(S and S.br and S.br.ask and S.br.ask.k)))
+  love.filesystem.write("boite.txt", fin and "ok" or string.format("v43 %s/%s libre %s img %d lua %d jit %s o%s %s", scene, place and place.id or "ile", free, love.graphics.getStats().texturememory / 1e6, collectgarbage("count") / 1024, tostring(jit and jit.status()), tostring(tool), tostring(S and S.br and S.br.ask and S.br.ask.k)))
 end
 function DATA.boxDraw()   -- petite ligne en bas du menu, pour la photo
   love.graphics.setFont(fonts.s); love.graphics.setColor(0, 0, 0, .6); love.graphics.rectangle("fill", 0, H - 44, W, 44)

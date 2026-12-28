@@ -289,6 +289,48 @@ function KO.blocks(x, y, k)
   end
   return false
 end
+-- Dehors, dans la journee : Okai et Bimba cueillent, Kobi et Mako pechent.
+-- { geste, x, y, cote, bouchon } : endroits choisis sur le decor, en ligne droite depuis leur coin.
+local GEST = {
+  okai = { { "fleur", 606, 452, -1 }, { "fleur", 584, 424, 1 } },
+  bimba = { { "fleur", 838, 454, -1 }, { "fleur", 908, 534, 1 } },
+  tobi = { { "peche", 466, 632, -1, 420, 652 }, { "fleur", 578, 534, 1 } },
+  kev = { { "peche", 800, 636, 1, 850, 660 }, { "peche", 520, 656, -1, 470, 684 } },
+}
+KO.GEST = GEST
+local function gestStop(o) o.ac = nil; o.acW = 12 + (o.t * 11 % 14); o.wait = 2 end
+local function gest(o, dt, near)   -- vrai tant qu'il est occupe
+  local L, c = GEST[o.k], o.ac
+  if not L or o.house ~= "kobhak" then o.ac = nil; return false end
+  if not c then
+    o.acW = (o.acW or 3 + o.ph * 5) - dt
+    if o.acW > 0 or near or DATA.clock > 385 or o.moving then return false end
+    o.acI = (o.acI or 0) % #L + 1; local g = L[o.acI]
+    o.ac = { t = g[1], x = g[2], y = g[3], f = g[4], ex = g[5], ey = g[6], len = 20 + (o.t * 7 % 12) }
+    DATA.preload("assets/anim/k_" .. o.k .. "_" .. g[1] .. ".png"); return true
+  end
+  if DATA.clock > 415 then gestStop(o); return false end
+  if c.on then c.T = c.T + dt; o.row = 0; if c.T > c.len then gestStop(o) end; return true end
+  if near then o.row = 0; return true end
+  local dx, dy = c.x - o.x, c.y - o.y; local d = math.sqrt(dx * dx + dy * dy)
+  if d < 1.5 then c.on, c.T = true, 0; return true end
+  local v = math.min(d, 8 * 1.4 * dt)
+  o.x, o.y, o.moving = o.x + dx / d * v, o.y + dy / d * v, true
+  if math.abs(dx) > math.abs(dy) * 0.7 then o.row = 1; o.flip = (dx < 0) ~= (o.k == "tobi") else o.row, o.flip = dy > 0 and 0 or 2, false end
+  return true
+end
+function KO.sort(place)   -- Mako rejoint la plage en journee ; il change de lieu seulement quand Myah n'est ni ici ni la
+  for _, o in ipairs(NL) do
+    if o.k == "kev" then
+      local want = DATA.clock > 60 and DATA.clock < 400 and "kobhak" or "kmk1"
+      if o.house ~= want and not (place and (place.id == "kobhak" or place.id == "kmk1")) then
+        o.house, o.ac = want, nil
+        o.wp = want == "kmk1" and { { 300, 900 }, { 345, 925 }, { 275, 885 }, { 330, 880 } } or { { 720, 618 }, { 742, 626 }, { 700, 626 } }
+        o.wi, o.x, o.y, o.wait = 1, o.wp[1][1], o.wp[1][2], 2
+      end
+    end
+  end
+end
 function KO.update(dt)
   local place, p = G.place(), G.player
   if not place then return end
@@ -297,9 +339,10 @@ function KO.update(dt)
       o.t = o.t + dt
       local near = dist(o.x, o.y, p.x, p.y) < 26 * place.K
       o.moving = false
-      if near then
+      if gest(o, dt, near) then
+      elseif near then
         o.row = 0; o.wait = math.max(o.wait, 1.5)
-      elseif #o.wp > 1 then
+      elseif #o.wp > 1 or GEST[o.k] and place.id == "kobhak" then
         if o.wait > 0 then o.wait = o.wait - dt; o.row = 0
         else
           local w = o.wp[o.wi]; local dx, dy = w[1] - o.x, w[2] - o.y; local d = math.sqrt(dx * dx + dy * dy)
@@ -323,7 +366,7 @@ end
 local function drawOne(o, K)
   local im = img("assets/koa/" .. o.k .. ".png"); if not im then return end
   local hgt = HGT[o.k] * K / 1.4 * (o.house == "kmk5" and 1.2 or 1)
-  lg.setColor(0, 0, 0, 0.2); lg.ellipse("fill", o.x, o.y, hgt * 0.24, hgt * 0.055); lg.setColor(1, 1, 1)
+  if o.ac and o.ac.on and not G.talking(o) and DATA.AN.paint("k_" .. o.k, o.ac, o.x, o.y, hgt, 1.6) then return end
   local cw, ch, row, fr, body
   if o.ko then
     cw, ch, body = CW[o.k], 74, 72
@@ -332,6 +375,7 @@ local function drawOne(o, K)
     cw, ch, body = CW[o.k], 126, 124
     row, fr = o.row, o.moving and math.floor(o.t * 7) % 10 or 0
   end
+  lg.setColor(0, 0, 0, 0.2); lg.ellipse("fill", o.x, o.y, hgt * 0.24, hgt * 0.055); lg.setColor(1, 1, 1)
   local sc = hgt / body
   local q = quad(im, o.k .. row .. "_" .. fr, fr * cw, row * ch, cw, ch)
   lg.draw(im, q, o.x, o.y + 2 * sc, 0, sc * ((row == 1 and not o.ko and o.flip) and -1 or 1), sc, cw / 2, ch)
