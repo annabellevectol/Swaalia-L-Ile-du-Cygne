@@ -1,0 +1,3 @@
+swa.ttf : police Borel, Copyright 2023 The Borel Project Authors (https://github.com/RosaWagner/Borel),
+adaptee pour Swaalia (lettres, largeur, hauteur de ligne, format TTF).
+Licence SIL Open Font License 1.1 : https://openfontlicense.org

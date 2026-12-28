@@ -183,7 +183,8 @@ end
 
 ---------------------------------------------------------------- boucle
 function love.load()
-  F.s, F.m = G.newFont(16), G.newFont(21); charger(); cam.x, cam.y = S.x, S.y
+  local function ec(n) local ok, f = pcall(G.newFont, "assets/fonts/swa.ttf", n, "light"); local d = G.newFont(n); if not ok then return d end; f:setFallbacks(d); return f end
+  F.s, F.m = ec(18), ec(23); charger(); cam.x, cam.y = S.x, S.y
 end
 function love.update(dt)
   dt = math.min(dt, .05); infoT = infoT - dt
@@ -223,14 +224,14 @@ function love.draw()
     G.setLineWidth(3); G.ellipse("line", pose.x, pose.y - 3, rr, rr * .4); G.setColor(r, g, b); dessine(pose)
   end
   G.pop()
-  G.setFont(F.s); boite(8, 8, 250, 30); G.print(("Jour %d  %02d:%02d   Noix %d  Coq. %d"):format(S.jour, math.floor(S.min / 60), math.floor(S.min % 60), S.noix, S.coq), 18, 13)
+  G.setFont(F.s); local hud = ("Jour %d  %02d:%02d   Noix %d  Coq. %d"):format(S.jour, math.floor(S.min / 60), math.floor(S.min % 60), S.noix, S.coq); boite(8, 8, F.s:getWidth(hud) + 24, 30); G.print(hud, 20, 12)
   if menu then
     local k = CAT[menu]; local d = OBJ[k]; boite(60, 70, 520, 340); G.setFont(F.m); G.printf(d.rubrique .. " : " .. d.n, 70, 84, 500, "center")
     local im = img(image({ k = k })); if im then local s = math.min(240 / im:getWidth(), 190 / im:getHeight()); G.setColor(1, 1, 1); G.draw(im, 320, 220, 0, s, s, im:getWidth() / 2, im:getHeight() / 2) end
     G.setColor(.3, .2, .15); local p = d.prix
     G.printf(S.sac[k] and "Dans ton sac" or p and (p[1] .. " noix de coco et " .. p[2] .. (p[2] > 1 and " coquillages" or " coquillage")) or "Offert", 70, 330, 500, "center")
-    G.setFont(F.s); G.printf("A : prendre   Flèches : choisir   L1, R1 : rubrique   B : fermer", 66, 374, 508, "center")
-  elseif dit then boite(30, 350, 580, 112); G.setFont(F.m); G.print(dit.nom, 50, 360); G.setFont(F.s); G.printf(dit[dit.i], 50, 392, 540)
+    G.setFont(F.s); G.printf("A : prendre   L1, R1 : rubrique   B : fermer", 66, 374, 508, "center")
+  elseif dit then boite(30, 350, 580, 112); G.setFont(F.m); G.print(dit.nom, 50, 360); G.printf(dit[dit.i], 50, 390, 540)
   elseif pose then boite(60, 436, 520, 32); G.setFont(F.s); G.printf("A : poser   X : retourner   Y : autre modèle   B : ranger", 60, 442, 520, "center") end
   if infoT > 0 then boite(130, 50, 380, 34); G.setFont(F.s); G.printf(info, 130, 57, 380, "center") end
   G.setColor(1, 1, 1)

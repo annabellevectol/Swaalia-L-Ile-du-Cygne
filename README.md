@@ -2,8 +2,8 @@
 
 Cette branche ne contient que la version console. Le jeu web reste sur `main` : les deux ne se mélangent pas.
 
-- `gamedata/` : le jeu complet (Lua et images), version 43.
-- `faire-zip.sh` : prépare le fichier à copier sur la carte SD (`swaalia-r36s-gamedata-43.zip`).
+- `gamedata/` : le jeu complet (Lua et images), version 44.
+- `faire-zip.sh` : prépare le fichier à copier sur la carte SD (`swaalia-r36s-gamedata-44.zip`).
 - `gamedata/LISEZ-MOI.txt` : la liste des nouveautés.
 
 À ne pas ajouter à `gamedata/` pour le moment : l’île privée.

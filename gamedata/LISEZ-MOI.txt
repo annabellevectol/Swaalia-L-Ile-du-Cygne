@@ -127,6 +127,9 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 44 :
+- L'ecriture du jeu est maintenant la meme que sur le web.
+
 Version 43 :
 - L'ile aux Koalas : Okai et Bimba cueillent des fleurs, Kobi peche et cueille.
 - Mako rejoint la plage dans la journee pour pecher, et rentre chez Okai le soir.

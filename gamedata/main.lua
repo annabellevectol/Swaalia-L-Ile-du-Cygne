@@ -6731,7 +6731,10 @@ function love.load()
   seaMask = love.filesystem.read("assets/sea.bin") or string.rep("\0", GW * GH)
   names = love.filesystem.load("assets/walk_names.lua")()
   for sh, d in pairs(names) do frameIndex[sh] = {}; for i, n in ipairs(d.names) do frameIndex[sh][n] = i - 1 end end
-  fonts.s = love.graphics.newFont(18); fonts.m = love.graphics.newFont(21); fonts.l = love.graphics.newFont(34); fonts.b = love.graphics.newFont(26); fonts.dlg = love.graphics.newFont(27); fonts.xl = love.graphics.newFont(46)
+  do   -- l'ecriture du jeu web (Borel) ; si le fichier manque, l'ecriture de LOVE
+    local function ec(n) local ok, f = pcall(love.graphics.newFont, "assets/fonts/swa.ttf", n, "light"); local d = love.graphics.newFont(n); if not ok then return d end; f:setFallbacks(d); return f end
+    fonts.s, fonts.m, fonts.l, fonts.b, fonts.dlg, fonts.xl = ec(18), ec(21), ec(34), ec(26), ec(27), ec(46)
+  end
   local js = love.joystick.getJoysticks(); pad = js[1]
   S = newSave(); refreshSlots()
   setupWorld(); setupNpcs()

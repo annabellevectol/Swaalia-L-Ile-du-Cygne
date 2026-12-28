@@ -55,7 +55,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 Console :
 - écran 640 x 480, LÖVE 11, manette ; pas de webp (LÖVE 11 ne le lit pas) ;
 - mémoire courte : ne jamais tout charger d'un coup. `img()` dans `main.lua` oublie les images les plus anciennes ;
-- pas de texte plus petit que 16.
+- écriture : `assets/fonts/swa.ttf`, la même que le jeu web (Borel). Pas plus petite que 18.
 
 Goûts d'Annabelle, à suivre partout :
 - **proportions** : toujours par rapport à Myah (60). Un adulte s'assoit sur un banc comme Myah, une porte la laisse entrer ;
