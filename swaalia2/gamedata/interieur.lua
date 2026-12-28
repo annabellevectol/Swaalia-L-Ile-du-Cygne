@@ -11,6 +11,7 @@ return function(T)
   local I, Z = { on = false }, .575
   local moi = { x = 1060, y = 940, haut = false }
   local ED   -- { i emplacement, j modele, L modeles }
+  local HOTE   -- l'habitant chez lui : { etat = "dort" ou "la", joie, der }
   local DO, EAU   -- Myah dort { t, nuit }, se lave { t }
   local PIED, TETE = { 1052, 830 }, { 1005, 468 }   -- l'echelle
   local function tab(n) S[n] = S[n] or {}; S[n][I.k] = S[n][I.k] or {}; return S[n][I.k] end
@@ -27,7 +28,7 @@ return function(T)
     return PRIX.prix_type[t][1], PRIX.prix_type[t][2]
   end
   local function payer(a, b)
-    if S.noix < a or S.coq < b then T.dire("Il te manque des noix ou des coquillages."); return false end
+    if S.noix < a or S.coq < b then T.dire("Il te manque des [noix] ou des [coq]."); return false end
     S.noix, S.coq = S.noix - a, S.coq - b; return true
   end
   local function modeles(e)
@@ -71,15 +72,31 @@ return function(T)
 
   function I.entrer(k, o)
     I.on, I.k = true, k; ED, DO, EAU = nil, nil, nil; moi.x, moi.y, moi.haut = 1130, 950, false; T.me.dir = "up"
-    I.facade = o and o.c
+    I.facade = o and o.c; local e = T.gens().chezLui(k); HOTE = e and { etat = e, dedans = true, dort = e == "dort" } or nil
   end
   local function sortir() I.on = false; ED = nil; MURS.libere(); T.sauver() end
   local function sol(x, y) if moi.haut then return T.dans(M.piece_haut, x, y) end return T.dans(M.piece_bas, x, y) or y < 975 and y > 760 and x > 720 and x < 1330 and T.dans({ { 640, 830 }, { 760, 755 }, { 1300, 755 }, { 1405, 830 }, { 1300, 926 }, { 1060, 978 }, { 840, 962 } }, x, y) end
+  local hote
   local function gene(x, y)
+    if HOTE and not moi.haut then local e, a, b = hote(); if e == "debout" and ((x - a) / 48) ^ 2 + ((y - b) / 22) ^ 2 < 1 then return true end end
     for _, e in ipairs(EMP) do local k = not e.t and meubles()[e.s]; if k and enHaut(e) == moi.haut then
       local a, b, w, h = cadre(k, e.s); local r = w * .42; local u, v = (x - a - w / 2) / (r + 14), (y - b - h + r * .35) / (r * .42 + 8); if u * u + v * v < 1 then return true end end end
   end
+  local DEB = { 940, 905 }   -- ou il se tient, debout
+  function hote()   -- "dort", "assis" ou "debout", et l'endroit ou lui parler
+    if not HOTE then return end
+    local m = meubles()
+    if HOTE.etat == "dort" and m.lit then local x, y, w, h = cadre(m.lit, "lit"); return "dort", x + w / 2, y + h - 30, true end
+    if m.fauteuil and not HOTE.joie then local x, y, w, h = cadre(m.fauteuil, "fauteuil"); return "assis", x + w / 2, y + h, false end
+    return "debout", DEB[1], DEB[2], false
+  end
+  I.hote = function() return hote() end
+  local function hotePres()
+    local e, x, y, haut = hote(); if not e or haut ~= moi.haut then return end
+    return (moi.x - x) ^ 2 + ((moi.y - y) * 1.3) ^ 2 < (e == "debout" and 130 or 160) ^ 2
+  end
   function I.pas(dt, x, y)
+    if HOTE and HOTE.joie and not T.parle() then HOTE.joie = HOTE.joie - dt; if HOTE.joie <= 0 then HOTE.joie = nil end end
     if DO then
       DO.t = DO.t + dt
       if DO.nuit and not DO.fait and DO.t > 5 then   -- le matin arrive pendant que l'ecran est noir
@@ -110,6 +127,7 @@ return function(T)
     if pres(moi.haut and TETE or PIED, 70) then return "echelle", "échelle" end
     if litPres() then return "lit", "dormir" end
     if eauPres() then return "eau", meubles().bain:find("_dch$") and "douche" or "bain" end
+    if hotePres() then return "ami", HOTE.etat == "dort" and "regarder" or "parler" end
     if pres(moi.haut and TETE or PIED, 90) then return "echelle", "échelle" end
   end
   function I.appui(b)
@@ -134,18 +152,22 @@ return function(T)
         local c = k:match("^k_(%w-)_"); local P, Q, L = 0, 0, {}
         for _, f in ipairs(EMP) do if not f.t and f.s ~= "lit2" and f.s ~= "berceau" then local m = "k_" .. c .. "_" .. f.m[1]; if OBJ[m] then L[f.s] = m; local p, q = prix(m); P, Q = P + p, Q + q end end end
         P, Q = math.floor(P * .85 + .5), math.floor(Q * .85 + .5)
-        if ED.tout ~= c then ED.tout = c; T.dire(P + Q == 0 and "Encore Y : tout installer" or "Tout : " .. P .. " noix, " .. Q .. " coq. Encore Y ?"); return end
+        if ED.tout ~= c then ED.tout = c; T.dire(P + Q == 0 and "Encore Y : tout installer" or "Tout : [noix]" .. P .. "  [coq]" .. Q .. "   Encore Y ?"); return end
         if payer(P, Q) then for s, m in pairs(L) do if meubles()[s] ~= m then tab("coul")[s] = nil end; meubles()[s] = m; if not ami() then acquis(m); S.meu[m] = true end end; T.dire("Tout est installé !"); T.sauver() end
         ED.tout = nil
-      elseif b == "b" then ED = nil; if gene(moi.x, moi.y) then moi.x, moi.y, moi.haut = 1130, 950, false end end
+      elseif b == "b" then ED = nil; if ami() then T.dem().finDeco(I.k) end; if gene(moi.x, moi.y) then moi.x, moi.y, moi.haut = 1130, 950, false end end
       return
     end
-    if b == "x" then choisir(1)
+    if b == "x" then   -- chez un habitant, on commence par ce qu'il attend
+      local n, v = 1, ami() and T.dem().veut(I.k)[1]; for i, e in ipairs(EMP) do if e.s == v then n = i end end; choisir(n)
     elseif b == "b" then sortir()
     elseif b == "a" then
       local g = geste()
       if g == "echelle" then if moi.haut then moi.x, moi.y, moi.haut = PIED[1], PIED[2] + 14, false else moi.x, moi.y, moi.haut = TETE[1], TETE[2], true end
       elseif g == "lit" then DO = { t = 0, s = litPres(), nuit = S.min >= 19 * 60 or S.min < 6 * 60 }
+      elseif g == "ami" then
+        local H = T.HAB[I.k]
+        if hote() == "dort" then T.parler("Chut…", { H.dd }, I.k) else T.gens().parlant = HOTE; T.dem().parle(I.k, HOTE) end
       elseif g == "eau" then EAU = { t = 0 }
       elseif not moi.haut and moi.y > 930 then sortir() end
     end
@@ -160,9 +182,9 @@ return function(T)
     return x, y, w, h, f, c
   end
   local OREILLER = { chat = { .3, .285 }, coquillage = { .3, .31 }, cygne = { .3, .335 }, noix = { .3, .315 }, simple = { .3, .29 }, theiere = { .33, .33 }, nuage = { .31, .29 }, fleur = { .31, .3 }, ananas = { .31, .41 } }
-  local function dormeuse(k, s)
+  local function dormeuse(k, s, qui)
     local x, y, w, h, f, c = meuble(k, s); if not x then return end
-    local a, b = img("assets/ile/hab/dodo_myah.png"), img("assets/ile/hab/dodo_c1.png"); if not a or not b then return end
+    local a, b = img("assets/ile/hab/dodo_" .. (qui or "myah") .. ".png"), img("assets/ile/hab/dodo_c1.png"); if not a or not b then return end
     local n, double = k:match("^k_(%w-)_"), k:find("_litd")
     local P = double and (n == "theiere" and { .28, .38 } or n == "ananas" and { .25, .44 } or { .25, .35 }) or OREILLER[n] or OREILLER.simple
     local e = 122 / a:getWidth(); local X, Y = f and x + w - P[1] * w or x + P[1] * w, y + P[2] * h
@@ -212,18 +234,48 @@ return function(T)
       G.circle("line", x + w * (.12 + j * 7 % 6 * .14) + math.sin(t * 1.3 + j * 2) * 5, y + h * .35 - u * 85, 3 + j % 3 * 1.6) end
     G.setColor(1, 1, 1)
   end
+  local function endormi(k, s, qui)   -- un habitant dans son lit, sous un drap de la couleur du lit
+    if qui ~= "chat" and qui ~= "theiere" then DO = { t = love.timer.getTime() }; dormeuse(k, s, qui); DO = nil; return end
+    local x, y, w, h, f, c = meuble(k, s); local a, b = img("assets/ile/hab/" .. qui .. "_s.png"), img("assets/ile/hab/" .. qui .. "_c.png"); if not x or not a or not b then return end
+    local n = k:match("^k_(%w-)_"); local P = k:find("_litd") and { .25, .35 } or OREILLER[n] or OREILLER.simple
+    local e = (qui == "chat" and 118 or 104) / a:getWidth(); local X, Y, m = f and x + w - P[1] * w or x + P[1] * w, y + P[2] * h, f and -1 or 1; local v = e * (1 + .014 * math.sin(love.timer.getTime() * 1.6))
+    G.draw(a, X, Y, .4 * m, m * e, v, a:getWidth() * .19, a:getHeight() * .55)
+    if c and c[2] then G.setColor(C.rgb(c[2])) else G.setColor(.965, .91, .81) end
+    G.draw(b, X, Y, .4 * m, m * e, v, b:getWidth() * .19, b:getHeight() * .55); G.setColor(1, 1, 1)
+  end
+  local FES = { chat = .42, noix = .5, coquillage = .42, theiere = .42, ananas = .36, ananas2 = .5 }
+  local function assis(k, qui, h, x, y, f)   -- dans son fauteuil
+    local im, d = img("assets/ile/hab/" .. qui .. "_a.png"), img("assets/ile/hab/" .. qui .. "_f.png"); if not im or not d then return end
+    local z = h * (qui == "ananas2" and T.HAB.ananas.e.h or T.HAB[qui].h) / d:getHeight(); G.draw(im, x, y, 0, f and -z or z, z * (1 + .005 * math.sin(love.timer.getTime() * 2)), im:getWidth() * FES[qui], im:getHeight())
+  end
+  local function habitants(L, haut)   -- ceux qui sont chez eux
+    local e, x, y = hote(); if not e or haut then return end
+    local GE = T.gens(); local function bulle(a, b) if not T.parle() and T.dem().attend(I.k) then GE.bulle(a, b, 2) end end
+    if e == "assis" then
+      L[#L + 1] = { p = 850.5, f = function() local r = I.k == "ananas" and 13 or 34; assis(I.k, I.k, 124, x + 4, y - r, true); bulle(x, y - r - 118) end }
+    elseif e == "debout" then
+      L[#L + 1] = { p = y, f = function() if HOTE.joie then GE.joyeux(I.k, x, y, 132, HOTE.joie) else GE.debout(I.k, x, y, 132, hotePres() and "p" or "f", moi.x < x); bulle(x, y - 136) end end }
+    end
+    if I.k == "ananas" and e ~= "dort" then   -- Sana, sur le canape ou debout a cote de son papa
+      local c = meubles().canape
+      if c then local a, b, w, h, f = cadre(c, "canape"); L[#L + 1] = { p = 745.5, f = function() assis("ananas", "ananas2", 124, a + w / 2 + 4, b + h - 24, f) end }
+      else L[#L + 1] = { p = DEB[2] - 8, f = function() GE.debout("ananas2", DEB[1] - 82, DEB[2] - 8, 132, "f") end } end
+    end
+  end
   local function morceau(n, x, y, w, h) local im = img("assets/ile/i/" .. I.k .. n); if im then G.draw(im, x, y, 0, w / im:getWidth(), h / im:getHeight()) end end
   local function etage(haut, de, a)   -- de, a : seulement les profondeurs entre les deux (ce qui est derriere ou devant l'echelle)
     local L = {}
     for i, e in ipairs(EMP) do if not e.t and enHaut(e) == haut then
       local k = vu(e, i)
       if k then
-        local f = DO and DO.s == e.s and dormeuse or EAU and e.s == "bain" and baigneuse or meuble
+        local nuit = HOTE and HOTE.etat == "dort" and (e.s == "lit" and I.k or e.s == "lit2" and I.k == "ananas" and "ananas2") and function(a, b) endormi(a, b, e.s == "lit" and I.k or "ananas2") end
+        local f = nuit or DO and DO.s == e.s and dormeuse or EAU and e.s == "bain" and baigneuse or meuble
         local p = e.p; if e.s == "berceau" and not haut then p = 752 end
         if p >= (de or 0) and p < (a or 9999) then L[#L + 1] = { p = p, f = function() f(k, e.s) end } end
       end
     end end
     if moi.haut == haut and not ED and not DO and not EAU and moi.y >= (de or 0) and moi.y < (a or 9999) then L[#L + 1] = { p = moi.y, f = function() T.myah(moi.x, moi.y, 132) end } end
+    if HOTE then local M2 = {}; habitants(M2, haut); for _, q in ipairs(M2) do if q.p >= (de or 0) and q.p < (a or 9999) then L[#L + 1] = q end end end
     table.sort(L, function(a, b) return a.p < b.p end); for _, q in ipairs(L) do q.f() end
   end
   local function surfaces()   -- sols et murs, avec l'essai en cours
@@ -235,9 +287,11 @@ return function(T)
     end end
     return R
   end
-  function I.dessin()
+  local monte = 0   -- quand on parle, la maison monte un peu : la boite de texte ne cache personne
+  function I.dessin(parle)
+    local but = parle and not moi.haut and 1 or 0; monte = monte + (but - monte) * math.min(1, love.timer.getDelta() * 7)
     MURS.prepare(I.k, I.facade, surfaces())
-    G.clear(.04, .06, .13); G.push(); G.translate(320, ED and 214 or 240); G.scale(ED and .5 or Z); G.translate(-1022, -(ED and 590 or 632)); G.setColor(1, 1, 1)
+    G.clear(.04, .06, .13); G.push(); G.translate(320, (ED and 214 or 240) - 128 * monte); G.scale(ED and .5 or Z); G.translate(-1022, -(ED and 590 or 632)); G.setColor(1, 1, 1)
     MURS.dessin()
     etage(false, 0, 815)
     MURS.etage(I.k); morceau("_ech.png", 700, 380, 640, 480)
@@ -257,10 +311,12 @@ return function(T)
     end
     G.setColor(1, 1, 1)
     if C.ouverte() then return C.dessin(T.boite, F) end
+    if parle then return end
     if ED then
       local e, k = EMP[ED.i], ED.L[ED.j]; local la = installe(e) == k; local p, q; if e.t then p, q = prixMotif(e.t, k) else p, q = prix(k) end
       T.boite(20, 386, 600, 88); G.setFont(F.m); G.printf(nom(e, k), 30, 390, 580, "center"); G.setFont(F.s)
-      local pr = la and "Déjà installé" or p + q == 0 and (ami() and "C'est ton ami qui paie" or not e.t and acquis(k) and "À toi" or e.t and acquis(e.t .. k) and "À toi" or "Offert") or p .. " noix, " .. q .. " coq."
+      local pr = la and "Déjà installé" or p + q == 0 and (ami() and "C'est ton ami qui paie" or not e.t and acquis(k) and "À toi" or e.t and acquis(e.t .. k) and "À toi" or "Offert") or "[noix]" .. p .. "  [coq]" .. q
+      if ami() then for _, v in ipairs(T.dem().veut(I.k)) do if v == e.s then pr = T.HAB[I.k].n .. " attend ton choix" end end end
       G.printf(e.piece .. " " .. ED.i .. "/" .. #EMP .. "    " .. pr, 30, 418, 580, "center")
       local a = not la and "A : installer   " or e.t and (k >= 0 and "A : enlever   " or "") or "A : ranger   "
       G.printf(a .. (la and "X : couleurs   " or "") .. (e.t and "" or "Y : tout   ") .. "L1/R1 : pièce   B : fini", 30, 443, 580, "center")

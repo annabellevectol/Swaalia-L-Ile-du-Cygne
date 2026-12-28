@@ -52,3 +52,36 @@ function G.printf(t, x, y, w, al, r, ...)
     ligne(s, al == "center" and x + (w - l) / 2 or al == "right" and x + w - l or x, y + (i - 1) * f:getHeight() * f:getLineHeight())
   end
 end
+
+-- Les icones dans un texte : [noix], [coq], [fleur], [poi], suivis du nombre, sans espace (« [noix]12  [coq]4 »).
+local ICO = { noix = "coconut", coq = "shell", fleur = "fleur0", poi = "fish" }
+local images = {}
+local print1, printf1 = G.print, G.printf
+local function icone(n)
+  if not images[n] then images[n] = G.newImage("assets/ui/items/" .. ICO[n] .. ".png", { mipmaps = true }) end
+  return images[n]
+end
+local function aIcone(t) return type(t) == "string" and t:find("%[%a+%]") end
+local function trace(s, x, y, dessine)   -- dessine la ligne, ou la mesure seulement ; rend sa largeur
+  local f = G.getFont(); local h = f:getHeight(); local c, i, X = h * .92, 1, x
+  while true do
+    local a, z, n = s:find("%[(%a+)%]", i); while a and not ICO[n] do a, z, n = s:find("%[(%a+)%]", z + 1) end
+    local m = s:sub(i, (a or 0) - 1); if m ~= "" then if dessine then print1(m, X, y) end; X = X + f:getWidth(m) end
+    if not a then return X - x end
+    if dessine then
+      local im, r, g, b, al = icone(n), G.getColor(); local w, k = im:getDimensions(); local e = c / math.max(w, k)
+      G.setColor(1, 1, 1, al); G.draw(im, X + c / 2, y + f:getAscent() - h * .3, 0, e, e, w / 2, k / 2); G.setColor(r, g, b, al)
+    end
+    X = X + c + h * .14; i = z + 1
+  end
+end
+function G.print(t, x, y, r, ...)
+  if not aIcone(t) or r then return print1(t, x, y, r, ...) end
+  local f, i = G.getFont(), 0
+  for s in (t .. "\n"):gmatch("(.-)\n") do trace(s, x, y + i * f:getHeight() * f:getLineHeight(), true); i = i + 1 end
+end
+function G.printf(t, x, y, w, al, ...)   -- une seule ligne
+  if not aIcone(t) then return printf1(t, x, y, w, al, ...) end
+  local l = trace(t, x, y); trace(t, al == "center" and x + (w - l) / 2 or al == "right" and x + w - l or x, y, true)
+end
+return { largeur = function(s) return trace(s, 0, 0) end }
