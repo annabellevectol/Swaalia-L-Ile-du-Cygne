@@ -1,0 +1,134 @@
+Swaalia R36S - 24 decembre 2026
+
+Nouveau :
+- ongles (mains et pieds, stickers), hauts, couleurs des bijoux et des
+  chaussures dans la salle de beaute.
+- Myah grimpe aux echelles.
+- ile Koala : six maisons, onze habitants, plantes et tisane, boutique
+  de Koki, cuisine de Nuna (trois plats), jardiniere de Tomba et aloe vera.
+- Maimaia animee et glacages.
+- Memory : cartes plage, jungle ou foret.
+- icones du sac refaites comme sur le web.
+- 24 decembre, retours console : Myah plus nette, marches des habitants
+  fluides et plus lentes, faces et proportions du web, maison Ukai (chaise haute devant
+  Myah, passages degages), invite "A" deplacee si elle cache Myah.
+- cueillette : on ramasse ce qui est le plus pres, arbres verts la nuit.
+Marche sur la console R36S ; ces derniers reglages testes sur ordinateur.
+
+Derniers ajouts :
+- cueillette : Myah ramasse ce qui est le plus pres ; il faut etre vraiment a cote.
+- les arbres restent verts la nuit.
+- longue-vue : nouveau ciel et nouvelle etoile filante.
+- bananes plantain : a cueillir dans les bananiers verts pres du Poste de Soin, meme si Jukii est devant.
+
+Version 5 :
+- l'atelier de Myah (le cabanon a outils) : scier, clouer, peindre et colorier
+  six objets a offrir ; ils apparaissent sur l'ile le lendemain.
+- le bois : mains libres pres d'un arbre fruitier, A pour couper
+  (3 arbres par jour au plus, ils repoussent le lendemain).
+- coffre a jouets et jeux en icones, la liste defile toute seule.
+- coloriages : on peut recolorier une zone foncee, viser a peu pres suffit,
+  et il y a 13 nouveaux dessins.
+- salle de bain : douche dans l'angle du mur, Myah derriere la vitre,
+  meuble lavabo aligne au mur.
+- sous la douche, Myah a les memes proportions que dans le reste du jeu.
+- lavabos : Myah est face a l'evier et l'eau coule ; nuage des toilettes repare.
+- lavabos : Myah de profil sur un tabouret, elle se frotte les mains (nouveau dessin).
+- Myah a la meme couleur de peau et les memes ailes blanches partout ; petits points
+  noirs enleves sur son bec.
+
+Version 19 :
+- decorer la maison : meme ecran que la salle de beaute (croix pour bouger,
+  A pour mettre, L1 / R1 pour changer de piece, B pour finir).
+- Monsieur Trouvetout, le hibou : le soir sur la plage avec son stand.
+- boutique ouverte = vendeur a l'interieur, toujours.
+- Kykah et Poggi : tete plus fine ; Yulia : un peu moins maigre.
+- premiere partie : Myah commence a l'etage de la maison, entre les lits,
+  exactement comme sur le web.
+- menu START range : carnets, vol et reglages dans des petits sous-menus.
+- telephone (menu START) : portraits a choisir, A appelle, B ferme. Un
+  habitant appelle deux fois par semaine de jeu, jamais le soir.
+  Appeler Monsieur Trouvetout ouvre son catalogue.
+- moins de lags : images chargees en arriere-plan, trajets etales le soir.
+- couleurs des meubles refaites : plus de taches, la couleur couvre bien.
+- miroir : on choisit vestiaire ou jeu de beaute ; la barrette tient dans les cheveux.
+- vitres des douches refaites, couleurs des meubles encore plus propres.
+- sac : onglets sans compteur. Portes : il faut etre tout pres.
+- boutiques : chacun passe bien devant ou derriere les meubles.
+- memoire : le jeu ne se remplit plus, et un souci sur un bouton ne le ferme plus.
+- atelier : pendant un appel, un habitant peut demander un objet (quete secondaire, carnet + recompense).
+- atelier : on choisit les couleurs avant de peindre, planche sciee en travers.
+
+Version 40 :
+- Memory et autres jeux : les textes tiennent dans leur cadre, meme avec
+  un prenom long.
+
+Version 39 :
+- histoire : le compteur "suite 1/20" ne deborde plus du cadre.
+
+Version 38 :
+- le jeu s'ouvre meme si un petit fichier a ete abime par un plantage.
+- sauvegarde de secours : si la partie est abimee, celle d'avant revient.
+
+Version 37 :
+- nouvel outil : la petite hache de Myah (L1 / R1). Hache en main, A coupe
+  un arbre fruitier ; panier en main, A cueille les fruits.
+- nouvelle animation : trois coups de hache, puis un saut avec la buche.
+- en Aventure, l'atelier et la hache arrivent apres la quete principale.
+  En Balade, tout de suite. Une partie qui bricolait deja garde l'atelier.
+
+Version 36 :
+- Le jeu garde moins d'images en mémoire (pour éviter les plantages).
+- Si le jeu se ferme tout seul, une petite ligne en bas du menu dit où : prends-la en photo.
+
+Version 35 :
+- Myah reste devant les comptoirs et les meubles quand elle s'appuie dessus.
+- Comptoir de Maïmaï : on choisit entre lui parler et voir sa boutique.
+- Près d'un arbre, mains libres : « A : couper du bois ».
+
+Version 34 :
+- Étal du hibou : Myah passe bien devant quand elle est devant.
+
+Version 33 :
+- Myah dort dans le lit superposé, derrière l'échelle.
+- Miroir : « Les tenues de Myah », les vraies tenues qu'on voit en jeu (salopette, t-shirt, chaussures, cheveux, lunettes, motifs, colliers, bracelets, stickers).
+- Jeu de beauté : barrettes bien posées, stickers des ongles plus petits.
+
+Version 32 :
+- Yulia est bien installee a son bureau, les bras poses dessus, et ecrit plus lentement.
+
+Version 31 :
+- Les habitants gardent la meme taille et la meme tete a l'arret, en marche, de cote et de dos.
+
+Version 30 :
+- Yeux de Nijan et des autres habitants plus nets et reguliers.
+- Les habitants marchent plus tranquillement.
+
+Versions 22 a 29 :
+- l'atelier a maintenant 16 objets, sur 3 pages (L1 / R1). La bibliotheque et la maison
+  de poupees sont les premieres, sans attendre de demande.
+- dans la chambre : lire des histoires, jouer a la maison de poupees, voir le theatre.
+- livres : la premiere histoire est offerte, les 5 autres s'achetent au comptoir de
+  Maimai, de 2 a 6 coquillages. Le comptoir vend aussi les tickets pour l'ile Koala.
+- Zyno, Romi, Lila, Nijan et Kito s'assoient sur les objets fabriques par Myah.
+- 6 nouveaux puzzles en pieces carrees (20 pieces), de 3 a 8 coquillages au comptoir.
+- les puzzles : des logos a la place des textes.
+- le comptoir de Maimai est un vrai etal (tickets, livres, puzzles).
+- nouveaux puzzles : 12, 20 ou 30 pieces, avec L1 / R1. Une etoile par niveau reussi.
+- boutiques simplifiees : grandes cases, une question avant d'acheter, plus de panier.
+- Kykah : rayon Recettes, elle propose ce qu'il manque pour la mission en cours.
+- comptoir de Maimai : 2 achats par jour.
+- Kahn et Koki ont aussi leur rayon Recettes.
+- maison de Myah : couleurs des meubles corrigees (lits, lavabo, evier, tables, lampes).
+- maison de Myah : l'echelle passe devant le buffet, meubles en bambou a la bonne taille.
+- decorer la maison : un contour jaune montre l'objet choisi.
+- Monsieur Trouvetout : son etal et son grand catalogue a pages (L1 / R1 : collection).
+  3 achats par jour, avec une question avant d'acheter.
+- les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
+- les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
+
+Version 41 :
+- l'heure et le jour de la semaine s'affichent en haut a droite (Lundi 07:00, 07:01...).
+- le jour va de 07:00 a 19:00, la nuit de 19:00 a 07:00 ; dormir amene au lendemain, 07:00.
+- une partie sauvegardee reprend au meme jour et a la meme heure.
+- le bouton "A" n'est plus cache par un long message.
