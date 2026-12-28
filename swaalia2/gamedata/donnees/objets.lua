@@ -34,6 +34,7 @@ return {
   t_huitre = {g=4,n="Huître à perle",t="i",v={"assets/ui/items/perle.png"},h=26,r=9.2,at=2,un="une huître avec sa perle",dedans=false,rubrique="Trésors"},
   t_turquoise = {g=4,n="Spirale turquoise",t="i",v={"assets/spr/shell8.png"},h=23,r=9.5,at=2,un="une spirale turquoise",dedans=false,rubrique="Trésors"},
   t_coffre = {g=4,n="Coffre au trésor",t="i",v={"assets/icons/coffre.png"},h=40,r=17.1,at=2,un="un vrai coffre au trésor",dedans=false,rubrique="Trésors"},
+  t_trophee = {g=4,n="Cygne doré",t="i",v={"assets/ile/d/statue_or.png"},h=82,ho={{{0.021,0.889},{0.498,0.99},{0.98,0.889},{0.498,0.786}}},r=14.6,un="le cygne doré du carnet",dedans=false,rubrique="Trésors"},
   m_theiere = {g=5,n="La théière",t="i",mz=1,v={"assets/ile/m/theiere0.png","assets/ile/m/theiere1.png","assets/ile/m/theiere2.png"},h=178,r=46,cx={0.52,0.47,0.5},pt={0.71,0.97},lum={0.7,0.8},dedans=false,rubrique="Maisons"},
   m_coquillage = {g=5,n="Le coquillage",t="i",mz=1,v={"assets/ile/m/coquillage0.png","assets/ile/m/coquillage1.png","assets/ile/m/coquillage2.png"},h=205,r=66,cx={0.6,0.55,0.5},pt={0.76,0.97},lum={0.72,0.8},dedans=false,rubrique="Maisons"},
   m_noix = {g=5,n="La noix de coco",t="i",mz=1,v={"assets/ile/m/noix0.png","assets/ile/m/noix1.png","assets/ile/m/noix2.png"},h=212,r=50,cx={0.5,0.5,0.5},pt={0.5,0.98},lum={0.5,0.8},dedans=false,rubrique="Maisons"},

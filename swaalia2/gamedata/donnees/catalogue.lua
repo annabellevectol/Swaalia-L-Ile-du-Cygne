@@ -9,7 +9,7 @@ return {
   -- pour remettre un objet : l'enlever d'ici
   retire = {   -- les tresors : dans le catalogue seulement quand Myah les a trouves (main.lua)
     t_etoile = "se trouve en mer", t_conque = "se trouve en mer", t_nacre = "se trouve en mer",
-    t_huitre = "se trouve en mer", t_turquoise = "se trouve en mer", t_coffre = "se trouve en mer",
+    t_huitre = "se trouve en mer", t_turquoise = "se trouve en mer", t_coffre = "se trouve en mer", t_trophee = "se gagne avec le carnet",
     arche = "double de l'arche de roses", stand = "double du stand de limonade",
     table = "double de la table du goûter", couronne = "décor des fêtes de Swaalia 1",
   },
