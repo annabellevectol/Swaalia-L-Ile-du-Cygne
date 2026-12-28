@@ -10,7 +10,7 @@
 | Y | reprendre un objet posé | | autre modèle (s'il y en a) |
 | L1, R1 | changer d'outil | rubrique | couleurs |
 | Start | enregistrer | | |
-| Select | le sac de Myah | | |
+| Select | le sac de Myah (puis X : le carnet) | | |
 
 Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1, Tab = Select.
 
@@ -80,6 +80,14 @@ Dans le jeu aujourd'hui (étape 6) :
 - Hache : 3 coups, puis du bois dans les bras. L'arbre reste. Une fois par jour et par arbre. Une petite pousse ne se coupe pas.
 - Arbres fruitiers : dans le catalogue, gratuits. 3 fruits par cueillette, en plus des 6 cueillettes du jour. Les fruits s'offrent aux habitants.
 - Plongée : en tenue, au bord de la mer, A. Au fond, la mer n'a pas de bord. A : Myah va seule vers le trésor le plus proche. B, ou nager tout en haut : remonter. Pause après 6 à 8 minutes. Par jour : 3 coquillages et 5 perles. Un jour sur deux, le dernier coquillage est un grand trésor à poser sur l'île (rubrique « Trésors », tant qu'il est dans le sac).
+
+## Le carnet
+
+Select, puis X. Quatre pages : poissons (8), papillons et luciole (5), fleurs (9), trésors de la mer (6). En couleur avec le nombre : déjà trouvé. En ombre avec « ? » : pas encore, avec une petite phrase d'aide. L1, R1 : page. Flèches : case. B : fermer. Un message dit « Nouveau ! » la première fois.
+
+Page finie : un point rouge sur l'onglet, A ouvre le cadeau (10 coquillages, une fois). Les quatre cadeaux ouverts : le cygne doré, à poser sur l'île (rubrique « Trésors »).
+
+Pour finir la page des poissons, une prise sur trois environ donne un poisson jamais vu. Les fleurs comptent quand on les cueille : il y a 9 modèles de fleurs dans la rubrique « Nature ».
 
 ## Ce qu'on fait avec un objet (`ac`)
 

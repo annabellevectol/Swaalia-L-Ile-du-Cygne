@@ -2,7 +2,7 @@
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
-Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »), `SWA_TEST=jeux` (« JEUX OK » ; `SWA_PART=1` s'asseoir, `2` jeux de plein air, `3` feu, lampes, canapés) et `SWA_TEST=soiree` (pyjama party, « SOIREE OK » ; `SWA_PART=2` : avec le tipi).
+Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »), `SWA_TEST=jeux` (« JEUX OK » ; `SWA_PART=1` s'asseoir, `2` jeux de plein air, `3` feu, lampes, canapés) et `SWA_TEST=soiree` (pyjama party, « SOIREE OK » ; `SWA_PART=2` : avec le tipi) et `SWA_TEST=carnet` (« CARNET OK »).
 Sauvegarde séparée (`swaalia2`).
 
 ## L'idée
@@ -36,6 +36,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/plongee.lua` | la plongée en mer : fond, poissons, coquillages, palourdes, coffre |
 | `gamedata/jeux.lua` | s'asseoir, s'allonger, jeux de plein air, feu, lampes, petits mots, le film du cygne |
 | `gamedata/soiree.lua` | pyjama party, barbecue, cinéma, intérieur de la tente et du tipi |
+| `gamedata/carnet.lua` | le carnet de collection, ses cadeaux, le cygne doré |
 | `gamedata/demandes.lua` | ce qu'ils demandent, leurs mercis, les cadeaux |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
@@ -99,7 +100,7 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 5. **Fait.** Boutique de Monsieur Trouvetout (`boutique.lua`) : collections, promos, limites par jour, forme de la maison. Tous les prix du jeu passent par `boutique.lua` (`B.prix`, `B.payer`). Test : `SWA_TEST=boutique` (« BOUTIQUE OK »), à lancer sans ancienne sauvegarde.
 6. **Fait.** Outils : panier, filet, canne, hache (`outils.lua`) ; arbres fruitiers ; plongée en mer (`plongee.lua`). `S.vu` compte déjà chaque poisson et papillon attrapé, pour le carnet de l'étape 8. Le bois, les papillons, les lucioles et les perles se gardent dans le sac : ils ne servent pas encore.
 7. **Fait.** Lits, assises, jeux de plein air, feu, lampes (`jeux.lua`) ; barbecue, cinéma, tente, pyjama party (`soiree.lua`). Sauvegarde : `o.on` (feu allumé), `o.off` (lampe éteinte), `S.pyj` (les invités du soir), `S.ten` et `S.tenc` (les objets de la tente et leurs couleurs). Reste pour plus tard : les invités par téléphone, la planche de surf, le piano touche par touche.
-8. Un carnet de collection (poissons, papillons, fleurs, coquillages) : idée nouvelle, à montrer à Annabelle avant.
+8. **Fait.** Le carnet de collection (`carnet.lua`), dessin validé par Annabelle. Sauvegarde : `S.vu` (combien de chaque), `S.rare` (trésors), `S.carn` (cadeaux ouverts). Le cygne doré est `t_trophee` (`assets/ile/d/statue_or.png`, la statue du cygne royal en doré).
 
 ## Ce qui n'est pas prêt
 
