@@ -15,7 +15,7 @@ return function(T)
   O.temps = temps
   local function jour(k) if not S[k] or S[k].j ~= S.jour then S[k] = { j = S.jour, n = 0 } end return S[k] end
   local function plus(k, n) S[k] = (S[k] or 0) + n end
-  local function vu(n) S.vu = S.vu or {}; S.vu[n] = (S.vu[n] or 0) + 1 end
+  local function vu(n) S.vu = S.vu or {}; S.vu[n] = (S.vu[n] or 0) + 1; return S.vu[n] == 1 and "  Nouveau !" or "" end   -- pour le carnet
 
   ---------------------------------------------------------------- arbres fruitiers
   function O.etat(o)   -- 0 pousse, 1 feuilles, 2 fleurs, 3 fruits
@@ -44,6 +44,7 @@ return function(T)
   local ESP = {   -- nom, image, largeur, images de nage
     [0] = { "Poisson-clown", "ui/items/fish", 12 }, { "Poisson-chirurgien", "ui/items/fish1", 13 }, { "Poisson jaune", "ui/items/fish2", 13 }, { "Poisson-papillon", "ui/items/fish3", 13 }, { "Poisson rose", "ui/items/fish4", 12 }, { "Poisson turquoise", "ui/items/fish5", 14 },
     clown = { "Poisson-clown", "ile/p/clown", 12, 15 }, chirurgien = { "Poisson-chirurgien", "ile/p/chirurgien", 14, 15 }, zancle = { "Zancle cornu", "ile/p/zancle", 14, 15 }, papillon = { "Poisson-papillon", "ile/p/papillon", 13, 15 }, lune = { "Poisson-lune", "ile/p/lune", 15 } }
+  local TOUS = { ESP[0], ESP[1], ESP[2], ESP[3], ESP[4], ESP[5], ESP.zancle, ESP.lune }   -- un de chaque nom
   local POI = {}; for _, f in ipairs(CARTE.poissons) do POI[#POI + 1] = { e = ESP[f.n or f.k], x = f.x, y = f.y, ph = f.ph, la = 1, face = f.n and 1 or -1, eau = etang(f.x, f.y) } end
   local GROS = { { "raie", 58, 560, 786, 250, 12, .045, 0 }, { "tortue", 40, 1200, 712, 95, 16, .06, 0 }, { "raie", 34, 420, 125, 190, 8, .05, 2 } }
   local quads = {}
@@ -129,14 +130,14 @@ return function(T)
         if a then o.cj = S.jour; S.fr = S.fr or {}; S.fr[a] = (S.fr[a] or 0) + 3; prise("+ [" .. a .. "]3")
         else
           o.cu = S.jour; local c = jour("cu6"); c.n = c.n + 1
-          if FRUIT[o.k] then S.noix = S.noix + 1; prise("+ [noix]1") else plus("fleurs", 1); prise("+ [fleur]1") end
+          if FRUIT[o.k] then S.noix = S.noix + 1; prise("+ [noix]1") else plus("fleurs", 1); local n = T.fleur(o); prise("+ [fleur]1" .. (n and "  " .. n .. vu(n) or "")) end
         end
       end
       if t > 1 then ge = nil end
     elseif q == "filet" then
       if t > .42 and not ge.ok then
         ge.ok = true; local a = ge.a; a.loin = 40
-        if noir() then plus("luc", 1); vu("Luciole"); prise("+ [luc]1") else plus("pap", 1); local n = CARTE.papillons_noms[a.i % 4 + 1]; vu(n); prise("+ [pap]1  " .. n:sub(1, 1):upper() .. n:sub(2)) end
+        if noir() then plus("luc", 1); prise("+ [luc]1" .. vu("Luciole")) else plus("pap", 1); local n = CARTE.papillons_noms[a.i % 4 + 1]; prise("+ [pap]1  " .. n:sub(1, 1):upper() .. n:sub(2) .. vu(n)) end
       end
       if t > 1.3 then ge = nil end
     elseif q == "bois" then
@@ -151,7 +152,9 @@ return function(T)
         ge.e, ge.t = "pris", 0; local b, m
         for _, f in ipairs(POI) do if not f.loin and f.eau == etang(ge.x, ge.y) then local d = (f.x - ge.x) ^ 2 + (f.y - ge.y) ^ 2; if not m or d < m then b, m = f, d end end end
         ge.f = b and b.e or ESP[love.math.random(0, 5)]; ge.face = b and b.face or -1; if b then b.loin = 40 end
-        plus("poi", 1); vu(ge.f[1]); prise("+ [poi]1  " .. ge.f[1])
+        if love.math.random() < .35 then local L = {}; for _, e in ipairs(TOUS) do if not (S.vu and S.vu[e[1]]) then L[#L + 1] = e end end   -- une chance d'avoir un poisson encore jamais vu
+          if #L > 0 then ge.f = L[love.math.random(#L)]; ge.face = ge.f[2]:find("ile/p") and 1 or -1 end end
+        plus("poi", 1); prise("+ [poi]1  " .. ge.f[1] .. vu(ge.f[1]))
       elseif ge.e == "pris" and t > 1.9 then ge = nil end
     end
   end
@@ -224,7 +227,7 @@ return function(T)
     if #L == 0 then G.printf("Il est vide pour l'instant.", 60, 220, 520, "center") end
     for i, q in ipairs(L) do local x, y = 125 + (i - 1) % 4 * 130, 142 + math.floor((i - 1) / 4) * 78
       local im = icone(q[1]); G.setColor(1, 1, 1); local s = 54 / math.max(im:getDimensions()); G.draw(im, x - 16, y, 0, s, s, im:getWidth() / 2, im:getHeight() / 2); G.setColor(.3, .2, .15); G.print(tostring(q[2]), x + 18, y - 18) end
-    G.setFont(F.s); G.printf("B : fermer", 60, 398, 520, "center")
+    G.setFont(F.s); G.printf("X : carnet   B : fermer", 60, 398, 520, "center")
   end
   return O
 end

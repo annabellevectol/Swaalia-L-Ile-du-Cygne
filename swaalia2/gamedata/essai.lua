@@ -235,6 +235,30 @@ return function(T)
       S.min = 14 * 60; va2(520, 534); T.appui("a"); pas(40); local t = F.tente(); t.x, t.y = 1176, 1060; T.appui("a"); pas(60); assert(t.do_ and not t.do_.nuit) end, photo,
     function() T.appui("a"); pas(3); assert(not F.tente().do_, "se lever"); T.appui("b"); pas(40); T.appui("start"); print("SOIREE OK"); love.event.quit() end }
   end
+  -- SWA_TEST=carnet : nouveaux noms, ombres, cadeaux, cygne dore
+  if os.getenv("SWA_TEST") == "carnet" then local K, O = T.CAR, T.OUT
+    local function va3(x, y, c) S.x, S.y, T.me.dir = x, y, c or "right"; pas(2) end
+    local function ouvre() T.appui("select"); T.appui("x"); assert(O.sac() == "carnet") end
+    E = { function() love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time()); S.jour, S.min, S.habJ, S.pro, S.outil = 8, 600, 99, { nx = 999 }, nil; S.vu, S.rare, S.carn, S.fleurs = nil, nil, nil, 0
+      S.o = {}; for i = 0, 8 do S.o[#S.o + 1] = { k = "fleur", x = 480 + i * 34, y = 470, v = i } end
+      ouvre() end, photo,
+    function() T.appui("b"); assert(not O.sac()); for i = 0, 8 do S.jour = 8 + i; va3(480 + i * 34 + 14, 474, "left"); T.appui("a"); pas(20); if i == 3 then T.cam.x, T.cam.y = S.x, S.y - 20 end; pas(20) end
+      local n = 0; for _ in pairs(S.vu) do n = n + 1 end; print("fleurs vues", n); assert(n >= 5, "fleurs") end,
+    function() -- pecher jusqu'a tout voir
+      S.min = 600; S.outil = "canne"; local n = 0
+      while K.trouves(K.pages[1]) < 8 and n < 120 do S.min = 600; va3(n % 2 == 0 and 650 or 650, 650, "right"); T.appui("a"); local m = 0; while not O.mord() and m < 400 do pas(1); m = m + 1 end; T.appui("a"); pas(90); n = n + 1 end
+      print("poissons en", n, "prises"); assert(n < 120, "poissons"); assert(K.cadeau(K.pages[1])) end,
+    function() local c = S.coq; ouvre(); T.appui("down"); T.appui("right") end, photo,
+    function() local c = S.coq; T.appui("a"); assert(S.coq == c + 10); T.appui("a"); assert(S.coq == c + 10, "deux fois") end, photo,
+    function() S.vu["papillon orange"], S.vu["papillon azur"], S.vu.Luciole = 4, 2, 6; T.appui("r1"); T.appui("right"); T.appui("right") end, photo,
+    function() S.vu.Hibiscus = nil; T.appui("r1"); T.appui("right") end, photo,
+    function() S.rare = { t_etoile = true, t_conque = true }; T.appui("r1"); T.appui("right") end, photo,
+    function() for _, q in ipairs(K.pages) do for _, e in ipairs(q.L) do if e.tresor then S.rare[e.tresor] = true else S.vu[e[1]] = S.vu[e[1]] or 1 end end end
+      T.appui("b"); ouvre(); for _ = 1, 3 do T.appui("a"); assert(not S.sac.t_trophee or _ == 3); T.appui("r1") end; assert(S.sac.t_trophee == 1, "cygne dore"); T.appui("l1") end, photo,
+    function() T.appui("b"); T.appui("x"); assert(T.RUB[#T.RUB].court == "Trésors"); T.appui("b"); assert(T.ouvrir("t_trophee")); T.appui("a"); local _, q = T.etat(); assert(q, "poser"); q.x, q.y = 600, 400; S.x, S.y = 640, 440; T.cam.x, T.cam.y = 620, 400; T.appui("a"); assert(not S.sac.t_trophee, "sorti du sac"); pas(30) end, photo,
+    function() ouvre(); assert(not K.cadeau(K.pages[4])); T.appui("a"); assert(not S.sac.t_trophee, "un seul cygne"); T.appui("b"); T.appui("select") end, photo,
+    function() T.appui("b"); S.vu = nil; S.rare = nil; ouvre(); for _ = 1, 4 do for _, b in ipairs({ "down", "down", "right", "up", "left", "left", "a" }) do T.appui(b) end; pas(1); T.appui("r1") end; T.appui("b"); print("CARNET OK"); love.event.quit() end }
+  end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()
       love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())
