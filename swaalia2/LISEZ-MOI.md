@@ -1,4 +1,4 @@
-# Swaalia 2 : « L'île secrète » pour la R36S
+# Swaalia 2 : « L'île secrète de Myah » pour la R36S
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
