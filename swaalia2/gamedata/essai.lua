@@ -333,6 +333,46 @@ return function(T)
     E1[#E1 + 1] = function() A("r1"); assert(T.INT.edition().i == 1, "retour a la chambre"); A("x"); assert(T.C.ouverte(), "couleurs"); A("right", "right") end; E1[#E1 + 1] = photo
     E1[#E1 + 1] = function() A("a", "b"); assert(not T.INT.edition(), "fini"); assert(S.coul.fleur.lit[1] == 2, "peint"); print("DECO OK"); love.event.quit() end; E = E1
   end
+  -- SWA_TEST=coffre : le coffre a jouets chez Myah, et chaque mini-jeu joue jusqu'au bout (SWA_PART=2 : a deux, a trois, surnoms)
+  if os.getenv("SWA_TEST") == "coffre" then local I, J = T.INT, T.JOU; love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())
+    local function A(...) for _, b in ipairs({ ... }) do T.appui(b); up(1 / 30) end end
+    local function jeu(n) assert(J.scene() == "toys", "pas au coffre : " .. J.scene()); for _ = 1, 9 do if J.sel() ~= n then A("right") end end; assert(J.sel() == n); A("a"); assert(J.scene() ~= "toys", J.jeux[n][2] .. " ne s'ouvre pas") end
+    local function fuit() for _ = 1, 6 do if J.scene() ~= "toys" then A("b") end end; assert(J.scene() == "toys", "retour au coffre depuis " .. J.scene()) end
+    local D = { "up", "down", "left", "right" }; local function hasard(fini, max) local n = 0; while not fini() and n < (max or 4000) do n = n + 1; A(D[love.math.random(4)]); if n % 2 == 0 then A("a") end; pas(3) end; assert(fini(), "partie sans fin : " .. J.scene()) end
+    local function gain(f) local a, b = S.coq, S.perles or 0; f(); pas(2); return S.coq - a, (S.perles or 0) - b end
+    local function memoire() local g = J.etat().mem; local n = 0; while g.pairs < g.total and n < 9000 do n = n + 1; pas(1); if g.wait <= 0 and not g.players[g.turn].robot then local but; if #g.open == 0 then for i = 1, #g.cards do if not g.found[i] then but = i; break end end else for i = 1, #g.cards do if i ~= g.open[1] and g.cards[i] == g.cards[g.open[1]] then but = i end end end; g.sel = but; A("a") end end; assert(g.pairs == g.total, "memory") end
+    local function puzzle() local g = J.etat().puzzle; g.sel = nil; local N = #g.board; for i = 1, N do if g.board[i] ~= i then local j; for q = 1, N do if g.board[q] == i then j = q end end; g.cursor = i; A("a"); g.cursor = j; A("a") end end; assert(g.done, "puzzle") end
+    local function surnom(n) for _ = 1, n do A("a", "right") end; A("start") end
+    local MA = { "nuage", "fleur", "cygne" }
+    E = { function() S.jour, S.min, S.noix, S.coq, S.nom = 5, 600, 6, 6, (tonumber(os.getenv("SWA_GRAINE")) or 0) > 20 and "Maximilienne" or "Lou"; S.o = { { k = "m_chat", x = 480, y = 380, v = 0 } }; S.mz = {}; S.hab = { chat = { bj = 1, qj = 99, cj = 99 } }; S.x, S.y = 700, 520; pas(20)
+      I.entrer("chat"); assert(not I.coffre(), "pas chez le chat"); I.appui("b") end }
+    local function plus(f, ph) E[#E + 1] = f; if ph ~= false then E[#E + 1] = photo end end
+    for _, h in ipairs(MA) do plus(function() if I.on then I.appui("b") end; S.o[2] = { k = "m_" .. h, x = 800, y = 420, v = 0 }; S.mz[h] = {}; for _, m in ipairs({ "canape", "frigo", "basse", "evier", "biblio" }) do S.mz[h][m] = T.OBJ["k_" .. h .. "_" .. m] and "k_" .. h .. "_" .. m or nil end; I.entrer(h, S.o[2]); assert(I.coffre(), "coffre chez Myah")
+      -- Myah y va a pied depuis la porte
+      local V, Q, ok = {}, { { 1130, 950 } }, false; while #Q > 0 do local q = table.remove(Q); local c = q[1] .. "," .. q[2]; if not V[c] and (I.libre(q[1], q[2]) or q[1] == 1130 and q[2] == 950) then V[c] = true; I.moi.x, I.moi.y = q[1], q[2]; if I.geste() == "coffre" then ok = q end; for _, d in ipairs({ { 6, 0 }, { -6, 0 }, { 0, 5 }, { 0, -5 } }) do Q[#Q + 1] = { q[1] + d[1], q[2] + d[2] } end end end
+      assert(ok, "on n'atteint pas le coffre"); I.moi.x, I.moi.y = ok[1], ok[2]; assert(I.geste() == "coffre") end) end
+    plus(function() A("a"); assert(J.ouvert(), "ouvrir"); local m = S.min; pas(90); assert(S.min == m, "le temps s'arrete"); A("b"); assert(not J.ouvert() and I.on, "fermer"); A("a") end)
+    if (os.getenv("SWA_PART") or "1") == "1" then
+      plus(function() jeu(1) end); plus(function() A("a", "a"); end); plus(function() A("a"); local g = J.etat().mem; assert(g.mode == "play", g.mode); g.sel = 1; A("a") end)
+      plus(function() local c = gain(memoire); assert(c == 2, "cadeau memory " .. c) end); plus(function() A("a"); local c = gain(memoire); assert(c == 0, "un seul cadeau par jour"); fuit() end, false)
+      plus(function() jeu(1); A("left", "a", "a", "a", "a"); local g = J.etat().mem; assert(g.robotLvl and g.mode == "play"); memoire() end); plus(function() fuit() end, false)
+      plus(function() jeu(2); pas(40) end); plus(function() local g = J.etat().ryt; local K = { "a", "b", "y", "x" }; local c, p = gain(function() local n = 0; while g.mode ~= "end" and n < 9000 do n = n + 1; pas(1); if g.mode == "play" then A(K[g.seq[g.i + 1]]) end end end); assert(g.win and c == 2 and p == 1, "coquillages chantants " .. c .. " " .. p) end); plus(fuit, false)
+      plus(function() jeu(3) end); plus(function() A("a"); local n = 0; for _, p in ipairs({ { 240, 180 }, { 60, 40 }, { 300, 250 }, { 180, 120 } }) do A("r1"); n = n + 1; T.JOU.vise(p[1], p[2]); A("a") end; A("select", "select", "r1"); T.JOU.vise(400, 60); A("a"); local d = 0; for _, f in pairs(S.mj.coloring) do d = d + #f end; assert(d >= 4, "dessin garde " .. d); for i = 1, 40 do up(1 / 30) end end); plus(function() A("b", "a") end); plus(fuit, false)
+      plus(function() jeu(4) end); plus(function() A("a"); A("a", "right") end); plus(function() local c = gain(puzzle); assert(c == 1, "cadeau puzzle") end); plus(function() A("x"); A("right", "right", "right", "right") end); plus(function() A("r1", "a"); assert(#J.etat().puzzle.board == 30); puzzle(); assert(S.mj.mini.puzzle_pours_3, "etoile") end); plus(fuit, false)
+      plus(function() jeu(5) end); plus(function() A("a") end); plus(function() hasard(function() return J.etat().solit.done end) end); plus(function() A("x"); assert(not J.etat().solit.done, "annuler"); A("y"); fuit() end, false)
+      for k, q in ipairs({ { 6, "morp", "over" }, { 7, "p4", "over" }, { 8, "oie", "over" }, { 9, "dam", "over" } }) do
+        plus(function() jeu(q[1]) end); plus(function() A("a"); pas(6) end); plus(function() if q[1] == 8 then local n = 0; while not J.etat().oie.over and n < 9000 do n = n + 1; pas(4); if J.etat().oie.phase == "wait" then A("a") end; if n == 60 then photo() end end; assert(J.etat().oie.over) else hasard(function() return J.etat()[q[2]].over end) end end); plus(function() A("a"); assert(not J.etat()[q[2]].over, "rejouer"); fuit() end, false)
+      end
+    else
+      love.filesystem.remove("profils.lua"); J.PROF.list = nil
+      plus(function() A("y"); assert(J.scene() == "profiles", "surnoms") end); plus(function() A("a"); surnom(3) end); plus(function() for i = 2, 6 do local n = #J.PROF.list; J.PROF.sel = n + 1; A("a"); for _ = 1, i do A("right") end; A(i % 2 == 0 and "down" or "right"); surnom(2); assert(#J.PROF.list == i, "surnom " .. i .. " : " .. #J.PROF.list) end end)
+      plus(function() J.PROF.sel = 2; A("x"); assert(J.scene() == "confirm") end); plus(function() A("b"); assert(#J.PROF.list == 6); A("x", "a"); assert(#J.PROF.list == 5, "efface"); fuit() end, false)
+      for _, n in ipairs({ 6, 7, 9 }) do plus(function() jeu(n); A("right", "a") end); plus(function() A("a", "a"); pas(3) end); plus(function() local k = ({ [6] = "morp", [7] = "p4", [9] = "dam" })[n]; hasard(function() return J.etat()[k].over end) end); plus(fuit, false) end
+      plus(function() jeu(8); A("left", "a", "a", "a", "a"); assert(#J.etat().oie.players == 3, "a trois") end); plus(function() local n = 0; while not J.etat().oie.over and n < 9000 do n = n + 1; pas(4); if J.etat().oie.phase == "wait" then A("a") end end; fuit() end, false)
+      plus(function() jeu(1); A("right", "right", "a") end); plus(function() A("a", "a", "a", "a", "right", "right", "a"); local g = J.etat().mem; assert(g.mode == "play" and #g.players == 3 and g.total == 12, "a trois"); g.sel = 2; A("a") end); plus(function() memoire() end); plus(fuit, false)
+    end
+    plus(function() A("b"); assert(not J.ouvert()); A("b"); assert(not I.on); T.charger(); assert(S.mjj, "garde"); print("COFFRE OK"); love.event.quit() end, false)
+  end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()
       love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())

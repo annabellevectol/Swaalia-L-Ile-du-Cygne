@@ -69,6 +69,9 @@ return function(T)
     return b[1] + (s == "commode" and deuxLits() and -105 or 0), b[2] - 2, b[3], b[4], OBJ[k].kf and true or false
   end
 
+  -- le coffre a jouets : installe d'office chez Myah, a gauche du canape, quelle que soit la maison. A : les mini-jeux (minijeux.lua). Il ne se range pas.
+  local COF = { x = 812, y = 768, w = 66, h = 52.5 }   -- milieu et pied
+  local function coffre() return I.k ~= "arbre" and I.k ~= "hote" and not ami() end
   function I.entrer(k, o)
     I.on, I.k = true, k; ED, DO, EAU = nil, nil, nil; moi.x, moi.y, moi.haut = 1130, 950, false; T.me.dir = "up"
     I.facade = o and o.c; local e = T.gens().chezLui(k); HOTE = e and { etat = e, dedans = true, dort = e == "dort" } or nil
@@ -78,6 +81,7 @@ return function(T)
   local function sol(x, y) if I.k == "arbre" then return T.dans(SALON, x, y) end if moi.haut then return T.dans(M.piece_haut, x, y) end return T.dans(M.piece_bas, x, y) or y < 975 and y > 760 and x > 720 and x < 1330 and T.dans({ { 640, 830 }, { 760, 755 }, { 1300, 755 }, { 1405, 830 }, { 1300, 926 }, { 1060, 978 }, { 840, 962 } }, x, y) end
   local hote
   local function gene(x, y)
+    if coffre() and not moi.haut then local u, v = (x - COF.x) / (COF.w * .42 + 14), (y - COF.y + COF.w * .15) / (COF.w * .18 + 8); if u * u + v * v < 1 then return true end end
     if HOTE and not moi.haut then local e, a, b = hote(); if e == "debout" and ((x - a) / 48) ^ 2 + ((y - b) / 22) ^ 2 < 1 then return true end end
     for _, e in ipairs(EMP) do local k = not e.t and meubles()[e.s]; if k and enHaut(e) == moi.haut then
       local a, b, w, h = cadre(k, e.s); local r = w * .42; local u, v = (x - a - w / 2) / (r + 14), (y - b - h + r * .35) / (r * .42 + 8); if u * u + v * v < 1 then return true end end end
@@ -135,6 +139,7 @@ return function(T)
   local function geste()   -- ce que fait A ici : un seul geste, le plus proche
     if I.k == "arbre" then if (moi.x - 905) ^ 2 + (moi.y - 800) ^ 2 < 185 ^ 2 then return "boutique", "boutique" end return end
     if pres(moi.haut and TETE or PIED, 70) then return "echelle", "échelle" end
+    if coffre() and not moi.haut and pres({ COF.x, COF.y }, 88) then return "coffre", "mini-jeux" end
     if litPres() then return "lit", "dormir" end
     if eauPres() then return "eau", meubles().bain:find("_dch$") and "douche" or "bain" end
     if siegePres() then return "siege", "s'asseoir" end
@@ -182,6 +187,7 @@ return function(T)
       elseif g == "ami" then
         local H = T.HAB[I.k]
         if hote() == "dort" then T.parler("Chut…", { H.dd }, I.k) else T.gens().parlant = HOTE; T.dem().parle(I.k, HOTE) end
+      elseif g == "coffre" then T.jouets()
       elseif g == "eau" then EAU = { t = 0 }
       elseif g == "siege" then ASS = { t = 0, s = siegePres() }; T.me.marche = false
       elseif not moi.haut and moi.y > 930 then sortir() end
@@ -314,6 +320,8 @@ return function(T)
     if ASS and not haut then local k = meubles()[ASS.s]; local p = ASS.s == "canape" and 745.6 or 850.6; if k and p >= (de or 0) and p < (a or 9999) then L[#L + 1] = { p = p, f = function()
       local x, y, w, h, f = cadre(k, ASS.s); local im = img("assets/ile/p2/r1.png"); if im then local z = .8; G.draw(im, x + w / 2, y + h - (ASS.s == "canape" and 20 or 30), 0, f and z or -z, z * (1 + .005 * math.sin(ASS.t * 2)), 63, 153) end end } end end
     if moi.haut == haut and not ED and not DO and not EAU and not ASS and moi.y >= (de or 0) and moi.y < (a or 9999) then L[#L + 1] = { p = moi.y, f = function() T.myah(moi.x, moi.y, 132) end } end
+    if coffre() and not haut and COF.y >= (de or 0) and COF.y < (a or 9999) then L[#L + 1] = { p = COF.y, f = function()
+      local im = img("assets/deco/coffre.png"); if im then G.setColor(1, 1, 1); G.draw(im, COF.x - COF.w / 2, COF.y - COF.h, 0, COF.w / im:getWidth(), COF.h / im:getHeight()) end end } end
     local M2 = {}; if I.k == "arbre" then cabinet(M2, haut) end; if HOTE then habitants(M2, haut) end
     if #M2 > 0 then for _, q in ipairs(M2) do if q.p >= (de or 0) and q.p < (a or 9999) then L[#L + 1] = q end end end
     table.sort(L, function(a, b) return a.p < b.p end); for _, q in ipairs(L) do q.f() end
@@ -386,6 +394,7 @@ return function(T)
       G.printf((g and "A : " .. g .. "   " or "") .. (I.k == "arbre" and "" or "X : aménager   ") .. "B : sortir", 110, 446, 420, "center")
     end
   end
+  I.libre, I.coffre, I.COF = function(x, y) return sol(x, y) and not gene(x, y) end, coffre, COF
   I.geste, I.assise = geste, function() return ASS end
   I.moi, I.edition, I.dort, I.lave = moi, function() return ED end, function() return DO end, function() return EAU end
   return I

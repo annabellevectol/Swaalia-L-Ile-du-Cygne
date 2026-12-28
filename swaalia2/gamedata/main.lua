@@ -13,7 +13,7 @@ local me = { dir = "down", t = 0 }
 local cam, Z = { x = 620, y = 500 }, 1.5
 local menu, pose, dit, info, infoT = nil, nil, nil, nil, 0
 local F = {}
-local INT, GENS, DEM, BO, OUT, MER, JEU, FE, CAR, DEB, TEL   -- interieur.lua, habitants.lua, demandes.lua, boutique.lua, outils.lua, plongee.lua
+local INT, GENS, DEM, BO, OUT, MER, JEU, FE, CAR, DEB, TEL, JOU   -- interieur.lua, habitants.lua, demandes.lua, boutique.lua, outils.lua, plongee.lua ; JOU : les mini-jeux du coffre
 
 ---------------------------------------------------------------- images : gardees le temps utile, jamais toutes a la fois
 local cache, tick = {}, 0
@@ -211,6 +211,7 @@ local choix, dernier   -- amenager l'ile : la case choisie, la place du dernier 
 local arret = false   -- Start : c'est enregistre ; continuer ou quitter
 local function appui(b)
   if DEB.ouvert() then return DEB.appui(b) end
+  if JOU.ouvert() then return JOU.appui(b) end
   if arret then if b == "y" then love.event.quit() elseif b == "x" then love.event.quit("restart") elseif b == "a" or b == "b" or b == "start" then arret = false end return end
   if b == "start" then sauver(); arret = true; me.marche = false; return end
   if DEM.ouvert() then return DEM.appui(b) end
@@ -453,8 +454,8 @@ function love.draw()
   G.setColor(1, 1, 1)
 end
 do local dessin0, maj0 = love.draw, love.update
-  love.update = function(dt) if not arret and not DEB.ouvert() then maj0(dt) end end
-  love.draw = function() if DEB.ouvert() then return DEB.dessin() end; dessin0(); if not arret then return end
+  love.update = function(dt) if JOU.ouvert() then return JOU.maj(math.min(dt, .05)) end; if not arret and not DEB.ouvert() then maj0(dt) end end   -- le temps s'arrete pendant les mini-jeux
+  love.draw = function() if DEB.ouvert() then return DEB.dessin() end; if JOU.ouvert() and JOU.scene() ~= "toys" then return JOU.dessin() end; dessin0(); if JOU.ouvert() then return JOU.dessin() end; if not arret then return end
     G.setColor(.06, .07, .2, .45); G.rectangle("fill", 0, 0, 640, 480); boite(130, 160, 380, 170); G.setFont(F.m); G.printf("C'est enregistré !", 130, 176, 380, "center"); G.setFont(F.s); G.printf("A : continuer", 130, 218, 380, "center"); G.printf("X : mes parties", 130, 250, 380, "center"); G.printf("Y : quitter le jeu", 130, 282, 380, "center"); G.setColor(1, 1, 1)
   end
 end
@@ -472,7 +473,8 @@ JEU = require("jeux")({ S = S, OBJ = OBJ, HAB = HAB, img = img, C = C, F = F, me
 FE = require("soiree")({ amis = TEL, S = S, OBJ = OBJ, HAB = HAB, img = img, C = C, F = F, me = me, temps = OUT.temps, nuit = function() return nuit() end, libre = libre, dans = dans, dire = dire, parler = parler, sauver = sauver, MYAH = MYAH, myah = dessineMyah, visible = vue,
   gens = function() return GENS end, jeu = function() return JEU end, matin = function() BO.mue(true) end, dedans = function() return INT.on end, parle = function() return dit or DEM.ouvert() end, occupe = function() return menu or pose or dit or DEM.ouvert() or OUT.geste() or OUT.sac() or C.ouverte() or infoT > 0 end })
 MER = require("plongee")({ S = S, OBJ = OBJ, CARTE = CARTE, img = img, dire = dire, sauver = sauver, nuit = function() return nuit() end, nage = OUT.nage, temps = OUT.temps, arret = function() return dit end })
-INT = require("interieur")({ fete = function() return FE end, bo = function() return BO end, parle = function() return dit or DEM.ouvert() end, gens = function() return GENS end, dem = function() return DEM end, parler = parler, HAB = HAB, habitant = function(k) return GENS.chez(k) end, C = C, S = S, OBJ = OBJ, img = img, dans = dans, dire = dire, sauver = sauver, myah = dessineMyah, me = me, boite = boite, F = F })
+JOU = require("minijeux")({ S = S, F = F, img = img, boite = boite, sauver = sauver, direction = direction, largeur = ECRIT.largeur, police = function(n) return police(n) end })
+INT = require("interieur")({ jouets = function() JOU.ouvrir() end, fete = function() return FE end, bo = function() return BO end, parle = function() return dit or DEM.ouvert() end, gens = function() return GENS end, dem = function() return DEM end, parler = parler, HAB = HAB, habitant = function(k) return GENS.chez(k) end, C = C, S = S, OBJ = OBJ, img = img, dans = dans, dire = dire, sauver = sauver, myah = dessineMyah, me = me, boite = boite, F = F })
 DEM = require("demandes")({ dort = function() return INT.hote() == "dort" end, S = S, OBJ = OBJ, C = C, img = img, dire = dire, parler = parler, sauver = sauver, dedans = function() return INT.on end, enfant = function(a) return a.dedans and not a.dort and love.math.random() < .5 end })
 GENS = require("habitants")({ DEM = DEM, F = F, dans = dans, image = image, chezQui = function() return INT.on and INT.k end, S = S, OBJ = OBJ, img = img, libre = libre, porte = porte, parler = parler, dire = dire, sauver = sauver, MYAH = MYAH,
   pris = function(k) return FE.pris(k) end, calme = function() return FE.actif() end,
@@ -484,4 +486,4 @@ BO = require("boutique")({ S = S, OBJ = OBJ, img = img, F = F, dire = dire, parl
   dedans = function() return INT.on and INT.k end, occupe = function() return JEU.actif() or FE.occupe() or MER.occupe() or OUT.geste() or OUT.sac() or menu or pose or dit or DEM.ouvert() or BO.ouvert() or C.ouverte() or infoT > 0 end,
   visible = function(x, y) return math.abs(x - cam.x) < 320 / Z + 90 and y > cam.y - 240 / Z - 8 and y < cam.y + 240 / Z + 220 end })
 local function ouvrir(k) for r, u in ipairs(RUB) do for i, q in ipairs(u.L) do if q == k then menu = { r = r, i = i }; return true end end end end
-if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, BO = BO, GENS = GENS, DEM = DEM, cam = cam, OUT = OUT, MER = MER, JEU = JEU, FE = FE, CAR = CAR, DEB = DEB, TEL = TEL, dansMaison = dansMaison, pasDePorte = pasDePorte, porte = porte, bloque = bloque, infos = function() return infoT > 0 and info end, peutPoser = peutPoser, arret = function() return arret end, charger = charger, parler = parler, tresors = tresors, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end
+if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, BO = BO, GENS = GENS, DEM = DEM, cam = cam, OUT = OUT, MER = MER, JEU = JEU, FE = FE, CAR = CAR, DEB = DEB, TEL = TEL, JOU = JOU, dansMaison = dansMaison, pasDePorte = pasDePorte, porte = porte, bloque = bloque, infos = function() return infoT > 0 and info end, peutPoser = peutPoser, arret = function() return arret end, charger = charger, parler = parler, tresors = tresors, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end
