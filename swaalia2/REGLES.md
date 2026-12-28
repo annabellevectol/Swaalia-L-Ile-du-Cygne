@@ -13,6 +13,16 @@
 
 Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1.
 
+Près d'une porte de maison, A fait entrer. Dans la maison :
+
+| Bouton | En marchant | En aménageant (X) |
+|---|---|---|
+| A | échelle | installer ou ranger |
+| B | sortir | fini |
+| X | aménager | fini |
+| Y | | toute la collection |
+| Flèches | marcher | gauche, droite : emplacement ; haut, bas : modèle |
+
 ## Monnaie et gains
 
 Deux monnaies : **noix de coco** et **coquillages**. Prix complets : `PRIX.md`.

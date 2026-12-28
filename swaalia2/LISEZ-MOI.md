@@ -27,6 +27,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | Dossier | Contenu |
 |---|---|
 | `gamedata/main.lua` | base qui marche : marcher, caméra, 5 lumières du jour, catalogue avec prix, poser, retourner, changer de modèle, ranger, cueillir, ramasser, un habitant qui se promène et parle, sauvegarde |
+| `gamedata/interieur.lua` | entrer dans les maisons, monter à l'échelle, aménager en simple |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
 | `gamedata/assets/ile/` | toutes les images de l'île en PNG/JPG, déjà réduites pour la console |
@@ -39,6 +40,8 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 
 - racine : `midi`, `apm`, `coucher`, `nuit`, `lever` : la même île à cinq heures. Décor de 1376 x 774 unités.
 - `d/` objets du dehors, `t/` tente et tipi, `j/` jeux de plein air, `m/` maisons (0, 1, 2 : les vues), `k/` meubles, `r/` petits meubles, `i/` intérieurs des maisons, `f/` fond de la mer, `hab/` habitants, `n/` nage et surf de Myah, `p/` et `p2/` poissons et animaux de la mer, `act/` Myah avec ses outils, `kit/` et `tv/` boutique.
+- dans `i/` : `_s` cache les cloisons, `_etage`, `_ram` et `_ech` repassent devant Myah (étage, rambarde, échelle).
+- ailleurs : `assets/deco/` sols et papiers peints, `fleurs/` vases et bouquets, `piano/`, `ui/items/` et `ui/deco/` icônes, `audio/` musique et notes du piano.
 - `..._z.png` : zones de couleur (rouge, vert, bleu = 1re, 2e, 3e zone de `zn`). On repeint la zone en gardant ombres et reflets. **Tout doit rester recolorable.**
 - `hab/<qui>_<pose>` : `f` face, `p` profil, `d` dos, avec `m` = le pas ; `s` et `a` assis ou en attente, `j` content, `t` portrait.
 - `hab/an_<qui>_<geste>` : 4 images côte à côte, de largeur égale. `hab/ac_...` : la pose fixe. `hab/dodo_...` : endormi.
@@ -70,10 +73,16 @@ Goûts d'Annabelle, à suivre partout :
 - pas de Noël ;
 - textes courts, en français simple, doux.
 
+Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour que ce soit pas une galère à placer ») :
+- jamais de meuble à déplacer à la main dans une maison : un emplacement prévu par meuble (`donnees/emplacements.lua`), à la bonne place et à la bonne taille ;
+- on choisit l'emplacement, puis le modèle, montré tout de suite à sa place ; A l'installe ou le range ;
+- Y installe toute une collection d'un coup, 15 % de moins ;
+- pour la suite (couleurs, sols, murs, lampes, petite déco, vases), garder la même idée : choisir dans une liste, le jeu place tout seul.
+
 ## Étapes proposées
 
 1. Couleurs des objets, rubriques en images, retirer les objets de la base qui n'ont pas de sens ensemble.
-2. Première maison offerte, entrer, murs, sols et meubles.
+2. Maisons : entrer et meubler marche déjà. Ajouter les couleurs, les sols et les murs (`i/<maison>_z.png` dit quelle pièce, `i/<maison>_o.png` les ombres, motifs dans `assets/deco/sol` et `mur`), le berceau, dormir, se laver.
 3. Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
 4. Demandes, cadeaux et planning des habitants.
 5. Boutique de Monsieur Trouvetout : collections, promos, limites par jour.

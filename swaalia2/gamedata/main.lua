@@ -11,6 +11,7 @@ local me = { dir = "down", t = 0 }
 local cam, Z = { x = 620, y = 500 }, 1.5
 local menu, pose, dit, info, infoT = nil, nil, nil, nil, 0
 local F = {}
+local INT   -- interieur.lua
 
 ---------------------------------------------------------------- images : gardees le temps utile, jamais toutes a la fois
 local cache, tick = {}, 0
@@ -61,7 +62,7 @@ local function dessine(o)
   G.draw(im, o.x, o.y, 0, o.f and -s or s, s, w * (d.cx and d.cx[(o.v or 0) % #d.cx + 1] or .5), im:getHeight())
 end
 local CAT = {}
-for k, d in pairs(OBJ) do if not d.dedans and (d.v or d.im) and (d.g or 0) < 18 and not d.mz then CAT[#CAT + 1] = k end end
+for k, d in pairs(OBJ) do if not d.dedans and (d.v or d.im) and (d.g or 0) < 18 and (not d.mz or k == "m_nuage" or k == "m_fleur" or k == "m_cygne") then CAT[#CAT + 1] = k end end
 table.sort(CAT, function(a, b) local x, y = OBJ[a], OBJ[b]; if (x.g or 0) ~= (y.g or 0) then return (x.g or 0) < (y.g or 0) end; return a < b end)
 local function dire(t) info, infoT = t, 3 end
 
@@ -76,7 +77,7 @@ local function charger()
   if ok and type(t) == "table" then
     for k, v in pairs(t) do S[k] = v end
     for i = #S.o, 1, -1 do if not OBJ[S.o[i].k] then table.remove(S.o, i) end end
-  end
+  else S.o[1] = { k = "m_chat", x = 430, y = 400, v = 0 } end   -- debut : la maison de Mistigri
 end
 
 ---------------------------------------------------------------- habitants : un seul pour commencer (Mistigri)
@@ -105,11 +106,11 @@ end
 ---------------------------------------------------------------- Myah : planche 8 cases de large, cases de 192
 local quads, idx = {}, {}
 for i, n in ipairs(NAMES.names) do idx[n] = i - 1 end
-local function dessineMyah()
+local function dessineMyah(x, y, h)
   local im = img("assets/myah/walk.png"); if not im then return end
   local n = me.dir .. (me.marche and math.floor(me.t * 14) % NAMES.nf[me.dir] + 1 or "0"); local i = idx[n] or idx[me.dir .. "1"]
   quads[i] = quads[i] or G.newQuad(i % 8 * 192, math.floor(i / 8) * 192, 192, 192, im:getDimensions())
-  local s = MYAH / 140; G.draw(im, quads[i], S.x, S.y, 0, s, s, 96, 159)
+  local s = (h or MYAH) / 140; G.draw(im, quads[i], x or S.x, y or S.y, 0, s, s, 96, 159)
 end
 
 ---------------------------------------------------------------- boutons
@@ -122,9 +123,14 @@ local function proche(r)
   return b
 end
 local function peutPoser() return sol(pose.x, pose.y) and not bloque(pose.x, pose.y, pose) and (S.x - pose.x) ^ 2 + ((S.y - pose.y) * 1.6) ^ 2 > 22 ^ 2 end
+local function porte(o)   -- le pas de la porte, vue de face
+  local d = OBJ[o.k]; if not d.mz or not d.pt or (o.v or 0) ~= 0 then return end
+  local im = img(d.v[1]); return o.x + (d.pt[1] - d.cx[1]) * d.h * im:getWidth() / im:getHeight() * (o.f and -1 or 1), o.y + 6
+end
 local FRUIT = { coco = true, mangue = true, banane = true }
 local function appui(b)
   if dit then if b == "a" then dit.i = dit.i + 1; if dit.i > #dit then dit = nil end elseif b == "b" then dit = nil end; return end
+  if INT.on then return INT.appui(b) end
   if pose then
     if b == "a" then
       if not peutPoser() then return dire("Pas la place ici.") end
@@ -145,6 +151,7 @@ local function appui(b)
     elseif b == "a" then
       local k = CAT[menu]; local p = OBJ[k].prix or { 0, 0 }
       if #S.o >= MAX then return dire("Ton île est bien remplie !") end
+      if OBJ[k].mz then for _, o in ipairs(S.o) do if o.k == "m_nuage" or o.k == "m_fleur" or o.k == "m_cygne" then return dire("Myah a déjà sa maison.") end end end
       if not S.sac[k] then
         if S.noix < p[1] or S.coq < p[2] then return dire("Il te manque des noix ou des coquillages.") end
         S.noix, S.coq, S.sac[k] = S.noix - p[1], S.coq - p[2], 1
@@ -158,6 +165,7 @@ local function appui(b)
     if (PNJ.x - S.x) ^ 2 + (PNJ.y - S.y) ^ 2 < 60 ^ 2 then
       local L = HAB[PNJ.k].t; dit = { i = 1, nom = HAB[PNJ.k].n, unpack(L[love.math.random(#L)]) }; PNJ.d, PNJ.m = "p", S.x < PNJ.x; return
     end
+    for _, o in ipairs(S.o) do local x, y = porte(o); if x and (x - S.x) ^ 2 + (y - S.y) ^ 2 < 46 ^ 2 then INT.entrer(o.k:sub(3)); return end end
     local i = proche(26); local o = i and S.o[i]
     if o and FRUIT[o.k] then
       if o.cu == S.jour then dire("Déjà cueilli. Reviens demain !") else o.cu = S.jour; S.noix = S.noix + 1; dire("+1 noix de coco"); sauver() end
@@ -192,6 +200,10 @@ function love.update(dt)
   S.min = S.min + dt; if S.min >= JOUR then S.min = S.min - JOUR; S.jour = S.jour + 1; sauver() end
   majPnj(dt)
   local x, y = direction(); me.marche = false
+  if INT.on then
+    if not INT.edition() and (x ~= 0 or y ~= 0) then me.marche = true; me.t = me.t + dt; me.dir = math.abs(x) >= math.abs(y) and (x < 0 and "left" or "right") or y < 0 and "up" or "down" end
+    return INT.pas(dt, x, y)
+  end
   if menu or dit then x, y = 0, 0 end
   if pose then
     pose.x = math.max(0, math.min(W, pose.x + x * 130 * dt)); pose.y = math.max(0, math.min(H, pose.y + y * 130 * dt))
@@ -214,9 +226,13 @@ end
 local function nuit() local h = S.min / 60; return h < 5.5 and 1 or h < 7.5 and (7.5 - h) / 2 or h > 20.5 and 1 or h > 18.5 and (h - 18.5) / 2 or 0 end
 local function boite(x, y, w, h) G.setColor(1, .97, .9); G.rectangle("fill", x, y, w, h, 14); G.setColor(.79, .64, .35); G.setLineWidth(3); G.rectangle("line", x, y, w, h, 14); G.setColor(.3, .2, .15) end
 function love.draw()
+  if INT.on then
+    INT.dessin(); if infoT > 0 then boite(130, 12, 380, 34); G.setFont(F.s); G.printf(info, 130, 18, 380, "center") end
+    G.setColor(1, 1, 1); return
+  end
   G.push(); G.translate(320, 240); G.scale(Z); G.translate(-cam.x, -cam.y)
   decor(); local n = nuit(); local r, g, b = 1 - .38 * n, 1 - .32 * n, 1 - .12 * n; G.setColor(r, g, b)
-  local L = { { y = S.y, f = dessineMyah }, { y = PNJ.y, f = dessinePnj } }
+  local L = { { y = S.y, f = function() dessineMyah() end }, { y = PNJ.y, f = dessinePnj } }
   for _, o in ipairs(S.o) do L[#L + 1] = { y = OBJ[o.k].sol and -1 or o.y, f = function() dessine(o) end } end
   table.sort(L, function(a, c) return a.y < c.y end)
   for _, q in ipairs(L) do q.f() end
@@ -237,4 +253,5 @@ function love.draw()
   if infoT > 0 then boite(130, 50, 380, 34); G.setFont(F.s); G.printf(info, 130, 57, 380, "center") end
   G.setColor(1, 1, 1)
 end
-if os.getenv("SWA_TEST") then require("essai")({ S = S, appui = appui, me = me, OBJ = OBJ, CAT = CAT, img = img, image = image, libre = libre, pnj = PNJ, etat = function() return menu, pose, dit end, menu = function(i) menu = i end }) end
+INT = require("interieur")({ S = S, OBJ = OBJ, img = img, dans = dans, dire = dire, sauver = sauver, myah = dessineMyah, me = me, boite = boite, F = F })
+if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, appui = appui, me = me, OBJ = OBJ, CAT = CAT, img = img, image = image, libre = libre, pnj = PNJ, etat = function() return menu, pose, dit end, menu = function(i) menu = i end }) end
