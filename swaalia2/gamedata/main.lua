@@ -13,7 +13,7 @@ local me = { dir = "down", t = 0 }
 local cam, Z = { x = 620, y = 500 }, 1.5
 local menu, pose, dit, info, infoT = nil, nil, nil, nil, 0
 local F = {}
-local INT, GENS, DEM, BO, OUT, MER, JEU, FE, CAR   -- interieur.lua, habitants.lua, demandes.lua, boutique.lua, outils.lua, plongee.lua
+local INT, GENS, DEM, BO, OUT, MER, JEU, FE, CAR, DEB, TEL   -- interieur.lua, habitants.lua, demandes.lua, boutique.lua, outils.lua, plongee.lua
 
 ---------------------------------------------------------------- images : gardees le temps utile, jamais toutes a la fois
 local cache, tick = {}, 0
@@ -48,9 +48,20 @@ local function sol(x, y)
   return (dans(CARTE.terre, x, y) or dans(CARTE.ponton, x, y)) and not dans(CARTE.etang, x, y)
 end
 local function rayon(d) return math.min(d.r or 10, 70) end
-local function bloque(x, y, sauf)
+local gab = {}
+local function corps(o)   -- la silhouette d'une maison : milieu, demi-largeur, haut, bas
+  local d, v = OBJ[o.k], o.v or 0; local n = o.k .. v
+  if not gab[n] then local im = img(d.v[v % #d.v + 1]); local w = d.h * im:getWidth() / im:getHeight(); gab[n] = { (.5 - (d.cx and d.cx[v % #d.cx + 1] or .5)) * w, w * .45 } end
+  return o.x + gab[n][1] * (o.f and -1 or 1), gab[n][2], o.y - d.h * .72, o.y + 2
+end
+local function dansMaison(o, x, y)
+  if math.abs(x - o.x) > 170 or y > o.y + 2 or y < o.y - 170 then return false end
+  local cx, l, h, b = corps(o); return ((x - cx) / l) ^ 4 + ((y - (h + b) / 2) / ((b - h) / 2)) ^ 4 < 1
+end
+local function bloque(x, y, sauf)   -- on contourne les maisons ; pour le reste, seulement le pied
   for _, o in ipairs(S.o) do
     local d = OBJ[o.k]
+    if o ~= sauf and d.mz then if dansMaison(o, x, y) then return true end end
     if o ~= sauf and not d.sol then local r = rayon(d) * .8; local a, b = (x - o.x) / (r + 6), (y - o.y + r * .3) / (r * .4 + 5); if a * a + b * b < 1 then return true end end
   end
 end
@@ -97,28 +108,36 @@ local function plein(k)   -- 80 objets au plus, sans compter les dalles et la na
   local n = 0; for _, o in ipairs(S.o) do local d = OBJ[o.k]; if not d.sol and d.g ~= 0 then n = n + 1 end end
   local d = OBJ[k]; return #S.o >= 2 * MAX or n >= MAX and not d.sol and d.g ~= 0
 end
-local function dire(t) info, infoT = t, 3 end
+local function prenom(t)   -- le prenom choisi a la place de « Myah »
+  local n = S.nom; if not n or n == "Myah" then return t end
+  local v = n:find("^[AEIOUYH]") or n:find("^[ÉÈÊÀËÏÔ]") and n:byte() > 127 and n:sub(1, 2) ~= "Ç"
+  return (t:gsub("([Dd])e Myah", v and "%1'Myah" or "%0"):gsub("Myah", (n:gsub("%%", ""))))
+end
+local function dire(t) info, infoT = prenom(t), 3 end
 
 ---------------------------------------------------------------- sauvegarde
 local function ser(v)
   if type(v) == "table" then local t = {}; for k, x in pairs(v) do t[#t + 1] = "[" .. (type(k) == "number" and k or ("%q"):format(k)) .. "]=" .. ser(x) end; return "{" .. table.concat(t, ",") .. "}" end
   return type(v) == "string" and ("%q"):format(v) or tostring(v)
 end
+local fichier = "ile"   -- la partie ouverte (debut.lua)
 local function sauver()   -- ce que Myah deplace est garde a sa place d'avant
   local p = pose and pose.ox and pose; local x, y = p and p.x, p and p.y
   if p then p.x, p.y = p.ox, p.oy; S.o[#S.o + 1] = p end
-  local s = "return " .. ser(S); love.filesystem.write("ile_secours.lua", s); love.filesystem.write("ile.lua", s)   -- deux fichiers, l'un apres l'autre : si la console s'eteint, il en reste un bon
+  local s = "return " .. ser(S); love.filesystem.write(fichier .. "_secours.lua", s); love.filesystem.write(fichier .. ".lua", s)   -- deux fichiers, l'un apres l'autre : si la console s'eteint, il en reste un bon
   if p then S.o[#S.o] = nil; p.x, p.y = x, y end
 end
-local function charger()
-  local ok, t
-  for _, n in ipairs({ "ile.lua", "ile_secours.lua" }) do
-    if love.filesystem.getInfo(n) then ok, t = pcall(function() return love.filesystem.load(n)() end); if ok and type(t) == "table" then break end end
+local function lire(f)
+  for _, n in ipairs({ f .. ".lua", f .. "_secours.lua" }) do
+    if love.filesystem.getInfo(n) then local ok, t = pcall(function() return love.filesystem.load(n)() end); if ok and type(t) == "table" then return t end end
   end
-  if ok and type(t) == "table" then
+end
+local function charger()
+  local t = lire(fichier)
+  if t then
     for k, v in pairs(t) do S[k] = v end
     for i = #S.o, 1, -1 do if not OBJ[S.o[i].k] then table.remove(S.o, i) end end
-  else S.o[1] = { k = "m_chat", x = 430, y = 400, v = 0 } end   -- debut : la maison de Mistigri
+  end
 end
 
 ---------------------------------------------------------------- Myah : planche 8 cases de large, cases de 192
@@ -155,6 +174,8 @@ local function peutPoser()
   if not d.sol and GENS.occupe(x, y, rayon(d) * .8 + 8) then return false end   -- jamais sur quelqu'un
   if d.mz then   -- une maison tient entierement sur l'ile, et on peut arriver a sa porte
     local r = rayon(d); for _, q in ipairs({ -1, -.5, .5, 1 }) do if not sol(x + q * r, y) or bloque(x + q * r, y, pose) then return false end end
+    if dansMaison(pose, S.x, S.y) then return false end
+    for _, o in ipairs(S.o) do if OBJ[o.k].mz then local u, v = porte(o); if dansMaison(pose, o.x, o.y - 4) or u and dansMaison(pose, u, v + 8) then return false end end end   -- ni maison ni porte cachee derriere
     local a, b = porte(pose); if a and (not sol(a, b + 10) or bloque(a, b + 10, pose)) then return false end
   end
   return true
@@ -163,7 +184,7 @@ end
 -- offre : a la fin, « X : offrir » s'il y a quelque chose dans le sac
 local function parler(nom, L, k, fin, choix, offre, plus)   -- plus : { x = { mot, action }, y = { mot, action } }
   local p = { plus = plus or (offre or k == "ananas2" and not fin) and FE.propose(k) or nil, i = 1, nom = nom, k = k, fin = fin, choix = choix, offre = offre and DEM.peutOffrir() or nil }
-  for _, s in ipairs(L) do local _, W = F.m:getWrap(s, 440); for i = 1, #W, 2 do p[#p + 1] = (W[i] .. "\n" .. (W[i + 1] or "")):gsub(" +\n", "\n") end end
+  for _, s in ipairs(L) do local _, W = F.m:getWrap(prenom(s), 440); for i = 1, #W, 2 do p[#p + 1] = (W[i] .. "\n" .. (W[i + 1] or "")):gsub(" +\n", "\n") end end
   dit = p
 end
 local function fixe(k) return k == "m_arbre" or GENS.chez(k:match("^m_(%w+)$")) end   -- la maison de quelqu'un : on la deplace, on ne la range pas
@@ -173,9 +194,24 @@ local function bouge(b, i, n, col)   -- dans une grille
   elseif b == "up" then return i > col and i - col or i end
   return i
 end
+local function bienvenue()   -- la maison de Myah vient d'etre posee
+  parler("Monsieur Trouvetout", { "Hou hou, Myah ! Quelle jolie maison !", "Maintenant, décore ton île :\nappuie sur le bouton X !", "Après trois décos, quelqu'un viendra te voir au ponton." }, "trouvetout")
+end
+local function pasDePorte()   -- la maison dont Myah est devant la porte
+  if (S.outil or "rien") == "rien" and GENS.pres() then return end   -- quelqu'un est la : A lui parle
+  for _, o in ipairs(S.o) do local x, y = porte(o); if x and (x - S.x) ^ 2 + (y - S.y) ^ 2 < 46 ^ 2 then return o end end
+end
+local function chezQui(o) local k = o.k:sub(3); local q = HAB[k]; return k == "arbre" and "chez Monsieur Trouvetout" or q and "chez " .. (q.nf or q.n) or "chez toi" end
+local function halo(x, y)   -- le meme que dans le premier jeu
+  local r, g, b, a = G.getColor(); local u = 1 + .14 * math.sin(love.timer.getTime() * 4); G.setColor(1, .85, .25, .45 + .16 * math.sin(love.timer.getTime() * 4)); G.ellipse("fill", x, y, 13 * u, 6.5 * u)
+  G.setColor(1, .78, .1, .95); G.setLineWidth(2); G.ellipse("line", x, y, 13 * u, 6.5 * u); G.setColor(1, .95, .55, .65); G.ellipse("fill", x, y, 6, 3); G.setColor(r, g, b, a)
+end
+local function largeurDe(k) local im = img(image({ k = k })); if not im then return 44 end; local q, w, h = coupe(k, im); if not q then w, h = im:getDimensions() end; return OBJ[k].h * w / h * 1.02 end
+local choix, dernier   -- amenager l'ile : la case choisie, la place du dernier objet pose
 local arret = false   -- Start : c'est enregistre ; continuer ou quitter
 local function appui(b)
-  if arret then if b == "y" then love.event.quit() elseif b == "a" or b == "b" or b == "start" then arret = false end return end
+  if DEB.ouvert() then return DEB.appui(b) end
+  if arret then if b == "y" then love.event.quit() elseif b == "x" then love.event.quit("restart") elseif b == "a" or b == "b" or b == "start" then arret = false end return end
   if b == "start" then sauver(); arret = true; me.marche = false; return end
   if DEM.ouvert() then return DEM.appui(b) end
   if dit then
@@ -194,20 +230,25 @@ local function appui(b)
   if FE.appui(b) then return end
   if JEU.actif() then if b == "a" or b == "b" then JEU.leve() end return end
   if OUT.sac() == "carnet" then if not CAR.appui(b) then OUT.sac(false) end return end
-  if OUT.sac() then if b == "x" then CAR.ouvre(); OUT.sac("carnet") elseif b == "b" or b == "a" or b == "select" then OUT.sac(false) end return end
+  if OUT.sac() == "tel" then if not TEL.appui(b) then OUT.sac(false) end return end
+  if OUT.sac() then if b == "y" then TEL.ouvre(); OUT.sac("tel") elseif b == "x" then CAR.ouvre(); OUT.sac("carnet") elseif b == "b" or b == "a" or b == "select" then OUT.sac(false) end return end
   if OUT.geste() then if b == "a" then OUT.tire() elseif b == "b" then OUT.annule() end return end
   if pose then
     if b == "a" then
       if not peutPoser() then return dire("Pas la place ici.") end
       if pose.neuf then S.sac[pose.k] = (S.sac[pose.k] or 1) - 1; if S.sac[pose.k] <= 0 then S.sac[pose.k] = nil end end
+      local suite = pose.neuf and choix
       if pose.neuf and OBJ[pose.k].ar then pose.pj = S.jour; dire("C'est planté ! Fruits dans 4 jours.") end   -- un arbre fruitier commence petit
-      pose.neuf, pose.ox, pose.oy = nil, nil, nil; local o = pose; pose = nil; S.o[#S.o + 1] = o
-      if o.hab then o.hab = nil; GENS.installee(o) end; sauver()
+      pose.neuf, pose.ox, pose.oy = nil, nil, nil; local o = pose; pose = nil; S.o[#S.o + 1] = o; if OBJ[o.k].mz then GENS.degage() end
+      if o.hab then o.hab = nil; GENS.installee(o) end
+      if o.deb then o.deb = nil; S.deb = 2; bienvenue() end; sauver()
+      if suite then tresors(); dernier = { o.x, o.y }; if RUB[suite.r] and #RUB[suite.r].L > 0 then menu = { r = suite.r, i = math.min(suite.i, #RUB[suite.r].L) } else menu = { r = 1 } end end   -- on revient au choix, jusqu'a « fini »
     elseif b == "x" then pose.f = not pose.f or nil
     elseif b == "y" then pose.v = ((pose.v or 0) + 1) % modeles(pose.k)
     elseif b == "l1" or b == "r1" then
       pose.c = pose.c or {}; local k, c = pose.k, pose.c
       C.ouvrir(C.zones(OBJ[k], image(pose)), c, function() S.cou = S.cou or {}; S.cou[k] = { c[1], c[2], c[3] } end)   -- la prochaine fois, meme couleur
+    elseif b == "b" and pose.deb then pose = nil; DEB.forme()
     elseif b == "b" and pose.hab then pose = nil; dire("Tu choisiras quand tu veux.")
     elseif b == "b" and fixe(pose.k) then   -- la maison d'un habitant ne va pas dans le sac : elle revient a sa place
       pose.x, pose.y, pose.ox, pose.oy = pose.ox, pose.oy, nil, nil; S.o[#S.o + 1] = pose; pose = nil; sauver()
@@ -228,12 +269,12 @@ local function appui(b)
         local p, q = BO.prix(k); if not BO.payer(p, q, "d") then return end
         S.sac[k] = 1
       end
-      local x, y = devant(); local c = S.cou and S.cou[k]; pose = { k = k, x = x, y = y, v = 0, neuf = true, c = c and { c[1], c[2], c[3] } }; menu = nil; sauver(); return
+      choix = { r = menu.r, i = i }; local x, y = devant(); if dernier then x, y = math.min(W - 60, dernier[1] + math.max(30, largeurDe(k))), dernier[2] end; local c = S.cou and S.cou[k]; pose = { k = k, x = x, y = y, v = 0, neuf = true, c = c and { c[1], c[2], c[3] } }; menu = nil; sauver(); return
     end
     i = bouge(b, i, n, col); if menu.i then menu.i = i else menu.r = i end
     return
   end
-  if b == "x" then tresors(); menu = { r = 1 }
+  if b == "x" then tresors(); dernier = nil; menu = { r = 1 }
   elseif b == "l1" or b == "r1" then OUT.change(b == "r1" and 1 or -1)
   elseif b == "select" then OUT.sac(true)
   elseif b == "a" then
@@ -281,13 +322,16 @@ local function arbre()   -- la maison-arbre de Monsieur Trouvetout s'installe to
   end
   pose = garde
 end
+local police
+local function pret() arbre(); cam.x, cam.y = S.x, S.y end
 function love.load()
   local function ec(n) local ok, f = pcall(G.newFont, "assets/fonts/swa.ttf", n, "light"); local d = G.newFont(n); if not ok then return d end; f:setFallbacks(d); return f end
-  F.s, F.m = ec(18), ec(23); charger(); arbre(); cam.x, cam.y = S.x, S.y
+  F.s, F.m, police = ec(18), ec(23), ec
+  local essai = os.getenv("SWA_TEST"); if essai and essai ~= "debut" then charger(); if #S.o == 0 then S.o[1] = { k = "m_chat", x = 430, y = 400, v = 0 } end; pret() else DEB.titre() end
 end
 function love.update(dt)
   dt = math.min(dt, .05); infoT = infoT - dt
-  S.min = S.min + dt; if S.min >= JOUR then S.min = S.min - JOUR; S.jour = S.jour + 1; sauver() end
+  if not (pose and pose.deb) then S.min = S.min + dt end; if S.min >= JOUR then S.min = S.min - JOUR; S.jour = S.jour + 1; sauver() end
   GENS.maj(dt); BO.maj(); OUT.maj(dt)
   local x, y = direction(); me.marche = false
   local prise = not MER.occupe() and FE.maj(dt, x, y)
@@ -321,7 +365,7 @@ end
 local function nuit() local h = S.min / 60; return h < 5.5 and 1 or h < 7.5 and (7.5 - h) / 2 or h > 20.5 and 1 or h > 18.5 and (h - 18.5) / 2 or 0 end
 local function boite(x, y, w, h) G.setColor(1, .97, .9); G.rectangle("fill", x, y, w, h, 14); G.setColor(.79, .64, .35); G.setLineWidth(3); G.rectangle("line", x, y, w, h, 14); G.setColor(.3, .2, .15) end
 local function aide(o)
-  return "A : poser   X : retourner   " .. (modeles(o.k) > 1 and (OBJ[o.k].mz and "Y : côté   " or "Y : modèle   ") or "") .. (#C.zones(OBJ[o.k], image(o)) > 0 and "R1 : couleurs   " or "") .. (fixe(o.k) and "B : annuler" or "B : ranger")
+  return "A : poser   X : retourner   " .. (modeles(o.k) > 1 and (OBJ[o.k].mz and "Y : côté   " or "Y : modèle   ") or "") .. (#C.zones(OBJ[o.k], image(o)) > 0 and "R1 : couleurs   " or "") .. (o.deb and "B : retour" or fixe(o.k) and "B : annuler" or "B : ranger")
 end
 -- une grille d'images, la case choisie en jaune ; ob : liste d'objets (5 par ligne) ou de rubriques (4 par ligne)
 local function grille(titre, L, i, col, ob, cellule)
@@ -348,12 +392,12 @@ local function dessineMenu()
     local k = L[i]; local a, b = BO.prix(k); G.setFont(F.m); G.printf(OBJ[k].n, 20, 362, 600, "center"); G.setFont(F.s)
     G.printf(S.sac[k] and "Dans ton sac" or a + b == 0 and "Offert" or "[noix]" .. a .. "   [coq]" .. b .. (BO.enPromo(k) and "   Promo !" or "") .. "      " .. BO.encore("d"), 20, 394, 600, "center")
   end
-  G.printf(ob and "A : prendre   L1/R1 : rubrique   B : retour" or "A : ouvrir   B : fermer", 20, ob and 438 or 440, 600, "center")
+  G.printf(ob and "A : prendre   L1/R1 : section   B : sections   X : fini" or "A : ouvrir   B : fini", 20, ob and 438 or 440, 600, "center")
 end
 local function dessineDit()   -- vrai si quelqu'un parle, ou si Myah choisit un cadeau
   if DEM.ouvert() then DEM.dessin(boite, F); return true end
   if not dit then return false end
-  boite(30, 350, 580, 112); G.setFont(F.m); G.print(dit.nom, 148, 356); G.print(dit[dit.i], 148, 386)
+  boite(30, 350, 580, 112); G.setFont(F.m); G.print(dit.nom, 148, 353); G.print(dit[dit.i], 148, 388)
   local im = dit.k and img(dit.k == "trouvetout" and "assets/ui/carre/trouvetout.png" or "assets/ile/hab/" .. dit.k .. "_t.png"); if im then G.setColor(1, 1, 1); G.draw(im, 42, 360, 0, 92 / im:getWidth(), 92 / im:getHeight()) end
   local c = dit.i == #dit and dit.choix
   if dit.i == #dit and not c and (dit.offre or dit.plus) then local p = dit.plus or {}; local x = dit.offre and (p.y and "cadeau" or "offrir un cadeau") or p.x and p.x[1]
@@ -379,6 +423,7 @@ function love.draw()
   OUT.dessinEau(r, g, b)
   local L = JEU.actif() and { { y = JEU.profondeur(), f = JEU.myah } } or FE.actif() and {} or { { y = S.y, f = function() dessineMyah(); OUT.dessinGeste() end } }; GENS.dessins(L); OUT.dessins(L); FE.dessins(L)
   for _, o in ipairs(S.o) do L[#L + 1] = { y = OBJ[o.k].sol and -1 or o.y, f = function() dessine(o); JEU.effets(o) end } end
+  if not pose then for _, o in ipairs(S.o) do local x, y = porte(o); if x and (x - S.x) ^ 2 + (y - S.y) ^ 2 < 120 ^ 2 then L[#L + 1] = { y = -.5, f = function() halo(x, y + 5) end } end end end
   table.sort(L, function(a, c) return a.y < c.y end)
   for _, q in ipairs(L) do q.f() end
   JEU.lueurs(); G.setColor(r, g, b)
@@ -395,27 +440,36 @@ function love.draw()
     local s = aide(pose)
     G.setFont(F.s); local w = F.s:getWidth(s) + 28; boite(320 - w / 2, 436, w, 32); G.printf(s, 320 - w / 2, 442, w, "center")
   elseif OUT.sac() == "carnet" then CAR.dessin(F)
+  elseif OUT.sac() == "tel" then TEL.dessin()
   elseif OUT.sac() then OUT.dessinSac(boite, F, ECRIT.icone)
   elseif FE.actif() then FE.aide(boite, F, ECRIT.largeur)
   elseif JEU.actif() then local s = JEU.aide(); G.setFont(F.s); local w = ECRIT.largeur(s) + 32; boite(320 - w / 2, 436, w, 32); G.printf(s, 320 - w / 2, 442, w, "center")
-  else OUT.hud(F, boite, ECRIT.largeur) end
+  else
+    if not OUT.geste() then local s = proche(26) and { "X : aménager", "Y : déplacer" } or { "X : aménager" }; G.setFont(F.s); boite(492, 8, 140, 4 + #s * 26); for i, q in ipairs(s) do G.printf(q, 492, 12 + (i - 1) * 26, 140, "center") end end
+    local o = not OUT.geste() and pasDePorte(); OUT.hud(F, boite, ECRIT.largeur, o)
+    if o then G.setFont(F.m); local s = "Veux-tu entrer " .. chezQui(o) .. " ?"; local w = F.m:getWidth(s) + 40; w = math.min(w, 448); boite(328 - w / 2, 396, w, 74); G.printf(s, 328 - w / 2, 402, w, "center"); G.setFont(F.s); G.printf("A : entrer", 328 - w / 2, 438, w, "center") end
+  end
   dessineInfo(50); MER.rideau(); FE.rideau()
   G.setColor(1, 1, 1)
 end
 do local dessin0, maj0 = love.draw, love.update
-  love.update = function(dt) if not arret then maj0(dt) end end
-  love.draw = function() dessin0(); if not arret then return end
-    G.setColor(.06, .07, .2, .45); G.rectangle("fill", 0, 0, 640, 480); boite(130, 170, 380, 140); G.setFont(F.m); G.printf("C'est enregistré !", 130, 190, 380, "center"); G.setFont(F.s); G.printf("A : continuer", 130, 232, 380, "center"); G.printf("Y : quitter le jeu", 130, 264, 380, "center"); G.setColor(1, 1, 1)
+  love.update = function(dt) if not arret and not DEB.ouvert() then maj0(dt) end end
+  love.draw = function() if DEB.ouvert() then return DEB.dessin() end; dessin0(); if not arret then return end
+    G.setColor(.06, .07, .2, .45); G.rectangle("fill", 0, 0, 640, 480); boite(130, 160, 380, 170); G.setFont(F.m); G.printf("C'est enregistré !", 130, 176, 380, "center"); G.setFont(F.s); G.printf("A : continuer", 130, 218, 380, "center"); G.printf("X : mes parties", 130, 250, 380, "center"); G.printf("Y : quitter le jeu", 130, 282, 380, "center"); G.setColor(1, 1, 1)
   end
 end
+DEB = require("debut")({ S = S, HAB = HAB, F = F, img = img, boite = boite, vignette = vignette, lire = lire, charger = charger, sauver = sauver, pret = pret, police = function(n) return police(n) end, fichier = function(f) fichier = f end,
+  effacer = function(f) love.filesystem.remove(f .. ".lua"); love.filesystem.remove(f .. "_secours.lua") end,
+  poser = function(k) pose = { k = k, x = 560, y = 430, v = 0, deb = true } end })
 CAR = require("carnet")({ S = S, OBJ = OBJ, CARTE = CARTE, img = img, sauver = sauver, maj = function(n) return n:sub(1, 1):upper() .. n:sub(2) end })
-OUT = require("outils")({ fleur = CAR.fleur, S = S, OBJ = OBJ, CARTE = CARTE, img = img, me = me, dans = dans, dire = dire, sauver = sauver, nuit = function() return nuit() end, plonge = function() MER.entre() end,
+TEL = require("amis")({ S = S, HAB = HAB, F = F, img = img, bouge = bouge, parler = parler, fete = function() return FE end, ferme = function() OUT.sac(false) end })
+OUT = require("outils")({ telephone = function(x, y, h) return TEL.telephone(x, y, h) end, fleur = CAR.fleur, S = S, OBJ = OBJ, CARTE = CARTE, img = img, me = me, dans = dans, dire = dire, sauver = sauver, nuit = function() return nuit() end, plonge = function() MER.entre() end,
   autre = function() local m = JEU.cible(); return m and "A : " .. m end,
   visible = function(x, y) return math.abs(x - cam.x) < 320 / Z + 70 and math.abs(y - cam.y) < 240 / Z + 60 end })
 local function vue(x, y) return math.abs(x - cam.x) < 320 / Z + 45 and y > cam.y - 240 / Z - 8 and y < cam.y + 240 / Z + 90 end
 JEU = require("jeux")({ S = S, OBJ = OBJ, HAB = HAB, img = img, C = C, F = F, me = me, temps = OUT.temps, nuit = function() return nuit() end, libre = libre, dire = dire, parler = parler, sauver = sauver, planche = planche,
   gens = function() return GENS end, fete = function() return FE end, visible = function(x, y) return math.abs(x - cam.x) < 320 / Z + 100 and math.abs(y - cam.y) < 240 / Z + 160 end })
-FE = require("soiree")({ S = S, OBJ = OBJ, HAB = HAB, img = img, C = C, F = F, me = me, temps = OUT.temps, nuit = function() return nuit() end, libre = libre, dans = dans, dire = dire, parler = parler, sauver = sauver, MYAH = MYAH, myah = dessineMyah, visible = vue,
+FE = require("soiree")({ amis = TEL, S = S, OBJ = OBJ, HAB = HAB, img = img, C = C, F = F, me = me, temps = OUT.temps, nuit = function() return nuit() end, libre = libre, dans = dans, dire = dire, parler = parler, sauver = sauver, MYAH = MYAH, myah = dessineMyah, visible = vue,
   gens = function() return GENS end, jeu = function() return JEU end, matin = function() BO.mue(true) end, dedans = function() return INT.on end, parle = function() return dit or DEM.ouvert() end, occupe = function() return menu or pose or dit or DEM.ouvert() or OUT.geste() or OUT.sac() or C.ouverte() or infoT > 0 end })
 MER = require("plongee")({ S = S, OBJ = OBJ, CARTE = CARTE, img = img, dire = dire, sauver = sauver, nuit = function() return nuit() end, nage = OUT.nage, temps = OUT.temps, arret = function() return dit end })
 INT = require("interieur")({ fete = function() return FE end, bo = function() return BO end, parle = function() return dit or DEM.ouvert() end, gens = function() return GENS end, dem = function() return DEM end, parler = parler, HAB = HAB, habitant = function(k) return GENS.chez(k) end, C = C, S = S, OBJ = OBJ, img = img, dans = dans, dire = dire, sauver = sauver, myah = dessineMyah, me = me, boite = boite, F = F })
@@ -430,4 +484,4 @@ BO = require("boutique")({ S = S, OBJ = OBJ, img = img, F = F, dire = dire, parl
   dedans = function() return INT.on and INT.k end, occupe = function() return JEU.actif() or FE.occupe() or MER.occupe() or OUT.geste() or OUT.sac() or menu or pose or dit or DEM.ouvert() or BO.ouvert() or C.ouverte() or infoT > 0 end,
   visible = function(x, y) return math.abs(x - cam.x) < 320 / Z + 90 and y > cam.y - 240 / Z - 8 and y < cam.y + 240 / Z + 220 end })
 local function ouvrir(k) for r, u in ipairs(RUB) do for i, q in ipairs(u.L) do if q == k then menu = { r = r, i = i }; return true end end end end
-if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, BO = BO, GENS = GENS, DEM = DEM, cam = cam, OUT = OUT, MER = MER, JEU = JEU, FE = FE, CAR = CAR, arret = function() return arret end, charger = charger, parler = parler, tresors = tresors, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end
+if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, BO = BO, GENS = GENS, DEM = DEM, cam = cam, OUT = OUT, MER = MER, JEU = JEU, FE = FE, CAR = CAR, DEB = DEB, TEL = TEL, dansMaison = dansMaison, pasDePorte = pasDePorte, porte = porte, bloque = bloque, infos = function() return infoT > 0 and info end, peutPoser = peutPoser, arret = function() return arret end, charger = charger, parler = parler, tresors = tresors, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end

@@ -1,6 +1,9 @@
 -- essai automatique : SWA_TEST=1 love gamedata   (images dans le dossier de sauvegarde)
 return function(T)
   local S, t, n, up, ko = T.S, 0, 0, love.update, 0
+  if os.getenv("SWA_TEST") ~= "deco" then local ap, MAP = T.appui, { left = "up", right = "down", up = "left", down = "right" }   -- les essais d'avant les sections : memes gestes
+    T.appui = function(b) if T.INT.edition() and not T.C.ouverte() and not T.arret() and not select(3, T.etat()) then b = MAP[b] or b end; local _, p = T.etat(); ap(b); local m, q = T.etat(); if b == "a" and p and not q and m then ap("x") end end
+  end
   local function photo() n = n + 1; love.graphics.captureScreenshot("essai" .. n .. ".png") end
   local function pas(f) for _ = 1, f do up(1 / 30) end end
   local E = {
@@ -22,12 +25,12 @@ return function(T)
     function() T.appui("a"); assert(not T.INT.moi.haut); T.appui("b"); assert(not T.INT.on, "sortir"); S.o[#S.o + 1] = { k = "m_cygne", x = 900, y = 300, v = 0 }; S.noix, S.coq = 30, 30; T.INT.entrer("cygne"); T.appui("x"); T.appui("down"); local e = T.INT.edition(); local p = T.OBJ[e.L[e.j]].prix; T.appui("a"); assert(p and S.noix == 30 - p[1] and S.coq == 30 - p[2], "prix meuble") end, photo,
     function()   -- couleurs, sols et murs, berceau
       T.appui("x"); assert(T.C.ouverte(), "couleur du lit"); T.appui("down"); T.appui("r1"); T.appui("a"); assert(S.coul.cygne.lit[2] == 5, "draps")
-      local e = T.INT.edition; local function va(s) for _ = 1, 40 do if e().i == s then return end; T.appui("right") end; error("place " .. s) end
+      local e = T.INT.edition; local PL = require("donnees.emplacements"); local function va(s) for _ = 1, 40 do if PL[e().i].s == s then return end; T.appui("right") end; error("place " .. s) end
       local function motif(n) for _ = 1, 40 do if e().L[e().j] == n then return end; T.appui("down") end; error("motif " .. n) end
-      va(6); T.appui("a"); assert(S.mz.cygne.berceau, "berceau"); S.noix, S.coq = 30, 30
-      va(7); motif(5); T.appui("a"); assert(S.sm.cygne.sol4 == 5 and S.noix == 29 and S.coq == 28, "prix du sol")
-      va(8); motif(20); T.appui("a"); va(13); motif(26); T.appui("a"); va(14); motif(19); T.appui("a"); T.appui("r1"); assert(e().i == 15, "piece")
-      va(17); motif(22); T.appui("a"); va(18); T.appui("x"); assert(T.C.ouverte(), "couleur du mur"); T.appui("r1"); T.appui("a"); va(22); motif(6); T.appui("a"); va(23); motif(24); T.appui("a")
+      va("berceau"); T.appui("a"); assert(S.mz.cygne.berceau, "berceau"); S.noix, S.coq = 30, 30
+      va("sol4"); motif(5); T.appui("a"); assert(S.sm.cygne.sol4 == 5 and S.noix == 29 and S.coq == 28, "prix du sol")
+      va("mur4"); motif(20); T.appui("a"); va("sol1"); motif(26); T.appui("a"); va("mur1"); motif(19); T.appui("a"); T.appui("r1"); assert(e().i == 1, "piece")
+      va("sol2"); motif(22); T.appui("a"); va("mur2"); T.appui("x"); assert(T.C.ouverte(), "couleur du mur"); T.appui("r1"); T.appui("a"); va("sol3"); motif(6); T.appui("a"); va("mur3"); motif(24); T.appui("a")
     end, photo,
     function() T.appui("a"); assert(S.sm.cygne.mur3 == nil, "enlever"); T.appui("up"); T.appui("a"); S.noix, S.coq, S.ach = 60, 60, nil; T.appui("right"); T.appui("y"); T.appui("y"); assert(S.mz.cygne.bain, "tout"); T.appui("b") end, photo,
     function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 860, 535, true; S.min = 13 * 60; T.appui("a"); assert(T.INT.dort() and not T.INT.dort().nuit, "sieste"); pas(40) end, photo,
@@ -269,6 +272,66 @@ return function(T)
       love.gamepadpressed(nil, "back"); love.keypressed("tab"); assert(T.OUT.sac(), "compte deux fois"); love.gamepadpressed(nil, "back"); assert(not T.OUT.sac()) end,
     function() T.INT.entrer("chat", S.o[1]); assert(T.INT.on); T.appui("start"); assert(T.arret(), "dans la maison") end, photo,
     function() love.event.quit = function() quitte = quitte + 1 end; T.appui("y"); love.event.quit = q0; assert(quitte == 1, "quitter"); print("CONSOLE OK"); love.event.quit() end }
+  end
+  -- SWA_TEST=debut : accueil, prenom, maison de Myah, trois decos, premier habitant, retour a l'accueil
+  if os.getenv("SWA_TEST") == "debut" then local D, fs, A = T.DEB, love.filesystem, function(...) for _, b in ipairs({ ... }) do T.appui(b) end end
+    local function pose1(k) assert(T.ouvrir(k), k); A("a"); local _, p = T.etat(); assert(p, "en main " .. k); local ok
+      for y = 330, 640, 15 do for x = 330, 1000, 15 do if not ok then p.x, p.y = x, y; ok = T.peutPoser() end end end; assert(ok, "place " .. k); A("a"); assert(not select(2, T.etat()), "pas pose " .. k) end
+    E = { function() assert(D.etat() == "titre"); local m = S.min; pas(60); assert(S.min == m, "le jeu tourne") end, photo,
+    function() A("down", "a"); assert(D.etat() == "nom"); A("a", "right", "right", "right", "down", "a", "a", "left", "left", "left", "up", "a") end, photo,
+    function() A("up", "right"); T.appui("a"); assert(S.nom == "Anna", "prenom " .. tostring(S.nom)); assert(D.etat() == "forme"); assert(fs.getInfo("partie2.lua") and not fs.getInfo("ile.lua"), "fichier") end, photo,
+    function() A("right", "a"); local _, p = T.etat(); assert(p and p.k == "m_fleur"); A("b"); assert(D.etat() == "forme", "retour"); A("right", "a"); local m = S.min; pas(90); assert(S.min == m, "heure") end, photo,
+    function() local _, p = T.etat(); assert(p.k == "m_fleur" or p.k == "m_nuage" or p.k == "m_cygne"); assert(#S.o == 1 and S.o[1].k == "m_arbre", "hibou"); if not T.peutPoser() then p.x, p.y = 480, 420 end; assert(T.peutPoser(), "place"); A("a"); assert(S.deb == 2 and #S.o == 2, "posee"); assert(select(3, T.etat()), "bienvenue"); pas(5) end, photo,
+    function() A("a") end, photo,
+    function() A("b"); assert(not select(3, T.etat())); S.x, S.y = 900, 560; pas(600); assert(not T.infos(), "trop tot : " .. tostring(T.infos()))
+      S.noix, S.coq = 20, 20; pose1("d_parasol"); pose1("fleur"); pas(300); assert(not (T.infos() or ""):find("ponton"), "deux decos"); pose1("coco"); local n = 0; S.min = 600; while not (T.infos() or ""):find("ponton") and n < 40 do pas(10); n = n + 1 end; assert(n < 40, "personne au ponton") end, photo,
+    function() S.x, S.y = 440, 610; T.cam.x, T.cam.y = 440, 560; pas(120); A("a"); assert(select(3, T.etat()), "ne parle pas"); pas(5) end, photo,
+    function() local n = 0; while select(3, T.etat()) and n < 9 do A("a"); n = n + 1 end; local _, p = T.etat(); assert(p and p.hab, "choisir la place"); pas(60) end, photo,
+    function() local _, p = T.etat(); local ok; for y = 330, 640, 15 do for x = 330, 1000, 15 do if not ok then p.x, p.y = x, y; ok = T.peutPoser() end end end; A("a"); assert(S.habJ == S.jour, "installe"); A("start"); assert(T.arret()) end, photo,
+    function() A("a"); assert(not T.arret()); D.titre(); local _, _, L = D.etat(); assert(L[2] and L[2].nom == "Anna" and not L[1] and not L[3], "liste"); A("down") end, photo,
+    function() A("x") end, photo,
+    function() A("b"); assert(fs.getInfo("partie2.lua")); A("x", "y"); assert(not fs.getInfo("partie2.lua") and not fs.getInfo("partie2_secours.lua"), "effacer")
+      A("a"); assert(D.etat() == "nom"); for _ = 1, 14 do A("a") end; A("start"); assert(#S.nom == 10, S.nom); print("DEBUT OK"); fs.remove("partie2.lua"); fs.remove("partie2_secours.lua"); love.event.quit() end }
+  end
+  -- SWA_TEST=invites : contourner les maisons, le halo, le sac, le telephone, 3 invites des autres iles, la fete, le depart
+  if os.getenv("SWA_TEST") == "invites" then local F, A3 = T.FE, tonumber(os.getenv("SWA_PART") or 1) == 1 and { "bleu", "lila", "k_tobi" } or { "romi", "k_kev", "lila" }
+    local function fin() local n = 0; while select(3, T.etat()) and n < 20 do T.appui("a"); n = n + 1 end; assert(n < 20) end
+    local function appelle(k) T.appui("select"); T.appui("y"); assert(T.OUT.sac() == "tel"); for i, q in ipairs(T.TEL.liste()) do if q == k then T.TEL.ouvre(); for _ = 2, i do T.appui("right") end end end; T.appui("a"); assert(not T.OUT.sac()) end
+    local kd = love.keyboard.isDown; local touche; love.keyboard.isDown = function(k) return k == touche end
+    E = { function() S.jour, S.min, S.noix, S.coq, S.habJ = 9, 600, 9, 9, 9; S.o = { { k = "m_chat", x = 480, y = 400, v = 0 }, { k = "m_noix", x = 760, y = 420, v = 0 }, { k = "m_arbre", x = 980, y = 430, v = 0 }, { k = "d_barbec", x = 620, y = 560, v = 0 }, { k = "d_ecran", x = 860, y = 560, v = 0 } }
+      -- Myah marche partout au hasard : jamais derriere ni dans une maison
+      S.x, S.y = 620, 500; for i = 1, 9000 do if i % 25 == 1 then touche = ({ "left", "right", "up", "down" })[love.math.random(4)] end; up(1 / 20); if select(3, T.etat()) then T.appui("b") end; for _, o in ipairs(S.o) do if T.OBJ[o.k].mz then assert(not T.dansMaison(o, S.x, S.y), "dans " .. o.k) end end end
+      touche = nil; S.jour, S.min, S.habJ = 9, 600, 9; local x, y = T.porte(S.o[1]); S.x, S.y = x, y + 16; T.me.dir = "up"; for i = #T.GENS.L, 1, -1 do T.GENS.L[i] = nil end; pas(20); T.cam.x, T.cam.y = S.x, S.y - 20; for i = #T.GENS.L, 1, -1 do T.GENS.L[i] = nil end; assert(T.pasDePorte() == S.o[1], "porte") end, photo,
+    function() S.x, S.y = 480, 250; pas(60) end, photo,
+    function() S.x, S.y = 620, 600; pas(30); T.appui("select"); assert(T.OUT.sac() == true) end, photo,
+    function() T.appui("y"); T.appui("right") end, photo,
+    function() T.appui("b"); assert(not T.OUT.sac()); appelle(A3[1]); pas(3); local _, _, d = T.etat(); assert(d.plus and d.plus.y, "pyjama") end, photo,
+    function() T.appui("y"); assert(not F.invite(A3[1]), "sans tente"); fin(); S.o[#S.o + 1] = { k = "d_tente", x = 700, y = 640, v = 0 }; for _, k in ipairs(A3) do appelle(k); T.appui("y"); assert(F.invite(k), k); pas(2) ; fin() end
+      appelle(A3[1] == "bleu" and "romi" or "bleu"); local _, _, d = T.etat(); assert(d.plus and not d.plus.y, "un quatrieme"); fin(); assert(#S.pyj.l == 3); T.appui("select"); T.appui("y") end, photo,
+    function() T.appui("b"); S.min = 18 * 60; S.x, S.y = 640, 520; pas(3); assert(#F.amis() == 3, "arrivee " .. #F.amis()); for _, a in ipairs(F.amis()) do assert(math.abs(a.x - T.cam.x) > 200 or math.abs(a.y - T.cam.y) > 150, "apparait a l'ecran " .. a.k) end
+      local n = 0; repeat S.min = 18 * 60 + 5; pas(10); n = n + 1; local ok = true; for _, a in ipairs(F.amis()) do ok = ok and (a.x - S.x) ^ 2 + (a.y - S.y) ^ 2 < 90 ^ 2 end until ok or n > 150; assert(n <= 150, "ne rejoint pas"); pas(40) end, photo,
+    function() touche = "right"; pas(45) end, photo, function() touche = "left"; pas(45) end, photo, function() touche = "up"; pas(25) end, photo,
+    function() touche = nil; F.activite("bbq", S.o[4]); pas(60) end, photo, function() for _ = 1, 12 do pas(30) end end, photo,
+    function() T.appui("a"); pas(40); F.activite("cine", S.o[5]); pas(90) end, photo,
+    function() T.appui("a"); pas(40); F.entre(S.o[6]); pas(40); assert(F.tente()) end, photo,
+    function() local n = 0; S.min = 21 * 60 + 5; F.tente().x, F.tente().y = 1000, 1080; for _, x in ipairs({ 700, 1000, 1300, 850, 1150 }) do if not F.tente().do_ then F.tente().x, F.tente().y = x, 1050; T.appui("a"); if select(3, T.etat()) then T.appui("b") end; pas(40) end end; assert(F.tente().do_, "dormir"); pas(30) end, photo,
+    function() pas(200); T.appui("b"); pas(60); assert(not S.pyj and #F.amis() == 0, "matin"); 
+      -- la nuit dehors : le matin, ils repartent a pied
+      S.jour, S.min = 12, 18 * 60; S.x, S.y = 560, 560; S.pyj = { d = 12, l = { A3[1], A3[2] } }; pas(900); S.jour, S.min = 13, 7 * 60 + 1; pas(5); assert(not S.pyj and #F.amis() == 0); pas(40) end, photo,
+    function() pas(200); print("INVITES OK"); love.keyboard.isDown = kd; love.event.quit() end }
+  end
+  -- SWA_TEST=deco : les sections, dedans et dehors ; poser plusieurs objets a la suite, puis « fini »
+  if os.getenv("SWA_TEST") == "deco" then local A = function(...) for _, b in ipairs({ ... }) do T.appui(b) end end
+    local E1 = { function() S.jour, S.min, S.noix, S.coq = 9, 600, 60, 60; S.o = { { k = "m_fleur", x = 480, y = 400, v = 0 } }; S.x, S.y = 640, 520; for i = #T.GENS.L, 1, -1 do T.GENS.L[i] = nil end; pas(60) end, photo,
+    function() A("x"); assert(T.etat() and not T.etat().i) end, photo, function() assert(T.ouvrir("d_banc")); pas(5) end, photo,
+    function() for n = 1, 3 do local m = T.etat(); A("a"); local _, p = T.etat(); assert(p, "en main"); if n == 1 then p.x, p.y = 560, 560 end; assert(T.peutPoser(), "a cote " .. n); A("a"); local m2, p2 = T.etat(); assert(m2 and m2.i and not p2, "retour au choix") end; assert(#S.o == 4, "trois a la suite") end, photo,
+    function() A("a") end, photo,
+    function() A("b", "x"); assert(not T.etat() or not T.etat().i) ; if T.etat() then A("x") end; pas(20) end, photo,
+    function() T.INT.entrer("fleur", S.o[1]); A("x"); pas(3) end, photo,
+    function() local n = 0; for _ = 1, 5 do A("right", "a"); n = n + 1; A("down") end; local c = 0; for _ in pairs(S.mz.fleur) do c = c + 1 end; assert(c == 5, "cinq meubles " .. c); assert(T.INT.edition(), "encore ouvert") end, photo }
+    for i = 1, 4 do E1[#E1 + 1] = function() A("r1") ; if i % 2 == 0 then A("right", "right", "right", "right", "a") end end; E1[#E1 + 1] = photo end
+    E1[#E1 + 1] = function() A("r1"); assert(T.INT.edition().i == 1, "retour a la chambre"); A("x"); assert(T.C.ouverte(), "couleurs"); A("right", "right") end; E1[#E1 + 1] = photo
+    E1[#E1 + 1] = function() A("a", "b"); assert(not T.INT.edition(), "fini"); assert(S.coul.fleur.lit[1] == 2, "peint"); print("DECO OK"); love.event.quit() end; E = E1
   end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()

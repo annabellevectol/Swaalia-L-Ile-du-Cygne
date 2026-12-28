@@ -1,6 +1,6 @@
 -- L'interieur des maisons, en simple : jamais de meuble a deplacer a la main.
--- Dans la maison, X : « amenager ». Gauche, droite : l'emplacement (L1, R1 : la piece). Haut, bas : le modele, montre tout de suite.
--- A : installer ou ranger. X : couleurs. Y : toute la collection d'un coup. B : fini.
+-- Dans la maison, X : « amenager ». L1, R1 : la section. Haut, bas : le meuble. Gauche, droite : le modele, en images, montre tout de suite.
+-- A : installer ou ranger, autant qu'on veut. X : couleurs. Y : toute la collection d'un coup. B : fini.
 -- Repere du decor : 2000 x 1125, l'image occupe x 380 a 1700.
 -- S.mz[maison] = { emplacement = objet }   S.sm[maison] = { emplacement = motif }   S.coul[maison] = { emplacement = { couleurs } }
 return function(T)
@@ -147,9 +147,9 @@ return function(T)
     if ASS then if b == "a" or b == "b" then ASS = nil end return end
     if ED then
       local e, k = EMP[ED.i], ED.L[ED.j]
-      if b == "left" then choisir(ED.i - 1) elseif b == "right" then choisir(ED.i + 1)
+      if b == "up" then choisir(ED.i - 1) elseif b == "down" then choisir(ED.i + 1)
       elseif b == "l1" then piece(-1) elseif b == "r1" then piece(1)
-      elseif b == "down" then ED.j = ED.j % #ED.L + 1 elseif b == "up" then ED.j = (ED.j - 2) % #ED.L + 1
+      elseif b == "right" then ED.j = ED.j % #ED.L + 1 elseif b == "left" then ED.j = (ED.j - 2) % #ED.L + 1
       elseif b == "a" and e.t then
         if installe(e) == k then if k >= 0 then motifs()[e.s] = nil; choisir(ED.i); T.dire("Comme au début"); T.sauver() end return end
         local p, q = prixMotif(e.t, k)
@@ -327,11 +327,29 @@ return function(T)
     end end
     return R
   end
+  local SECT = {}; for i, e in ipairs(EMP) do if not SECT[#SECT] or SECT[#SECT].n ~= e.piece then SECT[#SECT + 1] = { n = e.piece } end end
+  local COURT = { ["Salle de bain"] = "Bain", ["Sols et murs"] = "Sols, murs" }
+  local function bandeau(e, k)   -- les sections, le meuble, puis ses modeles en images
+    local F = T.F; T.boite(14, 318, 612, 158); G.setFont(F.s)
+    for i, s in ipairs(SECT) do local x, on = 22 + (i - 1) * 119.6, s.n == e.piece; if on then G.setColor(.62, .48, .78) else G.setColor(.93, .87, .96) end; G.rectangle("fill", x, 324, 116, 27, 12); if on then G.setColor(1, 1, 1) else G.setColor(.35, .2, .5) end; G.printf(COURT[s.n] or s.n, x, 327, 116, "center") end
+    G.setColor(.79, .64, .35); G.polygon("fill", 28, 362, 40, 362, 34, 355); G.polygon("fill", 28, 367, 40, 367, 34, 374)   -- haut, bas : un autre meuble
+    G.setColor(.3, .2, .15); G.print(e.n, 48, 353)
+    local n = #ED.L; local de = math.max(1, math.min(ED.j - 3, n - 6))
+    for i = de, math.min(n, de + 6) do local x, q = 38 + (i - de) * 81, ED.L[i]; local on, la = i == ED.j, installe(e) == q
+      if on then G.setColor(1, .9, .68) else G.setColor(1, 1, 1) end; G.rectangle("fill", x, 378, 77, 70, 10); G.setLineWidth(on and 3 or 1.5); G.setColor(.79, .64, .35); G.rectangle("line", x, 378, 77, 70, 10)
+      G.setColor(1, 1, 1); local im = e.t and (q >= 0 and img("assets/deco/" .. e.t .. "/" .. q .. "_t.jpg")) or not e.t and img(OBJ[q].image)
+      if im and e.t then G.setScissor(x + 7, 384, 63, 58); local z = math.max(63 / im:getWidth(), 58 / im:getHeight()); G.draw(im, x + 7, 384, 0, z, z); G.setScissor()
+      elseif im then local z = math.min(67 / im:getWidth(), 60 / im:getHeight()); G.draw(im, x + 38.5, 413, 0, OBJ[q].kf and -z or z, z, im:getWidth() / 2, im:getHeight() / 2)
+      else G.setColor(.3, .2, .15); G.printf("Début", x, 402, 77, "center") end
+      if la then G.setColor(.35, .75, .4); G.circle("fill", x + 66, 389, 9); G.setColor(1, 1, 1); G.setLineWidth(2.5); G.line(x + 62, 389, x + 65, 392, x + 71, 385) end
+    end
+    G.setColor(.79, .64, .35); if de > 1 then G.polygon("fill", 20, 413, 31, 405, 31, 421) end; if de + 6 < n then G.polygon("fill", 620, 413, 609, 405, 609, 421) end
+  end
   local monte = 0   -- quand on parle, la maison monte un peu : la boite de texte ne cache personne
   function I.dessin(parle)
     local but = parle and not moi.haut and 1 or 0; monte = monte + (but - monte) * math.min(1, love.timer.getDelta() * 7)
     MURS.prepare(I.k, I.facade, surfaces())
-    G.clear(.04, .06, .13); G.push(); G.translate(320, (ED and 214 or 240) - 128 * monte); G.scale(ED and .5 or Z); G.translate(-1022, -(ED and 590 or 632)); G.setColor(1, 1, 1)
+    G.clear(.04, .06, .13); G.push(); G.translate(320, (ED and 162 or 240) - 128 * monte); G.scale(ED and .4 or Z); G.translate(-1022, -(ED and 600 or 632)); G.setColor(1, 1, 1)
     MURS.dessin()
     etage(false, 0, 815)
     MURS.etage(I.k); morceau("_ech.png", 700, 380, 640, 480)
@@ -354,12 +372,12 @@ return function(T)
     if parle then return end
     if ED then
       local e, k = EMP[ED.i], ED.L[ED.j]; local la = installe(e) == k; local p, q; if e.t then p, q = prixMotif(e.t, k) else p, q = prix(k) end
-      T.boite(20, 386, 600, 88); G.setFont(F.m); G.printf(nom(e, k), 30, 390, 580, "center"); G.setFont(F.s)
+      bandeau(e, k)
       local pr = la and "Déjà installé" or p + q == 0 and (ami() and "C'est ton ami qui paie" or not e.t and acquis(k) and "À toi" or e.t and acquis(e.t .. k) and "À toi" or "Offert") or "[noix]" .. p .. "  [coq]" .. q .. (T.bo().enPromo(e.t and e.t .. k or k) and "  Promo !" or "")
       if ami() then for _, v in ipairs(T.dem().veut(I.k)) do if v == e.s then pr = T.HAB[I.k].n .. " attend ton choix" end end end
-      G.printf(e.piece .. " " .. ED.i .. "/" .. #EMP .. "    " .. pr, 30, 418, 580, "center")
+      G.setFont(F.s); G.setColor(.3, .2, .15); G.printf(pr, 340, 353, 262, "right")
       local a = not la and "A : installer   " or e.t and (k >= 0 and "A : enlever   " or "") or "A : ranger   "
-      G.printf(a .. (la and "X : couleurs   " or "") .. (e.t and "" or "Y : tout   ") .. "L1/R1 : pièce   B : fini", 30, 443, 580, "center")
+      G.printf(a .. (la and "X : couleurs   " or "") .. (e.t and "" or "Y : tout   ") .. "B : fini", 30, 450, 580, "center")
     elseif ASS then T.boite(210, 440, 220, 32); G.setFont(F.s); G.printf("A : se lever", 210, 446, 220, "center")
     elseif EAU then T.boite(210, 440, 220, 32); G.setFont(F.s); G.printf("A : sortir", 210, 446, 220, "center")
     else

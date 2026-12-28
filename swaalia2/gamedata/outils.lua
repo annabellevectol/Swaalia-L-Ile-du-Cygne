@@ -206,14 +206,16 @@ return function(T)
   end
 
   ---------------------------------------------------------------- l'outil en main, en bas a droite
-  function O.hud(F, boite, largeur)
+  function O.hud(F, boite, largeur, sansMot)
     local u = S.outil or "rien"; G.setColor(1, 1, 1); local r = img("assets/ile/act/rond.png"); if r then G.draw(r, 560, 376, 0, .68, .68) end
     local im = IC[u] and img("assets/ile/" .. IC[u] .. ".png"); if im then local s = 46 / im:getWidth(); G.draw(im, 594, 410, 0, s, s, im:getWidth() / 2, im:getHeight() / 2) end
     boite(560, 444, 68, 26); G.setFont(F.s); G.printf("L1/R1", 554, 447, 80, "center")
+    local sa = img("assets/ui/sac.png"); if sa then G.setColor(1, 1, 1); local s = 50 / sa:getHeight(); G.draw(sa, 53, 392, 0, s, s, sa:getWidth() / 2, 0) end; boite(12, 444, 82, 26); G.printf("SELECT", 12, 447, 82, "center")
     local s = nomT > 0 and NOM[u] or nil
     if ge and ge.q == "peche" then s = ge.e == "mord" and "A : tirer !" or ge.e == "attend" and "B : arrêter" or nil
     elseif ge then s = nil
     elseif T.autre and s == nil then local c = O.cible(); s = c and "A : " .. c or T.autre() end
+    if sansMot then s = nil end
     if s then local w = largeur(s) + 32; boite(320 - w / 2, 436, w, 32); G.setFont(F.s); G.printf(s, 320 - w / 2, 442, w, "center") end
   end
 
@@ -223,11 +225,14 @@ return function(T)
   function O.dessinSac(boite, F, icone)
     local L = {}; for _, q in ipairs(SAC) do if (S[q[1]] or 0) > 0 then L[#L + 1] = { q[2], S[q[1]] } end end
     for _, k in ipairs({ "citron", "goyave", "papaye", "carambole", "pain", "cacao" }) do local n = S.fr and S.fr[k] or 0; if n > 0 then L[#L + 1] = { k, n } end end
-    boite(60, 60, 520, 370); G.setFont(F.m); G.printf("Le sac de Myah", 60, 70, 520, "center")
-    if #L == 0 then G.printf("Il est vide pour l'instant.", 60, 220, 520, "center") end
-    for i, q in ipairs(L) do local x, y = 125 + (i - 1) % 4 * 130, 142 + math.floor((i - 1) / 4) * 78
-      local im = icone(q[1]); G.setColor(1, 1, 1); local s = 54 / math.max(im:getDimensions()); G.draw(im, x - 16, y, 0, s, s, im:getWidth() / 2, im:getHeight() / 2); G.setColor(.3, .2, .15); G.print(tostring(q[2]), x + 18, y - 18) end
-    G.setFont(F.s); G.printf("X : carnet   B : fermer", 60, 398, 520, "center")
+    boite(60, 60, 520, 370); G.setFont(F.m); G.printf("Ton sac", 60, 70, 520, "center")
+    if #L == 0 then G.printf("Il est vide pour l'instant.", 60, 190, 520, "center") end
+    for i, q in ipairs(L) do local x, y = 112 + (i - 1) % 5 * 102, 140 + math.floor((i - 1) / 5) * 62
+      local im = icone(q[1]); G.setColor(1, 1, 1); local s = 48 / math.max(im:getDimensions()); G.draw(im, x - 16, y, 0, s, s, im:getWidth() / 2, im:getHeight() / 2); G.setColor(.3, .2, .15); G.print(tostring(q[2]), x + 18, y - 18) end
+    G.setFont(F.s)
+    for i = 0, 1 do local x = 90 + i * 240; G.setColor(1, 1, 1); G.rectangle("fill", x, 304, 220, 82, 16); G.setColor(.79, .64, .35); G.setLineWidth(2); G.rectangle("line", x, 304, 220, 82, 16) end
+    T.telephone(372, 345, 62); G.setColor(.85, .55, .45); G.rectangle("fill", 112, 318, 44, 56, 6); G.setColor(1, .97, .9); G.rectangle("fill", 120, 328, 30, 14, 3); G.setColor(.6, .35, .3); G.rectangle("fill", 112, 318, 6, 56, 3)
+    G.setColor(.3, .2, .15); G.print("X : carnet", 172, 334); G.print("Y : téléphone", 400, 334); G.printf("B : fermer", 60, 398, 520, "center")
   end
   return O
 end

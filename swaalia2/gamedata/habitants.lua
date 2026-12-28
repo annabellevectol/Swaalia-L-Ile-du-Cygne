@@ -198,13 +198,14 @@ return function(T)
 
   ---------------------------------------------------------------- pres du ponton
   local function candidat() for _, k in ipairs(ORDRE) do if not maison(k) and not T.enMain("m_" .. k) then return k end end end
+  local function decos() local n = 0; for _, o in ipairs(S.o) do if not o.k:find("^m_") and not OBJ[o.k].sol then n = n + 1 end end return n end
   local function ponton()
     local h = S.min / 60
     if V then
       if (V.part or h >= 20 or h < 8 or maison(V.k)) and not T.parle() and not T.enMain("m_" .. V.k) and cache(V.x, V.y) then V = nil end
       return
     end
-    if h < 8 or h >= 18 or S.jour < (S.habJ or 0) + 2 or S.refus == S.jour or T.occupe() then return end
+    if h < 8 or h >= 18 or S.habJ and S.jour < S.habJ + 2 or not S.habJ and (S.deb and (S.deb == 1 or decos() < 3) or not S.deb and S.jour < 2) or S.refus == S.jour or T.occupe() then return end
     local k = candidat(); if not k or not cache(ACCUEIL[1], ACCUEIL[2]) then return end
     local x, y = place(ACCUEIL[1], ACCUEIL[2]); if not x then return end
     V = { k = k, x = x, y = y, d = "f", n = 0 }; T.dire("Quelqu'un t'attend près du ponton !")
@@ -228,6 +229,11 @@ return function(T)
     if a.k == "ananas2" and etat("ananas").bj and not DEM.attend("ananas") then return T.parler(HAB.ananas.e.n, HAB.ananas.e.t[love.math.random(#HAB.ananas.e.t)], "ananas2") end
     if a.ac and a.ac.t == "repos" then finit(a) end   -- il se releve pour parler
     DEM.parle(a.de, a)
+  end
+  function A.pres() for _, a in ipairs(A.L) do if (a.x - S.x) ^ 2 + (a.y - S.y) ^ 2 < 60 ^ 2 then return true end end; return V and not V.part and (V.x - S.x) ^ 2 + (V.y - S.y) ^ 2 < 60 ^ 2 end   -- quelqu'un a qui parler
+  function A.degage()   -- une maison vient d'etre posee : personne ne reste coince derriere
+    local L = {}; for _, a in ipairs(A.L) do L[#L + 1] = a end; if V then L[#L + 1] = V end
+    for _, a in ipairs(L) do if not libre(a.x, a.y) and not a.ac then local x, y = place(a.x, a.y); if x then a.x, a.y, a.tx, a.but = x, y, nil, nil end end end
   end
   function A.parler()   -- vrai si quelqu'un est assez pres
     local b, m; for _, a in ipairs(A.L) do local d = (a.x - S.x) ^ 2 + (a.y - S.y) ^ 2; if d < 60 ^ 2 and (not m or d < m) then b, m = a, d end end

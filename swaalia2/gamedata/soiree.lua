@@ -9,9 +9,12 @@ return function(T)
   local ENF = { noix = "noix", coquillage = "coquillage", ananas = "ananas2", ananas2 = "ananas2" }
   local OUI = { noix = "Une pyjama party ? Super ! Je prends ma guitare !", coquillage = "Oh oui ! J'apporte mes plus beaux coquillages.", ananas2 = "Papa a dit oui ! Je prends ma petite couverture." }
   local MOT = { noix = { "Je peux jouer une berceuse, si tu veux.", "La la la… C'est la chanson de la pyjama party !" }, coquillage = { "D'habitude, je m'endors en écoutant les vagues.", "On est bien, tous ensemble." }, ananas2 = { "C'est ma première pyjama party !", "Je peux dormir à côté de toi ?" } }
+  local AM = T.amis; local IV = AM.fiches   -- les enfants des autres iles, invites par telephone
+  local PARTANTS = {}                      -- le matin, ils repartent vers le ponton
+  for k, f in pairs(IV) do ENF[k], OUI[k], MOT[k] = k, f.oui, f.mot end
   local function borne(v, a, b) return math.max(a, math.min(b, v)) end
   local function heure() return S.min / 60 end
-  local function fiche(k) return k == "ananas2" and T.HAB.ananas.e or T.HAB[k] end
+  local function fiche(k) return IV[k] or k == "ananas2" and T.HAB.ananas.e or T.HAB[k] end
   local function maison(k) return k == "ananas2" and "ananas" or k end
   local function invites() return S.pyj and S.pyj.l or {} end
   local function invite(k) for _, q in ipairs(invites()) do if q == k then return true end end return false end
@@ -28,7 +31,7 @@ return function(T)
       local n = fiche(k).n
       if #tentes() == 0 then return T.parler(n, { "Oh oui ! Mais il nous faut une tente ou un tipi pour dormir. Pose-en un sur ton île, puis redemande-moi !" }, k) end
       if not S.pyj then S.pyj = { d = S.jour, l = {} } end; S.pyj.l[#S.pyj.l + 1] = k; T.sauver()
-      T.parler(n, { OUI[k], heure() < 18 and "On se retrouve à 18 heures !" or "Je te suis partout !" }, k)
+      T.parler(n, { OUI[k], heure() < 18 and "On se retrouve à 18 heures !" or IV[k] and "J'arrive tout de suite !" or "Je te suis partout !" }, k)
     end } }
   end
   local function parleA(k)
@@ -81,22 +84,31 @@ return function(T)
     local q = d2(a, tx, ty); if q < (a.va and 1 or 4) then return regarde(a) end
     avance(a, tx, ty, math.min(130, 24 + q * 1.6) * dt)
   end
+  local function debarque()   -- un invite arrive en bateau, la ou Myah ne regarde pas
+    for i = 0, 40 do local x, y = 425, 598
+      if i > 0 then local r = i * .3927; if i <= 16 then x, y = 425 + math.cos(r) * 40, 598 + math.sin(r) * 24 else x, y = S.x + math.cos(r) * (290 + i * 3), S.y + math.sin(r) * (260 + i * 3) end end
+      if T.libre(x, y) and (T.dedans() or TE or not T.visible(x, y)) then return { x = x, y = y, d = "f", n = 0 } end
+    end
+  end
+  local function dessineUn(a) if IV[a.k] then return AM.dessine(a.k, a.x, a.y, T.MYAH, a.d, a.m, a.va and a.n) end return T.gens().dessineUn(a) end
+  local function debout(k, x, y, h, d, g) if IV[k] then return AM.dessine(k, x, y, h, d, g) end return T.gens().debout(k, x, y, h, d, g) end
   local function commence()   -- 18 h : ils arrivent, de la ou ils sont
     for _, k in ipairs(invites()) do local la = false; for _, a in ipairs(AMIS) do la = la or a.k == k end
       if not la then
-        local a = T.gens().prend(k) or T.gens().depuis(maison(k)); if a then a.k, a.va, a.n, a.d = k, false, a.n or 0, a.d or "f"; a.ac, a.but, a.tx, a.joie = nil, nil, nil, nil; AMIS[#AMIS + 1] = a end
+        local a; if IV[k] then a = debarque() else a = T.gens().prend(k) or T.gens().depuis(maison(k)) end; if a then a.k, a.va, a.n, a.d = k, false, a.n or 0, a.d or "f"; a.ac, a.but, a.tx, a.joie = nil, nil, nil, nil; AMIS[#AMIS + 1] = a end
       end end
   end
   local function finit()   -- le lendemain matin, chacun rentre chez soi
     local L, n = {}, #invites(); for _, k in ipairs(invites()) do L[#L + 1] = fiche(k).n end
-    if not TE and not T.dedans() then for _, a in ipairs(AMIS) do if T.visible(a.x, a.y) then T.gens().rend(a, maison(a.k)) end end end
+    if not TE and not T.dedans() then for _, a in ipairs(AMIS) do if T.visible(a.x, a.y) then if IV[a.k] then a.w, a.cx, a.pl = 0, nil, nil; PARTANTS[#PARTANTS + 1] = a else T.gens().rend(a, maison(a.k)) end end end end
     AMIS, PAS, S.pyj = {}, {}, nil; S.coq = S.coq + n * 2; T.sauver()
     T.dire((n > 1 and table.concat(L, ", ", 1, n - 1) .. " et " .. L[n] .. " ont" or L[1] .. " a") .. " adoré !  + [coq]" .. n * 2)
   end
 
   ---------------------------------------------------------------- barbecue et cinema : tout le monde a sa place autour
-  local PA = { my = { { 296, 297, 121 }, { 330, 354, 113 }, { 333, 330, 166 } }, noix = { { 259, 311, 109 }, { 310, 352, 100 }, { 286, 329, 152 } }, coquillage = { { 278, 290, 140 }, { 337, 330, 128 }, { 233, 302, 97 } }, ananas2 = { { 244, 287, 88 }, { 315, 345, 69 }, { 229, 311, 115 } } }
-  local function ech(k, assis) return T.MYAH * (k == "my" and 1 or fiche(k).h) / (PA[k][2][2] - 6) * (assis and .86 or 1) end
+  local PA = { my = { { 296, 297, 121 }, { 330, 354, 113 }, { 333, 330, 166 } }, noix = { { 259, 311, 109 }, { 310, 352, 100 }, { 286, 329, 152 } }, bleu = { { 295, 277, 156 }, { 347, 329, 164 }, { 330, 289, 165 } }, lila = { { 294, 276, 134 }, { 379, 344, 173 }, { 432, 298, 216 } }, romi = { { 423, 275, 199 }, { 383, 345, 175 }, { 179, 291, 94 } },
+    k_tobi = { { 227, 271, 89 }, { 295, 329, 76 }, { 214, 286, 108 } }, k_kev = { { 227, 276, 89 }, { 294, 339, 76 }, { 219, 295, 108 } }, coquillage = { { 278, 290, 140 }, { 337, 330, 128 }, { 233, 302, 97 } }, ananas2 = { { 244, 287, 88 }, { 315, 345, 69 }, { 229, 311, 115 } } }
+  local function ech(k, assis) return T.MYAH * (k == "my" and 1 or fiche(k).h) / (PA[k][2][2] - 6) * (assis and (({ lila = .78, romi = .82, k_kev = .82 })[k] or .86) or 1) end
   local function cale(P, o)   -- une place prise, cachee ou dans l'eau : la plus proche qui convient
     local ok = {}
     local function bonne(x, y) if not T.libre(x, y) then return false end
@@ -153,7 +165,8 @@ return function(T)
   function F.centre() if AC then return AC.o.x, AC.o.y - (AC.t == "cine" and 30 or 10) end end
   function F.dessins(L)
     if AC then for _, p in ipairs(AC.P) do L[#L + 1] = { y = p.y, f = function() pose(p) end } end
-    else for _, a in ipairs(AMIS) do L[#L + 1] = { y = a.y, f = function() T.gens().dessineUn(a) end } end end
+    else for _, a in ipairs(AMIS) do L[#L + 1] = { y = a.y, f = function() dessineUn(a) end } end end
+    for _, a in ipairs(PARTANTS) do L[#L + 1] = { y = a.y, f = function() dessineUn(a) end } end
   end
 
   ---------------------------------------------------------------- la tente : repere de 2000 x 1124
@@ -230,6 +243,11 @@ return function(T)
     end
     if S.pyj and not fete() and (S.jour > S.pyj.d) and not T.parle() and not (TE and TE.do_) and not RI and not AC then finit() end
     if fete() then commence() end
+    for i = #PARTANTS, 1, -1 do local a = PARTANTS[i]; a.w = a.w - dt; a.va = false
+      if T.dedans() or TE or not T.visible(a.x, a.y) or a.w < -40 or d2(a, 425, 598) < 5 then table.remove(PARTANTS, i)
+      elseif not T.parle() then if not a.cx and a.w <= 0 then a.cx, a.cy = T.gens().vers(a, 425, 598); if not a.cx then a.w = 1 end end
+        if a.cx then if d2(a, a.cx, a.cy) < 3 then a.cx = nil else avance(a, a.cx, a.cy, 45 * dt) end end end
+    end
     if T.dedans() then return false end
     if AC then
       AC.T = AC.T + dt; if AC.t == "bbq" and AC.ph == "gril" and AC.T > 8 and not RI then rideau(function() if AC then AC.ph = "assis"; places(); T.dire("Miam, c'est délicieux !") end end) end
@@ -286,7 +304,7 @@ return function(T)
     end
     if not D then
       if not ED then L[#L + 1] = { y = TE.y, f = function() T.myah(TE.x, TE.y, HM) end } end
-      if fete() and not ED then for i, k in ipairs(invites()) do local p = PLACES[i]; local pr = amiPres() == k; L[#L + 1] = { y = p[2], f = function() T.gens().debout(k, p[1], p[2], HM, pr and math.abs(TE.x - p[1]) > 30 and "p" or "f", TE.x < p[1]) end } end end
+      if fete() and not ED then for i, k in ipairs(invites()) do local p = PLACES[i]; local pr = amiPres() == k; L[#L + 1] = { y = p[2], f = function() debout(k, p[1], p[2], HM, pr and math.abs(TE.x - p[1]) > 30 and "p" or "f", TE.x < p[1]) end } end end
     end
     table.sort(L, function(a, b) return a.y < b.y end); for _, q in ipairs(L) do q.f() end
     G.pop()
