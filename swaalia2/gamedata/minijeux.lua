@@ -786,15 +786,21 @@ local function drawPuzzle()
     local x, y = bx + c * cw, by + r * ch
     -- piece carree plate : image a plat, fin liseré, aucun effet cube
     if im and puzzleQuads[g.img.qk or g.img.k] then
-      love.graphics.setColor(1, 1, 1, g.sel == i and 0.7 or 1)
+      love.graphics.setColor(1, 1, 1)
       love.graphics.draw(im, puzzleQuads[g.img.qk or g.img.k][g.board[i]], x + 1, y + 1, 0, (cw - 2) / (im:getWidth() / cols), (ch - 2) / (im:getHeight() / rows))
     end
     love.graphics.setColor(0.45, 0.35, 0.6, 0.45); love.graphics.setLineWidth(1)
     love.graphics.rectangle("line", x + 1, y + 1, cw - 2, ch - 2)
     if g.board[i] == i and not g.done then love.graphics.setColor(0.25, 0.7, 0.3, 0.75); love.graphics.setLineWidth(3); love.graphics.rectangle("line", x + 3, y + 3, cw - 7, ch - 7, 6); love.graphics.setLineWidth(1) end
-    if g.sel == i then love.graphics.setColor(0.98, 0.62, 0.2); love.graphics.setLineWidth(6); love.graphics.rectangle("line", x + 2, y + 2, cw - 5, ch - 5, 6); love.graphics.setLineWidth(1) end
-    if g.cursor == i and not g.done then love.graphics.setColor(0.25, 0.7, 0.3); love.graphics.setLineWidth(5); love.graphics.rectangle("line", x, y, cw - 1, ch - 1, 7); love.graphics.setLineWidth(1) end
   end
+  -- vert : bien placee ; violet : la ou on est ; orange : la piece prise. Par-dessus les autres pieces.
+  local function cadre(i, r1, v1, b1, d)
+    local x, y = bx + (i - 1) % cols * cw, by + math.floor((i - 1) / cols) * ch
+    love.graphics.setColor(1, 1, 1); love.graphics.setLineWidth(9); love.graphics.rectangle("line", x + d, y + d, cw - 2 * d, ch - 2 * d, 7)
+    love.graphics.setColor(r1, v1, b1); love.graphics.setLineWidth(5); love.graphics.rectangle("line", x + d, y + d, cw - 2 * d, ch - 2 * d, 7); love.graphics.setLineWidth(1)
+  end
+  if g.sel and not g.done then cadre(g.sel, 0.98, 0.55, 0.1, g.sel == g.cursor and 8 or 2) end
+  if not g.done then cadre(g.cursor, 0.5, 0.2, 0.85, 1) end
   drawIconFit(g.img.img, 442, 90, 176, 124)   -- le modele
   local placed = 0
   for i = 1, cols * rows do if g.board[i] == i then placed = placed + 1 end end
@@ -971,11 +977,10 @@ local function drawSolitaire()
       if im then
         local chosen = g.sel and g.sel[1] == r and g.sel[2] == c
         local lift = chosen and -5 or 0
-        if chosen or movable[r * 10 + c] then love.graphics.setColor(1, 1, 1)
-        else love.graphics.setColor(0.72, 0.72, 0.78, 0.55) end   -- perles bloquees en retrait
+        love.graphics.setColor(1, 1, 1)   -- toutes les perles bien pleines : on ne les confond plus avec un trou
         love.graphics.draw(im, x, y + lift, 0, 50 / im:getWidth(), 50 / im:getHeight(), im:getWidth() / 2, im:getHeight() / 2)
         if movable[r * 10 + c] then   -- seules les perles deplacables brillent
-          love.graphics.setColor(1, 0.9, 0.3, 0.75 + 0.25 * math.sin(love.timer.getTime() * 5))
+          love.graphics.setColor(1, 0.85 + 0.1 * math.sin(love.timer.getTime() * 5), 0.2)
           love.graphics.setLineWidth(4); love.graphics.circle("line", x, y, 27); love.graphics.setLineWidth(1)
         elseif chosen then
           love.graphics.setColor(0.55, 0.35, 0.85); love.graphics.setLineWidth(4)
@@ -988,22 +993,10 @@ local function drawSolitaire()
       love.graphics.circle("line", x, y, 31); love.graphics.setLineWidth(1)
     end
   end end
-  local undo = img("assets/sol/undo.png"); local redo = img("assets/sol/redo.png")
-  if undo then love.graphics.setColor(1, 1, 1); love.graphics.draw(undo, 258, 408, 0, 40 / undo:getWidth(), 40 / undo:getHeight()) end
-  if redo then love.graphics.setColor(1, 1, 1); love.graphics.draw(redo, 342, 408, 0, 40 / redo:getWidth(), 40 / redo:getHeight()) end
-  love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 216, 446, 238, 30, 13)
-  DATA.btnPill(238, 461, "X", 11); DATA.btnPill(362, 461, "Y", 11)
-  love.graphics.setFont(fonts.m); love.graphics.setColor(0.29, 0.17, 0.07)
-  love.graphics.printf("annuler", 254, 451, 90, "left")
-  love.graphics.printf("refaire", 378, 451, 76, "left")
-  love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 16, 408, 192, 66, 16)
-  DATA.btnPill(38, 426, g.done and "Y" or "A", 12); DATA.btnPill(38, 456, "B", 12)
-  love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
-  love.graphics.printf(g.done and "rejouer" or (g.sel and "poser" or "choisir"), 58, 416, 142, "left")
-  love.graphics.printf(g.sel and not g.done and "autre perle" or "quitter", 58, 446, 142, "left")
-  love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 460, 408, 164, 66, 16)
-  love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
-  love.graphics.printf("Flèches : viser", 460, 430, 164, "center")
+  local t = g.done and "Y : rejouer    X : annuler    B : quitter" or g.sel and "A : poser    X : annuler    B : autre perle" or "A : choisir    X : annuler    Y : recommencer    B : quitter"
+  love.graphics.setFont(fonts.m); local w = fonts.m:getWidth(t) + 40   -- une seule ligne, dans un seul cadre
+  love.graphics.setColor(1, 0.98, 0.92); love.graphics.rectangle("fill", W / 2 - w / 2, 430, w, 38, 16)
+  love.graphics.setColor(PURPLE); love.graphics.printf(t, W / 2 - w / 2, 435, w, "center")
 end
 
 -- ---------- morpion contre Nijan ----------
