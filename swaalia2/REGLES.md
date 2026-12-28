@@ -4,7 +4,7 @@
 
 | Bouton | Dehors | Catalogue | Objet en main |
 |---|---|---|---|
-| A | parler, cueillir, ramasser | ouvrir la rubrique, puis prendre ou acheter | poser |
+| A | parler, cueillir, ramasser, s'asseoir, jouer, allumer | ouvrir la rubrique, puis prendre ou acheter | poser |
 | B | | retour, puis fermer | ranger dans le sac |
 | X | catalogue | fermer | retourner |
 | Y | reprendre un objet posé | | autre modèle (s'il y en a) |
@@ -18,7 +18,7 @@ Près d'une porte de maison, A fait entrer. Dans la maison :
 
 | Bouton | En marchant | En aménageant (X) |
 |---|---|---|
-| A | échelle, dormir, bain ou douche | installer ou ranger |
+| A | échelle, dormir, bain ou douche, canapé ou fauteuil | installer ou ranger |
 | B | sortir | fini |
 | X | aménager | couleurs |
 | Y | | toute la collection |
@@ -96,6 +96,10 @@ Dans le jeu aujourd'hui (étape 6) :
 | `scene`, `piano`, `carillon` | musique ; le piano se joue touche par touche |
 | `panneau`, `lettre` | écrire ou lire |
 
+Dans le jeu aujourd'hui (étape 7) : devant un objet, une pastille dit ce que fait A. A ou une flèche : se lever. La vue monte avec la montgolfière. Un feu reste allumé jusqu'à ce qu'on l'éteigne. Les lampes s'allument seules le soir ; A les éteint. Une lettre par jour, avec 1 coquillage. Le film passe sur l'écran le plus proche (il faut un écran et un projecteur, ou inviter des amis). Le panneau souhaite la bienvenue, le piano joue une mélodie tout seul, et la planche de surf ne sert pas encore.
+
+Tente et tipi : A pour entrer. 4 lits et de petits objets sont déjà en place, tout est offert. A : dormir près d'un lit. X : aménager comme dans une maison (gauche, droite : la place ; haut, bas : le modèle ; X : couleurs). B : sortir.
+
 ## Habitants
 
 | Maison | Qui | Aime recevoir |
@@ -122,3 +126,5 @@ Dans le jeu aujourd'hui (étape 4) : ils sortent entre 8 h et 19 h, restent parf
 Par téléphone, jusqu'à 2 par jour (île du Cygne ou île Koala). Ils arrivent dans la journée, dorment dans la maison d'hôtes et repartent le lendemain. De 21 h à 7 h, ils dorment.
 
 Pyjama party : 1 à 3 amis. De 18 h à 21 h, barbecue et cinéma, puis tout le monde dort sous la tente.
+
+Dans le jeu aujourd'hui (étape 7) : à la fin d'une discussion avec Coco, Coraline ou Sato (pour Sana), Y : pyjama party. Il faut une tente ou un tipi, et le demander avant 21 h. À 18 h, les enfants rejoignent Myah et la suivent. On leur parle : X barbecue, Y cinéma. À 21 h, un petit mot rappelle d'aller à la tente. Quand Myah dort, chacun a son lit. Le matin, ils disent merci : 2 coquillages par enfant. Pendant le film et le barbecue, personne d'autre ne passe devant.
