@@ -363,7 +363,13 @@ if not houseById("cabin") then
       D2.inside[h.id].blocks, D2.inside[h.id].walls = DATA.webzones[h.id].blocks, DATA.webzones[h.id].walls
       if DATA.webzones[h.id].f1 then D2.inside[h.id].f1 = DATA.webzones[h.id].f1 end
       if DATA.webzones[h.id].ladder then D2.inside[h.id].ladder = DATA.webzones[h.id].ladder end
-      if h.id == "home" then h.entry, h.sexit = { 568, 606 }, { 570, 562 } end   -- la sortie est contre le mur, entre la cuisine et l'echelle, loin du canape et de la salle de bain
+      if h.id == "home" then   -- la sortie est tout en bas, au bord du plancher : le sol descend jusque la, entre le canape et la salle de bain
+        h.entry, h.sexit = nil, { 860, 758 }
+        local F, bi = h.floor; for i, q in ipairs(F) do local n = F[i % #F + 1]; if math.max(q[1], n[1]) >= 935 and math.min(q[1], n[1]) <= 790 and math.min(q[2], n[2]) > 650 then bi = i end end
+        if bi then local a, b, L = F[bi], F[bi % #F + 1], {}; local function y(x) return a[2] + (b[2] - a[2]) * (x - a[1]) / (b[1] - a[1]) end
+          local N = a[1] > b[1] and { { 930, y(930) }, { 930, 765 }, { 795, 765 }, { 795, y(795) } } or { { 795, y(795) }, { 795, 765 }, { 930, 765 }, { 930, y(930) } }
+          for i, q in ipairs(F) do L[#L + 1] = q; if i == bi then for _, n in ipairs(N) do L[#L + 1] = n end end end; h.floor = L end
+      end
       if h.id == "ukai" then h.entry = { 880, 710 } end
       if h.id == "obs" then h.sexit = { 450, 1000 } end   -- sortie web (450,1030) hors du sol web
     end

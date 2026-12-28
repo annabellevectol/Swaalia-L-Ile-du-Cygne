@@ -127,8 +127,8 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
-Version 49 :
-- Maison de Myah : la sortie est contre le mur, entre la cuisine et l'echelle, loin du canape et de la salle de bain.
+Version 50 :
+- Maison de Myah : la sortie est plus bas, au bord du plancher, et le sol descend jusque la.
   « Sortir » ne se propose que tout pres.
 
 Version 48 :
