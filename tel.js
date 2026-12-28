@@ -142,7 +142,7 @@
     } else {
       h += '<img class="pp" src="' + face(who) + '" alt=""><b class="wn">' + nm2(who.name) + '</b><button class="ac" data-a="call" aria-label="Appeler">' + ic('n_appel') + '</button><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2">';
       (s.log && s.log[who.id] || []).forEach(m => { h += '<div class="bu' + (m.me ? ' me' : '') + '">' + m.t + '</div>'; });
-      if (window.ivPeut && ivPeut(who)) h += '<button data-a="inv" style="align-self:center;border:2px solid #c9a35a;border-radius:99px;background:#e4d6fa;color:#4b2a7a;font:800 12.5px Swa,&quot;Trebuchet MS&quot;,sans-serif;white-space:nowrap;padding:9px 12px;margin:4px 0 10px">Inviter sur mon île</button>';
+      if (window.ivPeut && ivPeut(who)) { const B = (x, l) => '<button data-a="inv"' + (x == null ? '' : ' data-m="' + x + '"') + ' style="border:2px solid #c9a35a;border-radius:99px;background:#e4d6fa;color:#4b2a7a;font:800 12.5px Swa,&quot;Trebuchet MS&quot;,sans-serif;white-space:nowrap;padding:9px 12px">' + l + '</button>'; h += '<div class="invs" style="align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 10px">' + (invQ === who.id ? ivChoix(who).map(q => B(q[0], q[1])).join('') : B(null, 'Inviter sur mon île')) + '</div>'; }
       h += '</div><button class="snd" data-a="msg" aria-label="Envoyer un message"></button>';
     }
     ov.innerHTML = h + '</div>';
@@ -158,7 +158,7 @@
   const manque = P => [['noix de coco', P[0] - (inv.coconut | 0)], ['perle', P[2] - (inv.perle | 0)], ['fleur', P[3] - (inv.flower | 0)], ['coquillage', P[1] - (inv.shell | 0)]].filter(q => q[1] > 0).map(q => q[1] + ' ' + q[0] + (q[1] > 1 && q[0] !== 'noix de coco' ? 's' : '')).join(', ').replace(/, ([^,]*)$/, ' et $1');
   const isPromo = c => { const p = promo(); return !!p && p.keys.includes(c.key); }, pz = c => isPromo(c) ? c.price.map(v => Math.ceil(v / 2)) : c.price;
   const koas = () => { try { return ivGens(); } catch (e) { return []; } };   // les habitants de l'île Koala
-  window.ivMerci = k => { const p = people().concat(koas()).find(q => q.k === k); if (p) log(p, 'Merci pour l\'invitation, Myah ! J\'ai passé une très belle journée sur ton île.'); };
+  let invQ = null; window.ivMerci = (k, pj) => { const p = people().concat(koas()).find(q => q.k === k); if (p) log(p, pj ? 'Merci pour la pyjama party, Myah ! C\'était trop bien. On recommence quand ?' : 'Merci pour l\'invitation, Myah ! J\'ai passé un très beau séjour sur ton île.'); };
   function find(id) { return id === 'trouvetout' ? TROUVE : people().concat(koas()).find(p => p.id === id); }
   function loin() {   // le catalogue de la maison ne s'ouvre que sur l'île du Cygne
     if (!window.surCygne || surCygne()) return false; close();
@@ -181,10 +181,11 @@
     if (d.pg) { pg += +d.pg; note = ''; return draw(); }
     if (d.cad) { const i = STY.findIndex(o => o[0] === +d.sty); let j = i - 1; while (j > 0 && !colOuv(STY[j][0])) j--; note = 'Hou hou ! Le cadenas s\'ouvrira bientôt. Termine d\'abord la collection ' + STY[j][1] + ' !'; return draw(); }
     if (d.sty) { note = ''; pg = 0; sty = d.sty === 'soir' ? null : +d.sty; return draw(); }
-    if (d.who) { who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
+    if (d.who) { invQ = null; who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
     if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p, true); }
     if (d.a === 'no') { const p = ring; log(p, 'Appel manqué'); close(); return; }
-    if (d.a === 'inv') { const p = who; b.disabled = true; log(p, 'Tu veux venir passer la journée sur mon île ?', true); draw(); const x = ov.querySelector('[data-a="inv"]'); if (x) x.style.display = 'none'; setTimeout(() => { log(p, night() ? NIGHT_TXT : ivInvite(p)); try { save(); sfx.talk(); } catch (er) {} if (ov.style.display === 'flex' && view === 'chat') draw(); }, 1100); return; }
+    if (d.a === 'inv' && d.m == null) { invQ = who.id; return draw(); }
+    if (d.a === 'inv') { const p = who, c = ivChoix(p).find(q => String(q[0]) === d.m); if (!c) return draw(); invQ = null; log(p, c[2], true); draw(); const x = ov.querySelector('.invs'); if (x) x.style.display = 'none'; setTimeout(() => { log(p, night() && c[0] !== 'p' ? NIGHT_TXT : ivInvite(p, c[0])); try { save(); sfx.talk(); } catch (er) {} if (ov.style.display === 'flex' && view === 'chat') draw(); }, 1100); return; }
     if (d.a === 'call') { if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); } return talk(who); }
     if (d.a === 'msg') {
       if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); }
