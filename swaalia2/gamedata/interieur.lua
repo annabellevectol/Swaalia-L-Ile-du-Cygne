@@ -178,11 +178,20 @@ return function(T)
   end
 
   ---------------------------------------------------------------- dessin
+  local function decoupe(L, f)   -- dessine f seulement dans le contour L
+    local p = {}; for _, q in ipairs(L) do p[#p + 1] = q[1]; p[#p + 1] = q[2] end
+    local ok, tri = pcall(love.math.triangulate, p); if not ok then return end
+    G.stencil(function() for _, t in ipairs(tri) do G.polygon("fill", t) end end, "replace", 1)
+    G.setStencilTest("greater", 0); f(); G.setStencilTest()
+  end
+  -- le bord de la maison : la cuisine passe derriere, jamais par-dessus
+  local BORD = { { 1700, 560 }, { 640, 560 }, { 640, 660 }, { 622, 680 }, { 618, 700 }, { 613, 720 }, { 605, 740 }, { 604, 760 }, { 606, 780 }, { 609, 800 }, { 614, 820 }, { 620, 840 }, { 630, 860 }, { 641, 880 }, { 658, 900 }, { 692, 920 }, { 736, 940 }, { 794, 960 }, { 897, 980 }, { 1700, 980 } }
   local function meuble(k, s)
     local im = img(OBJ[k].image); if not im then return end
     local x, y, w, h, f = cadre(k, s); local t = S.coul and S.coul[I.k]
     local c = meubles()[s] == k and t and t[s]   -- la couleur va avec le meuble installe, pas avec un essai
-    C.draw(img, OBJ[k].image, OBJ[k].zones, c, f and x + w or x, y, 0, (f and -1 or 1) * w / im:getWidth(), h / im:getHeight())
+    local function d() C.draw(img, OBJ[k].image, OBJ[k].zones, c, f and x + w or x, y, 0, (f and -1 or 1) * w / im:getWidth(), h / im:getHeight()) end
+    if s == "evier" then decoupe(BORD, d) else d() end
     return x, y, w, h, f, c
   end
   local OREILLER = { chat = { .3, .285 }, coquillage = { .3, .31 }, cygne = { .3, .335 }, noix = { .3, .315 }, simple = { .3, .29 }, theiere = { .33, .33 }, nuage = { .31, .29 }, fleur = { .31, .3 }, ananas = { .31, .41 } }
@@ -201,12 +210,6 @@ return function(T)
   local BD, BF = { { .08, .5 }, { .12, .56 }, { .22, .605 }, { .41, .6 }, { .7, .455 }, { .88, .32 } }, { { .88, .22 }, { .76, .165 }, { .5, .25 }, { .2, .36 }, { .08, .44 } }
   local BT, DT = { theiere = { .13, .02, .8, .92 }, cygne = { 0, .1, 1, .9 } }, { noix = .1, chat = .03, cygne = .05, theiere = .05 }
   local douche
-  local function decoupe(L, f)   -- dessine f seulement dans le contour L
-    local p = {}; for _, q in ipairs(L) do p[#p + 1] = q[1]; p[#p + 1] = q[2] end
-    local ok, tri = pcall(love.math.triangulate, p); if not ok then return end
-    G.stencil(function() for _, t in ipairs(tri) do G.polygon("fill", t) end end, "replace", 1)
-    G.setStencilTest("greater", 0); f(); G.setStencilTest()
-  end
   local function baigneuse(k)
     local x, y, w, h = meuble(k, "bain"); local im = img("assets/myah/shower2.png"); if not x or not im then return end
     local n, t = k:match("^k_(%w-)_"), EAU.t
