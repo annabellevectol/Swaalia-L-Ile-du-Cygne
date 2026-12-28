@@ -3497,9 +3497,9 @@ function allHome() { return ALLNPC().every(n => { if (n.follow || !(n.kid || NIG
 function soirTick() {   // le soir, quand Myah est à l'intérieur : les habitants rentrent, puis se couchent. S'ils sont dans la même pièce qu'elle, un petit fondu cache le changement
   const t = dodoH(), H = [SC_HOME, SC_UKAI, SC_CABIN, SC_MK1, SC_MK2, SC_MK3, SC_MZI], L = [];
   if (isEve() && !party && IN.on) for (const n of ALLNPC()) if (!n.follow && !n._in && (n.kid || NIGHT_AWAY.includes(awayKey(n))) && hr() % 24 > (hr() < 7 ? -1 : n.kid || n.id === 'bleu' ? 19.5 : 20.1)) { const w = commDest(n); if (w && !isSick(kidK(n)) && !ivAbs(kidK(n))) L.push([n, w]); }
-  if (t === DODO && !L.length) return;
-  const go = () => { DODO = dodoH(); L.forEach(([n, w]) => { swFin(n); n.bal = n.nw = n.kb = n._route = n._rt = null; n.carry = false; n._go = 0; n._init = 1; n._in = w; n._away = true; n.x = n.y = -999; n.moving = false; }); if (L.length) { const k = EXTRAS.find(e => e.key === 'kito'); k._in = 'ukai'; k._away = true; k.x = k.y = -999; } };
-  const vu = IN.on && !IN.lie && (t > DODO && H.includes(SC) || L.some(([, w]) => { const s = (houseOf(w) || {}).scene; return s === SC || w === 'boat' && SC === SC_CABIN; }));
+  const S = window.decoPieces ? ivSansLit() : []; if (t === DODO && !L.length && !S.length) return;
+  const go = () => { DODO = dodoH(); if (S.length) ivFin(S); L.forEach(([n, w]) => { swFin(n); n.bal = n.nw = n.kb = n._route = n._rt = null; n.carry = false; n._go = 0; n._init = 1; n._in = w; n._away = true; n.x = n.y = -999; n.moving = false; }); if (L.length) { const k = EXTRAS.find(e => e.key === 'kito'); k._in = 'ukai'; k._away = true; k.x = k.y = -999; } };
+  const vu = IN.on && !IN.lie && (t > DODO && H.includes(SC) || S.length && SC === SC_MZI && mzK === 'hote' || L.some(([, w]) => { const s = (houseOf(w) || {}).scene; return s === SC || w === 'boat' && SC === SC_CABIN; }));
   if (!vu) return go(); if (IN.busy || dlg.open || player.state !== 'free' || bedPickOpen() || IN.climb || ILD || cine) return; swapScene(go);
 }
 function dawnReset() {   // Myah est à l'intérieur et il fait jour : tous les habitants sont déjà dehors, à leur place habituelle
@@ -5482,8 +5482,8 @@ window.ivInvite = (p, mode) => {   // renvoie sa réponse
   const g = ivSt() || (b.gite = { d: mini.dayNo | 0, l: [], sal: {} }); const d0 = mini.dayNo | 0, F = g.f || (g.f = {}); g.l.forEach(k => { if (F[k] == null) F[k] = g.d; }); g.d = d0; F[p.k] = d0 + (+mode > 1 ? +mode - 1 : 0); g.l.push(p.k); save(); if (IN.on && SC === SC_ILE) ivNeuf = p.k; return I.o + (+mode > 1 ? ' Et je prépare ma valise pour ' + (+mode === 2 ? 'deux' : 'trois') + ' jours !' : ''); };
 let ivNeuf = null;
 function ivFin(force) {   // le lendemain matin, ils reprennent le bateau
-  pjFin(); const g = ivSt(); if (!g || !g.l.length) return; const d = mini.dayNo | 0, F = g.f || {}, L = ivL().filter(k => { const f = F[k] == null ? g.d : F[k], c = IV[k].s ? IV[k].s.replace(/_k$/, '') : ''; return force ? force === 1 || force === k : d > f || d < f - 4 || isSick(c); }), n = L.length; if (!n) return; const N = L.map(k => IV[k].n).join(' et ');
-  g.l = g.l.filter(k => !L.includes(k)); L.forEach(k => { delete F[k]; delete g.sal[k]; if (ivAg[k]) ivAg[k].part = 1; }); if (!g.l.length) delete ileSt().gite; inv.shell = (inv.shell | 0) + n * 2; save(); renderHud(); if (window.ivMerci) L.forEach(k => ivMerci(k)); if (started && !dlg.open) say(N + (n > 1 ? ' sont repartis' : ' est de retour à la maison') + (n > 1 ? ' par le bateau du matin' : '') + ' et te ' + (n > 1 ? 'laissent ' : 'laisse ') + n * 2 + ' coquillages. Merci pour l\'invitation !', 6);
+  pjFin(); const g = ivSt(); if (!g || !g.l.length) return; const d = mini.dayNo | 0, F = g.f || {}, L = ivL().filter(k => { const f = F[k] == null ? g.d : F[k], c = IV[k].s ? IV[k].s.replace(/_k$/, '') : ''; return force ? force === 1 || force === k || Array.isArray(force) && force.includes(k) : d > f || d < f - 4 || isSick(c); }), n = L.length; if (!n) return; const N = L.map(k => IV[k].n).join(' et ');
+  g.l = g.l.filter(k => !L.includes(k)); L.forEach(k => { delete F[k]; delete g.sal[k]; if (ivAg[k]) ivAg[k].part = 1; }); if (!g.l.length) delete ileSt().gite; inv.shell = (inv.shell | 0) + n * 2; save(); renderHud(); if (window.ivMerci) L.forEach(k => ivMerci(k)); if (started && !dlg.open) say(Array.isArray(force) ? N + (n > 1 ? ' n\'ont pas de lit ici : ils rentrent dormir chez eux et te laissent ' : ' n\'a pas de lit ici et rentre dormir à la maison, en te laissant ') + n * 2 + ' coquillages. Merci pour l\'invitation !' : N + (n > 1 ? ' sont repartis' : ' est de retour à la maison') + (n > 1 ? ' par le bateau du matin' : '') + ' et te ' + (n > 1 ? 'laissent ' : 'laisse ') + n * 2 + ' coquillages. Merci pour l\'invitation !', 6);
 }
 window.ivTick = () => { ivFin(); doTard(); };
 let doVu = ''; function doTard() {   // passé 22h, si Myah se promène encore : une fois par nuit et par île (Cygne, Kobhak, la sienne)
@@ -5517,6 +5517,10 @@ const ivHo = () => ivL().filter(k => !pjA(k)).slice(0, 2);
 const IV_IN = [[1015, 893], [1105, 925]], ivNuit = k => ivSoir() && dodo(k), ivDedans = () => SC === SC_MZI && mzK === 'hote' && ivSoir() ? ivHo().map((k, i) => ({ k, x: IV_IN[i][0], y: IV_IN[i][1] })).filter(q => !ivNuit(q.k)) : [];   // le soir, ils sont dans le salon de la maison d'hôtes
 /* de 21h (20h30 pour les petits) à 7h, les invités dorment : chacun son lit (ou les deux dans un lit double), sinon le canapé */
 const IV_T = { noix: 117, coquillage: 122, ananas: 170, ananas2: 134, rose: 128, kahn: 138, bleu: 108, soleil: 128, plume: 126, maima: 120, kykah: 126, lila: 114, romi: 118, k_maia: 124, k_koki: 124, k_bimba: 124, k_tobi: 104, k_nuna: 124, k_kev: 106, k_okai: 124, k_tomba: 124 };
+function ivSansLit() {   // à l'heure du coucher, les invités qui n'ont ni lit ni canapé dans la maison d'hôtes rentrent dormir sur leur île
+  const b = mini.ile, t = dodoH(); if (!t || !b || !ivL().length) return []; const O = ((b.mz && b.mz.hote) || {}).o || [], L = O.filter(o => ILO[o.k] && /^lit/.test(ILO[o.k].slot || '') && !(IN.lie && IN.lie.mz === o)), n = L.length + L.filter(o => /_litd$/.test(ILO[o.k].rd)).length + (O.some(o => ILO[o.k] && ILO[o.k].slot === 'canape') ? 1 : 0);
+  return ivHo().filter((k, i) => i >= n && t > (PETITS.includes(k) ? 0 : 1));
+}
 function ivLits() {   // [{ k, o, p }] : p 0, l'oreiller de devant ; 1, celui du fond ; 2, le canapé
   if (SC !== SC_MZI || mzK !== 'hote' || !ivNuit('kito')) return []; const O = mzSt().o, L = O.filter(o => /^lit/.test(ILO[o.k].slot || '') && !(IN.lie && IN.lie.mz === o)).sort((a, b) => a.x - b.x), D = o => /_litd$/.test(ILO[o.k].rd), P = L.map(o => [o, 0]).concat(L.filter(D).map(o => [o, 1])), c = O.find(o => ILO[o.k].slot === 'canape'); if (c) P.push([c, 2]);
   return ivHo().map((k, i) => P[i] ? { k, o: P[i][0], p: P[i][1] } : { k, o: null, i }).filter(q => ivNuit(q.k));
