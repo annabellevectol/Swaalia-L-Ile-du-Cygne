@@ -130,7 +130,7 @@ Versions 22 a 29 :
 Version 48 :
 - Le hasard change a chaque lancement du jeu (avant, les memes tirages revenaient toujours).
 - Memory : deux cartes pareilles ne se touchent plus au depart. Solitaire : le trou de depart varie.
-- Morpion et Puissance 4 : les pions et le vert restent bien dans les cases.
+- Morpion : une barre traverse les trois pions alignes (plus de vert). Puissance 4 : pions bien dans les trous.
 - Myah au lit : a sa vraie taille, la tete sur l'oreiller.
 - Echelle : ses bras ont la couleur de sa peau.
 - Douche : Myah entre dedans, et c'est seulement la que « prendre une douche » est propose.
