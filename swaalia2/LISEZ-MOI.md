@@ -2,7 +2,7 @@
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
-Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK »).
+Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »).
 Sauvegarde séparée (`swaalia2`).
 
 ## L'idée
@@ -32,6 +32,8 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/murs.lua` | le fond d'une maison : façade repeinte, sols et murs choisis |
 | `gamedata/habitants.lua` | les habitants dehors, leur journée et leurs activités, le visiteur du ponton |
 | `gamedata/boutique.lua` | Monsieur Trouvetout : prix, promos, limites, offres |
+| `gamedata/outils.lua` | panier, filet, canne, hache ; papillons, lucioles, poissons sous l'eau ; arbres fruitiers ; le sac de Myah |
+| `gamedata/plongee.lua` | la plongée en mer : fond, poissons, coquillages, palourdes, coffre |
 | `gamedata/demandes.lua` | ce qu'ils demandent, leurs mercis, les cadeaux |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
@@ -65,7 +67,7 @@ Console :
 - mémoire courte : ne jamais tout charger d'un coup. `img()` dans `main.lua` oublie les images les plus anciennes ;
 - écriture : `assets/fonts/swa.ttf`, la même que le jeu web (Borel). Pas plus petite que 18.
 - touches : écrire « A : jouer », `touches.lua` dessine la pastille de couleur (A rouge, B jaune, X bleu, Y vert, L1/R1 violet) ;
-- noix de coco, coquillages, fleurs, poissons : jamais en toutes lettres ni en abrégé, mais l'icône et le nombre à côté (demande d'Annabelle). Écrire « [noix]12  [coq]4  [fleur]3  [poi]1 », `touches.lua` dessine l'icône ;
+- noix de coco, coquillages, fleurs, poissons : jamais en toutes lettres ni en abrégé, mais l'icône et le nombre à côté (demande d'Annabelle). Écrire « [noix]12  [coq]4  [fleur]3  [poi]1 », `touches.lua` dessine l'icône. Aussi : `[pap]` papillon, `[luc]` luciole, `[perle]`, `[bois]`, et les fruits `[citron]`, `[goyave]`, `[papaye]`, `[carambole]`, `[pain]`, `[cacao]` ;
 - aucun texte ne dépasse ni ne touche le bord de son cadre.
 
 Goûts d'Annabelle, à suivre partout :
@@ -93,7 +95,7 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 3. **Fait.** Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
 4. **Fait.** Demandes, cadeaux et planning des habitants.
 5. **Fait.** Boutique de Monsieur Trouvetout (`boutique.lua`) : collections, promos, limites par jour, forme de la maison. Tous les prix du jeu passent par `boutique.lua` (`B.prix`, `B.payer`). Test : `SWA_TEST=boutique` (« BOUTIQUE OK »), à lancer sans ancienne sauvegarde.
-6. Outils : panier, filet, canne, hache ; arbres fruitiers ; plongée en mer.
+6. **Fait.** Outils : panier, filet, canne, hache (`outils.lua`) ; arbres fruitiers ; plongée en mer (`plongee.lua`). `S.vu` compte déjà chaque poisson et papillon attrapé, pour le carnet de l'étape 8. Le bois, les papillons, les lucioles et les perles se gardent dans le sac : ils ne servent pas encore.
 7. Lits, assises, jeux de plein air, feu, barbecue, cinéma, pyjama party.
 8. Un carnet de collection (poissons, papillons, fleurs, coquillages) : idée nouvelle, à montrer à Annabelle avant.
 

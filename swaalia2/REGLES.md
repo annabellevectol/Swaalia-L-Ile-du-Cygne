@@ -8,10 +8,11 @@
 | B | | retour, puis fermer | ranger dans le sac |
 | X | catalogue | fermer | retourner |
 | Y | reprendre un objet posé | | autre modèle (s'il y en a) |
-| L1, R1 | | rubrique | couleurs |
+| L1, R1 | changer d'outil | rubrique | couleurs |
 | Start | enregistrer | | |
+| Select | le sac de Myah | | |
 
-Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1.
+Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1, Tab = Select.
 
 Près d'une porte de maison, A fait entrer. Dans la maison :
 
@@ -70,6 +71,15 @@ Pousse 2 jours, puis feuilles, fleurs, et fruits au 4e jour. Après la cueillett
 ## Outils
 
 Panier (fruits, fleurs), filet (papillons le jour, lucioles la nuit), canne (au bord de l'eau), hache. La plongée se fait en tenue, **en mer seulement**.
+
+Dans le jeu aujourd'hui (étape 6) :
+- L1 et R1 changent d'outil : mains libres, panier, filet, canne, hache, tenue de plongée. L'outil est dessiné en bas à droite. La pastille « A : ... » apparaît quand il peut servir.
+- Mains libres : A parle d'abord aux habitants, puis cueille. Avec un outil, A sert d'abord à l'outil, puis à parler.
+- Filet : un papillon ou une luciole attrapé revient après 40 secondes.
+- Canne : A lance, on attend que le bouchon plonge (« ! »), A tire. Trop tard : le poisson revient, on ne perd jamais. B arrête. On attrape le poisson vu le plus près du bouchon.
+- Hache : 3 coups, puis du bois dans les bras. L'arbre reste. Une fois par jour et par arbre. Une petite pousse ne se coupe pas.
+- Arbres fruitiers : dans le catalogue, gratuits. 3 fruits par cueillette, en plus des 6 cueillettes du jour. Les fruits s'offrent aux habitants.
+- Plongée : en tenue, au bord de la mer, A. Au fond, la mer n'a pas de bord. A : Myah va seule vers le trésor le plus proche. B, ou nager tout en haut : remonter. Pause après 6 à 8 minutes. Par jour : 3 coquillages et 5 perles. Un jour sur deux, le dernier coquillage est un grand trésor à poser sur l'île (rubrique « Trésors », tant qu'il est dans le sac).
 
 ## Ce qu'on fait avec un objet (`ac`)
 
