@@ -158,7 +158,7 @@
   const manque = P => [['noix de coco', P[0] - (inv.coconut | 0)], ['perle', P[2] - (inv.perle | 0)], ['fleur', P[3] - (inv.flower | 0)], ['coquillage', P[1] - (inv.shell | 0)]].filter(q => q[1] > 0).map(q => q[1] + ' ' + q[0] + (q[1] > 1 && q[0] !== 'noix de coco' ? 's' : '')).join(', ').replace(/, ([^,]*)$/, ' et $1');
   const isPromo = c => { const p = promo(); return !!p && p.keys.includes(c.key); }, pz = c => isPromo(c) ? c.price.map(v => Math.ceil(v / 2)) : c.price;
   const koas = () => { try { return ivGens(); } catch (e) { return []; } };   // les habitants de l'île Koala
-  let invQ = null; window.ivMerci = (k, pj) => { const p = people().concat(koas()).find(q => q.k === k); if (p) log(p, pj ? 'Merci pour la pyjama party, Myah ! C\'était trop bien. On recommence quand ?' : 'Merci pour l\'invitation, Myah ! J\'ai passé un très beau séjour sur ton île.'); };
+  let invQ = null; window.ivMerci = (k, pj) => { const p = people().concat(koas()).find(q => q.k === k); if (p) log(p, pj === 2 ? 'Merci pour cette belle journée sur ton île, Myah ! Je reviendrai te faire une surprise.' : pj ? 'Merci pour la pyjama party, Myah ! C\'était trop bien. On recommence quand ?' : 'Merci pour l\'invitation, Myah ! J\'ai passé un très beau séjour sur ton île.'); };
   function find(id) { return id === 'trouvetout' ? TROUVE : people().concat(koas()).find(p => p.id === id); }
   function loin() {   // le catalogue de la maison ne s'ouvre que sur l'île du Cygne
     if (!window.surCygne || surCygne()) return false; close();
