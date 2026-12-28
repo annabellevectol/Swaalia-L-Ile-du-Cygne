@@ -1,3 +1,4 @@
+require("touches")   -- pastilles de couleur des touches dans tous les textes
 -- Swaalia - L'Île du Cygne : version LÖVE2D pour la console R36S (écran 640x480)
 --
 -- Touches de la R36S :
@@ -93,11 +94,7 @@ DATA.BTN = { A = { 0.88, 0.3, 0.3 }, B = { 0.95, 0.8, 0.25 }, Y = { 0.35, 0.75, 
 -- couleur de la touche console (A rouge, B jaune, Y vert, X bleu).
 function DATA.btnBadge(cx, cy, letter, r)
   r = r or 17
-  love.graphics.setColor(1, 1, 1); love.graphics.circle("fill", cx, cy, r)
-  love.graphics.setColor(0.08, 0.06, 0.1); love.graphics.setLineWidth(3); love.graphics.circle("line", cx, cy, r); love.graphics.setLineWidth(1)
-  local c = DATA.BTN[letter] or DATA.BTN.A
-  love.graphics.setFont(fonts.b); love.graphics.setColor(c[1], c[2], c[3])
-  love.graphics.printf(letter, cx - r, cy - 15, r * 2, "center")
+  DATA.btnPill(cx, cy, letter, r)   -- la meme pastille pleine partout
 end
 -- « suite i/n » + pastille A, en bas a droite DANS le cadre, sans debordement
 function DATA.fitLine(t, x, y, w, al, f)   -- une seule ligne : l'ecriture retrecit si le prenom est long
@@ -3674,9 +3671,9 @@ end
 
 -- ---------- carte de l'île ----------
 local MAP_LABELS = {
-  home = { "Maison de Myah", -64, -34 }, care = { "Poste de soin", -58, 14 },
+  home = { "Maison de Myah", -94, 14 }, care = { "Poste de soin", -58, 14 },
   hall = { "Comptoir", -40, -36 }, museum = { "Musée", -88, -28 },
-  boat = { "Bateau", -36, 12 }, obs = { "Observatoire", -24, -60 }, ukai = { "Maison Ukaï", -52, 14 },
+  boat = { "Bateau", -36, 12 }, obs = { "Observatoire", -66, -50 }, ukai = { "Maison Ukaï", -52, 14 },
 }
 local function drawMap()
   love.graphics.clear(0.62, 0.82, 0.94)
@@ -3764,7 +3761,7 @@ local function collOwned(cat, id)
 end
 local function drawNature()
   love.graphics.clear(0.9, 0.94, 0.82)
-  wavePanel(30, 10, W - 60, H - 20)
+  wavePanel(30, 3, W - 60, H - 6)
   local cats = natureCats()
   local cat = cats[WAVE.naturePage]
   local found = 0
@@ -3860,20 +3857,24 @@ local function journalEntries()
 end
 local function drawJournal()
   love.graphics.clear(0.94, 0.88, 0.98)
-  wavePanel(50, 12, W - 100, H - 24)
-  love.graphics.setColor(0.98, 0.9, 0.75, 0.6)
-  for i = 1, 9 do love.graphics.rectangle("fill", 66, 92 + i * 38, W - 132, 2) end
+  wavePanel(50, 3, W - 100, H - 6)
   waveTitle("Journal de Myah")
   local e = journalEntries()
-  local pages = math.max(1, math.ceil(#e / 4))
+  -- chaque texte prend la place qu'il lui faut, et ce qui ne tient pas passe a la page suivante
+  local P, y = { {} }, 0
+  for _, q in ipairs(e) do
+    local _, l = fonts.m:getWrap(q.d, W - 168); local h = 32 + #l * 26 + 16
+    if y + h > 380 and #P[#P] > 0 then P[#P + 1] = {}; y = 0 end
+    P[#P][#P[#P] + 1] = { q = q, y = 58 + y }; y = y + h
+  end
+  local pages = #P
   WAVE.journalPage = math.max(1, math.min(pages, WAVE.journalPage))
-  local y = 92
-  for i = (WAVE.journalPage - 1) * 4 + 1, math.min(#e, WAVE.journalPage * 4) do
+  for i, o in ipairs(P[WAVE.journalPage]) do
+    if i > 1 then love.graphics.setColor(0.98, 0.9, 0.75, 0.9); love.graphics.rectangle("fill", 84, o.y - 6, W - 168, 2) end
     love.graphics.setFont(fonts.b); love.graphics.setColor(0.78, 0.27, 0.48)
-    love.graphics.print(e[i].t, 84, y)
+    love.graphics.printf(o.q.t, 84, o.y, W - 168)
     love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
-    love.graphics.printf(e[i].d, 84, y + 30, W - 168)
-    y = y + 76
+    love.graphics.printf(o.q.d, 84, o.y + 32, W - 168)
   end
   waveFooter("L1/R1 : page journal " .. WAVE.journalPage .. "/" .. pages .. "    B : fermer")
 end
@@ -4586,8 +4587,8 @@ function PROF.rows(items, sel, y0)
     love.graphics.setColor(1, 0.97, 0.9, i == sel and 0.98 or 0.72); love.graphics.rectangle("fill", 120, y, 400, 42, 14)
     if i == sel then love.graphics.setColor(0.6, 0.45, 0.75); love.graphics.setLineWidth(3); love.graphics.rectangle("line", 120, y, 400, 42, 14); love.graphics.setLineWidth(1) end
     love.graphics.setFont(fonts.b); love.graphics.setColor(it.plus and { 0.78, 0.27, 0.48 } or PURPLE)
-    love.graphics.printf(it.t, 140, y + 9, 360, it.plus and "center" or "left")
-    if it.tag then love.graphics.setFont(fonts.m); love.graphics.setColor(0.78, 0.27, 0.48); love.graphics.printf(it.tag, 352, y + 12, 152, "right") end
+    love.graphics.printf(it.t, 140, y + 3, 360, it.plus and "center" or "left")
+    if it.tag then love.graphics.setFont(fonts.m); love.graphics.setColor(0.78, 0.27, 0.48); love.graphics.printf(it.tag, 352, y + 8, 152, "right") end
   end
 end
 function PROF.profItems()
@@ -4714,9 +4715,9 @@ function PROF.drawVersus()
     love.graphics.printf("Avec qui veux-tu jouer ?", 0, 62, W, "center")
     local cards = {
       { t = PROF.ROBOT_T[vs.game], d = "Ils jouent avec toi.", img = PROF.VS_IMG[vs.game][1] },
-      { t = "À deux", d = "Chacune son tour, sur la même console !", img = PROF.VS_IMG[vs.game][2] },
+      { t = "À deux", d = "Chacune son tour !", img = PROF.VS_IMG[vs.game][2] },
     }
-    if vs.game == "oie" then cards[3] = { t = "À trois", d = "Trois joueuses, chacune son tour !", img = "assets/oie/k_rose.png" } end
+    if vs.game == "oie" then cards[3] = { t = "À trois", d = "Trois joueuses.", img = "assets/oie/k_rose.png" } end
     local cw = #cards == 3 and 184 or 248
     for i, c in ipairs(cards) do
       local x = #cards == 3 and (36 + (i - 1) * 200) or (i == 1 and 52 or 340)
@@ -5472,7 +5473,7 @@ local function gardenPress(b)
 end
 local function drawGarden()
   gardenEnsure()
-  love.graphics.clear(0.35, 0.55, 0.35)
+  love.graphics.clear(0.84, 0.92, 0.78)
   waveTitle(gKob and "La jardinière de Tomba" or "Le potager")
   local bx, by, bw, bh = 24, 62, 384, 340
   local bed = img(gKob and "assets/garden/bed_kob.jpg" or "assets/garden/bed.jpg")

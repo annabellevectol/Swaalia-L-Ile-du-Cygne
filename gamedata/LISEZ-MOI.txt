@@ -129,6 +129,8 @@ Versions 22 a 29 :
 
 Version 44 :
 - L'ecriture du jeu est maintenant la meme que sur le web.
+- Les touches ont leur couleur partout : A rouge, B jaune, X bleu, Y vert.
+- Journal, carnet, carte et cartes de jeux : plus de texte qui depasse du cadre.
 
 Version 43 :
 - L'ile aux Koalas : Okai et Bimba cueillent des fleurs, Kobi peche et cueille.

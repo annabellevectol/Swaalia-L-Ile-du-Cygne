@@ -1,4 +1,5 @@
 -- Swaalia 2 : base de depart. Marcher, parler, cueillir, acheter, poser, ranger, jour et nuit, sauvegarde.
+require("touches")   -- pastilles de couleur des touches
 local G = love.graphics
 local OBJ, CARTE = require("donnees.objets"), require("donnees.carte")
 local HAB = require("donnees.habitants").habitants
@@ -230,7 +231,7 @@ function love.draw()
     local im = img(image({ k = k })); if im then local s = math.min(240 / im:getWidth(), 190 / im:getHeight()); G.setColor(1, 1, 1); G.draw(im, 320, 220, 0, s, s, im:getWidth() / 2, im:getHeight() / 2) end
     G.setColor(.3, .2, .15); local p = d.prix
     G.printf(S.sac[k] and "Dans ton sac" or p and (p[1] .. " noix de coco et " .. p[2] .. (p[2] > 1 and " coquillages" or " coquillage")) or "Offert", 70, 330, 500, "center")
-    G.setFont(F.s); G.printf("A : prendre   L1, R1 : rubrique   B : fermer", 66, 374, 508, "center")
+    G.setFont(F.s); G.printf("A : prendre   L1/R1 : rubrique   B : fermer", 66, 374, 508, "center")
   elseif dit then boite(30, 350, 580, 112); G.setFont(F.m); G.print(dit.nom, 50, 360); G.printf(dit[dit.i], 50, 390, 540)
   elseif pose then boite(60, 436, 520, 32); G.setFont(F.s); G.printf("A : poser   X : retourner   Y : autre modèle   B : ranger", 60, 442, 520, "center") end
   if infoT > 0 then boite(130, 50, 380, 34); G.setFont(F.s); G.printf(info, 130, 57, 380, "center") end

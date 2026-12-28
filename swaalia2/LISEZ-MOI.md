@@ -56,6 +56,8 @@ Console :
 - écran 640 x 480, LÖVE 11, manette ; pas de webp (LÖVE 11 ne le lit pas) ;
 - mémoire courte : ne jamais tout charger d'un coup. `img()` dans `main.lua` oublie les images les plus anciennes ;
 - écriture : `assets/fonts/swa.ttf`, la même que le jeu web (Borel). Pas plus petite que 18.
+- touches : écrire « A : jouer », `touches.lua` dessine la pastille de couleur (A rouge, B jaune, X bleu, Y vert, L1/R1 violet) ;
+- aucun texte ne dépasse ni ne touche le bord de son cadre.
 
 Goûts d'Annabelle, à suivre partout :
 - **proportions** : toujours par rapport à Myah (60). Un adulte s'assoit sur un banc comme Myah, une porte la laisse entrer ;
