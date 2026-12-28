@@ -530,6 +530,7 @@ local npcs = {}
 local function blockedByNpc(x, y, k)   -- Myah ne traverse pas les habitants
   if DATA.KO and DATA.KO.blocks(x, y, k or 1) then return true end
   if DATA.BR and DATA.BR.blocks(x, y) then return true end
+  if DATA.FETE.bloque(x, y) then return true end
   for _, o in ipairs(npcs) do
     if o.house == (place and place.id or nil) and dist(o.x, o.y, x, y) < 8 * (k or 1) and dist(o.x, o.y, player.x, player.y) >= 8 * (k or 1) - 0.5 then return true end
   end
@@ -3375,11 +3376,25 @@ end
 -- Myah et les habitants : derriere le canape ou la table, le meuble passe
 -- par-dessus le bas du personnage ; devant, le personnage reste entier.
 DATA.DFR = { dchI2 = { { 0, .12, .31, .3, .31, .8, 0, .66 }, { .51, .36, 1, .09, 1, .73, .51, .9 } }, dchI0 = { { 0, .2, .27, .3, .27, .87, 0, .76 }, { .74, .3, 1, .22, 1, .76, .74, .87 } }, dchI1 = { { 0, .18, .13, .22, .13, .82, 0, .76 }, { .57, .3, .9, .26, .9, .84, .57, .88 } } }
+DATA.PIEDS = require("pieds")
+function DATA.piedsDe(q)   -- la vraie ligne au sol du meuble, en biais comme son dessin : Myah passe devant ou derriere, jamais au travers
+  local st = decoState(); local cfg = st and st.slots[q[1]]; if not cfg or not cfg.m or cfg.m < 1 then return nil end
+  local model = q[8][math.min(cfg.m, #q[8])]; local P = DATA.PIEDS[model]; if not P then return nil end
+  DATA.piedsC = DATA.piedsC or {}; local k = q[1] .. model; if DATA.piedsC[k] then return DATA.piedsC[k] end
+  local im = img("assets/deco/m/" .. model .. ".png"); if not im then return nil end
+  local sc = place.W / 1376; local w = q[4] * sc * ((DATA.WM or {})[model] or 1); local h = w * im:getHeight() / im:getWidth() * q[6] * ((DATA.HM or {})[model] or 1)
+  local x0, y0 = (q[2] + (model == "cuisI0" and 20 or 0)) * sc, (q[3] + (model == "cuisI0" and 14 or 0)) * sc
+  local L, t = {}, math.tan(math.rad(q[5]))
+  for i = 1, #P, 2 do local x = (P[i] - 0.5) * w * (q[7] == 1 and -1 or 1); L[#L + 1] = { x0 + x, y0 - h + P[i + 1] * h + t * x } end
+  table.sort(L, function(a, b) return a[1] < b[1] end)
+  local l = {}; for _, p in ipairs(L) do l[#l + 1] = p[1]; l[#l + 1] = p[2] end
+  local e = { false, l[1], y0 - h, l[#l - 1] - l[1], h, q[3], l }; DATA.piedsC[k] = e; return e
+end
 function DATA.fgAddHome(list)
   for _, q in ipairs(SLOTS) do
     if DATA.FG_SLOTS[q[1]] and not (q[1] == "lavabo" and DATA.sdbShut() > 0.01) then
       -- lavabo contre le mur : personne ne passe derriere, on est toujours devant
-      list[#list + 1] = { y = q[1] == "lavabo" and 500 or q[1] == "lampeTb" and 819.5 or q[3], f = function() drawSlot(q, 0, 0, place.W / 1376); if q[1] == "meuble2" then DATA.echelle(0, 0, place.W / 1376) end end }
+      list[#list + 1] = { y = q[1] == "lavabo" and 500 or q[1] == "lampeTb" and 819.5 or q[3], fg = DATA.piedsDe(q), f = function() drawSlot(q, 0, 0, place.W / 1376); if q[1] == "meuble2" then DATA.echelle(0, 0, place.W / 1376) end end }
     end
   end
   for _, q in ipairs(SLOTS) do
@@ -5913,9 +5928,8 @@ end
 -- fin (ENDING_SLIDES), phrase « Souhaites-tu continuer a rever ? », puis
 -- vol sur le dos de Gaikin (summon) et acces annonce a l'ile Kobhak.
 -- Console : 5 plumes (le web en compte 4), textes sinon mot pour mot.
-DATA.PARTY_AT = { juliana = { 262, 372 }, kahn = { 292, 366 }, maman = { 322, 364 }, gardien = { 356, 365 }, poggi = { 388, 372 },
-  soigneuse = { 268, 398 }, maima = { 296, 410 }, kykah = { 394, 400 }, kito = { 326, 447 },
-  pecheur = { 312, 428 }, frere = { 362, 434 }, lila = { 384, 430 }, romi = { 408, 424 } }
+require("fete")(DATA, love, { S = function() return S end, img = img, player = player, place = function() return place end, poly = function(P, x, y) return insidePoly(P, x, y) end, say = function(t, d) say(t, d) end })
+DATA.PARTY_AT = DATA.FETE.at
 DATA.FIN_PAGES = {
   { img = "retour", text = "Myah a rendu ses cinq plumes à Gaïkin. Grâce aux nutriments naturels des plumes, l'eau du lac redevient claire et propre. Le grand cygne est enfin de retour pour soigner la nature de l'île !" },
   { img = "envol", text = "Ses plumes bien en place, Gaïkin déploie ses ailes aux mille couleurs. Porté par la douce lumière du soleil couchant, il s'envole au-dessus du lac : le grand gardien est de retour." },
@@ -5968,7 +5982,7 @@ function DATA.restoreParty()
   DATA.clock = math.max(DATA.clock or 0, 430)
   DATA.party = { t = 0, conf = {} }
   DATA.placePartyNpcs()
-  if not place then player.x, player.y = 340, 432 end   -- reprise propre, jamais en plein vol
+  if not place then player.x, player.y = DATA.FETE.my[1], DATA.FETE.my[2] end   -- reprise propre, jamais en plein vol
   return true
 end
 -- Fete du Cygne (idee Bebelita) : tous les 6 jours de jeu, le soir du
@@ -6002,11 +6016,12 @@ function DATA.balFeteShort()
 end
 function DATA.startBalFete()
   if not DATA.feteOn() or DATA.party or DATA.finG then return false end
-  if place and place.id ~= "home" then place = nil; scene = "world"; player.x, player.y = 340, 432 end
+  if place and place.id ~= "home" then place = nil; scene = "world"; player.x, player.y = DATA.FETE.my[1], DATA.FETE.my[2] end
   DATA.party = { t = 0, conf = {}, balade = true }
   DATA.placePartyNpcs()
+  DATA.FETE.gare()
   S.balFeteNight = true; saveGame()   -- si on quitte pendant la fete, elle reprend au retour
-  DATA.confetti(340, 400)
+  DATA.confetti(392, 400)
   say("Ce soir, c'est la fête du Cygne sur la plage ! Viens quand tu veux.", 6)
   return true
 end
@@ -6015,7 +6030,8 @@ function DATA.restoreBalFete()
   DATA.clock = math.max(DATA.clock or 0, 430)
   DATA.party = { t = 0, conf = {}, balade = true }
   DATA.placePartyNpcs()
-  if place and place.id ~= "home" then place = nil; scene = "world"; player.x, player.y = 340, 432 end
+  DATA.FETE.gare()
+  if place and place.id ~= "home" then place = nil; scene = "world"; player.x, player.y = DATA.FETE.my[1], DATA.FETE.my[2] end
   return true
 end
 function DATA.finishBalFete(reason)
@@ -6034,10 +6050,10 @@ function DATA.startParty()
   DATA.clock = math.max(DATA.clock or 0, 430)   -- la fete a lieu le soir, comme le web
   DATA.party = { t = 0, conf = {} }
   DATA.placePartyNpcs()
-  player.x, player.y, player.dir, player.moving = 340, 432, "down", false
+  player.x, player.y, player.dir, player.moving = DATA.FETE.my[1], DATA.FETE.my[2], "down", false
   cam.x, cam.y = player.x - W / (2 * cam.zoom), player.y - 20 - H / (2 * cam.zoom)
   S.partyNight = true; saveGame()   -- si on quitte pendant la fete, elle reprend au retour
-  DATA.confetti(340, 400)
+  DATA.confetti(392, 400)
   openDialog("Maïmaï, la cheffe de l'île", { "Ce soir, toute l'île est réunie sur la plage pour fêter le retour de Gaïkin !",
     "Merci, Myah : grâce à toi, le lac est clair et notre grand cygne est revenu." }, function()
     openDialog("Miraaï, ta maman", { "Regarde la table, ma chérie : la boisson de coco et ton gâteau sont là !",
@@ -6045,7 +6061,7 @@ function DATA.startParty()
       openDialog("Gaïkin, le grand Cygne", { "Merci à vous tous d'avoir gardé mes plumes en secret. Je veillerai sur l'île pour toujours.",
         "Myah, pour te remercier, monte sur mon dos : je t'emmène voler au-dessus de l'île !" }, nil,
         { "Oui, voler avec Gaïkin !", "Rester à la fête" }, function(i)
-        DATA.confetti(340, 400)
+        DATA.confetti(392, 400)
         if i == 1 then DATA.startFinFly()
         else say("La fête dure jusqu'au lever du jour, ou jusqu'à ton coucher.", 6) end
       end)
@@ -6192,8 +6208,8 @@ function DATA.finFlyUpdate(dt)
   if DATA.follow then DATA.follow(dt, player.x, player.y, WORLD_W, WORLD_H, cam.zoom) end
   if u >= 1 then
     DATA.finFly, DATA.fly = nil, nil
-    player.x, player.y, player.moving = 340, 432, false
-    DATA.confetti(340, 400)
+    player.x, player.y, player.moving = DATA.FETE.my[1], DATA.FETE.my[2], false
+    DATA.confetti(392, 400)
     say("La fête dure jusqu'au lever du jour, ou jusqu'à ton coucher.", 6)
   end
   return true
@@ -7080,8 +7096,8 @@ function NM.followRoute(o, speed, dt)   -- suit o.route ; rend true quand le tra
   return false
 end
 function NM.updateOutdoorNpc(o, dt)
-  if not walkable(o.x, o.y) then o.x, o.y = unstickWorld(o.x, o.y); o.route, o.moving = nil, false end   -- jamais dans le vide, l'eau ou le decor
   if DATA.party then o.moving = false; return end   -- fete : tout le monde reste autour de la table web
+  if not walkable(o.x, o.y) then o.x, o.y = unstickWorld(o.x, o.y); o.route, o.moving = nil, false end   -- jamais dans le vide, l'eau ou le decor
   if DATA.BR.seat(o) then return end   -- assis sur un objet fabrique par Myah
   if o.eveRoute then return end   -- le soir, eveUpdate le ramene chez lui : pas de balade en meme temps
   local k, dp = o.d.k, dist(o.x, o.y, player.x, player.y)
@@ -7855,7 +7871,7 @@ function DATA.jourTxt() local h = DATA.heure(); return DATA.JOURS[((S and S.telD
 require("hibou")(DATA, love, { player = function() return player end, place = function() return place end, evening = NM.evening, openDialog = openDialog, startDeco = function() WAVE.startDeco() end })
 -- Visites occasionnelles du jour (demandes de Bebelita) : Lila chez sa
 -- maman a l'epicerie, Nijan et son papa Kahn sur le ponton du bateau,
--- Miraai a la poissonnerie ou au musee, Zyno parfois sur le pont, plus
+-- Miraai toujours a la maison avec Kito, Zyno parfois sur le pont, plus
 -- les visites enfants du web (musee, observatoire, soin, comptoir, Ukaï).
 -- 6 moments dans la journee douce ; le soir, tout le monde rentre (eveHome).
 -- Dedans, chacun se promene dans les traces du lieu (NM.inWP) ; dehors,
@@ -7866,7 +7882,7 @@ DATA.visitPat = {
   lila = { { "epicerie", 800, 650 }, { "museum", 240, 700 }, { "obs", 420, 920 }, nil, { "hall", 300, 760 }, nil },   -- midi dehors : elle cueille
   romi = { { "museum", 260, 780 }, nil, { "care", 560, 900 }, { "hall", 740, 850 }, nil, { "museum", 260, 780 } },
   frere = { nil, { "obs", 600, 950 }, { "ponton", 205, 405 }, { "museum", 540, 700 }, { "care", 700, 860 }, { "ponton", 205, 405 } },
-  maman = { { "home", 300, 675 }, { "poissonnerie", 340, 560 }, { "home", 300, 675 }, { "museum", 500, 760 }, { "home", 300, 675 }, { "home", 300, 675 } },
+  maman = { { "home", 300, 675 }, { "home", 300, 675 }, { "home", 300, 675 }, { "home", 300, 675 }, { "home", 300, 675 }, { "home", 300, 675 } },   -- Bebelita 2026-12-28 : maman reste a la maison, jamais Kito tout seul
   kahn = { { "poissonnerie", 925, 672 }, { "poissonnerie", 925, 672 }, { "ponton", 226, 388 }, { "poissonnerie", 925, 672 }, { "poissonnerie", 925, 672 }, { "ponton", 226, 388 } },
   pecheur = { nil, nil, nil, { "boat", 620, 600 }, nil, nil },
 }
@@ -7927,7 +7943,7 @@ function NM.visitOne(o, seg)
 end
 NM.kidRoutine = NM.visitRoutine
 function NM.eveUpdate(dt)
-  DATA.telTick(dt); DATA.colisTick(dt); DATA.BR.sync()
+  DATA.telTick(dt); DATA.colisTick(dt); DATA.BR.sync(); DATA.FETE.tick(scene == "world" and toastT <= 0 and fade.dir == 0)
   DATA.KO.sort(place)
   if DATA.clock > 300 then DATA.preload("assets/map_coucher.jpg"); DATA.preload("assets/map_nuit.jpg") end
   if NM.evening() or DATA.clock > 400 then DATA.preload("assets/hibou_marche.png"); DATA.preload("assets/hibou_stand.png") end
@@ -8778,6 +8794,7 @@ local function drawWorld()
     if night and a2 > 0 then love.graphics.setColor(1, 1, 1, a2); love.graphics.draw(night, 0, 0, 0, WORLD_W / night:getWidth(), WORLD_H / night:getHeight()) end
     love.graphics.setColor(1, 1, 1)
   end
+  DATA.FETE.sol()
   DATA.BR.ground()
   for _, f in ipairs(fishes) do
     local d = D2.sprites[f.k]; local im = img("assets/spr/" .. f.k .. ".png")
@@ -8835,15 +8852,10 @@ local function drawWorld()
   DATA.owlDraw(list)
   for _, c in ipairs(crabs) do if c.on then list[#list + 1] = { y = c.y, f = function() drawImgH("assets/spr/an_crabe.png", c.x, c.y, 8.3, (c.face or 1) < 0) end } end end
   if (S.plumes >= 5 or DATA.party) and not (DATA.fly and DATA.fly.on) then
-    local gx, gy = DATA.party and 282 or DATA.perch[1], DATA.party and 447 or DATA.perch[2]
+    local gx, gy = DATA.party and DATA.FETE.gk[1] or DATA.perch[1], DATA.party and DATA.FETE.gk[2] or DATA.perch[2]
     list[#list + 1] = { y = gy, f = function() local gk = img("assets/gaikin_perch.png"); if gk then love.graphics.setColor(1, 1, 1); love.graphics.draw(gk, gx - 31, gy - 32, 0, 50 / gk:getWidth(), 50 / gk:getWidth()) end end }   -- Gaikin taille web GK_W=50, pas de geant : Myah fait 37 de haut
   end
-  if DATA.party then
-    list[#list + 1] = { y = 408, f = function()
-      local im = img("assets/fete_table.png")
-      if im then love.graphics.setColor(1, 1, 1); love.graphics.draw(im, 340, 408, 0, 76 / im:getWidth(), 76 / im:getWidth(), im:getWidth() / 2, im:getHeight()) end
-    end }
-  end
+  DATA.FETE.add(list)
   if DATA.fly and DATA.fly.on then list[#list + 1] = { y = player.y + 1000, f = function() DATA.drawFly() end }
   else list[#list + 1] = { y = player.y, f = function() drawMyahAt(player.x, player.y, MS) end } end
   table.sort(list, function(a, b) return a.y < b.y end)
@@ -8859,6 +8871,7 @@ local function drawWorld()
     if not h.sub and houseHasBubble(h.id) then bubble(h.door[1], h.door[2] - 34 + math.sin(love.timer.getTime() * 3), 7, "!") end
   end
   drawFishingWorld()
+  DATA.FETE.lumieres()
   if DATA.party then
     local pim = img("assets/paillettes.png")
     if pim and not DATA.pailQuads then
@@ -9192,6 +9205,7 @@ local function drawInside()
   end end   -- visibles quel que soit l'etage de Myah : personne ne se volatilise a l'echelle
   -- Myah endormie : triee apres la rambarde, jamais barree par elle
   DATA.KO.addDraw(list)
+  if place.id == "kobhak" then DATA.FETE.addKob(list) end
   list[#list + 1] = { y = DATA.climb and 1e5 or DATA.lieAct and 441 or player.y, x = player.x, me = true, f = function() drawMyahAt(player.x, player.y, MS * insideCharK(place)) end }
   DATA.BR.addHouse(list, place)
   if place.id == "home" then DATA.fgAddHome(list) else DATA.fgAdd(list, place.id, a1, a2); DATA.fgPolyAdd(list, place.id) end

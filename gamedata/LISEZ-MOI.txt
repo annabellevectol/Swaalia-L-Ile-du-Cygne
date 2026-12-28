@@ -127,6 +127,12 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 52 :
+- Maison de Myah : elle passe bien devant ou derriere chaque meuble, jamais au travers.
+- Maman reste a la maison toute la journee : Kito n'est plus jamais seul.
+- Fete du Cygne : la plage de fete de la version web (table, coussins, tambours, arche, feu de camp),
+  au coucher du soleil et la nuit. Le jour de la fete, l'ile du Cygne et Kobhak sont decorees.
+
 Version 51 :
 - Atelier : dans le menu de l'etabli, le tas de planches ne passe plus sur le chiffre.
 
