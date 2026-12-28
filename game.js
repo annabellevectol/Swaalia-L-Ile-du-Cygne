@@ -175,14 +175,31 @@ function dayState() {
 }
 function applyBright() { cv.style.filter = Math.abs(bright - 1) < .01 ? '' : 'brightness(' + bright + ')'; }
 applyBright(); applyAccess();
-function audio() { if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === 'suspended') actx.resume().catch(e => console.warn('Reprise audio impossible', e)); startMusic(); }
+/* la musique pendant le jeu, au choix une fois le walkman découvert : 0 = le thème du jeu, 1 = l'appli de streaming du téléphone (le jeu se tait), 2 = les chansons du walkman */
+let musMode = (() => { try { return +localStorage.getItem('sw_mamus') || 0; } catch (e) { return 0; } })(), maMus = musMode === 1, musEl = null;
+const maMuet = () => maMus && !navigator.audioSession && (/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);   // vieil iPhone : le moindre bruit couperait l'autre appli, alors le jeu ne fait plus aucun bruit
+function maSession() { try { if (navigator.audioSession) navigator.audioSession.type = maMus ? 'ambient' : 'auto'; } catch (e) { } }
+maSession();
+const maVu = () => { try { return musMode > 0 || started && (!!mini.wmVu || stkHas('kb_lanterne')); } catch (e) { return musMode > 0; } };   // le choix apparaît une fois le walkman découvert
+function maTxt() {
+  document.querySelectorAll('.maC').forEach(c => { c.style.display = maVu() ? '' : 'none'; c.classList.toggle('mien', maMus); c.querySelectorAll('.maB').forEach(b => { const m = +b.dataset.m, o = c.id === 'wmMa' ? (m === 1) === maMus : m === musMode; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); }); });
+  const L = $('#setWm'); if (L) { L.style.display = musMode === 2 ? '' : 'none'; if (musMode === 2) L.innerHTML = WM_TR.map((t, i) => '<button class="wmT' + (i === WM.i ? ' on' : '') + '" data-i="' + i + '"><b>' + (i === WM.i && WM.playing ? '▶' : i + 1) + '</b><span>' + t.n + '</span></button>').join(''); }
+}
+function setMus(m) {
+  const av = musMode; musMode = m; maMus = m === 1; try { localStorage.setItem('sw_mamus', m); } catch (e) { } maSession();
+  if (m && musEl) musEl.pause(); if (m === 1 || !m && av === 2 && !wmOpen()) { if (WM.au) WM.au.pause(); WM.playing = false; }
+  if (maMuet()) { if (actx) actx.suspend().catch(() => { }); } else audio(); musApply(); maTxt();
+}
+document.addEventListener('visibilitychange', () => { if (musMode !== 2 || !WM.au) return; if (document.hidden) WM.au.pause(); else audio(); });   // on quitte le jeu : la chanson se met en pause
+function audio() { if (maMuet()) return; if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } if (actx && actx.state === 'suspended') actx.resume().catch(e => console.warn('Reprise audio impossible', e)); startMusic(); }
 /* musique de fond : le fichier tourne en boucle (repeat), volume réglable dans les options, coupée avec le bouton son */
 let musStarted = false, musGain = null, musRetryAfter = 0;
-function musApply() { if (musMaster) musMaster.gain.value = muted ? 0 : musVol; }
+function musApply() { if (musMaster) musMaster.gain.value = muted || musMode ? 0 : musVol; try { wmVol(); } catch (e) { } }
 function startMusic() {
-  if (musStarted || !actx || Date.now() < musRetryAfter) return; musStarted = true;
+  if (musMode === 2) { if (!wmOpen() && !WM.playing && !document.hidden && Date.now() > musRetryAfter) { musRetryAfter = Date.now() + 800; wmPlay(WM.i, 1); } return; }
+  if (maMus || !actx || Date.now() < musRetryAfter) return; if (musEl && musEl.paused && musStarted) { musEl.play().catch(() => { musRetryAfter = Date.now() + 800; }); return; } if (musStarted) return; musStarted = true;
   try {   // lecture en continu (streaming) : la musique démarre tout de suite, dès l'écran titre, sans attendre tout le fichier
-    const el = new Audio('assets/audio/musique.mp3'); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', '');
+    const el = new Audio('assets/audio/musique.mp3'); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', ''); musEl = el;
     const out = musicOut(); musGain = actx.createGain(); musGain.gain.setValueAtTime(0, actx.currentTime); musGain.gain.linearRampToValueAtTime(.45, actx.currentTime + 1.5);
     actx.createMediaElementSource(el).connect(musGain); musGain.connect(out); musApply();
     el.play().catch(() => { musStarted = false; musRetryAfter = Date.now() + 800; });
@@ -197,7 +214,7 @@ function startMusic() {
 /* l'AudioContext et la musique démarrent au premier geste, quand le navigateur l'autorise */
 ;(() => { const go = () => { try { audio(); } catch (e) { console.warn('Initialisation audio impossible', e); } }; ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(ev => document.addEventListener(ev, go, true)); })();
 function blip(freq, dur = 0.12, type = 'sine', vol = 0.12, delay = 0, slide = 0) {
-  if (muted || !actx) return;
+  if (muted || !actx || maMuet()) return;
   const t = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(freq, t);
   if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
@@ -1786,10 +1803,11 @@ press($('#setSleep'), () => { sleepSkip = !sleepSkip; setSleepTxt(); savePrefs()
 press($('#setNight'), () => { dayAuto = true; dayT = .7; setDayTxt(); savePrefs(); $('#setMsg').textContent = '🌙 Il fait nuit !'; });
 const setSoundTxt = () => { muted ? tileSet('#setSound', '🔇', 'Son coupé') : tileSet('#setSound', '🔊', 'Son'); };
 $('#mute').textContent = muted ? '🔇' : '🔊'; $('#tMute') && $('#tMute').classList.toggle('off', muted); setSoundTxt();   // réglage du son retrouvé au retour
-const openSet = () => { setTxtTxt(); setCalmTxt(); setSoundTxt(); setLevelTxt(); setDayTxt(); setSleepTxt(); setAutoTxt(); setSkipTxt(); syncSliders(); $('#setMsg').textContent = ''; $('#settings').style.display = 'grid'; };
+const openSet = () => { setTxtTxt(); setCalmTxt(); setSoundTxt(); setLevelTxt(); setDayTxt(); setSleepTxt(); setAutoTxt(); setSkipTxt(); syncSliders(); maTxt(); $('#setMsg').textContent = ''; $('#settings').style.display = 'grid'; };
 press($('#setB'), () => { if (!started) return; openSet(); });
 press($('#tSet'), openSet);
 press($('#tMute'), () => { muted = !muted; try { localStorage.setItem('sw_muted', muted ? '1' : '0'); } catch (e) {} $('#tMute').classList.toggle('off', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; musApply(); });
+$('#setMa').onclick = e => { const b = e.target.closest('.maB'), t = e.target.closest('.wmT'); if (t) { wmPlay(+t.dataset.i); maTxt(); } else if (b) setMus(+b.dataset.m); };
 press($('#setSound'), () => { muted = !muted; try { localStorage.setItem('sw_muted', muted ? '1' : '0'); } catch (e) {} $('#tMute').classList.toggle('off', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; setSoundTxt(); musApply(); });
 $('#inv').addEventListener('pointerdown', e => { const jb = e.target.closest('.jb'), jf = e.target.closest('.jfree'); if (jb || jf) { e.preventDefault(); e.stopPropagation(); audio(); if (jb) { if (jb.dataset.jk === 'aqua') makeAqua(); else makeJar(jb.dataset.jk); } else freeJar(jf.dataset.jid); return; }
   const jo = e.target.closest('.jo'); if (jo) { e.preventDefault(); e.stopPropagation(); audio(); makeJarObj(jo.dataset.jo); return; } const b = e.target.closest('.btab'); if (!b) return; e.preventDefault(); e.stopPropagation(); audio(); bagTab = b.dataset.bt; renderHud(); });
@@ -7133,15 +7151,16 @@ const WM_TR = [{ n: 'The Shape of Us', f: 'shape' }, { n: 'London To Fort-De-Fra
 const WM_IMG = new Image(); WM_IMG.src = INL.wm_obj;
 const wmOpen = () => $('#wmOv').style.display === 'grid';
 const wmNear = () => SC === SC_MK4 && IN.floor === 0 && !wmOpen() && (dist(IN.x, IN.y, WM.sx, WM.sy) < 120 || dist(IN.x, IN.y, WM.x, WM.y) < 100);
-function wmVol() { if (WM.au) WM.au.volume = muted ? 0 : .9; }
+function wmVol() { if (!WM.au) return; const v = muted ? 0 : wmOpen() ? .9 : Math.min(1, musVol * .6); if (WM.g) WM.g.gain.value = v; else WM.au.volume = v; }   // pendant le jeu, la chanson suit le réglage de la musique
 function wmList() { $('#wmList').innerHTML = WM_TR.map((t, i) => '<button class="wmT' + (i === WM.i ? ' on' : '') + '" data-i="' + i + '"><b>' + (i === WM.i && WM.playing ? '▶' : (i + 1)) + '</b><span>' + t.n + '</span></button>').join(''); $('#wmPP').innerHTML = WM.playing ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'; $('#wmList').querySelectorAll('.wmT').forEach(b => b.onclick = () => wmPlay(+b.dataset.i)); }
-function wmPlay(i) {
-  if (!WM.au) { WM.au = new Audio(); WM.au.preload = 'auto'; WM.au.addEventListener('ended', () => wmPlay((WM.i + 1) % WM_TR.length)); WM.au.addEventListener('pause', () => { WM.playing = false; if (wmOpen()) wmList(); }); WM.au.addEventListener('play', () => { WM.playing = true; if (wmOpen()) wmList(); }); }
-  WM.i = i; WM.au.src = 'assets/music/' + WM_TR[i].f + '.mp3'; wmVol(); WM.au.play().catch(() => { say('Touche Lecture pour lancer la musique', 3); }); wmList();
+function wmPlay(i, suite) {
+  if (maMus) setMus(0); if (musMaster) musMaster.gain.value = 0;
+  if (!WM.au) { WM.au = new Audio(); WM.au.preload = 'auto'; WM.au.addEventListener('ended', () => wmPlay((WM.i + 1) % WM_TR.length)); WM.au.addEventListener('pause', () => { WM.playing = false; if (wmOpen()) wmList(); }); WM.au.addEventListener('play', () => { WM.playing = true; if (wmOpen()) wmList(); else maTxt(); }); if (actx) try { WM.g = actx.createGain(); WM.g.connect(actx.destination); actx.createMediaElementSource(WM.au).connect(WM.g); } catch (e) { WM.g = null; } }
+  if (!suite || WM.i !== i || !WM.au.src) WM.au.src = 'assets/music/' + WM_TR[i].f + '.mp3'; WM.i = i; wmVol(); WM.au.play().catch(() => { say('Touche Lecture pour lancer la musique', 3); }); wmList();
 }
-function wmStart() { audio(); stkGive('kb_lanterne');   // le jeu des lanternes est retiré : le sticker vient du walkman
-  if (musMaster) musMaster.gain.value = 0; player.dir4 = 'down'; IN.wm = true; $('#wmCf').style.display = 'none'; $('#wmOv').style.display = 'grid'; wmPlay(WM.i); }
-function wmStop() { if (WM.au) WM.au.pause(); WM.playing = false; IN.wm = false; $('#wmOv').style.display = 'none'; musApply(); }
+function wmStart() { audio(); if (!mini.wmVu) { mini.wmVu = 1; save(); } stkGive('kb_lanterne');   // le jeu des lanternes est retiré : le sticker vient du walkman
+  if (musMaster) musMaster.gain.value = 0; player.dir4 = 'down'; IN.wm = true; $('#wmCf').style.display = 'none'; $('#wmOv').style.display = 'grid'; maTxt(); if (maMus) wmList(); else if (musMode === 2 && WM.playing) { wmVol(); wmList(); } else wmPlay(WM.i, musMode === 2); }
+function wmStop(garde) { IN.wm = false; $('#wmOv').style.display = 'none'; if (garde) { setMus(2); return; } if (WM.au) WM.au.pause(); WM.playing = false; if (musMode === 2) setMus(0); else { musApply(); audio(); } }
 function wmAct() { if (!wmNear() || bedPickOpen()) return false; bedAsk = 'walkman'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Walkman'; $('#bedPickP').textContent = 'Veux-tu écouter la musique ?'; $('#bedPick').style.display = 'grid'; return true; }
 function wmDraw() {
   if (SC !== SC_MK4 || IN.wm || !WM_IMG.complete || !WM_IMG.naturalWidth) return;   // pendant l'écoute, le walkman est sur Myah
@@ -11589,7 +11608,7 @@ document.querySelectorAll('#levelPick [data-lv]').forEach(b => b.addEventListene
 $('#levelBack').addEventListener('click', () => { $('#levelPick').style.display = 'none'; });
 press($('#newYes'), () => { $('#newConf').style.display = 'none'; if (pendingDel) { deleteSlot(pendingDel); pendingDel = 0; refreshTitle(); } });
 press($('#newNo'), () => { $('#newConf').style.display = 'none'; pendingDel = 0; refreshTitle(); });
-$('#wmPP').onclick = () => { if (!WM.au) return; if (WM.playing) WM.au.pause(); else WM.au.play().catch(() => {}); }; $('#wmUp').onclick = () => { $('#wmCf').style.display = 'block'; }; $('#wmCfY').onclick = () => { $('#wmCf').style.display = 'none'; wmStop(); }; $('#wmCfN').onclick = () => { $('#wmCf').style.display = 'none'; }; $('#wmPrev').onclick = () => wmPlay((WM.i + WM_TR.length - 1) % WM_TR.length); $('#wmNext').onclick = () => wmPlay((WM.i + 1) % WM_TR.length);
+$('#wmMa').onclick = e => { const b = e.target.closest('.maB'); if (!b) return; const v = b.dataset.m === '1'; if (v) { setMus(1); wmList(); } else if (maMus) wmPlay(WM.i); }; $('#wmPP').onclick = () => { if (!WM.au || maMus) return wmPlay(WM.i); if (WM.playing) WM.au.pause(); else WM.au.play().catch(() => {}); }; $('#wmUp').onclick = () => { if (maMus) return wmStop(); $('#wmCf').style.display = 'block'; }; $('#wmCfY').onclick = () => { $('#wmCf').style.display = 'none'; wmStop(); }; $('#wmCfG').onclick = () => { $('#wmCf').style.display = 'none'; wmStop(1); }; $('#wmCfN').onclick = () => { $('#wmCf').style.display = 'none'; }; $('#wmPrev').onclick = () => wmPlay((WM.i + WM_TR.length - 1) % WM_TR.length); $('#wmNext').onclick = () => wmPlay((WM.i + 1) % WM_TR.length);
 press($('#bedYes'), () => {
   actQueued = false; actBlock = time + 5;
   if (bedAsk === 'crab') { $('#bedPick').style.display = 'none'; bedBtns(); inv.crab = (inv.crab || 0) + 1; renderHud(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Crabe gardé dans ton sac', 3.2); crabChoiceNew = false; save(); return; }
