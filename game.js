@@ -7129,7 +7129,7 @@ function kwdAct() { if (!kwdNear() || bedPickOpen() || wardOpen()) return false;
 
 /* ----- le walkman de l'observatoire (phare de Kobhak) : les vraies musiques d'Annabelle ----- */
 const WM = { x: 790, y: 742, sx: 782, sy: 750, r: 56, au: null, i: 0, playing: false };
-const WM_TR = [{ n: 'The Shape of Us', f: 'shape' }, { n: 'London To Fort-De-France', f: 'london' }, { n: 'Phanda Flex', f: 'phanda' }, { n: 'Rhythm Sin Fronteras', f: 'rhythm' }, { n: 'Candice Regina', f: 'candice' }, { n: 'La Quête (OrelSan)', f: 'quete' }];
+const WM_TR = [{ n: 'The Shape of Us', f: 'shape' }, { n: 'London To Fort-De-France', f: 'london' }, { n: 'Phanda Flex', f: 'phanda' }, { n: 'Rhythm Sin Fronteras', f: 'rhythm' }];
 const WM_IMG = new Image(); WM_IMG.src = INL.wm_obj;
 const wmOpen = () => $('#wmOv').style.display === 'grid';
 const wmNear = () => SC === SC_MK4 && IN.floor === 0 && !wmOpen() && (dist(IN.x, IN.y, WM.sx, WM.sy) < 120 || dist(IN.x, IN.y, WM.x, WM.y) < 100);
