@@ -127,6 +127,9 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 51 :
+- Atelier : dans le menu de l'etabli, le tas de planches ne passe plus sur le chiffre.
+
 Version 50 :
 - Maison de Myah : la sortie est plus bas, au bord du plancher, et le sol descend jusque la.
   « Sortir » ne se propose que tout pres.

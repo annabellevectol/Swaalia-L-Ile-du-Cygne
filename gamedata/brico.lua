@@ -559,8 +559,9 @@ function BR.drawUI()
     lg.setColor(0.15, 0.08, 0.05, 0.35); lg.rectangle("fill", 0, 0, W, H)
     local pg = math.floor((g.sel - 1) / 6); title("L'atelier de Myah   " .. (pg + 1) .. " / " .. math.ceil(#O / 6))
     lg.setColor(1, 0.97, 0.9, 0.96); lg.rectangle("fill", 556, 8, 76, 40, 16); lg.setColor(1, 1, 1)
-    local tb = img2("tas_nichoir"); if tb then local k = 32 / tb:getHeight(); lg.draw(tb, 560, 12, 0, k, k) end
-    lg.setFont(fonts.b); lg.setColor(PUR); lg.printf(tostring(s.bois), 596, 14, 34, "center")
+    local tb = img2("tas_nichoir"); if tb then local k = math.min(30 / tb:getHeight(), 34 / tb:getWidth()); lg.draw(tb, 580, 28, 0, k, k, tb:getWidth() / 2, tb:getHeight() / 2) end   -- le tas tient a gauche, le chiffre a droite
+    local nb = tostring(s.bois); local f = fonts.b:getWidth(nb) <= 28 and fonts.b or fonts.s
+    lg.setFont(f); lg.setColor(PUR); lg.printf(nb, 598, 28 - f:getHeight() / 2, 31, "center")
     for i = pg * 6 + 1, math.min(#O, pg * 6 + 6) do
       local q = O[i]; local x, y = 18 + ((i - 1) % 3) * 204, 58 + math.floor((i - 1 - pg * 6) / 3) * 190
       lg.setColor(1, 0.97, 0.9, 0.97); lg.rectangle("fill", x, y, 196, 182, 14)
