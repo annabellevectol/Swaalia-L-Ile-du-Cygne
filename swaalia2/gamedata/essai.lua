@@ -279,7 +279,7 @@ return function(T)
       for y = 330, 640, 15 do for x = 330, 1000, 15 do if not ok then p.x, p.y = x, y; ok = T.peutPoser() end end end; assert(ok, "place " .. k); A("a"); assert(not select(2, T.etat()), "pas pose " .. k) end
     E = { function() assert(D.etat() == "titre"); local m = S.min; pas(60); assert(S.min == m, "le jeu tourne") end, photo,
     function() A("down", "a"); assert(D.etat() == "nom"); A("a", "right", "right", "right", "down", "a", "a", "left", "left", "left", "up", "a") end, photo,
-    function() A("up", "right"); T.appui("a"); assert(S.nom == "Anna", "prenom " .. tostring(S.nom)); assert(D.etat() == "forme"); assert(fs.getInfo("partie2.lua") and not fs.getInfo("ile.lua"), "fichier") end, photo,
+    function() A("up", "left", "right"); T.appui("a"); assert(S.nom == "Anna", "prenom " .. tostring(S.nom)); assert(D.etat() == "forme"); assert(fs.getInfo("partie2.lua") and not fs.getInfo("ile.lua"), "fichier") end, photo,
     function() A("right", "a"); local _, p = T.etat(); assert(p and p.k == "m_fleur"); A("b"); assert(D.etat() == "forme", "retour"); A("right", "a"); local m = S.min; pas(90); assert(S.min == m, "heure") end, photo,
     function() local _, p = T.etat(); assert(p.k == "m_fleur" or p.k == "m_nuage" or p.k == "m_cygne"); assert(#S.o == 1 and S.o[1].k == "m_arbre", "hibou"); if not T.peutPoser() then p.x, p.y = 480, 420 end; assert(T.peutPoser(), "place"); A("a"); assert(S.deb == 2 and #S.o == 2, "posee"); assert(select(3, T.etat()), "bienvenue"); pas(5) end, photo,
     function() A("a") end, photo,
@@ -351,7 +351,7 @@ return function(T)
       -- Myah y va a pied depuis la porte
       local V, Q, ok = {}, { { 1130, 950 } }, false; while #Q > 0 do local q = table.remove(Q); local c = q[1] .. "," .. q[2]; if not V[c] and (I.libre(q[1], q[2]) or q[1] == 1130 and q[2] == 950) then V[c] = true; I.moi.x, I.moi.y = q[1], q[2]; if I.geste() == "coffre" then ok = q end; for _, d in ipairs({ { 6, 0 }, { -6, 0 }, { 0, 5 }, { 0, -5 } }) do Q[#Q + 1] = { q[1] + d[1], q[2] + d[2] } end end end
       assert(ok, "on n'atteint pas le coffre"); I.moi.x, I.moi.y = ok[1], ok[2]; assert(I.geste() == "coffre") end) end
-    plus(function() A("a"); assert(J.ouvert(), "ouvrir"); local m = S.min; pas(90); assert(S.min == m, "le temps s'arrete"); A("b"); assert(not J.ouvert() and I.on, "fermer"); A("a") end)
+    plus(function() A("a"); assert(J.ouvert(), "ouvrir"); assert(love.filesystem.getInfo("assets/memory/dos1.jpg") and love.filesystem.getInfo("assets/p4/morpion.png"), "les images des jeux (coffre.dat)"); local m = S.min; pas(90); assert(S.min == m, "le temps s'arrete"); A("b"); assert(not J.ouvert() and I.on, "fermer"); A("a") end)
     if (os.getenv("SWA_PART") or "1") == "1" then
       plus(function() jeu(1) end); plus(function() A("a", "a"); end); plus(function() A("a"); local g = J.etat().mem; assert(g.mode == "play", g.mode); g.sel = 1; A("a") end)
       plus(function() local c = gain(memoire); assert(c == 2, "cadeau memory " .. c) end); plus(function() A("a"); local c = gain(memoire); assert(c == 0, "un seul cadeau par jour"); fuit() end, false)
@@ -365,7 +365,9 @@ return function(T)
       end
     else
       love.filesystem.remove("profils.lua"); J.PROF.list = nil
-      plus(function() A("y"); assert(J.scene() == "profiles", "surnoms") end); plus(function() A("a"); surnom(3) end); plus(function() for i = 2, 6 do local n = #J.PROF.list; J.PROF.sel = n + 1; A("a"); for _ = 1, i do A("right") end; A(i % 2 == 0 and "down" or "right"); surnom(2); assert(#J.PROF.list == i, "surnom " .. i .. " : " .. #J.PROF.list) end end)
+      plus(function() A("y"); assert(J.scene() == "profiles", "surnoms") end); plus(function() A("a"); assert(J.scene() == "profname"); A("b"); assert(J.scene() == "profiles", "B sans rien ecrire : retour"); A("a", "a", "right", "a", "right", "a", "up") end);   -- une fleche vers le haut : « C'est bon ! »
+      plus(function() A("left") end); plus(function() A("right", "a"); assert(J.PROF.list[1] == "ABC", "surnom valide avec les fleches : " .. tostring(J.PROF.list[1])) end);
+      plus(function() J.PROF.sel = 2; A("a", "a", "down", "down", "down", "down"); A("a"); assert(#J.PROF.list == 2 or J.scene() == "profiles", "par le bas"); J.PROF.list[2] = nil end, false); plus(function() for i = 2, 6 do local n = #J.PROF.list; J.PROF.sel = n + 1; A("a"); for _ = 1, i do A("right") end; A(i % 2 == 0 and "down" or "right"); surnom(2); assert(#J.PROF.list == i, "surnom " .. i .. " : " .. #J.PROF.list) end end)
       plus(function() J.PROF.sel = 2; A("x"); assert(J.scene() == "confirm") end); plus(function() A("b"); assert(#J.PROF.list == 6); A("x", "a"); assert(#J.PROF.list == 5, "efface"); fuit() end, false)
       for _, n in ipairs({ 6, 7, 9 }) do plus(function() jeu(n); A("right", "a") end); plus(function() A("a", "a"); pas(3) end); plus(function() local k = ({ [6] = "morp", [7] = "p4", [9] = "dam" })[n]; hasard(function() return J.etat()[k].over end) end); plus(fuit, false) end
       plus(function() jeu(8); A("left", "a", "a", "a", "a"); assert(#J.etat().oie.players == 3, "a trois") end); plus(function() local n = 0; while not J.etat().oie.over and n < 9000 do n = n + 1; pas(4); if J.etat().oie.phase == "wait" then A("a") end end; fuit() end, false)

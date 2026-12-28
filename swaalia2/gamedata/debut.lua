@@ -5,7 +5,7 @@ return function(T)
   local G, S, img, F = love.graphics, T.S, T.img, T.F
   local A, FICH = {}, { "ile", "partie2", "partie3", "partie4" }   -- « ile » : la partie d'avant l'ecran d'accueil
   local ec, sel, L, efface = nil, 1, {}, nil
-  local nom, r, c = {}, 1, 1
+  local nom, r, c, c0 = {}, 1, 1
   local KB = { "ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ-'  ", "éèêàçëïô  " }
   local MAJ = { ["é"] = "É", ["è"] = "È", ["ê"] = "Ê", ["à"] = "À", ["ç"] = "Ç", ["ë"] = "Ë", ["ï"] = "Ï", ["ô"] = "Ô" }
   local MAISONS = { { "m_nuage", "Nuage" }, { "m_fleur", "Fleur" }, { "m_cygne", "Cygne" } }
@@ -35,9 +35,9 @@ return function(T)
       if b == "up" then sel = (sel - 2) % 4 + 1 elseif b == "down" then sel = sel % 4 + 1
       elseif b == "x" and L[sel] then efface = sel
       elseif b == "y" then love.event.quit()
-      elseif b == "a" or b == "start" then T.fichier(FICH[sel]); if L[sel] then T.charger(); lance() else nom, r, c = {}, 1, 1; ec = "nom" end end
+      elseif b == "a" or b == "start" then T.fichier(FICH[sel]); if L[sel] then T.charger(); lance() else nom, r, c, c0 = {}, 1, 1, 1; ec = "nom" end end
     elseif ec == "nom" then
-      if b == "up" or b == "down" then r = (r - 1 + (b == "down" and 1 or -1)) % 5 + 1
+      if b == "up" or b == "down" then if r < 5 then c0 = c end; r = (r - 1 + (b == "down" and 1 or -1)) % 5 + 1; c = r == 5 and 6 or c0 or 1   -- en bas, on arrive sur « C'est parti ! »
         while r < 5 and KB[r][c] == " " do c = c - 1 end
       elseif r == 5 and (b == "left" or b == "right") then c = c <= 5 and 6 or 1
       elseif b == "left" or b == "right" then repeat c = (c - 1 + (b == "right" and 1 or -1)) % 10 + 1 until KB[r][c] ~= " "
@@ -78,7 +78,7 @@ return function(T)
       for i = 1, 4 do for j = 1, 10 do local ch = KB[i][j]; if ch ~= " " then local x, y, on = 91 + (j - 1) * 46, 136 + (i - 1) * 55, r == i and c == j
         if on then G.setColor(.62, .48, .78) else G.setColor(1, 1, 1) end; G.rectangle("fill", x, y, 42, 48, 10); if on then G.setColor(1, 1, 1) else G.setColor(BLEU) end; G.printf(ch, x, y + 7, 42, "center") end end end
       for i = 1, 2 do local on = r == 5 and (i == 1) == (c <= 5); local x = i == 1 and 91 or 326
-        if on then G.setColor(.62, .48, .78) else G.setColor(1, 1, 1) end; G.rectangle("fill", x, 362, 223, 50, 14); if on then G.setColor(1, 1, 1) else G.setColor(BLEU) end; G.printf(i == 1 and "Effacer" or "C'est parti !", x, 370, 223, "center") end
+        if i == 2 then if on then G.setColor(.2, .62, .32) else G.setColor(.78, .92, .76) end elseif on then G.setColor(.62, .48, .78) else G.setColor(1, 1, 1) end; G.rectangle("fill", x, 362, 223, 50, 14); if on then G.setColor(1, 1, 1) else G.setColor(BLEU) end; G.printf(i == 1 and "Effacer" or "C'est parti !", x, 370, 223, "center") end
       bas("A : écrire     B : effacer     START : valider")
     elseif ec == "forme" then
       T.boite(30, 40, 580, 370); G.setFont(F.m); G.printf("Bienvenue sur ton île, " .. (S.nom or "Myah") .. " !", 30, 54, 580, "center"); G.printf("Quelle sera ta maison ?", 30, 88, 580, "center")

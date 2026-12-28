@@ -1260,11 +1260,21 @@ function PROF.add(name)
   PROF.list[#PROF.list + 1] = name; PROF.save(); return name
 end
 function PROF.openProfiles() PROF.ensure(); PROF.back = scene; PROF.sel = 1; scene = "profiles" end
-function PROF.openKb(title, after) PROF.kb = { txt = "", r = 1, c = 1, title = title, after = after }; scene = "profname" end
+function PROF.openKb(title, after) PROF.kb = { txt = "", r = 1, c = 1, title = title, after = after, de = scene }; scene = "profname" end
+function DATA.kbMove(g, b)   -- clavier des prenoms : en bas, on arrive sur « C'est bon ! », et une seule fleche passe d'un bouton a l'autre
+  if b == "dpup" or b == "dpdown" then
+    if g.r < 5 then g.c0 = g.c end
+    g.r = (g.r - 1 + (b == "dpdown" and 1 or -1)) % 5 + 1; g.c = g.r == 5 and 6 or g.c0 or 1
+  elseif b == "dpleft" or b == "dpright" then
+    if g.r == 5 then g.c = g.c <= 5 and 6 or 1; return end
+    g.c = (g.c - 1 + (b == "dpright" and 1 or -1)) % 10 + 1
+  else return end
+  local L = g.r < 5 and utf8chars(KB[g.r])
+  while L and (L[g.c] or " ") == " " do g.c = b == "dpright" and 1 or g.c - 1 end   -- jamais sur une case vide
+end
 function PROF.kbPress(b)
   local g = PROF.kb; if not g then scene = "profiles"; return end
-  if b == "dpup" then g.r = (g.r - 2) % 5 + 1 elseif b == "dpdown" then g.r = g.r % 5 + 1
-  elseif b == "dpleft" then g.c = (g.c - 2) % 10 + 1 elseif b == "dpright" then g.c = g.c % 10 + 1 end
+  DATA.kbMove(g, b)
   local function finish()
     local name = g.txt:gsub("^%s+", ""):gsub("%s+$", "")
     if name == "" then say("Écris un surnom d'abord.", 2.5); return end
@@ -1273,7 +1283,7 @@ function PROF.kbPress(b)
   if b == "a" then
     if g.r == 5 then if g.c <= 5 then local c = utf8chars(g.txt); c[#c] = nil; g.txt = table.concat(c) else finish() end
     else local ch = utf8chars(KB[g.r])[g.c] or " "; if #utf8chars(g.txt) < 10 then g.txt = g.txt .. ch end end
-  elseif b == "b" then local c = utf8chars(g.txt); c[#c] = nil; g.txt = table.concat(c)
+  elseif b == "b" then if g.txt == "" then PROF.kb = nil; scene = g.de; return end; local c = utf8chars(g.txt); c[#c] = nil; g.txt = table.concat(c)   -- rien d'ecrit : retour
   elseif b == "start" then finish() end
 end
 function PROF.drawKb()
@@ -1288,14 +1298,14 @@ function PROF.drawKb()
       local x, y = 95 + (c - 1) * 46, 136 + (r - 1) * 50
       local sel = g.r == r and g.c == c
       love.graphics.setColor(sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, y, 40, 40, 10)
-      love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(chars[c] or "", x, y + 10, 40, "center")
+      love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(chars[c] or "", x, y + 6, 40, "center")
     end
   end
   for c = 1, 2 do
     local sel = g.r == 5 and ((c == 1 and g.c <= 5) or (c == 2 and g.c > 5))
     local x = c == 1 and 95 or 325
-    love.graphics.setColor(sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, 342, 220, 42, 12)
-    love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(c == 1 and "Effacer" or "C'est bon !", x, 354, 220, "center")
+    love.graphics.setColor(c == 2 and (sel and { 0.2, 0.62, 0.32 } or { 0.78, 0.92, 0.76 }) or sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, 342, 220, 42, 12)
+    love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(c == 1 and "Effacer" or "C'est bon !", x, 349, 220, "center")
   end
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   love.graphics.printf("Flèches : choisir    A : écrire    B : effacer    START : valider", 0, H - 32, W, "center")
