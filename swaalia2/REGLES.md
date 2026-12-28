@@ -142,15 +142,15 @@ Planning : le jour ils se promènent ou restent chez eux ; le soir ils rentrent,
 
 Dans le jeu aujourd'hui (étape 3) : à partir du 2e jour, entre 8 h et 18 h, quelqu'un attend sur la plage près du ponton, avec une bulle « ! ». Ordre : Verveine, Coraline, Coco, la famille Tortoluga. « Pas maintenant » : il revient le lendemain. Une maison d'habitant se déplace (Y) mais ne se range pas dans le sac.
 
-Dans le jeu aujourd'hui (étape 4) : ils sortent entre 8 h et 19 h, restent parfois chez eux, et dorment de 21 h à 7 h. Une bulle « ! » dit qu'un habitant a une demande ou un merci. Chez lui, X ouvre directement l'emplacement demandé. À la fin d'une discussion, X : offrir un cadeau (noix, fleur, poisson, coquillage). Un habitant fait aussi un petit cadeau de temps en temps, une fois par jour au plus. Les fleurs se cueillent une fois par jour. Le poisson vient seulement des cadeaux, en attendant la canne (étape 6).
+Dans le jeu aujourd'hui (étape 4) : ils sortent entre 8 h et 19 h, restent parfois chez eux, et dorment de 21 h à 7 h (Sana, la plus petite, dès 20 h 30 ; le soir d'une pyjama party, tout le monde veille jusqu'à 23 h). Une bulle « ! » dit qu'un habitant a une demande ou un merci. Chez lui, X ouvre directement l'emplacement demandé. À la fin d'une discussion, X : offrir un cadeau (noix, fleur, poisson, coquillage). Un habitant fait aussi un petit cadeau de temps en temps, une fois par jour au plus. Les fleurs se cueillent une fois par jour. Le poisson vient seulement des cadeaux, en attendant la canne (étape 6).
 
 ## Invités
 
 Par téléphone, jusqu'à 2 par jour (île du Cygne ou île Koala). Ils arrivent dans la journée, dorment dans la maison d'hôtes et repartent le lendemain. De 21 h à 7 h, ils dorment.
 
-Pyjama party : 1 à 3 amis. De 18 h à 21 h, barbecue et cinéma, puis tout le monde dort sous la tente.
+Pyjama party : 1 à 3 amis. De 18 h à 23 h, barbecue et cinéma, puis tout le monde dort sous la tente. Partout ailleurs, dodo à 20 h 30 pour les plus petits et 21 h pour les autres.
 
-Dans le jeu aujourd'hui (étape 7) : à la fin d'une discussion avec Coco, Coraline ou Sato (pour Sana), Y : pyjama party. Il faut une tente ou un tipi, et le demander avant 21 h. À 18 h, les enfants rejoignent Myah et la suivent. On leur parle : X barbecue, Y cinéma. À 21 h, un petit mot rappelle d'aller à la tente. Quand Myah dort, chacun a son lit. Le matin, ils disent merci : 2 coquillages par enfant. Pendant le film et le barbecue, personne d'autre ne passe devant.
+Dans le jeu aujourd'hui (étape 7) : à la fin d'une discussion avec Coco, Coraline ou Sato (pour Sana), Y : pyjama party. Il faut une tente ou un tipi, et le demander avant 21 h. À 18 h, les enfants rejoignent Myah et la suivent. On leur parle : X barbecue, Y cinéma. À 23 h, un petit mot rappelle d'aller à la tente. Quand Myah dort, chacun a son lit. Le matin, ils disent merci : 2 coquillages par enfant. Pendant le film et le barbecue, personne d'autre ne passe devant.
 
 ## Le coffre à jouets
 
