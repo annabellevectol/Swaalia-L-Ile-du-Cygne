@@ -9,7 +9,7 @@
 | X | catalogue | fermer | retourner |
 | Y | reprendre un objet posé | | autre modèle (s'il y en a) |
 | L1, R1 | changer d'outil | rubrique | couleurs |
-| Start | enregistrer | | |
+| Start | enregistrer, puis A : continuer ou Y : quitter le jeu (partout) | | |
 | Select | le sac de Myah (puis X : le carnet) | | |
 
 Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1, Tab = Select.

@@ -2,7 +2,9 @@
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
-Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »), `SWA_TEST=jeux` (« JEUX OK » ; `SWA_PART=1` s'asseoir, `2` jeux de plein air, `3` feu, lampes, canapés) et `SWA_TEST=soiree` (pyjama party, « SOIREE OK » ; `SWA_PART=2` : avec le tipi) et `SWA_TEST=carnet` (« CARNET OK »).
+Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK ») et `SWA_TEST=outils` (outils, arbres fruitiers, plongée, « OUTILS OK »), `SWA_TEST=jeux` (« JEUX OK » ; `SWA_PART=1` s'asseoir, `2` jeux de plein air, `3` feu, lampes, canapés) et `SWA_TEST=soiree` (pyjama party, « SOIREE OK » ; `SWA_PART=2` : avec le tipi) `SWA_TEST=carnet` (« CARNET OK ») et `SWA_TEST=console` (enregistrer, quitter, partie abîmée, manette et clavier ensemble, « CONSOLE OK »).
+
+Pour la console : `sh swaalia2/faire-console.sh` prépare `console-swaalia2/`, à copier dans `ports` à côté de Swaalia 1. Le jeu y est en un seul fichier `.love` : la carte exFAT perd 128 Ko par petit fichier. Le lanceur `Swaalia2.sh` se sert du moteur LÖVE de PortMaster, sinon de celui de Swaalia 1, sans rien y écrire. Sauvegarde : `ports/swaalia2/conf/`, avec une copie de secours `ile_secours.lua`.
 Sauvegarde séparée (`swaalia2`).
 
 ## L'idée
