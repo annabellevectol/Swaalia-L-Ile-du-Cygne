@@ -289,8 +289,23 @@
     const i = (y | 0) * BW + (x | 0); if (floorR && floorR[i]) { chooseS('sol', floorR[i]); return true; } if (wallR && wallR[i]) { chooseS('mur', wallR[i]); return true; } return false;
   }
   function choose(id) { slot = S.find(q => q.id === id); cat = slot.cat; zone = null; tab = 'm'; more = false; sel = true; zoomTo(slot.x, slot.y - 40); }
-  function zoomTo(x, y) { try { const pv = ui.querySelector('.pv'), c = pv.querySelector('canvas'); pv.classList.add('zm'); const k = c.getBoundingClientRect().width / BW; pv.scrollTo({ left: Math.max(0, x * k - pv.clientWidth / 2), top: Math.max(0, y * k - pv.clientHeight / 2), behavior: 'smooth' }); } catch (e) {} }   // zoom sur le meuble choisi
-  function unzoom() { try { const pv = ui.querySelector('.pv'); pv.classList.remove('zm'); pv.scrollTo({ top: 0 }); } catch (e) {} }   // la vue se centre sur le meuble choisi
+  let ZQ = null;   // le zoom choisi (boutons, deux doigts ou molette) ; null : la vue de départ
+  const zLim = () => { const pv = ui.querySelector('.pv'), f = Math.min(pv.clientWidth / BW, pv.clientHeight / BH); return [f, f * 6]; };
+  function setZ(z, mx, my, dx, dy) {   // le point (mx, my) de la vue reste sous les doigts
+    const pv = ui.querySelector('.pv'), c = pv.querySelector('canvas'), p = pv.getBoundingClientRect(), r = c.getBoundingClientRect(), k = r.width / BW, L = zLim(); if (mx == null) { mx = pv.clientWidth / 2; my = pv.clientHeight / 2; }
+    const wx = (mx - (dx || 0) + p.left - r.left) / k, wy = (my - (dy || 0) + p.top - r.top) / k; ZQ = Math.max(L[0], Math.min(L[1], z)); pv.classList.remove('zm'); pv.classList.add('zq'); c.style.setProperty('--zw', Math.floor(ZQ * BW) + 'px'); const r2 = c.getBoundingClientRect(), k2 = r2.width / BW; pv.scrollLeft += r2.left + wx * k2 - p.left - mx; pv.scrollTop += r2.top + wy * k2 - p.top - my;
+  }
+  function zoomB() {
+    const g = p => '<svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="#4b2a7a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="' + p + '"/></svg>', z = document.createElement('div'), s = document.createElement('style'), pv = ui.querySelector('.pv'), cz = () => pv.querySelector('canvas').getBoundingClientRect().width / BW;
+    s.textContent = '#dcOv .zoB{position:fixed;z-index:3;left:max(10px,env(safe-area-inset-left));top:calc(max(10px,env(safe-area-inset-top)) + 4px);display:flex;flex-direction:column;gap:7px}#dcOv .zoB button{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #c9a35a;background:#fffaf0;box-shadow:0 2px 6px rgba(0,0,0,.35)}#dcOv .zoB svg{pointer-events:none;display:block}@media (orientation:landscape){#dcOv .pv.zq .ok,#dcOv .pv.zm .ok{position:fixed!important;top:8px!important;right:calc(50vw + 8px)!important}}#dcOv .pv{touch-action:pan-x pan-y;scrollbar-width:none}#dcOv .pv::-webkit-scrollbar{display:none}#dcOv .pv.zq{overflow:auto!important;justify-content:flex-start!important;align-items:flex-start!important}#dcOv .pv.zq canvas{width:var(--zw)!important;height:auto!important;max-width:none!important;max-height:none!important;flex:none;margin:auto}'; document.head.appendChild(s);
+    z.className = 'zoB'; z.innerHTML = '<button data-zo="plus" aria-label="Zoomer">' + g('M11 4v14M4 11h14') + '</button><button data-zo="moins" aria-label="Dézoomer">' + g('M4 11h14') + '</button><button data-zo="tout" aria-label="Voir toute la maison">' + g('M3 8V3h5M14 3h5v5M19 14v5h-5M8 19H3v-5') + '</button>'; ui.appendChild(z);
+    z.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (!b) return; const a = b.dataset.zo; setZ(a === 'tout' ? 0 : cz() * (a === 'plus' ? 1.35 : 1 / 1.35)); if (a === 'plus' && sel && slot) zoomTo(slot.x, slot.y - 40); });
+    let P = null; const m = e => { const a = e.touches[0], b = e.touches[1], r = pv.getBoundingClientRect(); return { d: Math.max(20, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)), x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top }; };
+    pv.addEventListener('touchstart', e => { P = e.touches.length === 2 ? m(e) : null; if (P) e.preventDefault(); }, { passive: false }); pv.addEventListener('touchmove', e => { if (!P || e.touches.length < 2) return; e.preventDefault(); const q = m(e); setZ(cz() * q.d / P.d, q.x, q.y, q.x - P.x, q.y - P.y); P = q; }, { passive: false }); pv.addEventListener('touchend', () => { P = null; });
+    pv.addEventListener('wheel', e => { e.preventDefault(); const r = pv.getBoundingClientRect(); setZ(cz() * Math.exp(-e.deltaY * .0015), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  }
+  function zoomTo(x, y) { try { const pv = ui.querySelector('.pv'), c = pv.querySelector('canvas'); if (ZQ == null) pv.classList.add('zm'); const k = c.getBoundingClientRect().width / BW; pv.scrollTo({ left: Math.max(0, x * k - pv.clientWidth / 2), top: Math.max(0, y * k - pv.clientHeight / 2), behavior: 'smooth' }); } catch (e) {} }   // zoom sur le meuble choisi
+  function unzoom() { try { const pv = ui.querySelector('.pv'); pv.classList.remove('zm'); if (ZQ == null) pv.scrollTo({ top: 0 }); } catch (e) {} }   // la vue se centre sur le meuble choisi
   function chooseS(k, r) { cat = k; room = r; tab = 'm'; more = false; sel = true; slot = null; const p = CEN && (k === 'mur' ? CEN.w[r] : CEN.f[r]); if (p) zoomTo(p[0], p[1]); }
   function onTap(e) {
     if (e.target.closest('.pv') && !e.target.closest('button')) { if (pickAt(e)) { draw(); drawPrev(); } return; }
@@ -328,14 +343,14 @@
     }
     draw();
   }
-  function close() { unzoom(); ui.style.display = 'none'; try { save(); } catch (e) {} }
+  function close() { ZQ = null; ui.querySelector('.pv').classList.remove('zq'); unzoom(); ui.style.display = 'none'; try { save(); } catch (e) {} }
   window.openDeco = function () {
     if (!st) st = fresh();
     try { player.mvx = player.mvy = 0; } catch (e) {}
     if (!ui) {
       css(); ui = document.createElement('div'); ui.id = 'dcOv';
       ui.innerHTML = '<div class="pv"><canvas></canvas><div class="bub"></div><button class="bt" aria-label="Bulles">' + ic('decorer') + '</button><div class="bal"></div><button class="ok cl" aria-label="Valider">' + ic('ok') + '</button></div><div class="body"></div>';
-      document.body.appendChild(ui); ui.addEventListener('click', onTap); addEventListener('resize', () => { if (ui.style.display === 'flex') bubbles(); });
+      document.body.appendChild(ui); zoomB(); ui.addEventListener('click', onTap); addEventListener('resize', () => { if (ui.style.display === 'flex') bubbles(); });
     }
     sel = false; slot = null; ui.style.display = 'flex'; draw(); if (!st.tuto) { st.tuto = 1; hint(true); try { save(); } catch (e) {} } drawPrev(); if (!ready) render();
     if (window.__decoErr) { const e = document.createElement('div'); e.style.cssText = 'font-size:12px;color:#a33;padding:6px'; e.textContent = 'Erreur : ' + window.__decoErr; ui.querySelector('.body').prepend(e); }
