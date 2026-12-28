@@ -25,7 +25,7 @@ local IMGT = { now = 0 }
 -- les habitants sont dessines bien plus petits que leur image : avec des copies
 -- reduites (mipmaps), leurs yeux restent ronds et reguliers au lieu de se casser
 function DATA.newImg(src, path)
-  if path:find("^assets/npc3/") or path == "assets/myah/sleep2.png" then
+  if path:find("^assets/npc3/") or path:find("^assets/koa/%l+%.png$") or path:find("^assets/anim/") or path == "assets/myah/sleep2.png" then
     local ok, im = pcall(love.graphics.newImage, src, { mipmaps = true })
     if ok and im then pcall(im.setMipmapFilter, im, "linear", 0.5); return im end
   end
@@ -1585,6 +1585,7 @@ local function holdA() return down("a", "space") end
 -- ======================= pêche et crabe (comme en ligne : on tient A quand il se fatigue, on lâche quand il tire) =======================
 local fishG
 local FISH_KINDS = { "fishA0", "fishA1", "fishA2", "fishA3", "fish4", "fish5", "fish6", "fishrb" }
+DATA.isWater = isWater
 local function nearWater(x, y)
   local best, bd = nil, 46
   for dy = -40, 40, 4 do for dx = -40, 40, 4 do
@@ -6997,7 +6998,7 @@ function NM.npcStep(o, tx, ty, speed, dt)   -- avance vers (tx,ty) ; rend "arriv
   if not o.eveRoute and not o.clearing and NM.accessOut(nx, ny) and not NM.accessOut(o.x, o.y) then o.moving = false; return "bloque" end   -- jamais devant une porte, un porche, la jardiniere
   if dist(nx, ny, o.x, o.y) < st * 0.3 then o.moving = false; return "bloque" end   -- avance quasi nulle : coin coince, on abandonne ce trajet
   for _, q in ipairs(npcs) do
-    if q ~= o and not q.house and dist(nx, ny, q.x, q.y) < 14 then o.moving = false; return "bloque" end
+    if q ~= o and not q.house and dist(nx, ny, q.x, q.y) < 14 and dist(nx, ny, q.x, q.y) < dist(o.x, o.y, q.x, q.y) then o.moving = false; return "bloque" end
   end
   local adx, ady = nx - o.x, ny - o.y; o.x, o.y = nx, ny; o.moving = true; o.walkT = o.walkT + st / 10; NM.npcFace(o, adx, ady)   -- vue sur le deplacement reel (glissement compris), pas sur la cible
   return nil
@@ -7076,6 +7077,7 @@ function NM.updateOutdoorNpc(o, dt)
       end
     end
   end
+  if DATA.AN.update(o, dt) then return end   -- il cueille ou il peche
   if k == "kahn" and not o.ponton then   -- allers-retours etalon <-> ponton, comme le web (sans la caisse)
     if dp < 34 then o.moving = false; return end
     if o.route then if NM.followRoute(o, 4.5, dt) then o.wait = o.atPier and (2 + math.random() * 1.5) or (14 + math.random() * 12) end; return end
@@ -7796,8 +7798,8 @@ require("hibou")(DATA, love, { player = function() return player end, place = fu
 -- yeux de Myah : si elle est dans le lieu de depart ou d'arrivee, la
 -- visite attend ; entre dehors et dedans, on passe par la porte a pied.
 DATA.visitPat = {
-  lila = { { "epicerie", 800, 650 }, { "museum", 240, 700 }, { "obs", 420, 920 }, { "ukai", 420, 720 }, { "hall", 300, 760 }, nil },
-  romi = { { "museum", 260, 780 }, nil, { "care", 560, 900 }, { "hall", 740, 850 }, { "ukai", 1000, 710 }, { "museum", 260, 780 } },
+  lila = { { "epicerie", 800, 650 }, { "museum", 240, 700 }, { "obs", 420, 920 }, nil, { "hall", 300, 760 }, nil },   -- midi dehors : elle cueille
+  romi = { { "museum", 260, 780 }, nil, { "care", 560, 900 }, { "hall", 740, 850 }, nil, { "museum", 260, 780 } },
   frere = { nil, { "obs", 600, 950 }, { "ponton", 205, 405 }, { "museum", 540, 700 }, { "care", 700, 860 }, { "ponton", 205, 405 } },
   maman = { { "home", 300, 675 }, { "poissonnerie", 340, 560 }, { "home", 300, 675 }, { "museum", 500, 760 }, { "home", 300, 675 }, { "home", 300, 675 } },
   kahn = { { "poissonnerie", 925, 672 }, { "poissonnerie", 925, 672 }, { "ponton", 226, 388 }, { "poissonnerie", 925, 672 }, { "poissonnerie", 925, 672 }, { "ponton", 226, 388 } },
@@ -7805,6 +7807,7 @@ DATA.visitPat = {
 }
 DATA.kidPat = DATA.visitPat
 DATA.npcList = function() return npcs end
+require("anim")({ DATA = DATA, NM = NM, player = player, npcs = function() return npcs end, trees = function() return trees end, flowers = function() return flowers end, wants = function(d) return wantsBubble(d) end, water = DATA.isWater })
 function NM.visitRoutine()
   if scene == "dialog" then return end   -- jamais pendant une conversation
   local seg = math.min(6, math.floor(DATA.clock / 70) + 1)
@@ -8505,7 +8508,8 @@ local function drawNpc(o, k)
     end
   end
   local W3 = NPC_WALK[n.k]
-  if not o.moving and n.k ~= "kito" and not (scene == "dialog" and dist(o.x, o.y, player.x, player.y) < 70 * k) then
+  if not (scene == "dialog" and dist(o.x, o.y, player.x, player.y) < 70 * k) and DATA.AN.draw(o, k) then   -- geste en cours
+  elseif not o.moving and n.k ~= "kito" and not (scene == "dialog" and dist(o.x, o.y, player.x, player.y) < 70 * k) then
     -- A l'arret de face, la vraie image web de chacun (comme Maïmaï) :
     -- les planches normalisees ecrasent le corps entre les ailes de face
     -- et le regonflent de profil, d'ou des poses bizarres et des sauts de
@@ -10596,7 +10600,7 @@ end
 function DATA.box(fin)
   local free = "?"
   local f = io.open("/proc/meminfo", "r"); if f then free = (f:read("*a") or ""):match("MemAvailable:%s+(%d+)"); f:close(); free = free and math.floor(free / 1024) or "?" end
-  love.filesystem.write("boite.txt", fin and "ok" or string.format("v41 %s/%s libre %s img %d lua %d jit %s o%s %s", scene, place and place.id or "ile", free, love.graphics.getStats().texturememory / 1e6, collectgarbage("count") / 1024, tostring(jit and jit.status()), tostring(tool), tostring(S and S.br and S.br.ask and S.br.ask.k)))
+  love.filesystem.write("boite.txt", fin and "ok" or string.format("v42 %s/%s libre %s img %d lua %d jit %s o%s %s", scene, place and place.id or "ile", free, love.graphics.getStats().texturememory / 1e6, collectgarbage("count") / 1024, tostring(jit and jit.status()), tostring(tool), tostring(S and S.br and S.br.ask and S.br.ask.k)))
 end
 function DATA.boxDraw()   -- petite ligne en bas du menu, pour la photo
   love.graphics.setFont(fonts.s); love.graphics.setColor(0, 0, 0, .6); love.graphics.rectangle("fill", 0, H - 44, W, 44)

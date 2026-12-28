@@ -127,6 +127,13 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 42 :
+- Yulia : sa tete a la bonne taille, son corps n'est plus elargi, et le meme dessin des deux cotes.
+- Tous les habitants ont maintenant les memes largeurs que sur le jeu en ligne.
+- Dehors, dans la journee, Nijan, Lila, Romi, Poggi, Zyno et Kahn s'occupent :
+  ils cueillent des fruits, des fleurs, ou pechent au bord de l'eau (trois a la fois au plus).
+- Deux habitants cote a cote ne se bloquent plus.
+
 Version 41 :
 - l'heure et le jour de la semaine s'affichent en haut a droite (Lundi 07:00, 07:01...).
 - le jour va de 07:00 a 19:00, la nuit de 19:00 a 07:00 ; dormir amene au lendemain, 07:00.
