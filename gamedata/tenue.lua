@@ -243,6 +243,10 @@ return function(G)
     local im = img(p); if not im then return end
     local s = math.min(w / im:getWidth(), h / im:getHeight()); lg.setColor(1, 1, 1, a or 1); lg.draw(im, x + w / 2, y + h / 2, 0, s, s, im:getWidth() / 2, im:getHeight() / 2); lg.setColor(1, 1, 1)
   end
+  local function fantome(p, x, y, w, h)   -- pas encore a elle : seulement la silhouette, le vrai bijou apparait une fois achete
+    local im = img(p); if not im then return end
+    local k = math.min(w / im:getWidth(), h / im:getHeight()); lg.setColor(0, 0, 0, .3); lg.draw(im, x + w / 2, y + h / 2, 0, k, k, im:getWidth() / 2, im:getHeight() / 2); lg.setColor(1, 1, 1)
+  end
   local pq = {}
   function DATA.tenueDraw()
     if not v then return end
@@ -275,10 +279,10 @@ return function(G)
     if v.big then
       for i, c in ipairs(v.L) do
         local x, y = GX + (i - 1) % 3 * 130, GY + math.floor((i - 1) / 3) * 106
-        lg.setColor(1, 1, 1); lg.rectangle("fill", x, y, 122, 98, 14)
+        local pris = c.none or c.own; if pris then lg.setColor(1, 1, 1) else lg.setColor(.9, .88, .92) end; lg.rectangle("fill", x, y, 122, 98, 14)
         if c.none then pic("assets/beauty/ui/mi_none.png", x + 36, y + 22, 50, 50)
-        elseif c.bij then pic("assets/bijoux/" .. c.bij .. ".png", x + 14, y + 8, 94, 82, c.own and 1 or .25)
-        else pic(c.im, x + 20, y + 12, 82, 74, c.own and 1 or .25) end
+        elseif c.bij then (pris and pic or fantome)("assets/bijoux/" .. c.bij .. ".png", x + 14, y + 8, 94, 82)
+        else (pris and pic or fantome)(c.im, x + 20, y + 12, 82, 74) end
         if c.on then lg.setColor(.35, .7, .4); lg.circle("fill", x + 108, y + 14, 9); lg.setColor(1, 1, 1); lg.setLineWidth(2.5); lg.line(x + 104, y + 14, x + 107, y + 18, x + 113, y + 10) end
         lg.setColor(i == v.sel and OR or { .85, .78, .88 }); lg.setLineWidth(i == v.sel and 5 or 1.5); lg.rectangle("line", x, y, 122, 98, 14)
       end

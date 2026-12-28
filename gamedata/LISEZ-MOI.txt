@@ -127,6 +127,16 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 48 :
+- Le hasard change a chaque lancement du jeu (avant, les memes tirages revenaient toujours).
+- Memory : deux cartes pareilles ne se touchent plus au depart. Solitaire : le trou de depart varie.
+- Morpion et Puissance 4 : les pions et le vert restent bien dans les cases.
+- Myah au lit : a sa vraie taille, la tete sur l'oreiller.
+- Echelle : ses bras ont la couleur de sa peau.
+- Douche : Myah entre dedans, et c'est seulement la que « prendre une douche » est propose.
+- Coloriage : le viseur est vide au milieu, et la couleur ne se met qu'avec A, a l'arret.
+- Tenues : colliers, bracelets et stickers pas encore a elle sont en silhouette.
+
 Version 47 :
 - Clavier des prenoms et des surnoms : en bas, on arrive sur le bouton vert pour valider,
   et une seule fleche suffit pour passer d'un bouton a l'autre.

@@ -9,6 +9,11 @@ require("touches")   -- pastilles de couleur des touches dans tous les textes
 --   flèches et joystick gauche = marcher     joystick droit = regarder autour
 -- Au clavier (PC) : flèches, Espace=A, Maj=B, Y, X, Entrée=START, Tab=SELECT, Q/E=L1/R1
 
+do   -- un vrai hasard a chaque lancement (l'horloge de la console repart souvent de la meme date : on demande aussi au systeme)
+  local n = os.time() % 1e6 * 1000 + math.floor(love.timer.getTime() * 1e6) % 1e6
+  local ok, f = pcall(io.open, "/dev/urandom", "rb"); if ok and f then local s = f:read(4); f:close(); if s and #s == 4 then local a, b, c, d = s:byte(1, 4); n = n + a + b * 256 + c * 65536 + d * 16777216 end end
+  n = n % 4294967296; math.randomseed(n); love.math.setRandomSeed(n); for _ = 1, 9 do math.random() end
+end
 local DATA = require("data")
 local D2 = require("data2")
 local CHAT = require("chat")
@@ -526,7 +531,9 @@ local function blockedByNpc(x, y, k)   -- Myah ne traverse pas les habitants
 end
 local function walkable(x, y) return cellOf(walkMask, x, y) == 1 end
 -- Meme regle pour Myah, les habitants et les animaux : uniquement la ou Myah peut marcher.
+function DATA.dansDouche(x, y) return place and place.id == "home" and not place.up and x > 908 and x < 966 and y > 560 and y < 618 end
 function insideWalk(h, up, x, y)
+  if h.id == "home" and not up and x > 908 and x < 966 and y > 560 and y < 655 then return true end   -- Myah peut entrer dans la douche
   local I = D2.inside[h.id] or {}
   local P = (up and I.f1) or h.floor
   if not P or not insidePoly(P, x, y) then return false end
@@ -1726,7 +1733,12 @@ startMemory = function(lvl)
   for i = 12, 2, -1 do local j = math.random(i); pick[i], pick[j] = pick[j], pick[i] end
   local cards = {}
   for i = 1, L.pairs do cards[#cards + 1] = pick[i]; cards[#cards + 1] = pick[i] end
-  for i = #cards, 2, -1 do local j = math.random(i); cards[i], cards[j] = cards[j], cards[i] end
+  for _ = 1, 400 do   -- on remelange tant que deux cartes pareilles se touchent (cote a cote ou l'une sous l'autre)
+    for i = #cards, 2, -1 do local j = math.random(i); cards[i], cards[j] = cards[j], cards[i] end
+    local colle = false
+    for i = 1, #cards do if i % L.cols ~= 0 and cards[i] == cards[i + 1] or cards[i + L.cols] == cards[i] then colle = true; break end end
+    if not colle then break end
+  end
   local names = old.names and #old.names > 0 and old.names or { "Myah" }
   local players = {}
   for i, n in ipairs(names) do
@@ -2951,6 +2963,7 @@ local function colPress(b)
     g.color = DATA.nextColor(COL_COLORS, g.color, dir); tone(1); return
   end
   if b == "a" then
+    if math.abs(axis("leftx")) > .5 or math.abs(axis("lefty")) > .5 then say("Arrête-toi, puis appuie sur A.", 2); return end   -- le joystick vise, il ne colorie jamais
     local n, fx, fy = colFlood(g.data, g.cx, g.cy, COL_COLORS[g.color], g.tool, g.line)
     if n > 0 then
       g.image = love.graphics.newImage(g.data); tone(3)
@@ -2995,11 +3008,11 @@ local function drawColoring()
   love.graphics.setColor(1, 1, 1); love.graphics.rectangle("fill", 14, 62, 444, 338, 10)
   if g.image then love.graphics.draw(g.image, 16, 64, 0, 440 / 480, 334 / 360) end
   local px, py = 16 + g.cx * 440 / 480, 64 + g.cy * 334 / 360
-  local col = COL_COLORS[g.color].c
-  love.graphics.setColor(0.2, 0.15, 0.3); love.graphics.setLineWidth(3)
-  love.graphics.line(px - 13, py, px + 13, py); love.graphics.line(px, py - 13, px, py + 13); love.graphics.setLineWidth(1)
-  love.graphics.setColor(col[1], col[2], col[3]); love.graphics.circle("fill", px, py, 7)
-  love.graphics.setColor(0.2, 0.15, 0.3); love.graphics.circle("line", px, py, 7)
+  for k = 1, 2 do   -- un viseur vide au milieu : aucune couleur ne se pose avant A
+    if k == 1 then love.graphics.setColor(1, 1, 1); love.graphics.setLineWidth(6) else love.graphics.setColor(0.2, 0.15, 0.3); love.graphics.setLineWidth(2) end
+    love.graphics.circle("line", px, py, 8); love.graphics.line(px - 17, py, px - 8, py); love.graphics.line(px + 8, py, px + 17, py); love.graphics.line(px, py - 17, px, py - 8); love.graphics.line(px, py + 8, px, py + 17)
+  end
+  love.graphics.setLineWidth(1)
   DATA.toolIcon("assets/outils-coloriage.png", g.tool, px + 24, py - 24, 40)
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   love.graphics.printf(COL_PAGES[g.page].n, 470, 60, 156, "center")
@@ -4110,7 +4123,7 @@ local function solitReset(g)
   g.board, g.hist, g.sel, g.cursor, g.done, g.paid = {}, {}, nil, { 3, 2 }, false, false
   for r = 1, 5 do g.board[r] = {}; for c = 1, r do g.board[r][c] = math.random(1, 6) end end
   local holes = { { 1, 1 }, { 3, 2 }, { 5, 3 } }
-  g.hole = (g.hole or 0) % 3 + 1
+  g.hole = g.hole and g.hole % 3 + 1 or math.random(3)   -- le trou de depart change aussi d'une partie a l'autre
   local h = holes[g.hole]; g.board[h[1]][h[2]] = 0
   g.cursor = { h[1], h[2] }
 end
@@ -4355,26 +4368,26 @@ local function drawMorpion()
   end
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   if g.robot then love.graphics.printf("Nijan", 480, 230, 134, "center") end
-  love.graphics.printf(g.names.myah .. " : " .. g.score.myah, 458, 262, 168, "center")
-  love.graphics.printf(g.names.nijan .. " : " .. g.score.nijan, 458, 292, 168, "center")
+  DATA.fitLine(g.names.myah .. " : " .. g.score.myah, 458, 262, 168, "center", fonts.m)
+  DATA.fitLine(g.names.nijan .. " : " .. g.score.nijan, 458, 292, 168, "center", fonts.m)
   love.graphics.printf("Nuls : " .. g.score.nul, 458, 322, 168, "center")
-  local x0, y0, cell = 96, 76, 104
+  local bx, by, bw, bh, cell = 92, 58, 318, 326, 80
   local boardIm = img("assets/p4/morpion.png") -- vrai plateau du jeu web
-  if boardIm then love.graphics.setColor(1, 1, 1); love.graphics.draw(boardIm, x0 - 12, y0 - 12, 0, (cell * 3 + 24) / boardIm:getWidth(), (cell * 3 + 24) / boardIm:getHeight())
-  else wavePanel(x0 - 12, y0 - 12, cell * 3 + 24, cell * 3 + 24) end
+  if boardIm then love.graphics.setColor(1, 1, 1); love.graphics.draw(boardIm, bx, by, 0, bw / boardIm:getWidth(), bh / boardIm:getHeight())
+  else wavePanel(bx, by, bw, bh) end
   for i = 1, 9 do
     local c, r = (i - 1) % 3, math.floor((i - 1) / 3)
-    local x, y = x0 + c * cell, y0 + r * cell
+    local x, y = bx + bw * (0.075 + c * 0.2989), by + bh * (0.074 + r * 0.2822)
     if not boardIm then love.graphics.setColor(0.6, 0.45, 0.75); love.graphics.setLineWidth(3); love.graphics.rectangle("line", x, y, cell, cell); love.graphics.setLineWidth(1) end
-    if g.line then for _, j in ipairs(g.line) do if j == i then love.graphics.setColor(0.55, 0.9, 0.6, 0.5); love.graphics.rectangle("fill", x + 3, y + 3, cell - 6, cell - 6) end end end
+    if g.line then for _, j in ipairs(g.line) do if j == i then love.graphics.setColor(0.55, 0.9, 0.6, 0.5); love.graphics.rectangle("fill", x + 3, y + 3, cell - 6, cell - 6, 7) end end end
     if g.board[i] == "myah" then
       love.graphics.setColor(0.92, 0.3, 0.5); love.graphics.setLineWidth(11)
-      love.graphics.line(x + 26, y + 26, x + cell - 26, y + cell - 26); love.graphics.line(x + cell - 26, y + 26, x + 26, y + cell - 26); love.graphics.setLineWidth(1)
+      love.graphics.line(x + 22, y + 22, x + cell - 18, y + cell - 18); love.graphics.line(x + cell - 18, y + 22, x + 22, y + cell - 18); love.graphics.setLineWidth(1)
     elseif g.board[i] == "nijan" then
-      love.graphics.setColor(0.3, 0.55, 0.9); love.graphics.setLineWidth(11); love.graphics.circle("line", x + cell / 2, y + cell / 2, 34); love.graphics.setLineWidth(1)
+      love.graphics.setColor(0.3, 0.55, 0.9); love.graphics.setLineWidth(10); love.graphics.circle("line", x + cell / 2 + 2, y + cell / 2 + 2, 24); love.graphics.setLineWidth(1)
     end
     if g.cursor == i and not g.over and (not g.robot or g.turn == "myah") then
-      love.graphics.setColor(0.25, 0.7, 0.3); love.graphics.setLineWidth(5); love.graphics.rectangle("line", x + 4, y + 4, cell - 8, cell - 8, 8); love.graphics.setLineWidth(1)
+      love.graphics.setColor(0.25, 0.7, 0.3); love.graphics.setLineWidth(5); love.graphics.rectangle("line", x, y, cell, cell, 8); love.graphics.setLineWidth(1)
     end
   end
   love.graphics.setFont(fonts.b); love.graphics.setColor(PURPLE)
@@ -4383,7 +4396,7 @@ local function drawMorpion()
     or g.over == "nul" and "Match nul, bien joué !"
     or (g.robot and g.turn == "nijan") and "À Nijan de jouer…"
     or ("À toi, " .. g.names[g.turn] .. " !")
-  DATA.fitLine(msg, 40, H - 76, 460, "center")
+  DATA.fitLine(msg, 20, 396, 600, "center")
   waveFooter(g.over and "A : rejouer    B : quitter" or "Flèches : viser    A : poser    B : quitter")
 end
 
@@ -4467,10 +4480,10 @@ local function drawP4()
   end
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   if g.robot then love.graphics.printf("Lila", 492, 230, 134, "center") end
-  love.graphics.printf(g.names.myah .. " : " .. g.score.myah, 466, 262, 164, "center")
-  love.graphics.printf(g.names.lila .. " : " .. g.score.lila, 466, 292, 164, "center")
+  DATA.fitLine(g.names.myah .. " : " .. g.score.myah, 466, 262, 164, "center", fonts.m)
+  DATA.fitLine(g.names.lila .. " : " .. g.score.lila, 466, 292, 164, "center", fonts.m)
   love.graphics.printf("Nuls : " .. g.score.nul, 466, 322, 164, "center")
-  local bx, by, bw, bh = 42, 80, 412, 320 -- centres des trous mesures sur le vrai plateau web
+  local bx, by, bw, bh = 50, 80, 397, 308 -- centres des trous mesures sur le vrai plateau web
   if not g.over and (not g.robot or g.turn == "myah") then
     love.graphics.setColor(g.turn == "myah" and { 0.92, 0.3, 0.5 } or { 0.95, 0.75, 0.2 })
     local cx = bx + bw * (0.136 + (g.col - 1) * 0.121)
@@ -4484,7 +4497,7 @@ local function drawP4()
     local v = g.board[r * 7 + c]
     if v then
       local tok = img(v == "myah" and "assets/p4/t_rose.png" or "assets/p4/t_jaune.png") -- vrais jetons du web
-      if tok then love.graphics.setColor(1, 1, 1); love.graphics.draw(tok, x, y, 0, 34 / tok:getWidth(), 34 / tok:getHeight(), tok:getWidth() / 2, tok:getHeight() / 2)
+      if tok then love.graphics.setColor(1, 1, 1); love.graphics.draw(tok, x, y, 0, 33 / tok:getWidth(), 33 / tok:getHeight(), tok:getWidth() / 2, tok:getHeight() / 2)
       else love.graphics.setColor(v == "myah" and { 0.98, 0.62, 0.78 } or { 0.99, 0.85, 0.4 }); love.graphics.circle("fill", x, y, 16) end
     elseif not boardIm then love.graphics.setColor(0.94, 0.95, 0.98); love.graphics.circle("fill", x, y, 16) end
     if g.last == r * 7 + c then love.graphics.setColor(0.25, 0.7, 0.3); love.graphics.setLineWidth(4); love.graphics.circle("line", x, y, 19); love.graphics.setLineWidth(1) end
@@ -4495,7 +4508,7 @@ local function drawP4()
     or g.over == "nul" and "Match nul, bien joué !"
     or (g.robot and g.turn == "lila") and "À Lila de jouer…"
     or ("À toi, " .. g.names[g.turn] .. " !")
-  DATA.fitLine(msg, 20, H - 72, 460, "center")
+  DATA.fitLine(msg, 20, 396, 600, "center")
   waveFooter(g.over and "A : rejouer    B : quitter" or "Flèches : colonne    A : laisser tomber    B : quitter")
 end
 
@@ -5554,7 +5567,7 @@ local SPOTS = {
            { x = 260, y = 620, hx = 330, hy = 560, hr = 22, label = "A : la cuisine", act = "kitchen" },
            { x = 845, y = 295, hx = 850, hy = 208, hr = 20, up = true, label = "A : dormir un peu", act = "sleep" },   -- halo sur le lit superposé lui-même, invite tolérante au sol devant
            { x = 655, y = 285, hx = 518, hy = 192, hr = 22, up = true, label = "A : dormir un peu", act = "sleep" },   -- halo sur le grand lit lui-même
-           { x = 932, y = 602, hx = 937, hy = 512, hr = 18, label = "A : prendre une douche", act = "shower" }, -- halo sur la cabine de douche elle-meme
+           { x = 937, y = 590, hx = 937, hy = 512, hr = 18, label = "A : prendre une douche", act = "shower" }, -- halo sur la cabine de douche elle-meme
            { x = 1103, y = 655, hx = 1098, hy = 545, hr = 20, label = "A : se laver les mains", act = "sink" },
            { x = 1150, y = 630, hx = 1205, hy = 582, hr = 16, label = "A : les toilettes", act = "toilet" },
            { x = 1103, y = 618, hx = 1143, hy = 446, hr = 16, label = "A : le miroir", act = "mirror" },
@@ -5704,6 +5717,7 @@ local function nearestSpot()
   for _, sp in ipairs(SPOTS[place.id] or {}) do
     if (not sp.up or place.up) and (sp.up or not place.up) and not DATA.climb and not (sp.off and sp.off()) then
       local d = dist(sp.x, sp.y, player.x, player.y)
+      if sp.act == "shower" then d = DATA.dansDouche(player.x, player.y) and 0 or 1e9 end   -- la douche : seulement quand on est dedans
       if d < bd then best, bd = sp, d end
     end
   end
@@ -5728,13 +5742,13 @@ function DATA.endBath()
   player.x, player.y = a.rx, a.ry; player.moving = false
   if a.kind == "shower" and place and place.id == "home" then DATA.towelT = 7 end   -- serviette quelques secondes, comme le web
 end
-DATA.BUNKW = 112   -- Myah tient entiere dans le lit du bas
+DATA.BUNKW = 150
 function DATA.startLie(sp)
   -- Bebelita : Myah se couche comme dans le jeu web, vraie pose endormie
   -- (assets/myah/sleep2.png, SLP web : w 150, dx 14, dy -22, rot 0.24),
   -- pas juste du texte. Lits superposes : tete web (802, 186) couchette bas.
   local bunk = (sp.hx or sp.x) > 700
-  DATA.lieAct = { t = 0, hx = bunk and 810 or 500, hy = bunk and 209 or 168, bunk = bunk }
+  DATA.lieAct = { t = 0, hx = bunk and 810 or 590, hy = bunk and 209 or 160, bunk = bunk }
   player.moving = false; toast, toastT = nil, 0; tone(2)
 end
 function DATA.endLie()
@@ -8277,7 +8291,7 @@ function love.update(dt)
     end
     if not DATA.bathAct and not DATA.lieAct and not DATA.climb and fade.dir == 0 then
       DATA.rescueT = (DATA.rescueT or 0) + dt
-      if DATA.rescueT > 1.5 then DATA.rescueT = 0; rescueInside(place, place.up) end
+      if DATA.rescueT > 1.5 then DATA.rescueT = 0; if not DATA.dansDouche(player.x, player.y - 37) and not DATA.dansDouche(player.x, player.y) then rescueInside(place, place.up) end end
     end
     local z = insideZoom(place)
     cam.zoom = z
@@ -8380,11 +8394,12 @@ local function drawMyahAt(x, y, s)
     local im = img("assets/myah/sleep2.png")
     if im then
       local bk = a.bunk
-      local wdt = (bk and DATA.BUNKW or 150) * place.K / 3.5
+      local wdt = (bk and DATA.BUNKW or 195) * place.K / 3.5   -- meme taille de tete que debout
       local hgt = wdt * im:getHeight() / im:getWidth()
       local br = 1 + 0.012 * math.sin(a.t * 1.6)   -- respiration douce, comme le web
       love.graphics.setColor(1, 1, 1)
-      DATA.drawSleep(im, a.hx + 14 * place.K / 3.5, a.hy - 18 * place.K / 3.5 + (bk and DATA.bunkModel() == 3 and -5 or 0), bk and 0.3 or 0.24, wdt / im:getWidth(), hgt * br / im:getHeight(), im:getWidth() * 0.16, im:getHeight() * 0.5)
+      if not bk then DATA.drawSleep(im, a.hx, a.hy, -0.42, -wdt / im:getWidth(), hgt * br / im:getHeight(), im:getWidth() * 0.16, im:getHeight() * 0.5)   -- la tete sur les oreillers, les pieds vers le bout du lit
+      else DATA.drawSleep(im, a.hx + 14 * place.K / 3.5, a.hy - 18 * place.K / 3.5 + (bk and DATA.bunkModel() == 3 and -5 or 0), bk and 0.3 or 0.24, wdt / im:getWidth(), hgt * br / im:getHeight(), im:getWidth() * 0.16, im:getHeight() * 0.5) end
       if bk then DATA.bunkFront() end
       for i = 0, 2 do   -- petits Z qui montent, comme le web
         local u = (a.t * 0.32 + i / 3) % 1
