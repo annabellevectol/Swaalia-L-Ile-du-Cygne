@@ -127,6 +127,12 @@ Versions 22 a 29 :
 - les colis arrivent le lendemain matin : on les recupere au comptoir de Maimai.
 - les meubles deja poses dans la maison restent a Myah, les autres sont au catalogue.
 
+Version 47 :
+- Clavier des prenoms et des surnoms : en bas, on arrive sur le bouton vert pour valider,
+  et une seule fleche suffit pour passer d'un bouton a l'autre.
+- Solitaire : toutes les perles se voient bien, et les textes du bas ne se chevauchent plus.
+- Puzzle : cadre violet pour choisir, orange pour la piece prise, vert pour les pieces bien placees.
+
 Version 46 :
 - Le telephone est dans le sac de Myah : Y ouvre le sac, X le telephone.
 - Les mini-jeux sont dans le coffre a jouets, a l'etage de la maison de Myah.

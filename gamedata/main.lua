@@ -4067,15 +4067,21 @@ local function drawPuzzle()
     local x, y = bx + c * cw, by + r * ch
     -- piece carree plate : image a plat, fin liseré, aucun effet cube
     if im and puzzleQuads[g.img.qk or g.img.k] then
-      love.graphics.setColor(1, 1, 1, g.sel == i and 0.7 or 1)
+      love.graphics.setColor(1, 1, 1)
       love.graphics.draw(im, puzzleQuads[g.img.qk or g.img.k][g.board[i]], x + 1, y + 1, 0, (cw - 2) / (im:getWidth() / cols), (ch - 2) / (im:getHeight() / rows))
     end
     love.graphics.setColor(0.45, 0.35, 0.6, 0.45); love.graphics.setLineWidth(1)
     love.graphics.rectangle("line", x + 1, y + 1, cw - 2, ch - 2)
     if g.board[i] == i and not g.done then love.graphics.setColor(0.25, 0.7, 0.3, 0.75); love.graphics.setLineWidth(3); love.graphics.rectangle("line", x + 3, y + 3, cw - 7, ch - 7, 6); love.graphics.setLineWidth(1) end
-    if g.sel == i then love.graphics.setColor(0.98, 0.62, 0.2); love.graphics.setLineWidth(6); love.graphics.rectangle("line", x + 2, y + 2, cw - 5, ch - 5, 6); love.graphics.setLineWidth(1) end
-    if g.cursor == i and not g.done then love.graphics.setColor(0.25, 0.7, 0.3); love.graphics.setLineWidth(5); love.graphics.rectangle("line", x, y, cw - 1, ch - 1, 7); love.graphics.setLineWidth(1) end
   end
+  -- vert : bien placee ; violet : la ou on est ; orange : la piece prise. Par-dessus les autres pieces.
+  local function cadre(i, r1, v1, b1, d)
+    local x, y = bx + (i - 1) % cols * cw, by + math.floor((i - 1) / cols) * ch
+    love.graphics.setColor(1, 1, 1); love.graphics.setLineWidth(9); love.graphics.rectangle("line", x + d, y + d, cw - 2 * d, ch - 2 * d, 7)
+    love.graphics.setColor(r1, v1, b1); love.graphics.setLineWidth(5); love.graphics.rectangle("line", x + d, y + d, cw - 2 * d, ch - 2 * d, 7); love.graphics.setLineWidth(1)
+  end
+  if g.sel and not g.done then cadre(g.sel, 0.98, 0.55, 0.1, g.sel == g.cursor and 8 or 2) end
+  if not g.done then cadre(g.cursor, 0.5, 0.2, 0.85, 1) end
   drawIconFit(g.img.img, 442, 90, 176, 124)   -- le modele
   local placed = 0
   for i = 1, cols * rows do if g.board[i] == i then placed = placed + 1 end end
@@ -4227,7 +4233,7 @@ local function solitUpdate(dt)
 end
 local function drawSolitaire()
   local g = solitG; if not g then return end
-  local bg = img("assets/sol/table.jpg")
+  local bg = img("assets/sol/table.jpg"); love.graphics.clear(0.93, 0.85, 0.80)
   if bg then love.graphics.setColor(1, 1, 1); love.graphics.draw(bg, 186, 0, 0, 268 / bg:getWidth(), 480 / bg:getHeight()) else love.graphics.clear(0.86, 0.9, 0.96) end
   love.graphics.setColor(1, 0.97, 0.92, 0.92); love.graphics.rectangle("fill", 170, 10, 300, 62, 16)
   love.graphics.setFont(fonts.b); love.graphics.setColor(0.42, 0.29, 0.16)
@@ -4252,11 +4258,10 @@ local function drawSolitaire()
       if im then
         local chosen = g.sel and g.sel[1] == r and g.sel[2] == c
         local lift = chosen and -5 or 0
-        if chosen or movable[r * 10 + c] then love.graphics.setColor(1, 1, 1)
-        else love.graphics.setColor(0.72, 0.72, 0.78, 0.55) end   -- perles bloquees en retrait
+        love.graphics.setColor(1, 1, 1)   -- toutes les perles bien pleines : on ne les confond plus avec un trou
         love.graphics.draw(im, x, y + lift, 0, 50 / im:getWidth(), 50 / im:getHeight(), im:getWidth() / 2, im:getHeight() / 2)
         if movable[r * 10 + c] then   -- seules les perles deplacables brillent
-          love.graphics.setColor(1, 0.9, 0.3, 0.75 + 0.25 * math.sin(love.timer.getTime() * 5))
+          love.graphics.setColor(1, 0.85 + 0.1 * math.sin(love.timer.getTime() * 5), 0.2)
           love.graphics.setLineWidth(4); love.graphics.circle("line", x, y, 27); love.graphics.setLineWidth(1)
         elseif chosen then
           love.graphics.setColor(0.55, 0.35, 0.85); love.graphics.setLineWidth(4)
@@ -4269,22 +4274,10 @@ local function drawSolitaire()
       love.graphics.circle("line", x, y, 31); love.graphics.setLineWidth(1)
     end
   end end
-  local undo = img("assets/sol/undo.png"); local redo = img("assets/sol/redo.png")
-  if undo then love.graphics.setColor(1, 1, 1); love.graphics.draw(undo, 258, 408, 0, 40 / undo:getWidth(), 40 / undo:getHeight()) end
-  if redo then love.graphics.setColor(1, 1, 1); love.graphics.draw(redo, 342, 408, 0, 40 / redo:getWidth(), 40 / redo:getHeight()) end
-  love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 214, 448, 232, 26, 13)
-  DATA.btnPill(238, 461, "X", 11); DATA.btnPill(348, 461, "Y", 11)
-  love.graphics.setFont(fonts.m); love.graphics.setColor(0.29, 0.17, 0.07)
-  love.graphics.printf("annuler", 254, 451, 82, "left")
-  love.graphics.printf("refaire", 364, 451, 78, "left")
-  love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 16, 408, 192, 66, 16)
-  DATA.btnPill(38, 426, g.done and "Y" or "A", 12); DATA.btnPill(38, 456, "B", 12)
-  love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
-  love.graphics.printf(g.done and "rejouer" or (g.sel and "trou qui brille" or "perle qui brille"), 58, 416, 142, "left")
-  love.graphics.printf(g.sel and not g.done and "changer de perle" or "quitter", 58, 446, 142, "left")
-  love.graphics.setColor(1, 0.98, 0.92, 0.96); love.graphics.rectangle("fill", 432, 408, 192, 66, 16)
-  love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
-  love.graphics.printf("Flèches / stick\nchoisir", 432, 418, 192, "center")
+  local t = g.done and "Y : rejouer    X : annuler    B : quitter" or g.sel and "A : poser    X : annuler    B : autre perle" or "A : choisir    X : annuler    Y : recommencer    B : quitter"
+  love.graphics.setFont(fonts.m); local w = fonts.m:getWidth(t) + 40   -- une seule ligne, dans un seul cadre
+  love.graphics.setColor(1, 0.98, 0.92); love.graphics.rectangle("fill", W / 2 - w / 2, 430, w, 38, 16)
+  love.graphics.setColor(PURPLE); love.graphics.printf(t, W / 2 - w / 2, 435, w, "center")
 end
 
 -- ---------- morpion contre Nijan ----------
@@ -4541,11 +4534,21 @@ function PROF.add(name)
   PROF.list[#PROF.list + 1] = name; PROF.save(); return name
 end
 function PROF.openProfiles() PROF.ensure(); PROF.back = scene; PROF.sel = 1; scene = "profiles" end
-function PROF.openKb(title, after) PROF.kb = { txt = "", r = 1, c = 1, title = title, after = after }; scene = "profname" end
+function PROF.openKb(title, after) PROF.kb = { txt = "", r = 1, c = 1, title = title, after = after, de = scene }; scene = "profname" end
+function DATA.kbMove(g, b)   -- clavier des prenoms : en bas, on arrive sur « C'est bon ! », et une seule fleche passe d'un bouton a l'autre
+  if b == "dpup" or b == "dpdown" then
+    if g.r < 5 then g.c0 = g.c end
+    g.r = (g.r - 1 + (b == "dpdown" and 1 or -1)) % 5 + 1; g.c = g.r == 5 and 6 or g.c0 or 1
+  elseif b == "dpleft" or b == "dpright" then
+    if g.r == 5 then g.c = g.c <= 5 and 6 or 1; return end
+    g.c = (g.c - 1 + (b == "dpright" and 1 or -1)) % 10 + 1
+  else return end
+  local L = g.r < 5 and utf8chars(KB[g.r])
+  while L and (L[g.c] or " ") == " " do g.c = b == "dpright" and 1 or g.c - 1 end   -- jamais sur une case vide
+end
 function PROF.kbPress(b)
   local g = PROF.kb; if not g then scene = "profiles"; return end
-  if b == "dpup" then g.r = (g.r - 2) % 5 + 1 elseif b == "dpdown" then g.r = g.r % 5 + 1
-  elseif b == "dpleft" then g.c = (g.c - 2) % 10 + 1 elseif b == "dpright" then g.c = g.c % 10 + 1 end
+  DATA.kbMove(g, b)
   local function finish()
     local name = g.txt:gsub("^%s+", ""):gsub("%s+$", "")
     if name == "" then say("Écris un surnom d'abord.", 2.5); return end
@@ -4554,7 +4557,7 @@ function PROF.kbPress(b)
   if b == "a" then
     if g.r == 5 then if g.c <= 5 then local c = utf8chars(g.txt); c[#c] = nil; g.txt = table.concat(c) else finish() end
     else local ch = utf8chars(KB[g.r])[g.c] or " "; if #utf8chars(g.txt) < 10 then g.txt = g.txt .. ch end end
-  elseif b == "b" then local c = utf8chars(g.txt); c[#c] = nil; g.txt = table.concat(c)
+  elseif b == "b" then if g.txt == "" then PROF.kb = nil; scene = g.de; return end; local c = utf8chars(g.txt); c[#c] = nil; g.txt = table.concat(c)   -- rien d'ecrit : retour
   elseif b == "start" then finish() end
 end
 function PROF.drawKb()
@@ -4569,14 +4572,14 @@ function PROF.drawKb()
       local x, y = 95 + (c - 1) * 46, 136 + (r - 1) * 50
       local sel = g.r == r and g.c == c
       love.graphics.setColor(sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, y, 40, 40, 10)
-      love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(chars[c] or "", x, y + 10, 40, "center")
+      love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(chars[c] or "", x, y + 6, 40, "center")
     end
   end
   for c = 1, 2 do
     local sel = g.r == 5 and ((c == 1 and g.c <= 5) or (c == 2 and g.c > 5))
     local x = c == 1 and 95 or 325
-    love.graphics.setColor(sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, 342, 220, 42, 12)
-    love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(c == 1 and "Effacer" or "C'est bon !", x, 354, 220, "center")
+    love.graphics.setColor(c == 2 and (sel and { 0.2, 0.62, 0.32 } or { 0.78, 0.92, 0.76 }) or sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, 342, 220, 42, 12)
+    love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(c == 1 and "Effacer" or "C'est bon !", x, 349, 220, "center")
   end
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE)
   love.graphics.printf("Flèches : choisir    A : écrire    B : effacer    START : valider", 0, H - 32, W, "center")
@@ -6350,8 +6353,7 @@ local function press(b)
   end
   if scene == "name" then
     local g = nameG
-    if b == "dpup" then g.r = (g.r - 2) % 5 + 1 elseif b == "dpdown" then g.r = g.r % 5 + 1
-    elseif b == "dpleft" then g.c = (g.c - 2) % 10 + 1 elseif b == "dpright" then g.c = g.c % 10 + 1 end
+    DATA.kbMove(g, b)
     local function finish()
       S = newSave(); S.mode = MODE.pending; S.name = (g.txt:gsub("^%s+", ""):gsub("%s+$", "")); if S.name == "" then S.name = "Myah" end
       goTo(function()   -- Myah commence sur la mezzanine, pres des lits superposes
@@ -10500,14 +10502,14 @@ local function drawName()
       local x, y = 95 + (c - 1) * 46, 140 + (r - 1) * 50
       local sel = g.r == r and g.c == c
       love.graphics.setColor(sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, y, 40, 40, 10)
-      love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(chars[c] or "", x, y + 10, 40, "center")
+      love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(chars[c] or "", x, y + 6, 40, "center")
     end
   end
   for c = 1, 2 do
     local sel = g.r == 5 and ((c == 1 and g.c <= 5) or (c == 2 and g.c > 5))
     local x = c == 1 and 95 or 325
-    love.graphics.setColor(sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, 345, 220, 42, 12)
-    love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(c == 1 and "Effacer" or "C'est parti !", x, 357, 220, "center")
+    love.graphics.setColor(c == 2 and (sel and { 0.2, 0.62, 0.32 } or { 0.78, 0.92, 0.76 }) or sel and { 0.62, 0.48, 0.78 } or { 1, 0.97, 0.9 }); love.graphics.rectangle("fill", x, 345, 220, 42, 12)
+    love.graphics.setColor(sel and { 1, 1, 1 } or PURPLE); love.graphics.printf(c == 1 and "Effacer" or "C'est parti !", x, 352, 220, "center")
   end
   love.graphics.setFont(fonts.m); love.graphics.setColor(PURPLE); love.graphics.printf("Flèches : choisir    A : écrire    B : effacer    START : valider", 0, H - 32, W, "center")
 end
