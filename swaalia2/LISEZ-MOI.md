@@ -30,6 +30,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/interieur.lua` | entrer dans les maisons, monter à l'échelle, aménager en simple |
 | `gamedata/couleurs.lua` | repeindre une image par zones, et la palette (24 couleurs : ne jamais changer leur ordre) |
 | `gamedata/murs.lua` | le fond d'une maison : façade repeinte, sols et murs choisis |
+| `gamedata/habitants.lua` | les habitants dehors, le visiteur du ponton, leurs paroles |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
 | `gamedata/assets/ile/` | toutes les images de l'île en PNG/JPG, déjà réduites pour la console |
@@ -45,7 +46,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 - dans `i/` : `_s` cache les cloisons, `_etage`, `_ram` et `_ech` repassent devant Myah (étage, rambarde, échelle).
 - ailleurs : `assets/deco/` sols et papiers peints, `fleurs/` vases et bouquets, `piano/`, `ui/items/` et `ui/deco/` icônes, `audio/` musique et notes du piano.
 - `..._z.png` : zones de couleur (rouge, vert, bleu = 1re, 2e, 3e zone de `zn`). On repeint la zone en gardant ombres et reflets. **Tout doit rester recolorable.**
-- `hab/<qui>_<pose>` : `f` face, `p` profil, `d` dos, avec `m` = le pas ; `s` et `a` assis ou en attente, `j` content, `t` portrait.
+- `hab/<qui>_<pose>` : `f` face, `p` profil, `d` dos, avec `m` = la marche, une planche de 12 à 16 images côte à côte (le compte est dans `habitants.lua`) ; `s` et `a` assis ou en attente, `j` content, `t` portrait.
 - `hab/an_<qui>_<geste>` : 4 images côte à côte, de largeur égale. `hab/ac_...` : la pose fixe. `hab/dodo_...` : endormi.
 
 ### Données de `donnees/`
@@ -85,8 +86,8 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 
 1. **Fait.** Couleurs des objets, rubriques en images, tri du catalogue (`donnees/catalogue.lua` : la liste `retire` dit ce qui est caché et pourquoi).
 2. **Fait.** Maisons : couleurs, sols et murs, berceau, dormir, se laver. Reste pour plus tard : lampes, petite déco, vases.
-3. Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
-4. Demandes, cadeaux et planning des habitants.
+3. **Fait.** Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
+4. Demandes, cadeaux et planning des habitants. (Déjà là : le bonjour, la liste du nécessaire, le merci. Pas encore : la nuit, ils se promènent toujours.)
 5. Boutique de Monsieur Trouvetout : collections, promos, limites par jour.
 6. Outils : panier, filet, canne, hache ; arbres fruitiers ; plongée en mer.
 7. Lits, assises, jeux de plein air, feu, barbecue, cinéma, pyjama party.

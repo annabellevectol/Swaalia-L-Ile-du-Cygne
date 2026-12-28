@@ -95,6 +95,8 @@ Panier (fruits, fleurs), filet (papillons le jour, lucioles la nuit), canne (au 
 
 Planning : le jour ils se promènent ou restent chez eux ; le soir ils rentrent, puis dorment. Chacun a 4 jours d'activité par semaine, de 2 h à 2 h 45 : fruit, pêche, fleur, assis, mer, repos. Jamais deux habitants sur la même activité en même temps.
 
+Dans le jeu aujourd'hui (étape 3) : à partir du 2e jour, entre 8 h et 18 h, quelqu'un attend sur la plage près du ponton, avec une bulle « ! ». Ordre : Verveine, Coraline, Coco, la famille Tortoluga. « Pas maintenant » : il revient le lendemain. Une maison d'habitant se déplace (Y) mais ne se range pas dans le sac.
+
 ## Invités
 
 Par téléphone, jusqu'à 2 par jour (île du Cygne ou île Koala). Ils arrivent dans la journée, dorment dans la maison d'hôtes et repartent le lendemain. De 21 h à 7 h, ils dorment.
