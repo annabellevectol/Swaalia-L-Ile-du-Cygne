@@ -107,11 +107,14 @@ end
 local function sauver()   -- ce que Myah deplace est garde a sa place d'avant
   local p = pose and pose.ox and pose; local x, y = p and p.x, p and p.y
   if p then p.x, p.y = p.ox, p.oy; S.o[#S.o + 1] = p end
-  love.filesystem.write("ile.lua", "return " .. ser(S))
+  local s = "return " .. ser(S); love.filesystem.write("ile_secours.lua", s); love.filesystem.write("ile.lua", s)   -- deux fichiers, l'un apres l'autre : si la console s'eteint, il en reste un bon
   if p then S.o[#S.o] = nil; p.x, p.y = x, y end
 end
 local function charger()
-  local f = love.filesystem.getInfo("ile.lua") and love.filesystem.load("ile.lua"); local ok, t = pcall(f or error)
+  local ok, t
+  for _, n in ipairs({ "ile.lua", "ile_secours.lua" }) do
+    if love.filesystem.getInfo(n) then ok, t = pcall(function() return love.filesystem.load(n)() end); if ok and type(t) == "table" then break end end
+  end
   if ok and type(t) == "table" then
     for k, v in pairs(t) do S[k] = v end
     for i = #S.o, 1, -1 do if not OBJ[S.o[i].k] then table.remove(S.o, i) end end
@@ -170,7 +173,10 @@ local function bouge(b, i, n, col)   -- dans une grille
   elseif b == "up" then return i > col and i - col or i end
   return i
 end
+local arret = false   -- Start : c'est enregistre ; continuer ou quitter
 local function appui(b)
+  if arret then if b == "y" then love.event.quit() elseif b == "a" or b == "b" or b == "start" then arret = false end return end
+  if b == "start" then sauver(); arret = true; me.marche = false; return end
   if DEM.ouvert() then return DEM.appui(b) end
   if dit then
     local d = dit
@@ -241,14 +247,16 @@ local function appui(b)
       if (S.cue[S.jour] or 0) < 5 then S.cue = { [S.jour] = (S.cue[S.jour] or 0) + 1 }; S.coq = S.coq + 1; dire("+ [coq]1"); sauver() else dire("Plus de [coq] aujourd'hui.") end
     else OUT.mot() end
   elseif b == "y" then local i = proche(26); if i then pose = table.remove(S.o, i); pose.ox, pose.oy = pose.x, pose.y end
-  elseif b == "start" then sauver(); dire("Partie enregistrée") end
+  end
 end
 local TOUCHE = { z = "a", space = "a", ["return"] = "start", backspace = "b", tab = "select", x = "x", y = "y", up = "up", down = "down", left = "left", right = "right", q = "l1", e = "r1" }
 local BOUTON = { a = "a", b = "b", x = "x", y = "y", start = "start", back = "select", dpup = "up", dpdown = "down", dpleft = "left", dpright = "right", leftshoulder = "l1", rightshoulder = "r1" }
-function love.keypressed(k) if TOUCHE[k] then appui(TOUCHE[k]) end end
-function love.gamepadpressed(_, b) if BOUTON[b] then appui(BOUTON[b]) end end
+local manette = false   -- certaines consoles envoient aussi des touches de clavier : on les ignore des que la manette a parle
+function love.keypressed(k) if TOUCHE[k] and not manette then appui(TOUCHE[k]) end end
+function love.gamepadpressed(_, b) manette = true; if BOUTON[b] then appui(BOUTON[b]) end end
 local function direction()
   local x, y, K = 0, 0, love.keyboard.isDown
+  if manette then K = function() return false end end
   if K("left") then x = x - 1 end; if K("right") then x = x + 1 end; if K("up") then y = y - 1 end; if K("down") then y = y + 1 end
   for _, j in ipairs(love.joystick.getJoysticks()) do if j:isGamepad() then
     if j:isGamepadDown("dpleft") then x = x - 1 end; if j:isGamepadDown("dpright") then x = x + 1 end; if j:isGamepadDown("dpup") then y = y - 1 end; if j:isGamepadDown("dpdown") then y = y + 1 end
@@ -394,6 +402,12 @@ function love.draw()
   dessineInfo(50); MER.rideau(); FE.rideau()
   G.setColor(1, 1, 1)
 end
+do local dessin0, maj0 = love.draw, love.update
+  love.update = function(dt) if not arret then maj0(dt) end end
+  love.draw = function() dessin0(); if not arret then return end
+    G.setColor(.06, .07, .2, .45); G.rectangle("fill", 0, 0, 640, 480); boite(130, 170, 380, 140); G.setFont(F.m); G.printf("C'est enregistré !", 130, 190, 380, "center"); G.setFont(F.s); G.printf("A : continuer", 130, 232, 380, "center"); G.printf("Y : quitter le jeu", 130, 264, 380, "center"); G.setColor(1, 1, 1)
+  end
+end
 CAR = require("carnet")({ S = S, OBJ = OBJ, CARTE = CARTE, img = img, sauver = sauver, maj = function(n) return n:sub(1, 1):upper() .. n:sub(2) end })
 OUT = require("outils")({ fleur = CAR.fleur, S = S, OBJ = OBJ, CARTE = CARTE, img = img, me = me, dans = dans, dire = dire, sauver = sauver, nuit = function() return nuit() end, plonge = function() MER.entre() end,
   autre = function() local m = JEU.cible(); return m and "A : " .. m end,
@@ -416,4 +430,4 @@ BO = require("boutique")({ S = S, OBJ = OBJ, img = img, F = F, dire = dire, parl
   dedans = function() return INT.on and INT.k end, occupe = function() return JEU.actif() or FE.occupe() or MER.occupe() or OUT.geste() or OUT.sac() or menu or pose or dit or DEM.ouvert() or BO.ouvert() or C.ouverte() or infoT > 0 end,
   visible = function(x, y) return math.abs(x - cam.x) < 320 / Z + 90 and y > cam.y - 240 / Z - 8 and y < cam.y + 240 / Z + 220 end })
 local function ouvrir(k) for r, u in ipairs(RUB) do for i, q in ipairs(u.L) do if q == k then menu = { r = r, i = i }; return true end end end end
-if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, BO = BO, GENS = GENS, DEM = DEM, cam = cam, OUT = OUT, MER = MER, JEU = JEU, FE = FE, CAR = CAR, parler = parler, tresors = tresors, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end
+if os.getenv("SWA_TEST") then require("essai")({ S = S, INT = INT, C = C, appui = appui, me = me, OBJ = OBJ, RUB = RUB, img = img, image = image, libre = libre, BO = BO, GENS = GENS, DEM = DEM, cam = cam, OUT = OUT, MER = MER, JEU = JEU, FE = FE, CAR = CAR, arret = function() return arret end, charger = charger, parler = parler, tresors = tresors, etat = function() return menu, pose, dit end, ouvrir = ouvrir, aide = aide, F = F }) end

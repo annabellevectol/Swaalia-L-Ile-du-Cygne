@@ -36,7 +36,7 @@ return function(T)
     function() T.appui("a"); assert(not T.INT.lave()); S.mz.cygne.bain = "k_cygne_dch"; T.appui("a"); pas(30) end, photo,
     function() T.appui("a"); S.mz.cygne.lit2 = "k_chat_lit2"; S.o[#S.o].c = { 23, 5, 21 }; T.INT.entrer("cygne", S.o[#S.o]) end, photo,
     function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 1130, 535, true; T.appui("a"); assert(T.INT.dort(), "2e lit"); pas(30); T.appui("a"); S.sac.x = nil; T.appui("x") end, photo,
-    function() T.appui("b"); T.appui("b"); table.remove(S.o); T.appui("start") end,
+    function() T.appui("b"); T.appui("b"); table.remove(S.o); T.appui("start"); T.appui("b") end,
     function() local h = 0; for _ = 1, 30 * 240 do up(1 / 30); for _, a in ipairs(T.GENS.L) do if not T.libre(a.x, a.y) then h = h + 1 end end end; print("PNJ hors terrain", h, "absents", ko) end,
     -- le ponton : quelqu'un attend, Myah dit non, puis oui ; il emmenage le lendemain
     function()
@@ -79,7 +79,7 @@ return function(T)
     function() T.appui("b"); S.min = 20 * 60; T.INT.entrer("ananas") end, photo,
     function() T.appui("b"); S.mz.ananas.fauteuil, S.mz.ananas.canape = nil, nil; T.INT.entrer("ananas") end, photo,
     function() T.appui("b"); S.min = 600; for i = #S.o, 6, -1 do S.o[i] = nil end end,
-    function() for i, o in ipairs(S.o) do if o.k == "m_noix" then S.x, S.y = o.x + 20, o.y + 40 end end; S.o[7] = nil; T.appui("start") end,
+    function() for i, o in ipairs(S.o) do if o.k == "m_noix" then S.x, S.y = o.x + 20, o.y + 40 end end; S.o[7] = nil; T.appui("start"); T.appui("b") end,
     function() local f = love.filesystem.load("ile.lua"); assert(#f().o == 5, "sauvegarde"); print("ESSAI OK"); love.event.quit() end }
   -- SWA_TEST=boutique : horaires, prix, limites, promos, offres, forme de la maison
   if os.getenv("SWA_TEST") == "boutique" then local BO, arbre, tour = T.BO, nil, 0
@@ -162,7 +162,7 @@ return function(T)
     function() S.min = 600; mer(3); T.appui("b"); mer(2.5); assert(not M.occupe(), "remonter"); assert(T.libre(S.x, S.y)); S.sac.t_conque = 1; T.appui("x"); local L = T.RUB; assert(L[#L].court == "Trésors", "tresors"); T.appui("b"); S.fr.cacao = 2; S.fr.citron = 5; T.appui("select"); assert(O.sac()) end, photo,
     function() T.appui("b"); assert(not O.sac()); T.DEM.offrir("noix"); assert(T.DEM.ouvert().L[1][1] == "fruit") end, photo,
     function() local n = S.fr.citron; T.appui("a"); assert(S.fr.citron == n - 1, "offrir un fruit"); for _ = 1, 9 do if select(3, T.etat()) then T.appui("b") end end
-      outil("rien"); assert(T.ouvrir("f_citron")); T.appui("a"); local _, p = T.etat(); assert(p); p.x, p.y = 560, 520; S.x, S.y = 480, 520; T.appui("a"); assert(S.o[#S.o].pj == S.jour and O.etat(S.o[#S.o]) == 0, "planter"); T.appui("start"); local f = love.filesystem.load("ile.lua")(); assert(f.fr.citron and f.vu and f.palo, "sauvegarde"); print("OUTILS OK"); love.event.quit() end } end
+      outil("rien"); assert(T.ouvrir("f_citron")); T.appui("a"); local _, p = T.etat(); assert(p); p.x, p.y = 560, 520; S.x, S.y = 480, 520; T.appui("a"); assert(S.o[#S.o].pj == S.jour and O.etat(S.o[#S.o]) == 0, "planter"); T.appui("start"); T.appui("b"); local f = love.filesystem.load("ile.lua")(); assert(f.fr.citron and f.vu and f.palo, "sauvegarde"); print("OUTILS OK"); love.event.quit() end } end
   -- SWA_TEST=jeux : s'asseoir partout, jouer, feu, lampes, petits mots
   local function va2(x, y, c) S.x, S.y, T.me.dir = x, y, c or "down"; T.cam.x, T.cam.y = math.max(214, math.min(1162, x)), math.max(160, math.min(614, y - 20)); pas(2) end
   if os.getenv("SWA_TEST") == "jeux" then local J = T.JEU; local o
@@ -233,7 +233,7 @@ return function(T)
     function() T.appui("b"); pas(40); assert(not F.tente() and T.libre(S.x, S.y), "sortir"); assert(#F.amis() == 0); pas(30) end, photo,
     function()   -- la sieste, sans invites
       S.min = 14 * 60; va2(520, 534); T.appui("a"); pas(40); local t = F.tente(); t.x, t.y = 1176, 1060; T.appui("a"); pas(60); assert(t.do_ and not t.do_.nuit) end, photo,
-    function() T.appui("a"); pas(3); assert(not F.tente().do_, "se lever"); T.appui("b"); pas(40); T.appui("start"); print("SOIREE OK"); love.event.quit() end }
+    function() T.appui("a"); pas(3); assert(not F.tente().do_, "se lever"); T.appui("b"); pas(40); T.appui("start"); T.appui("b"); print("SOIREE OK"); love.event.quit() end }
   end
   -- SWA_TEST=carnet : nouveaux noms, ombres, cadeaux, cygne dore
   if os.getenv("SWA_TEST") == "carnet" then local K, O = T.CAR, T.OUT
@@ -258,6 +258,17 @@ return function(T)
     function() T.appui("b"); T.appui("x"); assert(T.RUB[#T.RUB].court == "Trésors"); T.appui("b"); assert(T.ouvrir("t_trophee")); T.appui("a"); local _, q = T.etat(); assert(q, "poser"); q.x, q.y = 600, 400; S.x, S.y = 640, 440; T.cam.x, T.cam.y = 620, 400; T.appui("a"); assert(not S.sac.t_trophee, "sorti du sac"); pas(30) end, photo,
     function() ouvre(); assert(not K.cadeau(K.pages[4])); T.appui("a"); assert(not S.sac.t_trophee, "un seul cygne"); T.appui("b"); T.appui("select") end, photo,
     function() T.appui("b"); S.vu = nil; S.rare = nil; ouvre(); for _ = 1, 4 do for _, b in ipairs({ "down", "down", "right", "up", "left", "left", "a" }) do T.appui(b) end; pas(1); T.appui("r1") end; T.appui("b"); print("CARNET OK"); love.event.quit() end }
+  end
+  -- SWA_TEST=console : enregistrer, quitter, partie abimee, manette et clavier en meme temps
+  if os.getenv("SWA_TEST") == "console" then local fs, q0, quitte = love.filesystem, love.event.quit, 0
+    E = { function() S.jour, S.min, S.coq, S.habJ, S.pro = 8, 600, 77, 99, { nx = 999 }; T.appui("start"); assert(T.arret()); local m = S.min; pas(30); assert(S.min == m, "le temps passe") end, photo,
+    function() T.appui("a"); assert(not T.arret())
+      for _, abime in ipairs({ "return {[\"coq\"]=7", "" }) do fs.write("ile.lua", abime); S.coq = 1; T.charger(); assert(S.coq == 77, "secours " .. S.coq) end
+      fs.write("ile_secours.lua", "return {"); S.coq = 77; T.appui("start"); T.appui("a"); fs.write("ile_secours.lua", "return {"); S.coq = 1; T.charger(); assert(S.coq == 77, "partie") end,
+    function() love.keypressed("tab"); assert(T.OUT.sac(), "clavier"); love.keypressed("tab"); assert(not T.OUT.sac())
+      love.gamepadpressed(nil, "back"); love.keypressed("tab"); assert(T.OUT.sac(), "compte deux fois"); love.gamepadpressed(nil, "back"); assert(not T.OUT.sac()) end,
+    function() T.INT.entrer("chat", S.o[1]); assert(T.INT.on); T.appui("start"); assert(T.arret(), "dans la maison") end, photo,
+    function() love.event.quit = function() quitte = quitte + 1 end; T.appui("y"); love.event.quit = q0; assert(quitte == 1, "quitter"); print("CONSOLE OK"); love.event.quit() end }
   end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()
