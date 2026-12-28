@@ -11599,9 +11599,12 @@ let _autoTried = false;
 const cancelAutoStart = () => { _autoTried = true; };
 ['pointerdown', 'keydown', 'click'].forEach(event => document.addEventListener(event, cancelAutoStart, true));
 setTimeout(() => autoStart(), 0);
-function autoStart() {   // option : on saute l'écran d'accueil et on reprend la dernière partie
-  if (_autoTried || !skipTitle || started) return; let n = 0; try { n = +localStorage.getItem(SAVE_KEY + '-active') || 0; } catch (e) {}
-  if (!n || !readSlot(n)) return; _autoTried = true; slot = n; load(n); startGame(false);
+/* le téléphone ferme parfois le jeu pendant qu'on est dans une autre appli : au retour, on reprend là où on était, sans repasser par l'accueil (3 h au plus) */
+const repMark = on => { try { if (on) localStorage.setItem(SAVE_KEY + '-rep', String(Date.now())); else localStorage.removeItem(SAVE_KEY + '-rep'); } catch (e) {} };
+const repOk = () => { try { const t = +localStorage.getItem(SAVE_KEY + '-rep') || 0, d = Date.now() - t; return t > 0 && d >= 0 && d < 3 * 3600e3; } catch (e) { return false; } };
+function autoStart() {   // reprise après une autre appli, ou option « écran d'accueil passé »
+  if (_autoTried || !(skipTitle || repOk()) || started) return; let n = 0; try { n = +localStorage.getItem(SAVE_KEY + '-active') || 0; } catch (e) {}
+  if (!n || !readSlot(n)) return; _autoTried = true; repMark(false); slot = n; load(n); startGame(false);
 }
 idbAll(all => { let n = 0; try { for (const k in all) if (k.startsWith(SAVE_KEY + '-s') && !localStorage.getItem(k)) { localStorage.setItem(k, all[k]); n++; } } catch (e) {} if (n && !started) refreshTitle(); autoStart(); });   // sauvegardes retrouvées dans la copie de secours
 document.querySelectorAll('#levelPick [data-lv]').forEach(b => b.addEventListener('click', () => { audio(); setLevel(b.dataset.lv); $('#levelPick').style.display = 'none'; startGame(true); }));
@@ -11723,17 +11726,18 @@ setInterval(() => { if (started && autoSv && !$('#quit').style.display.includes(
 document.addEventListener('visibilitychange', () => {
   frameGeneration++;
   framePending = false;
-  if (document.hidden) { if (started) save(); return; }
+  if (document.hidden) { if (started) { save(); repMark(true); } return; }
+  repMark(false);
   audio();
   lastT = performance.now();
   scheduleFrame();
 });
-addEventListener('pagehide', () => { if (started) save(); });
+addEventListener('pagehide', () => { if (started) { save(); repMark(true); } });
 function openQuit() { if (!started) return; save(); $('#quitNoSave').style.display = autoSv ? 'none' : ''; $('#quit').style.display = 'grid'; }
 function closeQuit() { $('#quit').style.display = 'none'; }
 function saveAndQuit(keep = true) {
   if (keep) save(true); closeQuit();
-  started = false; cine = null; dlg.open = false; dlg.after = null; $('#dialog').style.display = 'none';
+  repMark(false); started = false; cine = null; dlg.open = false; dlg.after = null; $('#dialog').style.display = 'none';
   $('#win').style.display = 'none'; $('#veil').classList.remove('on');
   IN.on = false; document.body.classList.remove('inside'); player.mount = null; player.alt = 0; player.state = 'free';
   const sp = nearestWalk(D.start[0], D.start[1]); player.x = sp[0]; player.y = sp[1];
