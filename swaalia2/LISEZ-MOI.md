@@ -31,6 +31,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/couleurs.lua` | repeindre une image par zones, et la palette (24 couleurs : ne jamais changer leur ordre) |
 | `gamedata/murs.lua` | le fond d'une maison : façade repeinte, sols et murs choisis |
 | `gamedata/habitants.lua` | les habitants dehors, leur journée et leurs activités, le visiteur du ponton |
+| `gamedata/boutique.lua` | Monsieur Trouvetout : prix, promos, limites, offres |
 | `gamedata/demandes.lua` | ce qu'ils demandent, leurs mercis, les cadeaux |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
@@ -75,6 +76,7 @@ Goûts d'Annabelle, à suivre partout :
 - ils saluent seulement si Myah est en face d'eux ou leur parle ; pas de messages en rafale ;
 - personne ne flotte ni ne s'assoit à l'envers ; les pieds touchent le sol ;
 - sous la tente : seulement des enfants, ou les parents ;
+- dans une maison, aucun meuble ne passe par-dessus le bord : il est derrière (la cuisine est coupée par `BORD`, dans `interieur.lua`) ;
 - pas de Noël ;
 - textes courts, en français simple, doux.
 
@@ -90,7 +92,7 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 2. **Fait.** Maisons : couleurs, sols et murs, berceau, dormir, se laver. Reste pour plus tard : lampes, petite déco, vases.
 3. **Fait.** Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
 4. **Fait.** Demandes, cadeaux et planning des habitants.
-5. Boutique de Monsieur Trouvetout : collections, promos, limites par jour.
+5. **Fait.** Boutique de Monsieur Trouvetout (`boutique.lua`) : collections, promos, limites par jour, forme de la maison. Tous les prix du jeu passent par `boutique.lua` (`B.prix`, `B.payer`). Test : `SWA_TEST=boutique` (« BOUTIQUE OK »), à lancer sans ancienne sauvegarde.
 6. Outils : panier, filet, canne, hache ; arbres fruitiers ; plongée en mer.
 7. Lits, assises, jeux de plein air, feu, barbecue, cinéma, pyjama party.
 8. Un carnet de collection (poissons, papillons, fleurs, coquillages) : idée nouvelle, à montrer à Annabelle avant.

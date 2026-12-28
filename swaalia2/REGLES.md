@@ -55,6 +55,14 @@ Dans la base de départ seulement (à ajuster) : 5 coquillages par jour sur la p
 
 Boutique ouverte de 9 h à 17 h, fermée le dimanche. Une collection entière d'un coup : 15 % de moins. Parfois une promo de 3 jours : quelques articles à moitié prix, ou une collection à -30 %. Au début, une offre de bienvenue pour la première collection.
 
+Dans le jeu :
+- sa maison-arbre s'installe toute seule sur l'île ; on peut la déplacer, pas la ranger. Fermée, sa porte dit les horaires. Le dimanche est le 7e jour (jours 7, 14, 21...) ;
+- offre de bienvenue : la première collection achetée d'un coup est à moitié prix ;
+- une collection entière compte pour un seul achat ; ce qui est offert ne compte pas ;
+- un objet de déco offert tous les 2 jours, quand Myah vient lui parler ;
+- les promos arrivent 3 à 6 jours après la fin de la précédente. Elles comptent aussi dans le catalogue et dans l'aménagement des maisons ;
+- la maison de Myah change de forme le lendemain matin, jamais sous ses yeux ; la déco reste en place.
+
 ## Arbres fruitiers
 
 Pousse 2 jours, puis feuilles, fleurs, et fruits au 4e jour. Après la cueillette : feuilles, fleurs le lendemain, fruits le jour d'après. Citron, goyave, papaye, carambole, fruit à pain, cacao.
