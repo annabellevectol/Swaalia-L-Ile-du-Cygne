@@ -796,7 +796,7 @@ local function paginate(lines)
     local rest = tostring(line)
     while #rest > 72 do
       local cut = rest:sub(1, 72):match("^.*[.!?…] ") or rest:sub(1, 72):match("^.*[,;:] ") or rest:sub(1, 72):match("^.* ")
-      if not cut or #cut < 24 then cut = rest:sub(1, 72) end
+      if not cut or #cut < 24 then cut = rest:sub(1, 72):match("^.* ") or rest:sub(1, 72) end   -- jamais un mot coupe en deux
       pages[#pages + 1] = cut:gsub("%s+$", "")
       rest = rest:sub(#cut + 1):gsub("^%s+", "")
     end
@@ -5990,7 +5990,7 @@ DATA.FIN_PAGES = {
   { img = "vol", text = "Pour la remercier, Gaïkin lui offre une magnifique paire d'ailes. Désormais, Myah pourra voler au-dessus de l'île ! Puis il l'emmène faire un grand tour sur son dos, tout en haut du ciel." },
   { img = "dort", text = "Mais très loin de l'île, dans une petite chambre bien calme, une petite fille dort paisiblement avec un grand sourire. Elle s'appelle Jaël." },
   { img = "reve", text = "Dans son rêve, elle vole très haut sur le dos d'un grand cygne, parmi les étoiles." },
-  { img = "reve", text = "Myah, c'était elle. Tout ce voyage, c'était son beau rêve : celui d'une petite fille curieuse, courageuse, pleine d'imagination et d'aventures." },
+  { img = "reve", text = "Myah, c'était elle. Tout ce voyage, c'était son beau rêve. Celui d'une petite fille curieuse, courageuse, pleine d'imagination et d'aventures." },
   { heart = true, dedicace = true, text = "Ma Jajou, j'espère que cette aventure t'aura plu, en tout cas j'y ai mis tout mon cœur." },   -- Bebelita : son texte exact, orthographe adoucie
   { heart = true, text = "Continuons de rêver… toujours !" },   -- Bebelita : juste cette phrase
   { heart = true, choice = true, text = "Souhaites-tu continuer à rêver ?" },
@@ -6166,7 +6166,7 @@ function DATA.finPress(b)
   local g = DATA.finG; if not g then scene = place and "inside" or "world"; return end
   local page = DATA.FIN_PAGES[g.i]
   if page.choice then
-    if b == "dpup" or b == "dpdown" then g.sel = 3 - g.sel; tone(1)
+    if b == "dpup" or b == "dpdown" or b == "dpleft" or b == "dpright" then g.sel = 3 - g.sel; tone(1)
     elseif b == "a" then
       local wasParty = S.partyNight
       DATA.finG = nil; S.endingSeen = true; S.flyOk = true; S.partyNight = nil
@@ -6222,11 +6222,11 @@ function DATA.drawFin()
     local labels = { "Oui, continuer à rêver", "Peut-être plus tard" }
     for i, lab in ipairs(labels) do
       local y = 418 + (i - 1) * 0 + (i - 1) * 0
-      local x = i == 1 and 70 or 340
+      local x = i == 1 and 40 or 350
       love.graphics.setColor(i == g.sel and { 0.62, 0.48, 0.78 } or { 0.93, 0.88, 0.98 })
-      love.graphics.rectangle("fill", x, 424, 230, 42, 21)
+      local lg = i == 1 and 296 or 250; love.graphics.rectangle("fill", x, 424, lg, 42, 21)
       love.graphics.setFont(fonts.m); love.graphics.setColor(i == g.sel and { 1, 1, 1 } or PURPLE)
-      love.graphics.printf(lab, x, 434, 230, "center")
+      love.graphics.printf(lab, x, 434, lg, "center")
     end
   else
     DATA.suiteBadge(W - 36, 410, g.i, #DATA.FIN_PAGES)
