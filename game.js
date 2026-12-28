@@ -1212,13 +1212,14 @@ function drawKitoParrot(x, y, k) {   // le petit perroquet rouge de Kito, posé 
   ctx.restore();
 }
 const NPC_SX = { gardien: .97, lila: 1.17, frere: .96, kykah: .92, kahn: .92, pecheur: .92, poggi: .9, romi: 1.15, kykah_k: .92 }, NPC_SXW = { gardien_d: 0.97, gardien_u: 1, gardien_l: 1.1, gardien_r: 1.1, maman_u: 1.12, maman_k_u: 1.1, lila_d: 1.17, lila_r: 1.27, lila_l: 1.27, lila_u: 1.19, kykah_d: 0.92, kykah_r: 1.06, kykah_l: 1.06, kykah_u: 1, kahn_d: 0.92, maima_u: 1.15, juliana: 1.13, juliana_d: 1.13, juliana_l: 1.2, juliana_r: 1.2, juliana_u: 1.17, maima: 1.1, maima_d: 1.1, soigneuse_u: 1.2, poggi_d: 0.9, poggi_l: 1, poggi_r: 1, poggi_u: 0.92, romi_d: 1.15, romi_l: 1.28, romi_r: 1.28, romi_u: 1.18, kahn_l: 1.08, kahn_r: 1.08, kahn_su_l: 1.08, kahn_su_r: 1.08, kahn_sd_l: 1.08, kahn_sd_r: 1.08, kahn_c_d: 0.9, kahn_c_l: 1.14, kahn_c_r: 1.14, kahn_c_u: 0.96, pecheur_d: 0.92, pecheur_l: 1.04, pecheur_r: 1.04, pecheur_u: 0.95, kykah_k_d: 0.92, kykah_k_l: 1.06, kykah_k_r: 1.06, soigneuse_l: 1.14, soigneuse_r: 1.14, maman_l: 1.05, maman_r: 1.05, frere_d: 0.96, frere_l: 1.06, frere_r: 1.06 };   /* marche de dos de Miraï : un peu plus large */   // (nouvelles images : plus besoin de corriger la largeur)
+const NPC_SY = { lila_l: .96, lila_r: .96, lila_u: .985, romi_l: .95, romi_r: .95, romi_u: .985 };   // la même taille de face, de profil et de dos
 function drawNpcSprite(sp, x, y, t, flip, hi) {
   const c = hi ? (sp.bakedHi || npcBake(sp, 9, 'bakedHi')) : (sp.baked || npcBake(sp)); if (!c) return;
   const m = sp.m, s = sp.sc, br = 1;   // pas d'effet grand/petit
   const fr = /^frere/.test(sp.key);   // le petit frère : plus fin (il paraissait trop large à côté de Myah) et un peu transparent comme elle
   ctx.save(); ctx.translate(x, y - (sp.bob || 0)); ctx.scale(flip ? -1 : 1, 1); ctx.globalAlpha = 1;
   const sx = NPC_SXW[sp.key.replace(/\d+$/, '')] || NPC_SX[sp.key.replace(/_[lru]$/, '')] || 1;   // largeur corrigée : les plus trapus un peu affinés, l'ado un peu étoffé   // l'ado : un peu plus épais que Myah
-  ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = SOLID_A; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
+  const sy = NPC_SY[sp.key.replace(/\d+$/, '')]; if (sy) ctx.scale(1, sy); ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.globalAlpha = SOLID_A; ctx.drawImage(c, -m.cx * s * sx, -m.feet * s, m.w * s * sx, m.h * s); ctx.restore();   // PNJ : ailes translucides
   if (/^kito/.test(sp.key)) drawKitoParrot(x, y, (m.feet - m.head) * s / 17);   // le perroquet de Kito, dehors comme dans les maisons renforcées (3 passes)
 }
 QUESTS.forEach(q => {
@@ -5210,11 +5211,11 @@ function ivStep(dt, neuf) {
     const dx = a.t[0] - a.x, dy = a.t[1] - a.y, l = Math.hypot(dx, dy), v = 15 * dt; if (l <= v + .5) { a.t = null; a.w = a.ren ? 0 : 2 + Math.random() * 6; a.mv = 0; if (a.d === 'd' || Math.random() < .5) a.d = 'f'; continue; }
     const nx = a.x + dx / l * v, ny = a.y + dy / l * v; if (!hbSol(nx, ny, a.x, a.y)) { a.t = null; a.w = .4; continue; } a.x = nx; a.y = ny; a.mv = 1; a.ph = (a.ph + dt * 1.1) % 1; if (Math.abs(dx) > Math.abs(dy) * .8) { a.d = 'p'; a.f = dx < 0 ? -1 : 1; } else a.d = dy < 0 ? 'd' : 'f'; }
 }
-const ivSp = {};
+const ivSp = {}, KOB_CAD = { f: [.036, .96], s: [.019, .991], u: [.018, .987] };   // où commencent la tête et finissent les pieds dans les images des koalas : la même taille de face, de profil et de dos
 function ivDraw(k, x, y, K, a, sp0) {   // sp0 : une autre image (Kykah sans Kito, quand il dort) ; K : l'échelle du décor (1.4 sur l'île)
   if (!IV[k]) { hbDraw(k, x, y, 50 * K / 1.4, a); if (!ILD && !dlg.open && pjA(k) && pjBulle(k)) hbBulle(x, y - 50 * K / 1.4 * hbHt(k) - 3, 36 * K, motBonjour(k)); return; }
   const I = IV[k]; ctx.save(); ctx.globalAlpha *= a.al == null ? 1 : a.al; let h = 40;
-  if (I.k) { const v = a.d === 'p' ? 's' : a.d === 'd' || a.d === 'b' ? 'u' : 'f', im = KOB_GF[I.k][v][a.mv ? Math.floor(a.ph * 30) % 30 : 0]; h = KOB_H[I.k] * K / 1.4; ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, h * .2, h * .065, 0, 0, TAU); ctx.fill(); ctx.translate(x, y); if (v === 's' && (a.f < 0) !== (KOB_GFACE[I.k] === 'l')) ctx.scale(-1, 1); if (brOk(im)) { const w = h * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -h, w, h); } }
+  if (I.k) { const v = a.d === 'p' ? 's' : a.d === 'd' || a.d === 'b' ? 'u' : 'f', im = KOB_GF[I.k][v][a.mv ? Math.floor(a.ph * 30) % 30 : 0]; h = KOB_H[I.k] * K / 1.4; ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, h * .2, h * .065, 0, 0, TAU); ctx.fill(); ctx.translate(x, y); if (v === 's' && (a.f < 0) !== (KOB_GFACE[I.k] === 'l')) ctx.scale(-1, 1); if (brOk(im)) { const [t, b] = KOB_CAD[v], q = h * .965 / (b - t), w = q * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -q * b, w, q); } }
   else { const z0 = sp0 || I.s, Q = ivSp[z0] || (ivSp[z0] = { f: npcSprite(z0), W: npcWalkSet(z0) }), v = a.d === 'p' ? (a.f < 0 ? 'l' : 'r') : a.d === 'd' || a.d === 'b' ? 'u' : 'd', fs = Q.W[v], sp = (a.mv || v !== 'd') && fs ? fs[a.mv ? Math.floor(a.ph * fs.length) % fs.length : 0] : Q.f; h = Q.f.h * K; ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, h * .22, h * .07, 0, 0, TAU); ctx.fill(); ctx.translate(x, y); ctx.scale(K, K); drawNpcSprite(sp, 0, 0, time, false, true); }
   ctx.restore(); const g = pjA(k) ? pjSt() : ivSt(); if (sp0 !== 'kito' && !ILD && !dlg.open && g && (pjA(k) ? pjBulle(k) : !g.sal[k])) hbBulle(x, y - h * 1.04, 36 * K, motBonjour(k));
 }
@@ -7256,7 +7257,7 @@ function drawKobN(n) {
   const up = n.walk && n._up && KOB_META[n.k].u, side = n.walk && !up, m = KOB_META[n.k][up ? 'u' : side ? 's' : 'f'], h = KOB_H[n.k] * (SC === SC_KOBHAK ? 1 : SC.K / 1.4), w = h * m[2] / m[3], flip = side && ((n.fl ? 'r' : 'l') !== KOB_FACE[n.k]);
   ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(n.x, n.y, w * .36, 4, 0, 0, TAU); ctx.fill(); ctx.translate(n.x, n.y - (n.walk ? Math.abs(Math.sin(time * 8)) * 1.6 : 0)); ctx.scale(flip ? -1 : 1, 1);
   const view = up ? 'u' : side ? 's' : 'f', GL = KOB_GF[n.k] && KOB_GF[n.k][view], gi = GL && GL[n.walk ? Math.floor(time * 12 + (n.k.length * 7)) % 30 : 0];
-  if (gi && gi.complete && gi.naturalWidth) { const gw = h * gi.naturalWidth / gi.naturalHeight; if (side && KOB_FACE[n.k] !== KOB_GFACE[n.k]) ctx.scale(-1, 1); ctx.drawImage(gi, -gw / 2, -h, gw, h); ctx.restore(); return; }   // GIF : tourné vers la droite
+  if (gi && gi.complete && gi.naturalWidth) { const [ct, cb] = KOB_CAD[view], gh = h * .965 / (cb - ct), gw = gh * gi.naturalWidth / gi.naturalHeight; if (side && KOB_FACE[n.k] !== KOB_GFACE[n.k]) ctx.scale(-1, 1); ctx.drawImage(gi, -gw / 2, -gh * cb, gw, gh); ctx.restore(); return; }   // GIF : tourné vers la droite
   ctx.drawImage(KOB_ATLAS, m[0], m[1], m[2], m[3], -w / 2, -h, w, h); ctx.restore();
 }
 function kobTalk() {
