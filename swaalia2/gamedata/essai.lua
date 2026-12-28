@@ -229,7 +229,7 @@ return function(T)
     function() pas(230); assert(F.actif().ph == "assis", "manger"); pas(20); for _, a in ipairs(T.GENS.L) do assert(math.abs(a.x - 600) > 200 or math.abs(a.y - 440) > 150, "quelqu'un passe devant") end end, photo,
     function() T.appui("a"); pas(40); assert(not F.actif(), "fin du barbecue"); assert(T.libre(S.x, S.y)); va2(720, 420); T.appui("a"); pas(40); assert(F.actif() and F.actif().t == "cine", "cinema"); pas(20) end, photo,
     function() pas(6 * 30) end, photo, function() pas(9 * 30) end, photo, function() S.o[5].f = true; pas(8 * 30) end, photo,
-    function() T.appui("a"); pas(40); assert(not F.actif() and not S.o[5].on, "fin du film"); S.min = 21 * 60 + 5; pas(20); assert(S.pyj.tard == 1, "tard"); va2(520, 534); T.appui("a"); pas(40); assert(F.tente(), "tente"); pas(60) end, photo,
+    function() T.appui("a"); pas(40); assert(not F.actif() and not S.o[5].on, "fin du film"); S.min = 23 * 60 + 5; pas(20); assert(S.pyj.tard == 1, "tard"); va2(520, 534); T.appui("a"); pas(40); assert(F.tente(), "tente"); pas(60) end, photo,
     function() T.appui("x"); pas(30) end, photo,
     function() T.appui("down"); T.appui("a"); pas(2); T.appui("right"); T.appui("right"); pas(40) end, photo,
     function() T.appui("x"); pas(3) end, photo,
@@ -316,7 +316,7 @@ return function(T)
     function() touche = nil; F.activite("bbq", S.o[4]); pas(60) end, photo, function() for _ = 1, 12 do pas(30) end end, photo,
     function() T.appui("a"); pas(40); F.activite("cine", S.o[5]); pas(90) end, photo,
     function() T.appui("a"); pas(40); F.entre(S.o[6]); pas(40); assert(F.tente()) end, photo,
-    function() local n = 0; S.min = 21 * 60 + 5; F.tente().x, F.tente().y = 1000, 1080; for _, x in ipairs({ 700, 1000, 1300, 850, 1150 }) do if not F.tente().do_ then F.tente().x, F.tente().y = x, 1050; T.appui("a"); if select(3, T.etat()) then T.appui("b") end; pas(40) end end; assert(F.tente().do_, "dormir"); pas(30) end, photo,
+    function() local n = 0; S.min = 23 * 60 + 5; F.tente().x, F.tente().y = 1000, 1080; for _, x in ipairs({ 700, 1000, 1300, 850, 1150 }) do if not F.tente().do_ then F.tente().x, F.tente().y = x, 1050; T.appui("a"); if select(3, T.etat()) then T.appui("b") end; pas(40) end end; assert(F.tente().do_, "dormir"); pas(30) end, photo,
     function() pas(200); T.appui("b"); pas(60); assert(not S.pyj and #F.amis() == 0, "matin"); 
       -- la nuit dehors : le matin, ils repartent a pied
       S.jour, S.min = 12, 18 * 60; S.x, S.y = 560, 560; S.pyj = { d = 12, l = { A3[1], A3[2] } }; pas(900); S.jour, S.min = 13, 7 * 60 + 1; pas(5); assert(not S.pyj and #F.amis() == 0); pas(40) end, photo,

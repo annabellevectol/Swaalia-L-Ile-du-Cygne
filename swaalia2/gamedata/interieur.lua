@@ -80,21 +80,25 @@ return function(T)
   local SALON = { { 962, 826 }, { 1120, 826 }, { 1236, 878 }, { 1228, 955 }, { 1116, 985 }, { 960, 974 } }   -- chez Monsieur Trouvetout, on reste devant son bureau
   local function sol(x, y) if I.k == "arbre" then return T.dans(SALON, x, y) end if moi.haut then return T.dans(M.piece_haut, x, y) end return T.dans(M.piece_bas, x, y) or y < 975 and y > 760 and x > 720 and x < 1330 and T.dans({ { 640, 830 }, { 760, 755 }, { 1300, 755 }, { 1405, 830 }, { 1300, 926 }, { 1060, 978 }, { 840, 962 } }, x, y) end
   local hote
+  local PLEIN = { lit = 1, lit2 = 1, evier = 1, frigo = 1, cuisson = 1, armoire = 1, commode = 1, lavabo = 1, wc = 1, biblio = 1 }   -- contre un mur : on ne passe ni dedans ni derriere
   local function gene(x, y)
     if coffre() and not moi.haut then local u, v = (x - COF.x) / (COF.w * .42 + 14), (y - COF.y + COF.w * .15) / (COF.w * .18 + 8); if u * u + v * v < 1 then return true end end
     if HOTE and not moi.haut then local e, a, b = hote(); if e == "debout" and ((x - a) / 48) ^ 2 + ((y - b) / 22) ^ 2 < 1 then return true end end
     for _, e in ipairs(EMP) do local k = not e.t and meubles()[e.s]; if k and enHaut(e) == moi.haut then
-      local a, b, w, h = cadre(k, e.s); local r = w * .42; local u, v = (x - a - w / 2) / (r + 14), (y - b - h + r * .35) / (r * .42 + 8); if u * u + v * v < 1 then return true end end end
+      local a, b, w, h = cadre(k, e.s); local r = w * .42; local u, v = (x - a - w / 2) / (r + 14), (y - b - h + r * .35) / (r * .42 + 8); if u * u + v * v < 1 then return true end
+      if PLEIN[e.s] and math.abs(x - a - w / 2) < w * .42 and y > b + h * .4 and y < b + h then return true end end end
   end
   local DEB = { 940, 905 }   -- ou il se tient, debout
   function hote()   -- "dort", "assis" ou "debout", et l'endroit ou lui parler
     if not HOTE then return end
+    if HOTE.etat == "la" and not HOTE.joie and not T.parle() and T.gens().chezLui(I.k) == "dort" then HOTE.etat, HOTE.dort = "dort", true end   -- c'est l'heure : il va au lit
     local m = meubles()
     if HOTE.etat == "dort" and m.lit then local x, y, w, h = cadre(m.lit, "lit"); return "dort", x + w / 2, y + h - 30, true end
     if m.fauteuil and not HOTE.joie then local x, y, w, h = cadre(m.fauteuil, "fauteuil"); return "assis", x + w / 2, y + h, false end
     return "debout", DEB[1], DEB[2], false
   end
   I.hote = function() return hote() end
+  I.peut = function(x, y) return sol(x, y) and not gene(x, y) end   -- pour les essais
   local function hotePres()
     local e, x, y, haut = hote(); if not e or haut ~= moi.haut then return end
     return (moi.x - x) ^ 2 + ((moi.y - y) * 1.3) ^ 2 < (e == "debout" and 130 or 160) ^ 2
@@ -280,7 +284,7 @@ return function(T)
     elseif e == "debout" then
       L[#L + 1] = { p = y, f = function() if HOTE.joie then GE.joyeux(I.k, x, y, 132, HOTE.joie) else GE.debout(I.k, x, y, 132, hotePres() and "p" or "f", moi.x < x); bulle(x, y - 136) end end }
     end
-    if I.k == "ananas" and e ~= "dort" and not T.fete().pris("ananas2") then   -- Sana, sur le canape ou debout a cote de son papa
+    if I.k == "ananas" and e ~= "dort" and not T.gens().dodo("ananas2") and not T.fete().pris("ananas2") then   -- Sana, sur le canape ou debout a cote de son papa
       local c = meubles().canape
       if c then local a, b, w, h, f = cadre(c, "canape"); L[#L + 1] = { p = 745.5, f = function() assis("ananas", "ananas2", 124, a + w / 2 + 4, b + h - 24, f) end }
       else L[#L + 1] = { p = DEB[2] - 8, f = function() GE.debout("ananas2", DEB[1] - 82, DEB[2] - 8, 132, "f") end } end
@@ -311,7 +315,7 @@ return function(T)
     for i, e in ipairs(EMP) do if not e.t and enHaut(e) == haut then
       local k = vu(e, i)
       if k then
-        local nuit = HOTE and HOTE.etat == "dort" and (e.s == "lit" and I.k or e.s == "lit2" and I.k == "ananas" and not T.fete().pris("ananas2") and "ananas2") and function(a, b) endormi(a, b, e.s == "lit" and I.k or "ananas2") end
+        local nuit = HOTE and (HOTE.etat == "dort" and e.s == "lit" and I.k or e.s == "lit2" and I.k == "ananas" and T.gens().dodo("ananas2") and not T.fete().pris("ananas2") and "ananas2") and function(a, b) endormi(a, b, e.s == "lit" and I.k or "ananas2") end
         local f = nuit or DO and DO.s == e.s and dormeuse or EAU and e.s == "bain" and baigneuse or meuble
         local p = e.p; if e.s == "berceau" and not haut then p = 752 end
         if p >= (de or 0) and p < (a or 9999) then L[#L + 1] = { p = p, f = function() f(k, e.s) end } end

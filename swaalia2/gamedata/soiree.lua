@@ -36,7 +36,7 @@ return function(T)
   end
   local function parleA(k)
     local L, p = MOT[k], {}; local h = heure()
-    if not TE and h >= 18 and h < 21 then
+    if not TE and h >= 18 and h < 23 then
       local b, e = objet("d_barbec"), objet("d_ecran")
       if b then p.x = { "barbecue", function() F.activite("bbq", b) end } end; if e then p.y = { "cinéma", function() F.activite("cine", e) end } end
     end
@@ -271,7 +271,7 @@ return function(T)
       return true
     end
     trace(dt); for i, a in ipairs(AMIS) do if T.parle() then a.va = false else suit(a, i, dt) end end
-    if fete() and heure() >= 21 and S.pyj.tard ~= 1 and not T.occupe() then S.pyj.tard = 1; T.dire("Il est tard ! Tout le monde à la tente ?") end
+    if fete() and heure() >= 23 and S.pyj.tard ~= 1 and not T.occupe() then S.pyj.tard = 1; T.dire("Il est tard ! Tout le monde à la tente ?") end
     return RI ~= nil
   end
 

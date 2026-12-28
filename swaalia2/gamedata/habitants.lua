@@ -59,11 +59,15 @@ return function(T)
     local i = 0; for j, q in ipairs(RANG) do if q == k then i = j end end
     return (i + math.floor((h - 8) / 2.2) + S.jour) % 3 ~= 0
   end
+  function A.dodo(k)   -- l'heure du dodo : 20 h 30 pour Sana, la plus petite, 21 h pour les autres ; 23 h le soir d'une pyjama party
+    local h = S.min / 60; if h < 7 then return true end
+    return h >= (S.pyj and #S.pyj.l > 0 and S.jour == S.pyj.d and 23 or k == "ananas2" and 20.5 or 21)
+  end
   function A.chezLui(k)   -- quand Myah entre : est-il la ? « dort », « la » ou rien
     if not HAB[k] or not ici(maison(k)) then return end
     if T.pris(k) then return end
     for _, a in ipairs(A.L) do if a.de == k then return end end
-    local h = S.min / 60; return (h >= 21 or h < 7) and "dort" or "la"
+    return A.dodo(k) and "dort" or "la"
   end
   local function suivre()   -- qui est dehors en ce moment
     for i = #A.L, 1, -1 do local a = A.L[i]
