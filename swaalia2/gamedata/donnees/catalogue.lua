@@ -7,11 +7,9 @@ return {
     { "Aire de jeux", "d_toboggan" }, { "Jeux", "j_canards" }, { "Musique et rêve", "d_manege", "Musique" },
   },
   -- pour remettre un objet : l'enlever d'ici
-  retire = {
+  retire = {   -- les tresors : dans le catalogue seulement quand Myah les a trouves (main.lua)
     t_etoile = "se trouve en mer", t_conque = "se trouve en mer", t_nacre = "se trouve en mer",
     t_huitre = "se trouve en mer", t_turquoise = "se trouve en mer", t_coffre = "se trouve en mer",
-    f_citron = "à planter, étape 6", f_goyave = "à planter, étape 6", f_papaye = "à planter, étape 6",
-    f_carambole = "à planter, étape 6", f_pain = "à planter, étape 6", f_cacao = "à planter, étape 6",
     arche = "double de l'arche de roses", stand = "double du stand de limonade",
     table = "double de la table du goûter", couronne = "décor des fêtes de Swaalia 1",
   },
