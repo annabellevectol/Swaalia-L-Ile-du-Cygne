@@ -61,7 +61,7 @@ return function(T)
       G.setColor(.42, .84, .82); G.rectangle("fill", 64, 10, 512, 422, 26); G.setColor(1, 1, 1); G.setLineWidth(3); G.rectangle("line", 64, 10, 512, 422, 26)
       local im = img("assets/ui/cygne_royal.png"); if im then local s = 84 / im:getHeight(); G.draw(im, 172, 24 + math.sin(love.timer.getTime() * 1.4) * 2, 0, s, s, im:getWidth() / 2, 0) end
       G.setFont(F.l); G.setColor(.11, .54, .58); G.printf("Swaalia 2", 222, 26, 340, "center"); G.setColor(1, 1, 1); G.printf("Swaalia 2", 220, 23, 340, "center")
-      G.setFont(F.m); G.setColor(BLEU); G.printf("L'Île du Cygne", 220, 80, 340, "center")
+      G.setFont(F.m); G.setColor(BLEU); G.printf("L'île secrète de Myah", 220, 80, 340, "center")
       for i = 1, 4 do local y, q = 124 + (i - 1) * 75, L[i]
         carte(90, y, 460, 66, i == sel); if q then G.setColor(1, .48, .66) else G.setColor(.61, .81, .82) end; G.circle("fill", 124, y + 33, 20)
         G.setColor(1, 1, 1); G.setFont(F.m); G.printf(q and tostring(i) or "+", 104, y + 18, 40, "center"); G.setColor(BLEU)
