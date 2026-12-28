@@ -61,6 +61,7 @@ return function(T)
   end
   function A.chezLui(k)   -- quand Myah entre : est-il la ? « dort », « la » ou rien
     if not HAB[k] or not ici(maison(k)) then return end
+    if T.pris(k) then return end
     for _, a in ipairs(A.L) do if a.de == k then return end end
     local h = S.min / 60; return (h >= 21 or h < 7) and "dort" or "la"
   end
@@ -73,7 +74,7 @@ return function(T)
       local k = o.k:match("^m_(%w+)$")
       if k and HAB[k] and ici(o) and dehors(k) and T.chezQui() ~= k then
         for _, q in ipairs(k == "ananas" and { "ananas", "ananas2" } or { k }) do
-          local la = false; for _, a in ipairs(A.L) do la = la or a.k == q end
+          local la = T.pris(q); for _, a in ipairs(A.L) do la = la or a.k == q end
           if not la then
             local x, y = entree(o)
             if not A.pret or cache(x, y) then x, y = place(x, y)
@@ -241,7 +242,7 @@ return function(T)
   end
 
   function A.maj(dt)
-    suivre(); for _, a in ipairs(A.L) do promene(a, dt) end
+    if not T.calme() then suivre(); for _, a in ipairs(A.L) do promene(a, dt) end end   -- pendant le film ou le barbecue, personne ne passe devant
     for i = #A.L, 1, -1 do if A.L[i].parti then table.remove(A.L, i) end end   -- il a passe sa porte
     ponton()
   end
@@ -328,5 +329,13 @@ return function(T)
     if V then L[#L + 1] = { y = V.y, f = function() dessine(V); if not V.part and not T.parle() then A.bulle(V.x, V.y - T.MYAH * fiche(V.k).h, 1) end end } end
   end
   function A.visiteur() return V end
+  -- pour les jeux et la soiree
+  function A.libere(o) for _, a in ipairs(A.L) do if a.ac and a.ac.o == o or a.but and a.but.o == o then finit(a) end end end   -- il laisse sa place
+  function A.prend(k) for i, a in ipairs(A.L) do if a.k == k then return table.remove(A.L, i) end end end                       -- il part avec Myah
+  function A.rend(a, de) a.de, a.w, a.pl, a.cx = de, 1, nil, nil; A.L[#A.L + 1] = a end                                       -- il rentre chez lui
+  function A.depuis(k) local o = maison(k); if o then local x, y = entree(o); return { x = x, y = y, d = "f", n = 0 } end end
+  function A.vers(a, x, y) if voie(a, x, y) then return x, y end return chemin(a, x, y) end
+  function A.ecarte(x, y) for i = #A.L, 1, -1 do local a = A.L[i]; if math.abs(a.x - x) < 300 and math.abs(a.y - y) < 250 then table.remove(A.L, i) end end end   -- pendant le rideau : ceux d'a cote rentrent
+  A.droit, A.dessineUn, A.moment = voie, dessine, moment
   return A
 end

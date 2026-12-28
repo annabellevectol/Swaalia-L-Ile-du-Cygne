@@ -12,7 +12,7 @@ return function(T)
   local moi = { x = 1060, y = 940, haut = false }
   local ED   -- { i emplacement, j modele, L modeles }
   local HOTE   -- l'habitant chez lui : { etat = "dort" ou "la", joie, der }
-  local DO, EAU   -- Myah dort { t, nuit }, se lave { t }
+  local DO, EAU, ASS   -- Myah dort { t, nuit }, se lave { t }
   local PIED, TETE = { 1052, 830 }, { 1005, 468 }   -- l'echelle
   local function tab(n) S[n] = S[n] or {}; S[n][I.k] = S[n][I.k] or {}; return S[n][I.k] end
   local function meubles() return tab("mz") end
@@ -107,6 +107,7 @@ return function(T)
       return
     end
     if EAU then EAU.t = EAU.t + dt; return end
+    if ASS then ASS.t = ASS.t + dt; if ASS.t > .4 and (x ~= 0 or y ~= 0) then ASS = nil end return end
     if ED or x == 0 and y == 0 then return end
     local n, m, deja = moi.x + x * 190 * dt, moi.y + y * 130 * dt, gene(moi.x, moi.y)
     if sol(n, moi.y) and (deja or not gene(n, moi.y)) then moi.x = n end
@@ -124,17 +125,26 @@ return function(T)
     local k = not moi.haut and not ami() and meubles().bain; if not k or moi.x < 1090 then return end
     local x, y, w, h = cadre(k, "bain"); return (moi.x - x - w / 2) ^ 2 + ((moi.y - y - h) * 1.1) ^ 2 < 160 ^ 2
   end
+  local function siegePres()   -- le canape ou le fauteuil, s'il est libre
+    if moi.haut then return end
+    local b, m; for _, s in ipairs({ "canape", "fauteuil" }) do local k = meubles()[s]
+      if k and not (s == "fauteuil" and hote() == "assis") and not (s == "canape" and I.k == "ananas" and HOTE and not T.fete().pris("ananas2")) then
+        local x, y, w, h = cadre(k, s); local d = math.sqrt((moi.x - x - w / 2) ^ 2 + ((moi.y - y - h) * 1.3) ^ 2); if d < 105 and (not m or d < m) then b, m = s, d end end end
+    return b
+  end
   local function geste()   -- ce que fait A ici : un seul geste, le plus proche
     if I.k == "arbre" then if (moi.x - 905) ^ 2 + (moi.y - 800) ^ 2 < 185 ^ 2 then return "boutique", "boutique" end return end
     if pres(moi.haut and TETE or PIED, 70) then return "echelle", "échelle" end
     if litPres() then return "lit", "dormir" end
     if eauPres() then return "eau", meubles().bain:find("_dch$") and "douche" or "bain" end
+    if siegePres() then return "siege", "s'asseoir" end
     if hotePres() then return "ami", HOTE.etat == "dort" and "regarder" or "parler" end
     if pres(moi.haut and TETE or PIED, 90) then return "echelle", "échelle" end
   end
   function I.appui(b)
     if DO then if not DO.nuit and (b == "a" or b == "b") then DO = nil end return end
     if EAU then if b == "a" or b == "b" then EAU = nil; T.dire("Toute propre !") end return end
+    if ASS then if b == "a" or b == "b" then ASS = nil end return end
     if ED then
       local e, k = EMP[ED.i], ED.L[ED.j]
       if b == "left" then choisir(ED.i - 1) elseif b == "right" then choisir(ED.i + 1)
@@ -173,6 +183,7 @@ return function(T)
         local H = T.HAB[I.k]
         if hote() == "dort" then T.parler("Chut…", { H.dd }, I.k) else T.gens().parlant = HOTE; T.dem().parle(I.k, HOTE) end
       elseif g == "eau" then EAU = { t = 0 }
+      elseif g == "siege" then ASS = { t = 0, s = siegePres() }; T.me.marche = false
       elseif not moi.haut and moi.y > 930 then sortir() end
     end
   end
@@ -263,7 +274,7 @@ return function(T)
     elseif e == "debout" then
       L[#L + 1] = { p = y, f = function() if HOTE.joie then GE.joyeux(I.k, x, y, 132, HOTE.joie) else GE.debout(I.k, x, y, 132, hotePres() and "p" or "f", moi.x < x); bulle(x, y - 136) end end }
     end
-    if I.k == "ananas" and e ~= "dort" then   -- Sana, sur le canape ou debout a cote de son papa
+    if I.k == "ananas" and e ~= "dort" and not T.fete().pris("ananas2") then   -- Sana, sur le canape ou debout a cote de son papa
       local c = meubles().canape
       if c then local a, b, w, h, f = cadre(c, "canape"); L[#L + 1] = { p = 745.5, f = function() assis("ananas", "ananas2", 124, a + w / 2 + 4, b + h - 24, f) end }
       else L[#L + 1] = { p = DEB[2] - 8, f = function() GE.debout("ananas2", DEB[1] - 82, DEB[2] - 8, 132, "f") end } end
@@ -294,13 +305,15 @@ return function(T)
     for i, e in ipairs(EMP) do if not e.t and enHaut(e) == haut then
       local k = vu(e, i)
       if k then
-        local nuit = HOTE and HOTE.etat == "dort" and (e.s == "lit" and I.k or e.s == "lit2" and I.k == "ananas" and "ananas2") and function(a, b) endormi(a, b, e.s == "lit" and I.k or "ananas2") end
+        local nuit = HOTE and HOTE.etat == "dort" and (e.s == "lit" and I.k or e.s == "lit2" and I.k == "ananas" and not T.fete().pris("ananas2") and "ananas2") and function(a, b) endormi(a, b, e.s == "lit" and I.k or "ananas2") end
         local f = nuit or DO and DO.s == e.s and dormeuse or EAU and e.s == "bain" and baigneuse or meuble
         local p = e.p; if e.s == "berceau" and not haut then p = 752 end
         if p >= (de or 0) and p < (a or 9999) then L[#L + 1] = { p = p, f = function() f(k, e.s) end } end
       end
     end end
-    if moi.haut == haut and not ED and not DO and not EAU and moi.y >= (de or 0) and moi.y < (a or 9999) then L[#L + 1] = { p = moi.y, f = function() T.myah(moi.x, moi.y, 132) end } end
+    if ASS and not haut then local k = meubles()[ASS.s]; local p = ASS.s == "canape" and 745.6 or 850.6; if k and p >= (de or 0) and p < (a or 9999) then L[#L + 1] = { p = p, f = function()
+      local x, y, w, h, f = cadre(k, ASS.s); local im = img("assets/ile/p2/r1.png"); if im then local z = .8; G.draw(im, x + w / 2, y + h - (ASS.s == "canape" and 20 or 30), 0, f and z or -z, z * (1 + .005 * math.sin(ASS.t * 2)), 63, 153) end end } end end
+    if moi.haut == haut and not ED and not DO and not EAU and not ASS and moi.y >= (de or 0) and moi.y < (a or 9999) then L[#L + 1] = { p = moi.y, f = function() T.myah(moi.x, moi.y, 132) end } end
     local M2 = {}; if I.k == "arbre" then cabinet(M2, haut) end; if HOTE then habitants(M2, haut) end
     if #M2 > 0 then for _, q in ipairs(M2) do if q.p >= (de or 0) and q.p < (a or 9999) then L[#L + 1] = q end end end
     table.sort(L, function(a, b) return a.p < b.p end); for _, q in ipairs(L) do q.f() end
@@ -347,6 +360,7 @@ return function(T)
       G.printf(e.piece .. " " .. ED.i .. "/" .. #EMP .. "    " .. pr, 30, 418, 580, "center")
       local a = not la and "A : installer   " or e.t and (k >= 0 and "A : enlever   " or "") or "A : ranger   "
       G.printf(a .. (la and "X : couleurs   " or "") .. (e.t and "" or "Y : tout   ") .. "L1/R1 : pièce   B : fini", 30, 443, 580, "center")
+    elseif ASS then T.boite(210, 440, 220, 32); G.setFont(F.s); G.printf("A : se lever", 210, 446, 220, "center")
     elseif EAU then T.boite(210, 440, 220, 32); G.setFont(F.s); G.printf("A : sortir", 210, 446, 220, "center")
     else
       local _, g = geste()
@@ -354,6 +368,7 @@ return function(T)
       G.printf((g and "A : " .. g .. "   " or "") .. (I.k == "arbre" and "" or "X : aménager   ") .. "B : sortir", 110, 446, 420, "center")
     end
   end
+  I.geste, I.assise = geste, function() return ASS end
   I.moi, I.edition, I.dort, I.lave = moi, function() return ED end, function() return DO end, function() return EAU end
   return I
 end

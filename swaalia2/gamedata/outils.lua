@@ -210,7 +210,7 @@ return function(T)
     local s = nomT > 0 and NOM[u] or nil
     if ge and ge.q == "peche" then s = ge.e == "mord" and "A : tirer !" or ge.e == "attend" and "B : arrêter" or nil
     elseif ge then s = nil
-    elseif not s then local c = O.cible(); s = c and "A : " .. c end
+    elseif T.autre and s == nil then local c = O.cible(); s = c and "A : " .. c or T.autre() end
     if s then local w = largeur(s) + 32; boite(320 - w / 2, 436, w, 32); G.setFont(F.s); G.printf(s, 320 - w / 2, 442, w, "center") end
   end
 

@@ -163,6 +163,78 @@ return function(T)
     function() T.appui("b"); assert(not O.sac()); T.DEM.offrir("noix"); assert(T.DEM.ouvert().L[1][1] == "fruit") end, photo,
     function() local n = S.fr.citron; T.appui("a"); assert(S.fr.citron == n - 1, "offrir un fruit"); for _ = 1, 9 do if select(3, T.etat()) then T.appui("b") end end
       outil("rien"); assert(T.ouvrir("f_citron")); T.appui("a"); local _, p = T.etat(); assert(p); p.x, p.y = 560, 520; S.x, S.y = 480, 520; T.appui("a"); assert(S.o[#S.o].pj == S.jour and O.etat(S.o[#S.o]) == 0, "planter"); T.appui("start"); local f = love.filesystem.load("ile.lua")(); assert(f.fr.citron and f.vu and f.palo, "sauvegarde"); print("OUTILS OK"); love.event.quit() end } end
+  -- SWA_TEST=jeux : s'asseoir partout, jouer, feu, lampes, petits mots
+  local function va2(x, y, c) S.x, S.y, T.me.dir = x, y, c or "down"; T.cam.x, T.cam.y = math.max(214, math.min(1162, x)), math.max(160, math.min(614, y - 20)); pas(2) end
+  if os.getenv("SWA_TEST") == "jeux" then local J = T.JEU; local o
+    E = { function() S.jour, S.min, S.habJ, S.pro = 8, 600, 99, { nx = 999 }; S.outil = nil end }
+    local function essaie(k, t, f, n)
+      E[#E + 1] = function() o = { k = k, x = 640, y = 470, v = 0, f = f }; S.o = { o }; va2(640, 480); assert(J.pres() == o, "loin de " .. k); assert(J.mot(o), "pas de mot " .. k); T.appui("a"); assert(J.actif(), "pas assise " .. k); pas(math.floor(t * 30)); assert(J.actif(), "partie " .. k) end
+      E[#E + 1] = photo
+      E[#E + 1] = function() pas(12); T.appui("a"); pas(90); assert(not J.actif(), "ne se leve pas " .. k); assert(T.libre(S.x, S.y), "coincee " .. k) end
+    end
+    local part = os.getenv("SWA_PART") or "1"   -- 1 : s'asseoir   2 : jeux   3 : feu, lampes et le reste
+    if part == "1" then
+      for _, k in ipairs({ "d_transat", "d_serviette", "d_duvet", "d_hamac", "d_souche", "d_banc", "d_bambou", "d_balance", "d_oeuf", "d_pique", "d_bancr", "d_pviolet" }) do essaie(k, 1.6); essaie(k, 1.6, true) end
+    elseif part == "2" then
+      for _, q in ipairs({ { "d_marelle", 1.4 }, { "d_marelle", 3.9 }, { "d_toboggan", 1 }, { "d_toboggan", 2.9 }, { "d_toboggan", 2.9, true }, { "d_balanc", 2.6 }, { "d_balanc", 3.8, true }, { "d_trampo", .2 }, { "d_trampo", 3.9 }, { "d_chevalr", 1.6 }, { "d_chevalr", 1.6, true }, { "d_tourn", 1 }, { "d_tourn", 2.6 }, { "d_tourn", 4 }, { "d_manege", 3 }, { "d_montgol", 4 }, { "d_montgol", 6 } }) do
+        if T.OBJ[q[1]] then essaie(q[1], q[2], q[3]) end end
+    else
+      E[#E + 1] = function()   -- le soir : feu et lampes
+        S.min = 21 * 60; S.o = { { k = "d_camp", x = 560, y = 480, v = 0 }, { k = "feu", x = 720, y = 480, v = 0 }, { k = "d_barbec", x = 480, y = 400, v = 0 } }; local i = 0
+        for k, d in pairs(T.OBJ) do if d.ac == "lampe" and i < 6 then S.o[#S.o + 1] = { k = k, x = 540 + i * 50, y = 390, v = 0 }; i = i + 1 end end
+        va2(560, 500); T.appui("a"); assert(S.o[1].on, "feu"); va2(720, 500); T.appui("a"); assert(S.o[2].on, "feu 2"); va2(640, 500); pas(60) end
+      E[#E + 1] = photo
+      E[#E + 1] = function() va2(560, 500); T.appui("a"); assert(not S.o[1].on, "eteindre"); va2(540, 398); T.appui("a"); local n = 0; for _, q in ipairs(S.o) do if q.off then n = n + 1 end end; assert(n == 1, "lampe " .. n); pas(100) end
+      E[#E + 1] = photo
+      E[#E + 1] = function()   -- tous les autres gestes, un par un
+        S.min = 600; local vus = {}
+        for k, d in pairs(T.OBJ) do if d.ac and d.ac ~= "surf" and d.ac ~= "tente" and d.ac ~= "cine" and k ~= "d_barbec" and not d.ten and not d.maison then
+          o = { k = k, x = 640, y = 470, v = 0 }; S.o = { o }; va2(640, 480); assert(J.pres() == o and J.mot(o), "geste " .. k); vus[d.ac] = (vus[d.ac] or 0) + 1
+          assert(J.appui(), "rien " .. k); pas(25); J.leve(); pas(80); for _ = 1, 9 do if select(3, T.etat()) then T.appui("a") end end; assert(not J.actif(), "reste " .. k) end end
+        local l = ""; for k, n in pairs(vus) do l = l .. k .. " " .. n .. "  " end; print(l) end
+      for _, k in ipairs({ "d_gouter", "scene", "carillon", "lettre" }) do local kk
+        E[#E + 1] = function() kk = nil; for q, d in pairs(T.OBJ) do if q == k or d.ac == k then kk = q end end; S.let = nil; if kk then S.o = { { k = kk, x = 640, y = 470, v = 0 } }; va2(640, 485); T.appui("a"); pas(22) end end
+        E[#E + 1] = photo
+        E[#E + 1] = function() for _ = 1, 9 do if select(3, T.etat()) then T.appui("a") end end; pas(160) end
+      end
+    end
+    if part == "3" then for _, m in ipairs({ "cygne", "noix", "ananas" }) do for _, s in ipairs({ "canape", "fauteuil" }) do   -- s'asseoir dans la maison
+      local la; E[#E + 1] = function() S.min = 600; S.mz = S.mz or {}; S.mz[m] = S.mz[m] or {}; S.mz[m][s] = "k_" .. m .. "_" .. s; o = { k = "m_" .. m, x = 640, y = 400, v = 0 }; S.o = { o }; S.hab = S.hab or {}; T.INT.entrer(m, o); la = false
+        for x = 620, 1420, 20 do for y = 760, 960, 20 do T.INT.moi.x, T.INT.moi.y = x, y; if not la and T.INT.geste() == "siege" then la = true; T.appui("a"); assert(T.INT.assise(), "assise"); if T.INT.assise().s ~= s then T.appui("a"); la = false end end end end; print(m, s, la); pas(20) end
+      E[#E + 1] = photo
+      E[#E + 1] = function() if la then T.appui("a"); assert(not T.INT.assise(), "se lever") end; T.appui("b"); assert(not T.INT.on, "sortir de la maison") end
+    end end end
+    E[#E + 1] = function() print("JEUX OK"); love.event.quit() end
+  end
+  -- SWA_TEST=soiree : inviter, se retrouver, barbecue, cinema, tente, dodo, merci du matin
+  if os.getenv("SWA_TEST") == "soiree" then local F, tipi = T.FE, os.getenv("SWA_PART") == "2"; local A3 = { "noix", "coquillage", "ananas2" }
+    local function fin() for _ = 1, 12 do if select(3, T.etat()) then T.appui("a") end end end
+    E = { function()
+      love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time()); S.jour, S.min, S.habJ, S.pro = 8, 16 * 60, 99, { nx = 999 }
+      S.o = { { k = "m_noix", x = 430, y = 330, v = 0 }, { k = "m_coquillage", x = 900, y = 330, v = 0 }, { k = "m_ananas", x = 950, y = 520, v = 0 }, { k = "d_barbec", x = 600, y = 440, v = 0 }, { k = "d_ecran", x = 720, y = 400, v = 0 } }
+      va2(640, 520); local p = F.propose("noix"); assert(p and p.y, "proposer"); p.y[2](); assert(select(3, T.etat())); assert(not F.invite("noix"), "sans tente") end, photo,
+    function() fin(); S.o[#S.o + 1] = { k = tipi and "d_tipi" or "d_tente", x = 520, y = 520, v = 0 }
+      for i, k in ipairs(A3) do local p = F.propose(k == "ananas2" and i == 3 and "ananas" or k); assert(p, "proposer " .. k); p.y[2](); fin(); assert(F.invite(k), k) end; assert(not F.propose("noix"), "deja invite"); assert(not F.fete())
+      T.parler("Coco", { "Coucou Myah !" }, "noix", nil, nil, "noix"); S.pyj.l[1] = nil; S.pyj.l = {}; T.appui("b"); fin(); T.parler("Coco", { "Coucou Myah !" }, "noix", nil, nil, "noix") end, photo,
+    function() T.appui("y"); fin(); assert(F.invite("noix"), "Y : pyjama party"); for i = 2, 3 do F.propose(A3[i]).y[2](); fin() end; S.min = 18 * 60; pas(3); assert(F.fete() and #F.amis() == 3, "arrivee " .. #F.amis()); S.min = 18 * 60; local n = 0
+      while n < 60 do pas(30); S.min = 18 * 60 + 5; n = n + 1; local l = 0; for _, a in ipairs(F.amis()) do l = math.max(l, math.sqrt((a.x - S.x) ^ 2 + (a.y - S.y) ^ 2)) end; if l < 80 then break end end; print("rejointe en", n, "s"); assert(n < 60, "ils ne viennent pas"); pas(60) end, photo,
+    function() local n = 0; for i = 1, 160 do if T.libre(S.x + 2.4, S.y) then S.x = S.x + 2.4 end; T.me.dir = "right"; pas(1); for _, a in ipairs(F.amis()) do if not T.libre(a.x, a.y) then n = n + 1 end end end; print("pas hors terrain", n) end, photo,
+    function() pas(80); local a = F.amis()[1]; S.x, S.y = a.x + 14, a.y; assert(F.parler(), "parler a un ami"); pas(2) end, photo,
+    function() T.appui("x"); pas(12); fin(); pas(20); assert(F.actif() and F.actif().t == "bbq", "barbecue"); pas(30) end, photo,
+    function() pas(230); assert(F.actif().ph == "assis", "manger"); pas(20); for _, a in ipairs(T.GENS.L) do assert(math.abs(a.x - 600) > 200 or math.abs(a.y - 440) > 150, "quelqu'un passe devant") end end, photo,
+    function() T.appui("a"); pas(40); assert(not F.actif(), "fin du barbecue"); assert(T.libre(S.x, S.y)); va2(720, 420); T.appui("a"); pas(40); assert(F.actif() and F.actif().t == "cine", "cinema"); pas(20) end, photo,
+    function() pas(6 * 30) end, photo, function() pas(9 * 30) end, photo, function() S.o[5].f = true; pas(8 * 30) end, photo,
+    function() T.appui("a"); pas(40); assert(not F.actif() and not S.o[5].on, "fin du film"); S.min = 21 * 60 + 5; pas(20); assert(S.pyj.tard == 1, "tard"); va2(520, 534); T.appui("a"); pas(40); assert(F.tente(), "tente"); pas(60) end, photo,
+    function() T.appui("x"); pas(30) end, photo,
+    function() T.appui("down"); T.appui("a"); pas(2); T.appui("right"); T.appui("right"); pas(40) end, photo,
+    function() T.appui("x"); pas(3) end, photo,
+    function() for _ = 1, 4 do if T.C.ouverte() then T.appui("b") end end; T.appui("b"); local t = F.tente(); t.x, t.y = 700, 1080; pas(3); T.appui("a"); pas(12); assert(select(3, T.etat()) or t.do_, "tente a"); fin(); t.x, t.y = 850, 1050; if not t.do_ then T.appui("a") end; pas(12); assert(t.do_ and t.do_.nuit, "dodo"); pas(45) end, photo,
+    function() local c = S.coq; pas(30 * 8); assert(S.jour == 9 and S.min < 8 * 60, "matin " .. S.jour); assert(not F.tente().do_); pas(20); assert(not S.pyj and S.coq == c + 6, "merci " .. S.coq - c) end, photo,
+    function() T.appui("b"); pas(40); assert(not F.tente() and T.libre(S.x, S.y), "sortir"); assert(#F.amis() == 0); pas(30) end, photo,
+    function()   -- la sieste, sans invites
+      S.min = 14 * 60; va2(520, 534); T.appui("a"); pas(40); local t = F.tente(); t.x, t.y = 1176, 1060; T.appui("a"); pas(60); assert(t.do_ and not t.do_.nuit) end, photo,
+    function() T.appui("a"); pas(3); assert(not F.tente().do_, "se lever"); T.appui("b"); pas(40); T.appui("start"); print("SOIREE OK"); love.event.quit() end }
+  end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()
       love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())
