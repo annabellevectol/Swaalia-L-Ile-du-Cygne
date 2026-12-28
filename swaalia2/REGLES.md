@@ -151,3 +151,11 @@ Par téléphone, jusqu'à 2 par jour (île du Cygne ou île Koala). Ils arrivent
 Pyjama party : 1 à 3 amis. De 18 h à 21 h, barbecue et cinéma, puis tout le monde dort sous la tente.
 
 Dans le jeu aujourd'hui (étape 7) : à la fin d'une discussion avec Coco, Coraline ou Sato (pour Sana), Y : pyjama party. Il faut une tente ou un tipi, et le demander avant 21 h. À 18 h, les enfants rejoignent Myah et la suivent. On leur parle : X barbecue, Y cinéma. À 21 h, un petit mot rappelle d'aller à la tente. Quand Myah dort, chacun a son lit. Le matin, ils disent merci : 2 coquillages par enfant. Pendant le film et le barbecue, personne d'autre ne passe devant.
+
+## Le coffre à jouets
+
+Chez Myah, à gauche du canapé, installé d'office dans toutes les formes de maison (place choisie par Annabelle). Il ne se range pas. Pas de coffre chez les habitants. Devant lui, A : mini-jeux. Y dans le coffre : les surnoms, pour jouer à deux ou à trois.
+
+Les 9 jeux de Swaalia classique, avec les mêmes règles : Memory, Coquillages chantants, Dessins à colorier, Puzzle, Solitaire des perles, Morpion, Puissance 4, Échelles de l'île, Les dames. Tous les puzzles sont offerts. Un cadeau par jeu et par jour (les mêmes coquillages que dans le premier jeu, et une perle aux Coquillages chantants). Le temps de l'île s'arrête pendant qu'on joue. Aux Coquillages chantants, B est un coquillage : on quitte avec Start.
+
+Sauvegarde : `S.mj` (records, puzzles réussis, dessins), `S.mjj` (jour du dernier cadeau de chaque jeu), et `profils.lua` à part (les surnoms, communs aux quatre parties).

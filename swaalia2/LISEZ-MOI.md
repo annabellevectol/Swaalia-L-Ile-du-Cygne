@@ -1,4 +1,4 @@
-# Swaalia 2 : « Mon île » pour la R36S
+# Swaalia 2 : « L'île secrète » pour la R36S
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
@@ -39,6 +39,7 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/jeux.lua` | s'asseoir, s'allonger, jeux de plein air, feu, lampes, petits mots, le film du cygne |
 | `gamedata/soiree.lua` | pyjama party, barbecue, cinéma, intérieur de la tente et du tipi |
 | `gamedata/debut.lua` | l'accueil : les quatre parties, le prénom, la forme de la maison |
+| `gamedata/minijeux.lua` | le coffre à jouets de Myah et ses 9 mini-jeux, repris de Swaalia classique. Leurs images sont regroupées dans `assets/coffre.dat` (un fichier zip, ouvert au premier jeu). Test : `SWA_TEST=coffre`, avec `SWA_PART=1` (seule) et `SWA_PART=2` (à deux, à trois, surnoms), « COFFRE OK » |
 | `gamedata/amis.lua` | les amis de Swaalia 1 et le téléphone |
 | `gamedata/carnet.lua` | le carnet de collection, ses cadeaux, le cygne doré |
 | `gamedata/demandes.lua` | ce qu'ils demandent, leurs mercis, les cadeaux |
