@@ -4,11 +4,11 @@
 
 | Bouton | Dehors | Catalogue | Objet en main |
 |---|---|---|---|
-| A | parler, cueillir, ramasser | prendre ou acheter | poser |
-| B | | fermer | ranger dans le sac |
+| A | parler, cueillir, ramasser | ouvrir la rubrique, puis prendre ou acheter | poser |
+| B | | retour, puis fermer | ranger dans le sac |
 | X | catalogue | fermer | retourner |
-| Y | reprendre un objet posé | | autre modèle |
-| L1, R1 | | rubrique | |
+| Y | reprendre un objet posé | | autre modèle (s'il y en a) |
+| L1, R1 | | rubrique | couleurs |
 | Start | enregistrer | | |
 
 Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1.
@@ -17,11 +17,16 @@ Près d'une porte de maison, A fait entrer. Dans la maison :
 
 | Bouton | En marchant | En aménageant (X) |
 |---|---|---|
-| A | échelle | installer ou ranger |
+| A | échelle, dormir, bain ou douche | installer ou ranger |
 | B | sortir | fini |
-| X | aménager | fini |
+| X | aménager | couleurs |
 | Y | | toute la collection |
+| L1, R1 | | pièce d'avant, pièce d'après |
 | Flèches | marcher | gauche, droite : emplacement ; haut, bas : modèle |
+
+Palette de couleurs (dehors et dedans) : haut, bas : la partie à peindre ; gauche, droite : la couleur (L1, R1 : cinq par cinq) ; A : fini. Peindre est gratuit.
+
+Dormir : de 19 h à 6 h, Myah se réveille à 7 h le matin ; dans la journée, c'est une sieste (A pour se lever). Elle dort et se lave chez elle, pas chez un habitant.
 
 ## Monnaie et gains
 

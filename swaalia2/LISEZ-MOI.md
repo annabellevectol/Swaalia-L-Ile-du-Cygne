@@ -28,6 +28,8 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 |---|---|
 | `gamedata/main.lua` | base qui marche : marcher, caméra, 5 lumières du jour, catalogue avec prix, poser, retourner, changer de modèle, ranger, cueillir, ramasser, un habitant qui se promène et parle, sauvegarde |
 | `gamedata/interieur.lua` | entrer dans les maisons, monter à l'échelle, aménager en simple |
+| `gamedata/couleurs.lua` | repeindre une image par zones, et la palette (24 couleurs : ne jamais changer leur ordre) |
+| `gamedata/murs.lua` | le fond d'une maison : façade repeinte, sols et murs choisis |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
 | `gamedata/assets/ile/` | toutes les images de l'île en PNG/JPG, déjà réduites pour la console |
@@ -81,8 +83,8 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 
 ## Étapes proposées
 
-1. Couleurs des objets, rubriques en images, retirer les objets de la base qui n'ont pas de sens ensemble.
-2. Maisons : entrer et meubler marche déjà. Ajouter les couleurs, les sols et les murs (`i/<maison>_z.png` dit quelle pièce, `i/<maison>_o.png` les ombres, motifs dans `assets/deco/sol` et `mur`), le berceau, dormir, se laver.
+1. **Fait.** Couleurs des objets, rubriques en images, tri du catalogue (`donnees/catalogue.lua` : la liste `retire` dit ce qui est caché et pourquoi).
+2. **Fait.** Maisons : couleurs, sols et murs, berceau, dormir, se laver. Reste pour plus tard : lampes, petite déco, vases.
 3. Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
 4. Demandes, cadeaux et planning des habitants.
 5. Boutique de Monsieur Trouvetout : collections, promos, limites par jour.
@@ -94,4 +96,4 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 
 - La base n'a été essayée que sur ordinateur, pas sur une vraie R36S.
 - Les objets « peints par l'atelier » (`t = "b"`) et « dessinés par le jeu » (`t = "p"` : lampadaire, dalle...) n'ont pas d'image toute faite : les premiers sont dans `assets/brico/` (`<nom>_1` à `_3`, zones `_z1` à `_z3`), les seconds sont à dessiner (voir `reference/ile_web.js`). Ils ne sont pas encore dans le catalogue de départ.
-- Les objets de couleur unie sont montrés avec leur couleur d'origine.
+- `k/..._f.png` (le pied des lits, pour passer devant qui dort) est tout blanc : la transparence a été perdue à la conversion. On ne s'en sert pas.
