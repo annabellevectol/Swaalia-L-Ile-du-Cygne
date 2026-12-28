@@ -12813,3 +12813,7 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
 
 /* petits libellés sous les boutons du HUD */
 { const L = { bagB: 'Sac', scrB: 'Missions', tipsB: 'Astuces', memB: 'Memory', kobB: 'Plantes' }; Object.entries(L).forEach(([id, t]) => { const b = document.getElementById(id); if (b) b.dataset.l = t; }); }
+/* les croix pour fermer : dessinées (et non écrites), donc bien au centre de leur bouton sur tous les appareils */
+{ const X = /^\s*[×✕✖]\s*$/, fait = b => { if (b.firstElementChild || !X.test(b.textContent)) return; if (!b.getAttribute('aria-label')) b.setAttribute('aria-label', 'Fermer'); b.innerHTML = '<svg viewBox="0 0 16 16" width="15" height="15" style="display:block;margin:auto;pointer-events:none" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>'; };
+  const voir = n => { if (n.nodeType === 3) n = n.parentNode; if (!n || n.nodeType !== 1) return; if (n.tagName === 'BUTTON') fait(n); else n.querySelectorAll('button').forEach(fait); };
+  voir(document.body); new MutationObserver(L => { for (const m of L) for (const n of m.addedNodes) voir(n); }).observe(document.body, { childList: true, subtree: true }); }
