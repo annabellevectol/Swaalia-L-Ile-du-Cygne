@@ -4956,10 +4956,11 @@ function ilContour(o, w, h, y0) {   // un contour lumineux qui suit la forme de 
 }
 function ilPut(o, al) {
   const d = ilD(o), s = ilSprite(o, true); if (!s) return; const h = ilH(o), w = h * s.width / s.height, y = o.y + (d.sol ? h / 2 : 0); ctx.save(); if (al) ctx.globalAlpha = al;
-  const an = d.mz && ilAncre(o, s, w, h, y); if (an) ctx.drawImage(an.o, an.x, an.y, an.w, an.h);
+  if (d.mz && !al) mzFum(o, w, h, y, true); const an = d.mz && ilAncre(o, s, w, h, y); if (an) ctx.drawImage(an.o, an.x, an.y, an.w, an.h);
   else if (d.t === 'd') { if (d.r) { const r = ilRay(o); ctx.fillStyle = 'rgba(30,20,15,.17)'; ctx.beginPath(); ctx.ellipse(o.x, o.y - r * .5, r * 1.3, r * .52, 0, 0, TAU); ctx.fill(); } }
   else if (!d.sol && d.r && !d.fx && !d.jeu && !d.ho) { const r = ilRay(o) * 1.15; ctx.fillStyle = 'rgba(20,35,15,.2)'; ctx.beginPath(); ctx.ellipse(o.x, o.y - (d.ar ? 4 : 1), r * (d.ar ? 1.5 : 1), r * .36, 0, 0, TAU); ctx.fill(); }
   ctx.translate(o.x, y); if (o.f) ctx.scale(-1, 1); const pk = d.kit && o.a && !o.b; if (pk) ctx.transform(1, Math.tan(o.a * Math.PI / 180) * (o.f ? -1 : 1), 0, 1, 0, 0); if (d.jeu) jxOmbre(o, w, h); else if (d.ho) dqOmbre(d, w, h, o); if (d.t === 'a' || d.ar || d.fl) ctx.transform(1, 0, Math.sin(time * 1.2 + o.x) * .012 + (o.tr && time - o.tr < .5 ? Math.sin((time - o.tr) * 40) * .05 * (1 - (time - o.tr) * 2) : 0), 1, 0, 0); if (o.k === 'ballons') ctx.transform(1, 0, Math.sin(time * 1.1 + o.x) * .03, 1, 0, 0); if (!al && (pk || !(o.a || o.b)) && ilVise().includes(o)) ilContour(o, w, h, -h + (d.sol ? 0 : 2)); if (!pk && (o.a || o.b)) ilPlie(ctx, s, w, h, -h + (d.sol ? 0 : 2), o); else if (d.jp && IN.as && IN.as.o === o && jpObj(o, w, h)); else if (d.pv) dqPorteV(o, s, w, h); else if (d.po && dqPorte(o, s, w, h)); else if (!d.ba || !dqBalance(o, s, w, h)) ctx.drawImage(s, -w / 2, -h + (d.sol ? 0 : 2), w, h); if (d.dq || d.feu) dqFx(o, w, h); ctx.restore(); if (an) { ctx.save(); if (al) ctx.globalAlpha = al; ctx.drawImage(an.h2, an.x, an.y, an.w, an.h); ctx.restore(); }
+  if (d.mz && !al) mzFum(o, w, h, y, false);
 }
 function ilLum(o) {   // feu de camp et lampadaires : ils éclairent quand la nuit tombe
   const d = ilD(o), n = nightAmt(); if (!d.lum || n < .05 || d.feu && !o.on || o.k === 'm_arbre' && !tvLa() || d.mz && (o.v | 0)) return; const [w, h] = ilBox(o), x = o.x + (d.lum[0] - .5) * w * (o.f ? -1 : 1), y = o.y - h * (1 - d.lum[1]), R = (d.feu ? 88 : 62) * (o.s || 1) * (1 + .05 * Math.sin(time * (d.feu ? 9 : 2) + o.x)); ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 2, x, y, R); g.addColorStop(0, 'rgba(255,196,96,' + .5 * n + ')'); g.addColorStop(.4, 'rgba(255,170,70,' + .2 * n + ')'); g.addColorStop(1, 'rgba(255,150,60,0)'); ctx.fillStyle = g; ctx.fillRect(x - R, y - R, 2 * R, 2 * R); ctx.restore();
@@ -11310,14 +11311,14 @@ function stallFront() {
 }
 /* ===== la mer et la fumée animées (dessins d'Annabelle) : vagues sur le sable, éclaboussures au pied des rochers, petites vagues au large, cheminées qui fument ===== */
 const EAU = {
-  c: { W: 917, H: 512, sh: 1, sz: 30, mw: 34, pl: [[268.0,412.3,325.8,57.5,0.0,-1.0],[147.0,320.0,66.8,74.8,0.78,-0.63]], ch: [['m',125,98,15.5,0,25.5,36,26],['u',578,251,14.5,2,24.5,34.5,24.5]],
+  c: { W: 917, H: 512, sh: 1, sz: 30, mw: 34, pl: [[268.0,409.4,323.8,64.0,0.03,-1.0],[156.0,322.0,67.8,80.8,0.81,-0.59]], ch: [['m',125,98,15.5,0,25.5,36,26],['u',578,251,14.5,2,24.5,34.5,24.5]],
     mer: [[256,485],[773,502],[63,111],[90,76],[42,443],[888,125],[206,494],[860,396],[112,499],[33,168],[29,226],[844,231],[872,156],[811,416],[36,335],[872,452],[864,81],[853,493],[271,84],[794,468],[161,52],[865,313],[172,462],[799,218],[60,360],[890,355],[885,260],[724,447],[435,73],[326,497],[453,498],[728,485],[531,492],[208,72],[549,57],[38,476],[33,82],[889,199],[844,343],[644,445],[37,134],[104,50],[49,58],[680,467]] },
-  k: { W: 1376, H: 774, sh: 1.5, sz: 44, mw: 50, pl: [[406.0,622.0,485.9,90.7,-0.01,-1.0],[226.0,481.0,100.7,118.9,0.8,-0.6]], ch: [['p',248,222,20,1,30,42.67,32.67],['t',1110,470,20,2,30,42.67,32.67],['',894.5,35,15,1]],   // seulement les maisons qui ont une cuisine
+  k: { W: 1376, H: 774, sh: 1.5, sz: 44, mw: 50, pl: [[406.0,615.9,483.7,93.7,0.03,-1.0],[233.5,482.0,105.2,118.9,0.78,-0.63]], ch: [['p',248,222,20,1,30,42.67,32.67],['t',1110,470,20,2,30,42.67,32.67],['',894.5,35,15,1]],   // seulement les maisons qui ont une cuisine
     mer: [[1330,228],[1065,721],[1300,725],[1318,348],[1211,691],[1292,84],[1335,156],[1308,570],[1199,760],[1227,111],[1323,684],[1029,766],[1280,523],[1268,607],[1259,148],[1310,644],[1063,96],[1310,467],[1154,727],[1327,405],[1247,213],[1309,298],[1306,765],[935,761],[1217,636],[1006,127],[1223,65],[1106,758],[1085,60],[1339,118],[987,697],[1308,191],[560,748],[750,742],[330,752],[60,330],[50,250],[130,632],[420,745],[45,180],[660,755]] },
-  i: { W: 1376, H: 774, sh: 1.5, sz: 44, mw: 50, pl: [[351.0,576.0,649.6,125.9,-0.01,-1.0],[237.4,450.7,97.4,149.6,0.9,-0.44]], ch: [],
+  i: { W: 1376, H: 774, sh: 1.5, sz: 44, mw: 50, pl: [[351.0,588.4,647.8,121.1,-0.03,-1.0],[231.3,435.0,99.6,157.8,0.91,-0.42]], ch: [],
     mer: [[1121,704],[850,137],[134,153],[1260,740],[1204,667],[511,80],[720,163],[929,139],[342,706],[660,98],[309,109],[78,687],[1315,656],[1258,266],[893,91],[317,752],[757,765],[1042,92],[38,227],[1249,700],[493,124],[233,119],[434,748],[95,751],[1187,173],[1306,618],[57,518],[285,190],[1254,196],[1108,200],[1148,766],[1117,148],[517,763],[742,79],[1054,766],[138,207],[607,143],[81,311],[382,100],[216,156],[1034,131],[1338,313],[421,165],[984,165]] }
 };
-const EAU_I = {}, eauI = n => EAU_I[n] || (EAU_I[n] = Object.assign(new Image(), { src: 'assets/eau/' + n + '.webp?v=1' })), eauH = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+const EAU_I = {}, eauI = n => EAU_I[n] || (EAU_I[n] = Object.assign(new Image(), { src: 'assets/eau/' + n + '.webp?v=2' })), eauH = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 function eauT(n, tn) {   // l'image, à la teinte de l'heure (soir, nuit), gardée en mémoire jusqu'au prochain changement de lumière
   const im = eauI(n); if (!im.complete || !im.naturalWidth) return null; const a = Math.round(Math.min(.66, (tn[3] || 0) * 1.55) * 20) / 20; if (a < .05) return im;
   const q = 'rgba(' + [0, 1, 2].map(i => Math.round(tn[i] / 12) * 12).join() + ',' + a + ')'; if (im._q !== q) { const c = im._c || (im._c = document.createElement('canvas')); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d'); g.drawImage(im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = q; g.fillRect(0, 0, c.width, c.height); im._q = q; } return im._c;
@@ -11326,6 +11327,16 @@ const EAU_K = [0, .15, .27, .42, .64, .82, 1], eauFum = (h, k) => k === 0 ? h >=
 function eauGerbe(sz) {   // la pêche : une gerbe d'eau quand le poisson sort de l'eau
   const q = fs.ger; if (!q) return; const u = (time - q.t) / .16; if (u < 0 || u >= 7) { fs.ger = null; return; } const G = eauT('gerbe', dayState().tint); if (!G) return; const k = Math.min(5, Math.floor(u)), w = sz, h = w * 170 / 240, one = (f, a) => { if (a <= .01) return; ctx.globalAlpha = a * .82; ctx.drawImage(G, f * 240, 0, 240, 170, -w * .55, -h * .78, w, h); }, z = Math.max(0, (u - k - .6) / .4);
   ctx.save(); ctx.translate(q.x, q.y + 2); ctx.scale(q.f, 1); if (u < 6) { one(k, 1); if (k < 5) one(k + 1, z); } else one(5, 7 - u); ctx.restore();
+}
+function eauBouf(C, X, Y, w, on, F, t) {   // les bouffées qui montent d'une cheminée ; C garde l'heure de départ de chacune
+  const L = C.p || (C.p = []); if (C.t == null || t - C.t > 3 || t < C.t) { L.length = 0; if (on) for (let i = 0; i < 6; i++) L.push(t - i * 1.35); C.n = t + 1.35; } C.t = t; if (t >= C.n) { C.n = t + 1.2 + Math.random() * .4; if (on) L.unshift(t); } while (L.length && t - L[L.length - 1] > 7.6) L.pop();
+    const z = w * 1.75; for (let i = L.length - 1; i >= 0; i--) { const u = (t - L[i]) / 7.6; if (u >= 1) continue; const k = Math.min(7, Math.floor(u * 8)), x = X + w * (1.5 * u * u + .1 * Math.sin(t * .9 + L[i] * 3) * u), y = Y - w * 3.1 * u; ctx.globalAlpha = .46 * (u > .7 ? (1 - u) / .3 : 1); ctx.drawImage(F, k * 200, 0, 200, 200, x - z / 2, y - z / 2, z, z); }
+}
+/* les maisons de l'île privée ont déjà leur cheminée dessinée : la bouche (part de la largeur, part de la hauteur) pour chaque vue ; 1 = cheminée cachée, la fumée passe derrière */
+const MZ_FUM = { chat: [[.54, .012], [.266, .1], [.697, .13]], theiere: [[.072, .235], [.066, .19], [.925, .053]], noix: [[.725, .03], [.303, .03], [.4, .12, 1]], coquillage: [[.753, .1], [.7, .19, 1], [.24, .15]], cygne: [[.688, .07], [.653, .135], [.316, .155]], nuage: [[.706, .02]], fleur: [[.725, .02]], hote: [[.725, .02]], ananas: [[.23, .1]] }, mzFumP = {};
+function mzFum(o, w, h, y, der) {   // seulement si une cuisine est installée dans la maison, aux heures des repas
+  const k = o.k.slice(2), A = MZ_FUM[k], q = A && A[(o.v | 0) % A.length]; if (!q || !!q[2] !== der || SC !== SC_ILE) return; mzReg(); const C = mzFumP[k] || (mzFumP[k] = {}); if (!hbMeu(k).some(z => ILO[z.k].slot === 'evier')) { C.t = null; return; } const F = eauT('fumee', dayState().tint); if (!F) return;
+  ctx.save(); eauBouf(C, o.x + (q[0] - .5) * w * (o.f ? -1 : 1), y - h * (1 - q[1]) + 2, 18, eauFum(hr(), 1), F, time); ctx.restore();
 }
 function eauDraw(id) {
   const E = EAU[id], tn = dayState().tint, t = time, nuit = Math.min(.3, (tn[3] || 0) * .8); ctx.save();
@@ -11337,8 +11348,7 @@ function eauDraw(id) {
   const F = eauT('fumee', tn), h = hr(); E.ch.forEach(C => { const s = C[0] ? eauI('chem_' + C[0]) : null, w = C[3], H = C[7] || 0; if (s && !s.naturalWidth) return;   // '' : la cabane de Nuna a déjà son conduit
     if (s) { const cw = s.naturalWidth / 5, D = dayState(), one = (n, a) => { ctx.globalAlpha = a * .95; ctx.drawImage(s, Math.max(0, ['lever', 'apm', 'coucher', 'nuit'].indexOf(n.split('_')[1]) + 1) * cw, 0, cw, s.naturalHeight, C[1] - C[5] / 2, C[2] - H - (C[6] - H) / 2, C[5], C[6]); }; one(D.A.n, 1); if (D.u > .01) one(D.B.n, D.u); }   // une image par lumière, aux couleurs du toit
     if (!F) return;
-    const L = C.p || (C.p = []); if (C.t == null || t - C.t > 3 || t < C.t) { L.length = 0; if (eauFum(h, C[4])) for (let i = 0; i < 6; i++) L.push(t - i * 1.35); C.n = t + 1.35; } C.t = t; if (t >= C.n) { C.n = t + 1.2 + Math.random() * .4; if (eauFum(h, C[4])) L.unshift(t); } while (L.length && t - L[L.length - 1] > 7.6) L.pop();
-    const z = w * 1.75; for (let i = L.length - 1; i >= 0; i--) { const u = (t - L[i]) / 7.6; if (u >= 1) continue; const k = Math.min(7, Math.floor(u * 8)), x = C[1] + w * (1.5 * u * u + .1 * Math.sin(t * .9 + L[i] * 3) * u), y = C[2] - H * .84 - w * 3.1 * u; ctx.globalAlpha = .46 * (u > .7 ? (1 - u) / .3 : 1); ctx.drawImage(F, k * 200, 0, 200, 200, x - z / 2, y - z / 2, z, z); } });
+    eauBouf(C, C[1], C[2] - H * .84, w, eauFum(h, C[4]), F, t); });
   ctx.restore();
 }
 function render() {
