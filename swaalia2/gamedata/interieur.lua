@@ -18,7 +18,7 @@ return function(T)
   local function motifs() return tab("sm") end
   local function couleurs(s) local t = tab("coul"); t[s] = t[s] or {}; return t[s] end
   local function acquis(k) S.meu = S.meu or {}; return S.meu[k] end
-  local function ami() return I.k == "chat" end      -- chez un habitant, c'est lui qui paie
+  local function ami() return T.habitant(I.k) end      -- chez un habitant, c'est lui qui paie
   local function prix(k) local p = OBJ[k].prix or { 0, 0 }; if ami() or acquis(k) then return 0, 0 end return p[1], p[2] end
   local OFFERT = { sol = {}, mur = {} }
   for t, L in pairs(PRIX.motifs_offerts) do for _, n in ipairs(L) do OFFERT[t][n] = true end end
