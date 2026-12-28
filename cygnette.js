@@ -4,7 +4,8 @@
   let clamp, audio, clearInput, setAnim, player, mini, save, blip, sfx;
   const VW = 640, VH = 360, SOL = 292, IMG = {}, TAU = Math.PI * 2;
   const im = (n, u) => IMG[n] || (IMG[n] = Object.assign(new Image(), { src: 'assets/' + u })), pret = i => i && i.complete && i.naturalWidth > 0;
-  const D = { rocher: ['ile/f/rocher.webp', 46], hibiscus: ['ile/p/hibiscus.webp', 52], frangi: ['ile/p/frangipanier.webp', 58], corail: ['ile/f/corail.webp', 42], parasol: ['ile/d/parasol0.webp', 96], chateau: ['ile/d/chateau0.webp', 62], champi: ['ile/d/champi0.webp', 108], lanterne: ['ile/d/ltorche0.webp', 74], bambou: ['ile/d/bambou0.webp', 104], jarre: ['ile/d/jarre0.webp', 46], coq: ['ile/m/coquillage1.webp', 168], nuage: ['ile/m/nuage0.webp', 168], cygne: ['ile/m/cygne1.webp', 165], ananas: ['ile/m/ananas0.webp', 165], tente: ['ile/d/tente0.webp', 92] };
+  const D = { rocher: ['ile/f/rocher.webp', 46], hibiscus: ['ile/p/hibiscus.webp', 52], frangi: ['ile/p/frangipanier.webp', 58], corail: ['ile/f/corail.webp', 42], parasol: ['ile/d/parasol0.webp', 96], chateau: ['ile/d/chateau0.webp', 62], champi: ['ile/d/champi0.webp', 108], lanterne: ['ile/d/ltorche0.webp', 74], bambou: ['ile/d/bambou0.webp', 104], jarre: ['ile/d/jarre0.webp', 46], coq: ['ile/m/coquillage1.webp', 168], nuage: ['ile/m/nuage0.webp', 168], cygne: ['ile/m/cygne1.webp', 165], ananas: ['ile/m/ananas0.webp', 165], tente: ['ile/d/tente0.webp', 92],
+    palmier: ['ile/cyg/z_palmier.webp', 165], cabane: ['ile/cyg/z_cabane.webp', 128], barque: ['ile/cyg/z_barque.webp', 60], phare: ['ile/cyg/z_phare.webp', 185], coquillages: ['ile/cyg/z_coquillages.webp', 46], panneau: ['ile/cyg/z_panneau.webp', 76], seau: ['ile/cyg/z_seau.webp', 50], fanions: ['ile/cyg/z_fanions.webp', 84], montgol: ['ile/cyg/z_montgol.webp', 120], chatnuage: ['ile/cyg/z_chatnuage.webp', 150], moulin: ['ile/cyg/z_moulin.webp', 165], arcciel: ['ile/cyg/z_arcciel.webp', 92], barbe: ['ile/cyg/z_barbe.webp', 135], cerfvolant: ['ile/cyg/z_cerfvolant.webp', 84], cloche: ['ile/cyg/z_cloche.webp', 92], escalier: ['ile/cyg/z_escalier.webp', 70], lampions: ['ile/cyg/z_lampions.webp', 100], arbrev: ['ile/cyg/z_arbrev.webp', 160], champil: ['ile/cyg/z_champil.webp', 84], tour: ['ile/cyg/z_tour.webp', 180], lune: ['ile/cyg/z_lune.webp', 104], pont: ['ile/cyg/z_pont.webp', 66], cristaux: ['ile/cyg/z_cristaux.webp', 76], bocal: ['ile/cyg/z_bocal.webp', 56] };   // la 2e ligne : les décors d'Annabelle
   const CY = ['sol0', 'sol1', 'sol2', 'planche', 'perle', 'etoile', 'etoile0', 'crabe', 'dodo', 'tortue', 'nuage', 'trampo', 'lampe', 'arche', 'cygne', 'sahel', 'fleur'], cy = n => im('cy_' + n, 'ile/cyg/' + n + '.webp');
   const HR = [{ nom: 'Sahel', f: 'sahel', co: [1, 2, 3, 6] }, { nom: 'Fleur', f: 'fleur', co: [4, 2, 3, 2] }], HC = 320;   // les deux héros : 12 dessins chacun (debout, 6 de course, élan, saut, vol plané, surprise, joie)
   // les allures : le héros court tout seul, plus ou moins vite ; la dernière laisse les flèches
@@ -13,44 +14,44 @@
   /* les niveaux : on les pose de gauche à droite. sol(largeur, hauteur, objets) ; trou(largeur, objets). Un objet : [genre, x dans le morceau, hauteur au-dessus du sol, …] */
   const NIV = [
     { nom: 'La plage aux perles', fond: 'ile/cyg/midi.webp', mer: ['#3fb4d6', '#1d7fae'], L: [
-      ['s', 520, 0, [['d', 60, 'hibiscus'], ['d', 130, 'chateau'], ['p', 250, 40, 4], ['d', 430, 'parasol'], ['p', 400, 90, 3]]],
-      ['s', 420, 0, [['b', 60, 70, 110], ['p', 75, 100, 4], ['e', 130, 92], ['c', 260, 120], ['d', 370, 'rocher']]],
+      ['s', 520, 0, [['d', 60, 'hibiscus'], ['d', 330, 'palmier'], ['d', 190, 'panneau'], ['d', 130, 'seau'], ['p', 250, 40, 4], ['d', 430, 'parasol'], ['p', 400, 90, 3]]],
+      ['s', 420, 0, [['b', 60, 70, 110], ['p', 75, 100, 4], ['e', 130, 92], ['c', 260, 120], ['d', 290, 'cabane'], ['d', 385, 'coquillages']]],
       ['t', 90, [['a', 45, 70, 5]]],
-      ['s', 380, 0, [['d', 60, 'frangi'], ['b', 100, 75, 90], ['b', 220, 140, 90], ['p', 240, 170, 3], ['c', 200, 120], ['d', 340, 'corail']]],
+      ['s', 380, 0, [['d', 60, 'frangi'], ['b', 100, 75, 90], ['b', 220, 140, 90], ['p', 240, 170, 3], ['c', 200, 120], ['d', 325, 'barque']]],
       ['s', 300, 50, [['k', 50], ['p', 120, 40, 5], ['d', 240, 'champi']]],
       ['t', 230, [['n', 75, 20, 80], ['p', 82, 50, 3]]],
-      ['s', 560, 0, [['r', 90], ['e', 105, 190], ['p', 95, 120, 1], ['c', 300, 140], ['p', 230, 40, 6], ['d', 500, 'hibiscus']]],
+      ['s', 560, 0, [['d', 240, 'fanions'], ['d', 400, 'phare'], ['r', 90], ['e', 105, 190], ['p', 95, 120, 1], ['c', 300, 140], ['p', 230, 40, 6], ['d', 500, 'hibiscus']]],
       ['t', 100, [['a', 50, 70, 5]]],
-      ['s', 300, 30, [['b', 80, 80, 100], ['b', 200, 150, 80], ['e', 240, 185], ['d', 40, 'frangi']]],
+      ['s', 300, 30, [['b', 80, 80, 100], ['b', 200, 150, 80], ['e', 240, 185], ['d', 60, 'palmier'], ['d', 262, 'chateau']]],
       ['s', 540, 0, [['p', 60, 40, 5], ['d', 200, 'coq'], ['f', 320]]]] },
     { nom: 'Les nuages du soir', fond: 'ile/cyg/soir.webp', mer: ['#a8506e', '#5e2c5c'], L: [
-      ['s', 420, 0, [['d', 60, 'frangi'], ['p', 180, 40, 5], ['d', 350, 'ananas']]],
+      ['s', 420, 0, [['d', 70, 'barbe'], ['d', 215, 'montgol', 90], ['p', 180, 40, 5], ['d', 345, 'ananas']]],
       ['t', 260, [['n', 85, 30, 80], ['n', 190, 70, 80, 1], ['p', 172, 105, 3]]],
-      ['s', 340, 60, [['c', 160, 110], ['b', 90, 80, 90], ['e', 110, 115], ['d', 290, 'jarre']]],
+      ['s', 340, 60, [['d', 255, 'moulin'], ['c', 160, 110], ['b', 90, 80, 90], ['e', 110, 115], ['d', 50, 'jarre']]],
       ['t', 240, [['u', 40, 160], ['a', 120, 90, 6]]],
-      ['s', 420, 0, [['k', 50], ['r', 150], ['b', 220, 170, 110], ['p', 240, 200, 4], ['c', 300, 160], ['d', 380, 'bambou']]],
+      ['s', 420, 0, [['d', 340, 'barbe'], ['d', 95, 'cerfvolant', 175], ['k', 50], ['r', 150], ['b', 220, 170, 110], ['p', 240, 200, 4], ['c', 300, 160]]],
       ['t', 380, [['n', 80, 40, 80], ['n', 190, 90, 80, 1], ['n', 300, 50, 80], ['e', 190, 170], ['p', 285, 80, 3]]],
-      ['s', 260, 40, [['c', 120, 100], ['d', 220, 'rocher']]],
-      ['s', 300, 100, [['p', 60, 40, 5], ['c', 170, 120], ['d', 260, 'hibiscus']]],
+      ['s', 260, 40, [['d', 120, 'arcciel', 95], ['c', 120, 100], ['d', 215, 'cloche']]],
+      ['s', 300, 100, [['d', 60, 'hibiscus'], ['p', 60, 40, 5], ['c', 170, 120], ['d', 235, 'barbe']]],
       ['t', 330, [['a', 60, 150, 5], ['u', 130, 150], ['p', 160, 60, 3]]],
-      ['s', 590, 0, [['r', 70], ['e', 85, 205], ['d', 240, 'nuage'], ['p', 150, 40, 5], ['f', 370]]]] },
+      ['s', 590, 0, [['d', 175, 'escalier', 128], ['d', 290, 'chatnuage', 120], ['r', 70], ['e', 85, 205], ['d', 240, 'cloche'], ['p', 150, 40, 5], ['f', 370]]]] },
     { nom: 'La nuit des lanternes', fond: 'ile/cyg/nuit.webp', mer: ['#1f4f86', '#0d2350'], L: [
-      ['s', 420, 0, [['d', 70, 'lanterne'], ['p', 170, 40, 5], ['c', 300, 130], ['d', 390, 'lanterne']]],
+      ['s', 420, 0, [['d', 210, 'arbrev'], ['d', 51, 'lampions', 112], ['d', 95, 'lanterne'], ['d', 300, 'champil'], ['p', 170, 40, 5], ['c', 300, 130], ['d', 390, 'lanterne']]],
       ['t', 110, [['a', 55, 75, 5]]],
-      ['s', 380, 0, [['b', 60, 70, 80], ['b', 170, 130, 80], ['b', 280, 190, 80], ['e', 300, 235], ['c', 200, 160], ['d', 350, 'champi']]],
+      ['s', 380, 0, [['b', 60, 70, 80], ['b', 170, 130, 80], ['b', 280, 190, 80], ['e', 300, 235], ['c', 200, 160], ['d', 335, 'cristaux']]],
       ['t', 300, [['u', 40, 200], ['n', 150, 90, 80, 1], ['p', 130, 125, 3]]],
-      ['s', 330, 40, [['k', 40], ['d', 90, 'lanterne'], ['c', 200, 150], ['p', 130, 40, 5]]],
-      ['s', 260, 110, [['c', 130, 120], ['d', 220, 'lanterne'], ['p', 80, 90, 4]]],
+      ['s', 330, 40, [['d', 270, 'tour'], ['k', 40], ['d', 110, 'bocal'], ['c', 200, 150], ['p', 130, 40, 5]]],
+      ['s', 260, 110, [['d', 70, 'lune'], ['c', 130, 120], ['d', 220, 'lanterne'], ['p', 80, 90, 4]]],
       ['t', 420, [['a', 60, 160, 5], ['n', 150, 60, 80], ['n', 260, 110, 80, 1], ['e', 260, 200], ['n', 360, 50, 80]]],
-      ['s', 420, 0, [['k', 40], ['r', 130], ['b', 200, 175, 100], ['p', 212, 205, 4], ['c', 290, 170], ['d', 390, 'bambou']]],
+      ['s', 420, 0, [['k', 40], ['r', 130], ['b', 200, 175, 100], ['p', 212, 205, 4], ['c', 290, 170], ['d', 255, 'pont'], ['d', 375, 'champil']]],
       ['t', 260, [['u', 40, 170], ['p', 110, 70, 3]]],
-      ['s', 300, 60, [['r', 60], ['e', 75, 150], ['c', 200, 130], ['d', 270, 'lanterne']]],
-      ['s', 615, 0, [['p', 60, 40, 6], ['d', 225, 'cygne'], ['d', 345, 'lanterne'], ['f', 395]]]] }];
+      ['s', 300, 60, [['d', 165, 'cristaux'], ['r', 60], ['e', 75, 150], ['c', 200, 130], ['d', 270, 'lanterne']]],
+      ['s', 615, 0, [['d', 95, 'arbrev'], ['p', 60, 40, 6], ['d', 225, 'cygne'], ['d', 345, 'lanterne'], ['f', 395]]]] }];
   function batir(n) {
     const N = NIV[n], W = { n, N, sols: [], eaux: [], pl: [], per: [], et: [], cr: [], dec: [], tr: [], ck: [], fin: 0, w: 0 }; let x = 0;
     for (const [g, w, h, o] of N.L) { const y = SOL - (g === 's' ? h : 0); if (g === 's') { const a = W.sols[W.sols.length - 1]; if (a && a.y === y && a.x + a.w === x) a.w += w; else W.sols.push({ x, w, y }); } else W.eaux.push({ x, w });
       for (const q of (g === 's' ? o : h) || []) { const X = x + q[1]; switch (q[0]) {
-        case 'd': W.dec.push({ x: X, y, k: q[2] }); break;
+        case 'd': W.dec.push({ x: X, y: y - (q[3] || 0), k: q[2], v: q[3] ? 1 : 0 }); break;   // un 4e nombre : il flotte, à cette hauteur
         case 'p': for (let i = 0; i < q[3]; i++) W.per.push({ x: X + i * 26, y: y - q[2] }); break;
         case 'a': for (let i = 0; i < q[3]; i++) { const u = i / (q[3] - 1) * 2 - 1; W.per.push({ x: X + u * 60, y: y - q[2] - 34 * (1 - u * u) }); } break;   // une arche de perles
         case 'e': W.et.push({ x: X, y: y - (q[2] || 60) - 14 }); break;
@@ -177,7 +178,7 @@
     const W = G.W, N = W.N, cx = G.cx, vu = (x, m) => x > cx - m && x < cx + VW + m; fond(g, N, cx, t);
     g.save(); g.translate(-cx, 0); const q = g.createLinearGradient(0, SOL + 10, 0, VH); q.addColorStop(0, N.mer[0]); q.addColorStop(1, N.mer[1]); g.fillStyle = q; g.beginPath(); g.moveTo(cx, VH); for (let x = 0; x <= VW + 16; x += 16) g.lineTo(cx + x, SOL + 20 + Math.sin((x + cx) / 26 + t * 1.6) * 3); g.lineTo(cx + VW + 16, VH); g.fill(); g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 2.5; g.beginPath(); for (let x = 0; x <= VW + 16; x += 16) g.lineTo(cx + x, SOL + 20 + Math.sin((x + cx) / 26 + t * 1.6) * 3); g.stroke();
     for (const s of W.ordre || (W.ordre = [...W.sols].sort((a, b) => b.y - a.y))) if (s.x < cx + VW + 40 && s.x + s.w > cx - 40) morceau(g, W.n, s, W.sols);   // les plus bas d'abord
-    for (const o of W.dec) if (vu(o.x, 120)) { if (o.k === 'lanterne') { const a = g.createRadialGradient(o.x, o.y - 62, 4, o.x, o.y - 62, 74); a.addColorStop(0, 'rgba(255,210,110,.55)'); a.addColorStop(1, 'rgba(255,210,110,0)'); g.fillStyle = a; g.fillRect(o.x - 80, o.y - 142, 160, 160); } poser(g, deco(o.k), o.x, o.y + 3, D[o.k][1], 1); }
+    for (const o of W.dec) if (vu(o.x, 120)) { if (o.k === 'lanterne') { const a = g.createRadialGradient(o.x, o.y - 62, 4, o.x, o.y - 62, 74); a.addColorStop(0, 'rgba(255,210,110,.55)'); a.addColorStop(1, 'rgba(255,210,110,0)'); g.fillStyle = a; g.fillRect(o.x - 80, o.y - 142, 160, 160); } poser(g, deco(o.k), o.x, o.y + 3 + (o.v && o.k !== 'lampions' ? Math.sin(t * .9 + o.x) * 3 : 0), D[o.k][1], 1); }
     for (const c of W.ck) if (vu(c.x, 80)) { if (c.on) { const a = g.createRadialGradient(c.x + 14, c.y - 64, 3, c.x + 14, c.y - 64, 50); a.addColorStop(0, 'rgba(255,225,120,.8)'); a.addColorStop(1, 'rgba(255,225,120,0)'); g.fillStyle = a; g.fillRect(c.x - 40, c.y - 116, 110, 106); } poser(g, cy('lampe'), c.x, c.y + 4, 106, 1); }
     if (W.fin && vu(W.fin.x, 200)) { poser(g, cy('arche'), W.fin.x + 12, W.fin.y + 6, 134, 1); poser(g, cy('cygne'), W.fin.x + 124, W.fin.y + 7 + Math.sin(t * 2) * .8, 72, -1); }
     for (const s of W.tr) if (vu(s.x, 80)) { const u = s.t < .35 ? Math.sin(s.t / .35 * Math.PI) : 0, i = cy('trampo'); if (pret(i)) { const w = 86, h = w * i.naturalHeight / i.naturalWidth; g.drawImage(i, s.x - w / 2, s.y + 8 - h * (1 - u * .25), w, h * (1 - u * .25)); } }
