@@ -4362,6 +4362,7 @@ function dqFait(o) {   // toucher l'objet : s'asseoir, allumer, goûter…
   if (ILO[o.k].ac === 'tente') return tenEntre(o); const d = ilD(o); if (IN.as) return dqLeve(); player.mvx = player.mvy = 0;
   if (d.ac === 'sit') { if (tool !== 'none') setTool('none'); setAnim('idle'); IN.as = { o, t: 0 }; if (d.jp) { jpLoad(); if (d.jp === 'balanc') [1, 2].forEach(v => ilSprite({ k: o.k, c: o.c, v })); } setActLabel(d.jp ? 'Arrêter' : 'Se lever'); blip(420, .1, 'sine', .05); return; }
   if (d.ac === 'feu') { o.on = o.on ? 0 : 1; save(); blip(o.on ? 300 : 180, .2, 'triangle', .06); say(o.on ? 'Le feu crépite. Qu\'on est bien !' : 'Le feu est éteint.', 2.6); return; }
+  if ((d.ac === 'cine' || o.k === 'd_barbec') && paPeut()) return paGo(d.ac === 'cine' ? 'cine' : 'bbq', d.ac === 'cine' && o.k !== 'd_ecran' ? null : o);
   if (d.ac === 'cine') { const E = ileSt().o.filter(q => q.k === 'd_ecran').sort((a, b) => dist(o.x, o.y, a.x, a.y) - dist(o.x, o.y, b.x, b.y))[0]; if (!E) return say('Il manque un écran de cinéma pour voir le film !', 3.2); E.on = E.on ? 0 : 1; E.on ? DQ_T.set(E, time) : DQ_T.delete(E); save(); blip(E.on ? 620 : 300, .12, 'sine', .06); say(E.on ? 'Chut… le film commence ! Installe-toi sur un pouf.' : 'Le film est arrêté.', 3); return; }
   if (d.ac === 'scene') { IN.dqS = { o, t: time }; sfx.win && sfx.win(); say('Bravo, Myah ! Quel beau spectacle !', 3); return; }
   if (d.ac === 'lampe') { o.off = o.off ? 0 : 1; save(); blip(o.off ? 300 : 560, .12, 'sine', .06); const nu = nightAmt() > .05; say(o.off ? 'La lumière restera éteinte.' : nu ? 'Que c\'est joli, tout illuminé !' : 'La lumière s\'allumera ce soir.', 2.6); return; }
@@ -5063,9 +5064,11 @@ const HB_M = {"chat_f":[12,133,238,69.8,230.5,0.552],"chat_p":[14,164,238,109.9,
 function hbDraw(k, x, y, H, a) {   // debout, en marche, ou les bras levés ; H : sa hauteur
   const im = hbIm(k, a.joie > 0 ? 'j' : a.d === 'b' ? 'd' : a.d), f = hbIm(k, 'f'); if (!brOk(im) || !brOk(f)) return; const z = H * hbHt(k) / f.naturalHeight, w = im.naturalWidth * z, h = im.naturalHeight * z, mk = k + '_' + a.d, M = a.mv && !(a.joie > 0) && HB_M[mk], mi = M && hbIm(k, a.d + 'm'), u = a.mv && !(M && brOk(mi)) ? Math.sin(a.ph * TAU) : 0, saut = a.joie > 0 ? Math.abs(Math.sin(a.joie * 6)) * H * .1 : Math.abs(u) * H * .03;
   ctx.save(); ctx.globalAlpha *= a.al == null ? 1 : a.al; ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(x, y - H * .015, H * .2, H * .065, 0, 0, TAU); ctx.fill(); ctx.translate(x, y - saut); if (a.d === 'p' && a.f < 0) ctx.scale(-1, 1); if (HB_SX[k]) ctx.scale(HB_SX[k], 1); if (u) ctx.rotate(u * .035); else if (!a.mv) ctx.scale(1, 1 + .006 * Math.sin(time * 2 + a.ph)); const cx = { chat: { f: .56, p: .62, d: .43, j: .5 }, noix: { f: .5, p: .6, d: .5, j: .5 }, coquillage: { f: .45, p: .69, d: .37, j: .47 }, theiere: { f: .5, p: .68, d: .5, j: .48 }, ananas: { f: .5, p: .58, d: .5, j: .5 }, ananas2: { f: .5, p: .52, d: .5, j: .5 } }[k][a.joie > 0 ? 'j' : a.d === 'b' ? 'd' : a.d]; if (M && brOk(mi)) { const q = z * f.naturalHeight / 230 * (330 / f.naturalHeight), i = Math.floor(a.ph * M[0]) % M[0]; ctx.drawImage(mi, i * M[1], 0, M[1], M[2], (M[5] - cx) * w - M[3] * q, -M[4] * q, M[1] * q, M[2] * q); } else ctx.drawImage(im, -w * cx, -h, w, h); ctx.restore();
-  if (HB[k] && !pjPris(k) && !ILD && !dlg.open && (a.cand ? !a.part : hbAfaire(k))) hbBulle(x, y - H * hbHt(k) - H * .06, H, hbMot(k));
+  if (HB[k] && !pjPris(k) && !ILD && !dlg.open && (a.cand ? !a.part : hbAfaire(k)) && (hbSt(k).sal || enFace(x, y, H * 1.2))) hbBulle(x, y - H * hbHt(k) - H * .06, H, hbMot(k));
 }
+const enFace = (x, y, r) => { const dx = x - IN.x, dy = y - IN.y, l = Math.hypot(dx, dy); if (l > r || IN.sw || IN.wf || IN.pa) return false; const d = player.dir4, v = d === 'up' ? -dy : d === 'down' ? dy : d === 'left' ? -dx : d === 'right' ? dx : player.face * dx; return v > l * .55; };   // Myah est tout près et tournée vers lui : c'est là seulement qu'il la salue
 function hbBulle(x, y, H, t) {   // une bulle avec de vrais mots, au-dessus de la tête
+  if (IN.pa) return;
   const f = H * (SC === SC_MZI ? .115 : .14), h = f * 1.8, b = Math.sin(time * 3.4) * H * .02; ctx.save(); ctx.font = '800 ' + f + 'px Swa,"Trebuchet MS", sans-serif'; const w = ctx.measureText(t).width + f * 1.3, c = h * .5; const q = ctx.getTransform(), sx = q.a * x + q.e, dw = q.a * w / 2 + 6, o = q.a > 0 && q.b === 0 && sx > 0 && sx < ctx.canvas.width ? (Math.max(dw, Math.min(ctx.canvas.width - dw, sx)) - sx) / q.a : 0, n = Math.max(-w / 2 + c + f * .5, Math.min(w / 2 - c - f * .5, -o)); ctx.translate(x + o, y - h * .8 + b);
   ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = '#7a4fc0'; ctx.lineWidth = H * .02; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(-w / 2 + c, -c); ctx.lineTo(w / 2 - c, -c); ctx.arc(w / 2 - c, 0, c, -Math.PI / 2, Math.PI / 2); ctx.lineTo(n + f * .4, c); ctx.lineTo(n, c + f * .5); ctx.lineTo(n - f * .4, c); ctx.lineTo(-w / 2 + c, c); ctx.arc(-w / 2 + c, 0, c, Math.PI / 2, Math.PI * 1.5); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#4b2a7a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, 0, f * .06); ctx.restore();
@@ -5075,7 +5078,7 @@ const hbMot = k => { const s = hbSt(k); return !s.sal ? motBonjour(k) : k === 'n
 const HB_DEB = [1010, 905], hbChez = () => { const k = mzK; if (SC !== SC_MZI || !hbLa(k) || pjPris(k)) return null; if (hbIn.k !== k || hbIn.z !== IN.camZ0) { hbIn.k = k; hbIn.d = 'f'; hbIn.f = 1; hbIn.ph = 0; hbIn.joie = 0; } hbIn.p = hbNuit() && mzLit() ? 'dort' : hbIn.joie > 0 || IN.hbDeh ? 'deb' : hbA(k, 'fauteuil') ? 'ass' : 'deb'; return IN.hbDeh ? null : hbIn; };
 const hbPos = () => { const h = hbChez(); if (!h) return null; if (h.p === 'dort') { const l = mzLit(); return { x: l.x - 14, y: l.y - ilH(l) * .55, e: 1, r: 170 }; } if (h.p === 'ass') { const o = hbA(mzK, 'fauteuil'); return { x: o.x - 6, y: o.y - 62, e: 0, r: 150 }; } return { x: HB_DEB[0], y: HB_DEB[1] - 50, e: 0, r: 150 }; };
 function hbAssis(k) {   // dans son fauteuil, tourné vers la gauche
-  const im = hbIm(k, 'a'), f = hbIm(k, 'f'), o = hbA(k, 'fauteuil'); if (!brOk(im) || !brOk(f) || !o) return; const z = 100 * HB[k].h / f.naturalHeight, w = im.naturalWidth * z * (HB_SX[k] || 1), h = im.naturalHeight * z, bx = { chat: .42, noix: .5, coquillage: .42, theiere: .42, ananas: .36 }[k]; ctx.save(); ctx.translate(o.x + 4, o.y - (k === 'ananas' ? 10 : 27)); ctx.scale(-1, 1 + .005 * Math.sin(time * 2)); ctx.drawImage(im, -w * bx, -h, w, h); ctx.restore(); if (!ILD && !dlg.open && hbAfaire(k)) hbBulle(o.x, o.y - 27 - h - 10, 100, hbMot(k));
+  const im = hbIm(k, 'a'), f = hbIm(k, 'f'), o = hbA(k, 'fauteuil'); if (!brOk(im) || !brOk(f) || !o) return; const z = 100 * HB[k].h / f.naturalHeight, w = im.naturalWidth * z * (HB_SX[k] || 1), h = im.naturalHeight * z, bx = { chat: .42, noix: .5, coquillage: .42, theiere: .42, ananas: .36 }[k]; ctx.save(); ctx.translate(o.x + 4, o.y - (k === 'ananas' ? 10 : 27)); ctx.scale(-1, 1 + .005 * Math.sin(time * 2)); ctx.drawImage(im, -w * bx, -h, w, h); ctx.restore(); if (!ILD && !dlg.open && hbAfaire(k) && (hbSt(k).sal || enFace(o.x, o.y, 170))) hbBulle(o.x, o.y - 27 - h - 10, 100, hbMot(k));
 }
 const hbSana = () => hbA(mzK, 'canape');
 function hbEnfantAssis(e) {   // l'enfant, assis sur le canapé
@@ -5200,10 +5203,10 @@ let doVu = ''; function doTard() {   // passé 22h, si Myah se promène encore :
 }
 const ivSol = (x, y) => { for (let r = 0; r < 260; r += 14) for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, p = x + Math.cos(a) * r, q = y + Math.sin(a) * r * .6; if (hbSol(p, q)) return [p, q]; } return null; };
 function ivStep(dt, neuf) {
-  if (neuf) for (const k in ivAg) delete ivAg[k]; ivFin(); const L = ivL().concat(pjL().filter(k => !ivL().includes(k) && (IV[k] || pjTemps()))), P0 = hbPorte('hote'), soir0 = ivSoir(); pjTrace(dt);
+  if (neuf) { for (const k in ivAg) delete ivAg[k]; IN.pa = null; } ivFin(); const L = ivL().concat(pjL().filter(k => !ivL().includes(k) && (IV[k] || pjTemps()))), P0 = hbPorte('hote'), soir0 = ivSoir(); pjTrace(dt);
   if (ivNeuf && !ILD && !IN.busy && !dlg.open && !(window.telOn && telOn())) { const k = ivNeuf; ivNeuf = null; if (L.includes(k)) say(tenAmi(k).n + ' arrive par le bateau de Zyno !', 4.5); }
   L.forEach((k, i) => { const pj = pjA(k); if (ivAg[k] || (pj ? pjSoir() : soir0) || ivNeuf === k) return; const h = pj && !IV[k] && pjHab(k), q = pj && pjTemps() && neuf ? [IN.x + [-30, 30, 0][i % 3], IN.y + 6] : h || neuf ? h && !neuf ? h : ivSol(420 + Math.random() * 500, 330 + Math.random() * 230) : ivSol(590 * ILE_S + i * 26, 880 * ILE_S); if (q) ivAg[k] = { x: q[0], y: q[1], w: neuf ? Math.random() * 3 : 1.2, d: 'f', f: 1, al: neuf ? 1 : 0, ph: Math.random() }; });
-  for (const k in ivAg) { const a = ivAg[k]; a.al = a.part ? 0 : 1; if (a.part) { a.mv = 0; if (a.al <= 0) delete ivAg[k]; continue; } const pj = pjA(k), soir = pj ? pjSoir() : soir0, P = pj ? pjPorte() : P0; if (pj && pjTemps() && !soir) { pjSuit(k, a, dt); continue; }
+  for (const k in ivAg) { const a = ivAg[k]; a.al = a.part ? 0 : 1; if (a.part) { a.mv = 0; if (a.al <= 0) delete ivAg[k]; continue; } const pj = pjA(k), soir = pj ? pjSoir() : soir0, P = pj ? pjPorte() : P0; if (IN.pa && IN.pa.P[k]) continue; if (pj && pjTemps() && !soir) { pjSuit(k, a, dt); continue; }
     const pres = dist(IN.x, IN.y, a.x, a.y) < 46 && !IN.wf && !IN.sw; if (dlg.open && pres || ILD) { a.mv = 0; continue; } if (pres && !soir) { a.mv = 0; const dx = IN.x - a.x; if (Math.abs(dx) > 14) { a.d = 'p'; a.f = dx < 0 ? -1 : 1; } else a.d = 'f'; continue; }
     if (soir && !a.ren) { a.ren = time; a.w = 0; a.t = null; } if (!soir) a.ren = 0; if (a.ren && (!P || dist(a.x, a.y, P[0], P[1]) < 10 || time - a.ren > 60)) { a.part = 1; a.d = 'b'; continue; }
     if (a.w > 0) { a.w -= dt; a.mv = 0; if (a.w < 1.2 && a.d === 'd') a.d = 'f'; continue; }
@@ -5213,11 +5216,12 @@ function ivStep(dt, neuf) {
 }
 const ivSp = {}, KOB_CAD = { f: [.036, .96], s: [.019, .991], u: [.018, .987] };   // où commencent la tête et finissent les pieds dans les images des koalas : la même taille de face, de profil et de dos
 function ivDraw(k, x, y, K, a, sp0) {   // sp0 : une autre image (Kykah sans Kito, quand il dort) ; K : l'échelle du décor (1.4 sur l'île)
-  if (!IV[k]) { hbDraw(k, x, y, 50 * K / 1.4, a); if (!ILD && !dlg.open && pjA(k) && pjBulle(k)) hbBulle(x, y - 50 * K / 1.4 * hbHt(k) - 3, 36 * K, motBonjour(k)); return; }
+  if (IN.pa && SC === SC_ILE && paDraw(k)) return;
+  if (!IV[k]) { hbDraw(k, x, y, 50 * K / 1.4, a); if (!ILD && !dlg.open && pjA(k) && !pjSt().sal[k] && enFace(x, y, 43 * K)) hbBulle(x, y - 50 * K / 1.4 * hbHt(k) - 3, 36 * K, motBonjour(k)); return; }
   const I = IV[k]; ctx.save(); ctx.globalAlpha *= a.al == null ? 1 : a.al; let h = 40;
   if (I.k) { const v = a.d === 'p' ? 's' : a.d === 'd' || a.d === 'b' ? 'u' : 'f', im = KOB_GF[I.k][v][a.mv ? Math.floor(a.ph * 30) % 30 : 0]; h = KOB_H[I.k] * K / 1.4; ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, h * .2, h * .065, 0, 0, TAU); ctx.fill(); ctx.translate(x, y); if (v === 's' && (a.f < 0) !== (KOB_GFACE[I.k] === 'l')) ctx.scale(-1, 1); if (brOk(im)) { const [t, b] = KOB_CAD[v], q = h * .965 / (b - t), w = q * im.naturalWidth / im.naturalHeight; ctx.drawImage(im, -w / 2, -q * b, w, q); } }
   else { const z0 = sp0 || I.s, Q = ivSp[z0] || (ivSp[z0] = { f: npcSprite(z0), W: npcWalkSet(z0) }), v = a.d === 'p' ? (a.f < 0 ? 'l' : 'r') : a.d === 'd' || a.d === 'b' ? 'u' : 'd', fs = Q.W[v], sp = (a.mv || v !== 'd') && fs ? fs[a.mv ? Math.floor(a.ph * fs.length) % fs.length : 0] : Q.f; h = Q.f.h * K; ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(x, y - 1, h * .22, h * .07, 0, 0, TAU); ctx.fill(); ctx.translate(x, y); ctx.scale(K, K); drawNpcSprite(sp, 0, 0, time, false, true); }
-  ctx.restore(); const g = pjA(k) ? pjSt() : ivSt(); if (sp0 !== 'kito' && !ILD && !dlg.open && g && (pjA(k) ? pjBulle(k) : !g.sal[k])) hbBulle(x, y - h * 1.04, 36 * K, motBonjour(k));
+  ctx.restore(); const g = pjA(k) ? pjSt() : ivSt(); if (sp0 !== 'kito' && !ILD && !dlg.open && g && !g.sal[k] && enFace(x, y, 43 * K)) hbBulle(x, y - h * 1.04, 36 * K, motBonjour(k));
 }
 const ivHo = () => ivL().filter(k => !pjA(k)).slice(0, 2);
 const IV_IN = [[1015, 893], [1105, 925]], ivNuit = () => ivSoir() && (hr() >= 21 || hr() < 7), ivDedans = () => SC === SC_MZI && mzK === 'hote' && ivSoir() && !ivNuit() ? ivHo().map((k, i) => ({ k, x: IV_IN[i][0], y: IV_IN[i][1] })) : [];   // le soir, ils sont dans le salon de la maison d'hôtes
@@ -5472,7 +5476,7 @@ function ilDive() { setTool('none'); IN.dv = { t: 0, x: IN.x, y: IN.y }; player.
 const ilSplash = (x, y) => { sfx.splash && sfx.splash(); IN.spl = { x, y, t: 0 }; };
 function ileStep(dt, ix, iy, mag, run, moving) {
   if (jxOn) { actQueued = false; player.mvx = player.mvy = 0; return; }
-  hbStep(dt); const p = player, act = actQueued; actQueued = false; if (IN.spl && (IN.spl.t += dt) > .9) IN.spl = null; if (dqStep(dt, moving, act)) return; if (ilOutStep(dt)) { p.mvx = p.mvy = 0; return; }
+  hbStep(dt); const p = player, act = actQueued; actQueued = false; if (IN.spl && (IN.spl.t += dt) > .9) IN.spl = null; if (dqStep(dt, moving, act)) return; if (paStep(dt, ix, iy, moving, act)) return; if (ilOutStep(dt)) { p.mvx = p.mvy = 0; return; }
   if (!mini.ile || !mini.ile.vu) { if (!IN.busy && IN.t > (IN.ilT || (IN.ilT = IN.t + 1.2))) { ileSt().vu = 1; ileSt().vj = mini.dayNo | 0; save(); ilNommer(true); } }
   if (IN.fd && !IN.sw) IN.fd = IN.fdF = null; if (fdFondu(dt)) return; if (IN.fd) return fdStep(dt, ix, iy, mag, run, moving, act);
   if (IN.dv) { fdLoad(); const d = IN.dv; d.t += dt; p.mvx = p.mvy = 0; const u = clamp((d.t - .55) / .85, 0, 1); IN.x = d.x + (410 * ILE_S - d.x) * u; IN.y = d.y + (1012 * ILE_S - d.y) * u; if (d.t > 1.35 && !d.s) { d.s = 1; ilSplash(IN.x, IN.y); } if (d.t > 1.75) { IN.dv = null; IN.sw = { un: 1.1, dir: 'down', ph: 0 }; fdIn(); } return; }
@@ -5510,7 +5514,7 @@ function ilWear(im, pl) {   // la salopette prend la couleur choisie dans la val
 }
 const IL_GR = 1.18, MZ_GR = 1.14, ilGr = (x, y, k, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.translate(-x, -y); fn(); ctx.restore(); };   // sur l'île privée et dans ses maisons, Myah et les habitants sont un peu plus grands (tous pareil, les pieds à la même place)
 function ilMyah() {
-  const K = .2, x = IN.x, y = IN.y; if (IN.as && !IN.wf && !IN.sw && !IN.dv) return dqMyah();
+  const K = .2, x = IN.x, y = IN.y; if (IN.pa && paDraw('my')) return; if (IN.as && !IN.wf && !IN.sw && !IN.dv) return dqMyah();
   const pl = ilTenue(); if (pl) ilPlLoad();
   if (IN.dv && pl) { const d = IN.dv, f = ilFrame(ILE_N.td, Math.floor(d.t * 10), 2); if (f) { const u = clamp((d.t - .55) / .85, 0, 1), sink = clamp((d.t - 1.32) / .4, 0, 1) * 62; ctx.save(); if (sink) { ctx.beginPath(); ctx.rect(x - 90, y - 160, 180, 161); ctx.clip(); } ctx.translate(x, y - 24 - Math.sin(u * Math.PI) * 32 + sink); ctx.rotate(-.35 + clamp(d.t / .4, 0, 1) * .1 + u * 1.45); ctx.scale(.18, .18); ctx.drawImage(f, -190, -165); ctx.restore(); return; } }
   if (IN.sw && pl) {   // sous l'eau : on la voit en entier, avec son ombre sur le fond et ses bulles
@@ -5546,14 +5550,14 @@ function ileRender(vw, vh) {
   if (IN.fd && IN.sw) return fdRender(vw, vh);
   const zN = Math.max(vh / 774 * 2.5, vw / 1000), zC = camZ(vw, vh) / IN_K, zMin = Math.max(vw / (1376 + 2 * ILE_X), vh / (774 + ILE_Y)), zT = Math.max(zMin, ILD ? (ILD.z ? Math.max(zN * (vh > vw ? .75 : 1), zC * .75) : zN * (vh > vw ? .4 : .56)) : IN.sw || IN.dv ? zC * (ilTenue() ? 1 : .8) : IN.wf ? zC * .82 : jpLoin() ? zC * .56 : zC);   // zC : le zoom de l'île du Cygne (Myah a la même taille à l'écran) ; en nageant, la caméra recule : l'océan paraît plus grand
   if (IN.zsSC !== SC || IN.zs == null) { IN.zs = zT; IN.zsSC = SC; IN.cx = null; } else IN.zs += (zT - IN.zs) * (ILD ? .14 : .035);
-  const s = IN.zs, jpO = !ILD && IN.as && ILO[IN.as.o.k].jp ? IN.as.o : null, tx = ILD ? ILD.x : jpO ? jpO.x : IN.x, ty = ILD ? ILD.y : jpO ? jpO.y - (ILO[jpO.k].sol ? -7 : ilH(jpO) * .5 + 14) - (ILO[jpO.k].jp === 'montgol' ? jpHaut(IN.as) * .8 : 0) : IN.y - 18; if (IN.cx == null) { IN.cx = tx; IN.cy = ty; } else { const k = ILD && ILD.pan ? 1 : .14; IN.cx += (tx - IN.cx) * k; IN.cy += (ty - IN.cy) * k; }
+  const s = IN.zs, jpO = !ILD && IN.as && ILO[IN.as.o.k].jp ? IN.as.o : null, tx = ILD ? ILD.x : jpO ? jpO.x  : IN.pa ? (IN.pa.o.x + paMil('x')) / 2 : IN.x, ty = !ILD && IN.pa ? (IN.pa.o.y + paMil('y')) / 2 - 28 : ILD ? ILD.y : jpO ? jpO.y - (ILO[jpO.k].sol ? -7 : ilH(jpO) * .5 + 14) - (ILO[jpO.k].jp === 'montgol' ? jpHaut(IN.as) * .8 : 0) : IN.y - 18; if (IN.cx == null) { IN.cx = tx; IN.cy = ty; } else { const k = ILD && ILD.pan ? 1 : .14; IN.cx += (tx - IN.cx) * k; IN.cy += (ty - IN.cy) * k; }
   const pw = ilPalW(vw, vh), vl = vw - pw, bas = !ILD ? 0 : pw ? 0 : ilPal() ? vh * .36 + 60 : vh * .44 + 60, lim = (c, v, a, b) => (b - a) * s <= v ? (a + b) / 2 : clamp(c, a + v / 2 / s, b - v / 2 / s), cx = lim(IN.cx, vl, -ILE_X, 1376 + ILE_X), cy = lim(IN.cy, vh, 0, 774 + ILE_Y + bas / s), ox = vl / 2 - cx * s, oy = vh / 2 - cy * s; if (ILD) { ILD.x = clamp(ILD.x, -ILE_X, 1376 + ILE_X); ILD.y = clamp(ILD.y, 0, 774 + ILE_Y + bas / s); }
   ctx.fillStyle = '#1b7f98'; ctx.fillRect(0, 0, vw, vh); ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy); IN.view = { s, ox, oy }; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   const ds = dayState(), one = (im, a) => { if (!im || !im.complete || !im.naturalWidth) return false; const k = im.naturalWidth / 1376, m = (sx, sy, sw, sh, X, Y, fx, fy) => { ctx.save(); ctx.translate(X, Y); ctx.scale(fx, fy); ctx.drawImage(im, sx * k, sy * k, sw * k, sh * k, 0, 0, sw, sh); ctx.restore(); }; ctx.globalAlpha = a; ctx.drawImage(im, 0, 0, 1376, 774);   // autour : la mer du bord, en miroir
     const E = .6; m(0, 0, ILE_X, 774, E, 0, -1, 1); m(1376 - ILE_X, 0, ILE_X, 774, 1376 + ILE_X - E, 0, -1, 1); m(0, 774 - ILE_Y, 1376, ILE_Y, 0, 774 + ILE_Y - E, 1, -1); m(0, 774 - ILE_Y, ILE_X, ILE_Y, E, 774 + ILE_Y - E, -1, -1); m(1376 - ILE_X, 774 - ILE_Y, ILE_X, ILE_Y, 1376 + ILE_X - E, 774 + ILE_Y - E, -1, -1); ctx.globalAlpha = 1; return true; };
   if (!one(ILE_IMG[ds.A.n], 1)) one(ILE_IMG.map, 1); if (ds.B !== ds.A && ds.u > .002) one(ILE_IMG[ds.B.n], ds.u);
   nmRondes(); kobBeachFishDraw();
-  const O = ileSt().o, S = O.filter(o => ILO[o.k].sol), D = O.filter(o => !ILO[o.k].sol).flatMap(o => ilD(o).lig ? dqEntre(o) : [{ y: o.y, o }]); S.sort((a, b) => (ILO[b.k].dal | 0) - (ILO[a.k].dal | 0) || a.y - b.y).forEach(o => ilPut(o)); if (!ILD) tapHalos();
+  const O = IN.pa ? ileSt().o.filter(o => o !== IN.pa.o0).concat(IN.pa.o) : ileSt().o, S = O.filter(o => ILO[o.k].sol), D = O.filter(o => !ILO[o.k].sol).flatMap(o => ilD(o).lig ? dqEntre(o) : [{ y: o.y, o }]); S.sort((a, b) => (ILO[b.k].dal | 0) - (ILO[a.k].dal | 0) || a.y - b.y).forEach(o => ilPut(o)); if (!ILD) tapHalos();
   D.push({ y: IN.wf ? 1e4 : IN.as && !IN.sw ? IN.as.o.y + .01 : IN.y, my: 1 }); for (const k in hbAg) if (hbAg[k]) { D.push({ y: hbAg[k].y, hb: k }); if (hbAg[k].e && !pjPris(HB[k].e.k)) D.push({ y: hbAg[k].e.y, he: hbAg[k].e, k: HB[k].e.k }); } for (const k in ivAg) D.push({ y: ivAg[k].y, iv: k }); D.sort((a, b) => a.y - b.y).forEach(q => { if (q.my) { const l = dqLift(); if (l) { ctx.save(); ctx.translate(0, -l); } if (IN.as && !IN.sw && !IN.wf) ilMyah(); else ilGr(IN.x, IN.y, IL_GR, ilMyah); if (l) ctx.restore(); } else if (q.iv) ilGr(ivAg[q.iv].x, ivAg[q.iv].y, IL_GR, () => ivDraw(q.iv, ivAg[q.iv].x, ivAg[q.iv].y, 1.4, ivAg[q.iv])); else if (q.he) ilGr(q.he.x, q.he.y, IL_GR, () => hbDraw(q.k, q.he.x, q.he.y, 50, q.he)); else if (q.hb) ilGr(hbAg[q.hb].x, hbAg[q.hb].y, IL_GR, () => hbDraw(q.hb, hbAg[q.hb].x, hbAg[q.hb].y, 50, hbAg[q.hb])); else if (q.av === 2) dqAvant(q.o); else { const [w, h] = ilBox(q.o); ilPut(q.o, !q.av && !ILD && !IN.wf && !(IN.as && IN.as.o === q.o) && q.o.y > IN.y && h > 60 && IN.y > q.o.y - h && Math.abs(IN.x - q.o.x) < w * .42 ? .55 : 0); } });   // un grand objet devant Myah devient un peu transparent
   O.forEach(ilLum); O.forEach(dqLums); arFxDraw(); ilOutDraw(); ilFleches();
   if (IN.spl) { const q = IN.spl, u = q.t / .9; ctx.save(); ctx.globalAlpha = 1 - u; ctx.fillStyle = '#f2fdff'; for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = u * (16 + i % 4 * 5); ctx.beginPath(); ctx.arc(q.x + Math.cos(a) * r, q.y + Math.sin(a) * r * .4 - Math.sin(u * Math.PI) * (14 + i % 3 * 8), 2.2 - u, 0, TAU); ctx.fill(); } ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(q.x, q.y, 8 + u * 34, 3 + u * 12, 0, 0, TAU); ctx.stroke(); ctx.restore(); }
@@ -5566,7 +5570,7 @@ function ilCadre(s) {   // le cadre autour de l'objet choisi
 }
 const ilPortes = () => ileSt().o.map(o => { const q = ilMzPorte(o); return q && dist(IN.x, IN.y, q[0], q[1]) < 90 ? { id: 'ile_mz' + Math.round(o.x) + '_' + Math.round(o.y), x: q[0], y: q[1] - 16, go: () => { actQueued = false; ilEntre(o); } } : null; }).filter(Boolean);
 const ilEntre = o => mzEntre(o);
-const ileSpots = () => IN.fd && IN.sw ? fdSpots() : !ILD && IN.sw && !IN.fdF && ilTenue() && fdMer() ? [{ id: 'ile_fond', x: IN.x, y: IN.y + 48, go: () => { actQueued = false; fdIn(); } }] : ILD || IN.sw || IN.dv || IN.wf || dist(IN.x, IN.y, ILE_TIP[0], ILE_TIP[1]) > 135 ? (ILD || IN.sw || IN.dv || IN.wf ? [] : IN.as ? dqSpots() : ['net', 'basket', 'axe'].includes(tool) ? ilOutSpots() : hbSpots().concat(ilPortes(), jxSpots(), dqSpots())) : [{ id: 'ile_ponton', x: ILE_TIP[0], y: ILE_TIP[1], go: () => { actQueued = false; ilPierGo(); } }];
+const ileSpots = () => IN.fd && IN.sw ? fdSpots() : !ILD && IN.sw && !IN.fdF && ilTenue() && fdMer() ? [{ id: 'ile_fond', x: IN.x, y: IN.y + 48, go: () => { actQueued = false; fdIn(); } }] : ILD || IN.sw || IN.dv || IN.wf || dist(IN.x, IN.y, ILE_TIP[0], ILE_TIP[1]) > 135 ? (ILD || IN.sw || IN.dv || IN.wf ? [] : IN.pa ? [] : IN.as ? dqSpots() : ['net', 'basket', 'axe'].includes(tool) ? ilOutSpots() : hbSpots().concat(ilPortes(), jxSpots(), dqSpots())) : [{ id: 'ile_ponton', x: ILE_TIP[0], y: ILE_TIP[1], go: () => { actQueued = false; ilPierGo(); } }];
 function ilPierGo() { if (!inPoly(ILE_PIER, IN.x, IN.y)) { IN.x = 400 * ILE_S; IN.y = 905 * ILE_S; } ilPierAsk(); }
 /* ----- décorer ----- */
 const ILE_SABLE = [[[214,454],[393,459],[387,475],[454,497],[502,481],[526,483],[534,526],[609,553],[641,569],[694,553],[769,548],[823,566],[897,572],[1036,593],[801,716],[588,716],[299,657],[214,534]], [[785,398],[801,377],[855,382],[881,473],[833,457],[796,433]]], ilSable = (x, y) => ILE_SABLE.some(P => inPoly(P, x, y)), ilHerbe = o => o.k !== 'coco' && (ILO[o.k].t === 'a' || !!ILO[o.k].ar);   // les cocotiers poussent aussi sur le sable, les autres arbres seulement dans l'herbe
@@ -5774,7 +5778,6 @@ function pjL() { const g = pjSt(); return g ? g.l.filter(k => TEN_ENF.includes(k
 function pjA(k) { return pjL().includes(k); }
 function pjTemps() { return !dayAuto || hr() >= 18 || hr() < 7; }
 function pjSoir() { return dayAuto && (hr() >= 21 || hr() < 7); }
-function pjBulle(k) { return SC !== SC_TEN && pjL().find(q => !pjSt().sal[q] && (IV[q] || pjTemps())) === k; }   // une seule bulle à la fois
 function pjPris(k) { return pjA(k) && pjTemps(); }   // un enfant de l'île, en ce moment à la fête
 function pjTentes() { return ileSt().o.filter(o => ILO[o.k] && ILO[o.k].ac === 'tente'); }
 function pjPorte() { const o = pjTentes()[0]; return o ? [o.x, o.y + 10] : null; }
@@ -5807,8 +5810,77 @@ function pjDans() {   // ils attendent dans la tente, devant les lits, de chaque
 }
 function pjParle(k) {
   const g = pjSt(); if (!g || IN.busy || dlg.open || bedPickOpen() || ILD) return; clearInput(); player.mvx = player.mvy = 0; player.state = 'talk'; const M = PJ_MOT[k], n = tenAmi(k).n, der = !g.sal[k]; g.sal[k] = 1; save();
+  if (!der && paPeut()) { player.state = 'free'; const D = () => { bedBtns(); player.state = 'talk'; openDialog(n, [M[Math.floor(Math.random() * M.length)]], () => { player.state = 'free'; }, ivPortrait(k)); }; paChoix(); $('#bedPickT').textContent = n; bedBtns('Barbecue', 'Film en plein air', 'Discuter'); askQ.alt = D; return; }
   const L = der ? ['Merci pour l\'invitation, Myah !', !dayAuto || pjTemps() ? 'Vive la pyjama party ! Je te suis partout.' : 'À 18 heures, la fête commence. Je te suivrai partout !'] : [SC === SC_TEN && (!dayAuto || hr() >= 21 || hr() < 7) ? 'Choisis ton lit, Myah, et on dort tous ensemble !' : M[Math.floor(Math.random() * M.length)]];
   openDialog(n, L, () => { player.state = 'free'; }, ivPortrait(k));
+}
+/* ----- les activités de la pyjama party (18 h - 21 h) : le barbecue (on grille, puis on mange assis) et le cinéma en plein air. IN.pa = { t: 'bbq' | 'cine', o: l'objet montré, o0: celui de l'île, ph: 'va' | 'gril' | 'assis', P: { my, clé: { x, y, f } } }. Tout le monde marche jusqu'à sa place. ----- */
+const PA_T = {"my":[[296,297,121],[320,335,148],[330,354,113],[333,330,166]],"bleu":[[295,277,156],[309,298,171],[347,329,164],[330,289,165]],"lila":[[294,276,134],[365,312,205],[379,344,173],[432,298,216]],"romi":[[423,275,199],[432,289,236],[383,345,175],[179,291,94]],"k_tobi":[[227,271,89],[205,291,108],[295,329,76],[214,286,108]],"k_kev":[[227,276,89],[205,297,112],[294,339,76],[219,295,108]],"noix":[[259,311,109],[276,317,128],[310,352,100],[286,329,152]],"coquillage":[[278,290,140],[275,301,137],[337,330,128],[233,302,97]],"ananas2":[[244,287,88],[258,315,115],[315,345,69],[229,311,115]]}, paC = new Map();   // pour chaque pose : largeur, hauteur, milieu du corps
+const paIm = (k, p) => ilImg('assets/ile/hab/pj_' + (k === 'my' ? 'myah' : k) + '_' + p + '.webp?v=1');
+function paH(k) { if (k === 'my') return PA_MY; if (!IV[k]) return 50 * hbHt(k); if (IV[k].k) return KOB_H[IV[k].k]; const z = IV[k].s, Q = ivSp[z] || (ivSp[z] = { f: npcSprite(z), W: npcWalkSet(z) }); return Q.f.h * 1.4; }
+const PA_MY = 52, paS = k => paH(k) / (PA_T[k][2][1] - 6);
+function paMyIm(p) {   // Myah avec les couleurs choisies dans sa valise
+  let b = paIm('my', p); if (!brOk(b)) return b; const L = ['overall', 'shirt', 'hair', 'shoes', 'glasses'].filter(z => outfit[z] && !(z === 'glasses' && p % 2)); if (!L.length) return b; const M = L.map(z => ilImg('assets/ile/hab/pj_myah_' + p + '_' + z + '.png?v=1')); if (!M.every(brOk)) return b;
+  const key = p + JSON.stringify(L.map(z => outfit[z])); let c = paC.get(key); if (c) return c; c = b; L.forEach((z, i) => { c = tintPart(c, M[i], outfit[z], {}); c.naturalWidth = c.width; c.naturalHeight = c.height; c.complete = true; }); if (paC.size > 12) paC.clear(); paC.set(key, c); return c;
+}
+function paAmis() { return pjL().filter(k => ivAg[k] && !ivAg[k].part); }
+function paPeut() { return SC === SC_ILE && !IN.pa && !ILD && !IN.sw && !IN.wf && !IN.fd && !IN.dv && !IN.as && !IN.busy && !dlg.open && pjTemps() && !pjSoir() && paAmis().length > 0; }
+const paCache = (x, y) => ileSt().o.some(o => { if (ilD(o).sol) return false; const [w, h] = ilBox(o); return h > 45 && o.y > y && y > o.y - h - 8 && Math.abs(o.x - x) < w * .5 + 8; });   // caché derrière un grand objet
+const paSol = (x, y) => ilGround(x, y) && hbSol(x, y) && !paCache(x, y);
+function paPlaces(t, o, ph, L) {   // la place de chacun, autour de l'objet
+  const P = {}; let F;
+  const tb = (i, n) => [n === 1 ? 0 : n === 2 ? (i ? 30 : -30) : i < 2 ? (i ? 1 : -1) * (n === 3 ? 58 : 86) : n === 3 ? 0 : (i === 2 ? -28 : 28), i < 2 ? 32 : 46, 1, 4];   // assis en rang devant le barbecue
+  if (t === 'bbq' && ph === 'gril') F = L.map((k, i) => { if (i > 1) return tb(i, L.length); const g = i % 2 ? 1 : -1, [w, , c] = PA_T[k][2]; return [g * ((w - c) * paS(k) * IL_GR - (o.vu ? 9 : 15)), 1, g > 0 ? -1 : 1, 3]; });
+  else if (t === 'bbq') F = L.map((k, i) => tb(i, L.length));
+  else { const n = L.length, iso = !o.vu, d = o.f ? -1 : 1; F = L.map((k, i) => iso ? [d * (34 + i * 38), 76 - i * 17 + (i % 2) * 5, -d] : [(i - (n - 1) / 2) * 54, 54 + (i % 2) * 14, i < n / 2 ? 1 : -1]); }
+  L.forEach((k, i) => { P[k] = { x: o.x + F[i][0], y: o.y + F[i][1], f: F[i][2], p: F[i][3] || 1, i }; }); return P;
+}
+function paCale(P, o) {   // une place occupée, cachée ou dans l'eau : on prend la meilleure place libre, à côté des autres
+  const ok = []; for (const k in P) { const q = P[k], lib = (x, y) => !ok.some(z => Math.hypot(z.x - x, (z.y - y) * 1.5) < 44); if (q.p === 3 ? ilGround(q.x, q.y) : paSol(q.x, q.y) && lib(q.x, q.y)) { ok.push(q); continue; }
+    let b = null, m = 1e9; for (let r = 8; r < 170; r += 8) for (let a = 0; a < TAU; a += .4) { const x = q.x + Math.cos(a) * r, y = q.y + Math.sin(a) * r * .7, c = r + (ok.length ? 1.6 * dist(ok[0].x, ok[0].y, x, y) : 0) + (y < o.y + 24 ? 60 : 0); if (c < m && lib(x, y) && paSol(x, y)) { m = c; b = [x, y]; } }
+    if (b) { q.x = b[0]; q.y = b[1]; if (q.p === 1) q.f = q.x < o.x ? 1 : -1; } ok.push(q); }
+  return P;
+}
+function paChoix() { askYN('La pyjama party', 'Que veux-tu faire avec tes amis ?', () => { bedBtns(); player.state = 'free'; paGo('bbq'); }, () => { bedBtns(); player.state = 'free'; paGo('cine'); }, 'Barbecue', 'Film en plein air', 'Plus tard'); askQ.alt = () => { player.state = 'free'; say('Quand tu voudras ! Parle à un de tes amis, ou touche le barbecue ou l\'écran.', 4.5); }; }
+function paGo(t, o0) {
+  if (!paPeut()) return; const L = ['my'].concat(paAmis()), key = t === 'bbq' ? 'd_barbec' : 'd_ecran', O = ileSt().o.filter(o => o.k === key).sort((a, b) => dist(a.x, a.y, IN.x, IN.y) - dist(b.x, b.y, IN.x, IN.y)); o0 = o0 || O[0] || null; let o, P, noir = 0;
+  if (o0) { o = Object.assign({}, o0); if (t === 'cine' && o.vu > 1) { o.vu = 1; noir = 1; } P = paCale(paPlaces(t, o, t === 'bbq' ? 'gril' : 'assis', L), o); }
+  else {   // pas encore d'objet sur l'île : les amis en ont apporté un pour la soirée
+    noir = 1; for (let i = 0; i < 260 && !P; i++) { const r = 30 + i * 1.6, a = i * 2.4, q = { k: key, x: IN.x + Math.cos(a) * r, y: IN.y + Math.sin(a) * r * .7, s: 1, vu: t === 'cine' ? 1 : 0 }, Z = Object.assign({}, paPlaces(t, q, 'assis', L)), G = t === 'bbq' ? paPlaces(t, q, 'gril', L) : Z; if ([[0, 0], [-34, 0], [34, 0]].every(z => paSol(q.x + z[0], q.y + z[1])) && Object.values(Z).concat(Object.values(G)).every(z => paSol(z.x, z.y))) { o = q; P = G; } }
+    if (!P) return say('Il n\'y a pas assez de place ici. Allons à un endroit plus dégagé de l\'île !', 4);
+  }
+  [1, 2, 3, 4].forEach(p => L.forEach(k => paIm(k, p))); if (tool !== 'none') setTool('none'); clearInput(); IN.as = null;
+  if (!noir) for (const k of L) { const a = k === 'my' ? IN : ivAg[k]; if (dist(a.x, a.y, P[k].x, P[k].y) > 330 || !hbVoie(a, P[k].x, P[k].y)) noir = 1; }
+  const g = pjSt(); (g.fa || (g.fa = {}))[t] = 1; save(); const go = () => { IN.pa = { t, o, o0, P, ph: 'va', T: 0, pret: !o0 }; if (noir) for (const k of L) { const a = k === 'my' ? IN : ivAg[k]; if (a) { a.x = P[k].x; a.y = P[k].y; } } if (t === 'cine') { o.on = 1; DQ_T.set(o, time + 1.5); } }; noir ? swapScene(go) : go();
+  setTimeout(() => say(t === 'bbq' ? (o0 ? '' : 'Tes amis ont apporté un barbecue ! ') + 'Chacun sa brochette de légumes !' : (o0 ? '' : 'Tes amis ont apporté un écran ! ') + 'Du pop-corn pour tout le monde… Chut, le film commence !', 4), noir ? 900 : 200);
+}
+function paMil(c) { const L = Object.values(IN.pa.P); return L.reduce((a, q) => a + q[c], 0) / L.length; }   // le milieu du groupe, pour la caméra
+function paVers(a, q, dt, v) { const dx = q.x - a.x, dy = q.y - a.y, l = Math.hypot(dx, dy); if (l < 1.5) { a.x = q.x; a.y = q.y; return 0; } const u = Math.min(l, v * dt); a.x += dx / l * u; a.y += dy / l * u; return [dx / l, dy / l, u]; }
+function paFin(mot) { const A = IN.pa; if (!A || A.fin) return; A.fin = 1; setActLabel(''); const f = () => { IN.pa = null; DQ_T.delete(A.o); pjTr.length = 0; player.dir4 = 'down'; IN.paT = time + (A.t === 'bbq' ? 2.5 : 1e9); }; A.pret || A.o0 && A.o.vu !== A.o0.vu ? swapScene(f) : f(); if (mot) say(mot, 3.5); }
+function paStep(dt, ix, iy, moving, act) {   // vrai tant que l'activité dure
+  const A = IN.pa, p = player;
+  if (!A) {   // à 18 heures, quand tout le monde est là, on choisit ; après le barbecue, on propose le film
+    const g = pjSt(); if (!g || !paPeut() || bedPickOpen() || $('#cadOv') || moving || act || p.state !== 'free' || window.telOn && telOn() || typeof tool === 'string' && tool !== 'none') { IN.paW = 0; return false; } const L = paAmis(); if (L.some(k => !g.sal[k]) && !g.fa || L.length < pjL().length || L.some(k => dist(ivAg[k].x, ivAg[k].y, IN.x, IN.y) > 90)) return false;
+    if (!g.fa && (IN.paW = (IN.paW || 0) + dt) > 2.5) { g.fa = {}; save(); paChoix(); } else if (g.fa && g.fa.bbq && !g.fa.cine && !g.fa.d && IN.paT && time > IN.paT) { g.fa.d = 1; save(); askYN('La pyjama party', 'Miam, c\'était bon ! On regarde un film sous les étoiles ?', () => { bedBtns(); p.state = 'free'; paGo('cine'); }, () => { bedBtns(); p.state = 'free'; }); }
+    return false;
+  }
+  p.mvx = p.mvy = 0; if (A.fin) { setAnim('idle'); return true; } if (ILD || IN.sw || IN.wf) { IN.pa = null; setActLabel(''); return false; } A.T += dt; if (pjSoir()) { paFin('Il est 21 heures. Tout le monde à la tente !'); return true; }
+  if (A.ph === 'va' || A.ph === 'table') {
+    let n = 0; const r = paVers(IN, A.P.my, dt, 58); if (r) { n++; p.mvx = r[0]; p.mvy = r[1]; p.dir4 = Math.abs(r[1]) > Math.abs(r[0]) * 1.2 ? (r[1] > 0 ? 'down' : 'up') : r[0] > 0 ? 'right' : 'left'; p.face = r[0] >= 0 ? 1 : -1; setAnim('walk'); A.P.my.la = 0; } else { setAnim('idle'); A.P.my.la = 1; p.face = A.P.my.f; }
+    for (const k in A.P) { if (k === 'my') continue; const a = ivAg[k], q = A.P[k]; if (!a) continue; const z = paVers(a, q, dt, 58); if (z) { n++; q.la = 0; a.mv = 1; a.ph = IV[k] ? (a.ph + dt * 1.5) % 1 : a.ph + z[2] / HB_PAS; if (Math.abs(z[0]) > Math.abs(z[1]) * .8) { a.d = 'p'; a.f = z[0] < 0 ? -1 : 1; } else a.d = z[1] < 0 ? 'd' : 'f'; } else { a.mv = 0; q.la = 1; } }
+    if (!n) { A.ph = A.t === 'bbq' && A.ph === 'va' ? 'gril' : 'assis'; A.T = 0; setActLabel(A.ph === 'gril' ? 'Arrêter' : 'Se lever'); }
+    return true;
+  }
+  setAnim('idle'); if (A.T > .8 && (moving || act)) { paFin(); return true; }
+  if (A.ph === 'gril' && A.T > 9) { A.ph = 'table'; const N = paCale(paPlaces('bbq', A.o, 'assis', Object.keys(A.P)), A.o); for (const k in N) if (A.P[k].p !== 4) A.P[k] = N[k]; setActLabel(''); say('C\'est prêt ! Attention, c\'est chaud…', 3); }
+  else if (A.ph === 'assis' && A.t === 'bbq' && A.T > 4 && !A.m) { A.m = 1; const L = paAmis(); L.length && say(tenAmi(L[0]).n + ' : « ' + ['Miam ! C\'est le meilleur barbecue du monde !', 'Les légumes grillés, c\'est trop bon !', 'On en refait demain, dis ?'][mini.dayNo % 3] + ' »', 4); }
+  return true;
+}
+function paDraw(k) {   // vrai si la pose est dessinée à la place du personnage habituel
+  const A = IN.pa, q = A && A.P[k]; if (!q || A.ph === 'va' || A.ph === 'table') { if (!q || !q.la) return false; }
+  const c = time + q.i * 2.3, bbq = A.t === 'bbq', rit = !bbq && c % 11 > 7.6, p = bbq ? q.p : rit ? 2 : 1, im = k === 'my' ? paMyIm(p) : paIm(k, p); if (!brOk(im)) return false;
+  const [w, h, m] = PA_T[k][p - 1], s = paS(k), W = w * s, H = h * s, f = p === 4 ? (q.i % 2 ? -1 : 1) : q.f, saut = rit ? Math.abs(Math.sin(c * 9)) * .9 : 0, b = 1 + Math.sin(c * (p === 4 ? 5 : 2.1)) * (p === 4 ? .011 : .008);
+  ctx.save(); ctx.fillStyle = 'rgba(20,30,15,.22)'; ctx.beginPath(); ctx.ellipse(q.x, q.y - (p === 3 ? 1 : 3), H * (p === 3 ? .2 : .36), H * (p === 3 ? .065 : .1), 0, 0, TAU); ctx.fill(); ctx.translate(q.x, q.y - saut); ctx.scale(f, b); if (p === 3) ctx.rotate(Math.sin(c * 1.7) * .012); ctx.drawImage(im, -m * s, -H + 1.5 * s, W, H); ctx.restore(); return true;
 }
 /* le ciel, vu par le toit ouvert */
 const TEN_ETO = Array.from({ length: 90 }, (_, i) => { const a = Math.sin(i * 127.1) * 43758.5453, b = Math.sin(i * 311.7) * 24634.6345; return [420 + (a - Math.floor(a)) * 1160, (b - Math.floor(b)) * 500, 1.6 + (i % 5) * .7, i * 1.7]; });
