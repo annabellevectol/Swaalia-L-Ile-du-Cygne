@@ -2,7 +2,7 @@
 
 Un jeu **à part**. Swaalia 1 reste dans `../gamedata/` : ne pas le modifier depuis ici.
 
-Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK »).
+Essayer : `love swaalia2/gamedata`. Test automatique : `SWA_TEST=1 love swaalia2/gamedata` (doit écrire « ESSAI OK ») et `SWA_TEST=activites love swaalia2/gamedata` (deux semaines de la vie des habitants, « ACTIVITES OK ») et `SWA_TEST=soir` (chacun rentre chez lui, « SOIR OK »).
 Sauvegarde séparée (`swaalia2`).
 
 ## L'idée
@@ -30,7 +30,8 @@ Dans la base de départ, une minute du jeu dure une seconde (une journée = 24 m
 | `gamedata/interieur.lua` | entrer dans les maisons, monter à l'échelle, aménager en simple |
 | `gamedata/couleurs.lua` | repeindre une image par zones, et la palette (24 couleurs : ne jamais changer leur ordre) |
 | `gamedata/murs.lua` | le fond d'une maison : façade repeinte, sols et murs choisis |
-| `gamedata/habitants.lua` | les habitants dehors, le visiteur du ponton, leurs paroles |
+| `gamedata/habitants.lua` | les habitants dehors, leur journée et leurs activités, le visiteur du ponton |
+| `gamedata/demandes.lua` | ce qu'ils demandent, leurs mercis, les cadeaux |
 | `gamedata/essai.lua` | le test automatique |
 | `gamedata/donnees/*.lua` | toutes les données du jeu web (voir plus bas) |
 | `gamedata/assets/ile/` | toutes les images de l'île en PNG/JPG, déjà réduites pour la console |
@@ -63,6 +64,7 @@ Console :
 - mémoire courte : ne jamais tout charger d'un coup. `img()` dans `main.lua` oublie les images les plus anciennes ;
 - écriture : `assets/fonts/swa.ttf`, la même que le jeu web (Borel). Pas plus petite que 18.
 - touches : écrire « A : jouer », `touches.lua` dessine la pastille de couleur (A rouge, B jaune, X bleu, Y vert, L1/R1 violet) ;
+- noix de coco, coquillages, fleurs, poissons : jamais en toutes lettres ni en abrégé, mais l'icône et le nombre à côté (demande d'Annabelle). Écrire « [noix]12  [coq]4  [fleur]3  [poi]1 », `touches.lua` dessine l'icône ;
 - aucun texte ne dépasse ni ne touche le bord de son cadre.
 
 Goûts d'Annabelle, à suivre partout :
@@ -87,7 +89,7 @@ Aménager une maison doit rester **très simple** (demande d'Annabelle : « pour
 1. **Fait.** Couleurs des objets, rubriques en images, tri du catalogue (`donnees/catalogue.lua` : la liste `retire` dit ce qui est caché et pourquoi).
 2. **Fait.** Maisons : couleurs, sols et murs, berceau, dormir, se laver. Reste pour plus tard : lampes, petite déco, vases.
 3. **Fait.** Le ponton : un habitant demande à venir, on place sa maison, il emménage le lendemain.
-4. Demandes, cadeaux et planning des habitants. (Déjà là : le bonjour, la liste du nécessaire, le merci. Pas encore : la nuit, ils se promènent toujours.)
+4. **Fait.** Demandes, cadeaux et planning des habitants.
 5. Boutique de Monsieur Trouvetout : collections, promos, limites par jour.
 6. Outils : panier, filet, canne, hache ; arbres fruitiers ; plongée en mer.
 7. Lits, assises, jeux de plein air, feu, barbecue, cinéma, pyjama party.

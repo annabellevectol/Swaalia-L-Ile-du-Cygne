@@ -97,6 +97,8 @@ Planning : le jour ils se promènent ou restent chez eux ; le soir ils rentrent,
 
 Dans le jeu aujourd'hui (étape 3) : à partir du 2e jour, entre 8 h et 18 h, quelqu'un attend sur la plage près du ponton, avec une bulle « ! ». Ordre : Verveine, Coraline, Coco, la famille Tortoluga. « Pas maintenant » : il revient le lendemain. Une maison d'habitant se déplace (Y) mais ne se range pas dans le sac.
 
+Dans le jeu aujourd'hui (étape 4) : ils sortent entre 8 h et 19 h, restent parfois chez eux, et dorment de 21 h à 7 h. Une bulle « ! » dit qu'un habitant a une demande ou un merci. Chez lui, X ouvre directement l'emplacement demandé. À la fin d'une discussion, X : offrir un cadeau (noix, fleur, poisson, coquillage). Un habitant fait aussi un petit cadeau de temps en temps, une fois par jour au plus. Les fleurs se cueillent une fois par jour. Le poisson vient seulement des cadeaux, en attendant la canne (étape 6).
+
 ## Invités
 
 Par téléphone, jusqu'à 2 par jour (île du Cygne ou île Koala). Ils arrivent dans la journée, dorment dans la maison d'hôtes et repartent le lendemain. De 21 h à 7 h, ils dorment.
