@@ -230,7 +230,7 @@ return function(T)
   end
   function A.parler()   -- vrai si quelqu'un est assez pres
     local b, m; for _, a in ipairs(A.L) do local d = (a.x - S.x) ^ 2 + (a.y - S.y) ^ 2; if d < 60 ^ 2 and (not m or d < m) then b, m = a, d end end
-    if V and not V.part then local d = (V.x - S.x) ^ 2 + (V.y - S.y) ^ 2; if d < 60 ^ 2 and (not m or d < m) then b, m = V, d end end
+    if V and not V.part then local d = (V.x - S.x) ^ 2 + (V.y - S.y) ^ 2; if d < 60 ^ 2 then b = V end end   -- celui qui attend une reponse passe en premier
     if not b then return false end
     if not b.ac then b.tx, b.but, b.va, b.d, b.m = nil, nil, false, "p", S.x < b.x end
     A.parlant = b; if b == V then rencontre() else bavarde(b) end

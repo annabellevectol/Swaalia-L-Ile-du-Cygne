@@ -29,7 +29,7 @@ return function(T)
       va(8); motif(20); T.appui("a"); va(13); motif(26); T.appui("a"); va(14); motif(19); T.appui("a"); T.appui("r1"); assert(e().i == 15, "piece")
       va(17); motif(22); T.appui("a"); va(18); T.appui("x"); assert(T.C.ouverte(), "couleur du mur"); T.appui("r1"); T.appui("a"); va(22); motif(6); T.appui("a"); va(23); motif(24); T.appui("a")
     end, photo,
-    function() T.appui("a"); assert(S.sm.cygne.mur3 == nil, "enlever"); T.appui("up"); T.appui("a"); S.noix, S.coq = 60, 60; T.appui("right"); T.appui("y"); T.appui("y"); assert(S.mz.cygne.bain, "tout"); T.appui("b") end, photo,
+    function() T.appui("a"); assert(S.sm.cygne.mur3 == nil, "enlever"); T.appui("up"); T.appui("a"); S.noix, S.coq, S.ach = 60, 60, nil; T.appui("right"); T.appui("y"); T.appui("y"); assert(S.mz.cygne.bain, "tout"); T.appui("b") end, photo,
     function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 860, 535, true; S.min = 13 * 60; T.appui("a"); assert(T.INT.dort() and not T.INT.dort().nuit, "sieste"); pas(40) end, photo,
     function() T.appui("a"); assert(not T.INT.dort()); S.min = 21 * 60; local j = S.jour; T.appui("a"); assert(T.INT.dort().nuit, "nuit"); pas(220); assert(not T.INT.dort() and S.jour == j + 1 and math.floor(S.min / 60) == 7, "matin") end, photo,
     function() T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 1230, 850, false; T.appui("a"); assert(T.INT.lave(), "bain"); pas(30) end, photo,
@@ -81,6 +81,43 @@ return function(T)
     function() T.appui("b"); S.min = 600; for i = #S.o, 6, -1 do S.o[i] = nil end end,
     function() for i, o in ipairs(S.o) do if o.k == "m_noix" then S.x, S.y = o.x + 20, o.y + 40 end end; S.o[7] = nil; T.appui("start") end,
     function() local f = love.filesystem.load("ile.lua"); assert(#f().o == 5, "sauvegarde"); print("ESSAI OK"); love.event.quit() end }
+  -- SWA_TEST=boutique : horaires, prix, limites, promos, offres, forme de la maison
+  if os.getenv("SWA_TEST") == "boutique" then local BO, arbre, tour = T.BO, nil, 0
+    local function fin() for _ = 1, 12 do local _, _, d = T.etat(); if d then T.appui("a") end end end
+    local function rub(n) for _ = 1, 20 do if BO.ouvert().L[BO.ouvert().r].n:find(n, 1, true) then return end; T.appui("r1") end; error("rubrique " .. n) end
+    local function entre() S.x, S.y = arbre.x + (0.755 - 0.5) * 174, arbre.y + 24; if T.INT.on then T.appui("b") end; T.INT.entrer("arbre", arbre); T.INT.moi.x, T.INT.moi.y = 985, 850; pas(5) end
+    E = { function()
+      love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())
+      for _, o in ipairs(S.o) do if o.k == "m_arbre" then arbre = o end end; assert(arbre, "pas d'arbre"); assert(T.libre(S.x, S.y), "Myah bloquee"); local a = arbre.x .. " " .. arbre.y; print("arbre en", a)
+      S.jour, S.min, S.noix, S.coq, S.fleurs = 8, 600, 100, 100, 9; S.pro = { nx = 999 }; S.x, S.y = arbre.x + 50, arbre.y + 70; if not T.libre(S.x, S.y) then S.x = arbre.x end; pas(60) end, photo,
+    function() assert(not BO.ferme()); S.min = 539; assert(BO.ferme()); S.min = 1020; assert(BO.ferme()); S.min, S.jour = 600, 14; assert(BO.ferme():find("dimanche")); S.jour = 8; entre() end, photo,
+    function() T.appui("a"); local _, _, d = T.etat(); assert(d, "ne parle pas"); pas(5) end, photo,
+    function() local n = 0; for _, v in pairs(S.sac) do n = n + v end; assert(n == 1 and S.cadJ == 8, "cadeau"); fin(); assert(BO.ouvert(), "boutique fermee"); assert(BO.remise("chat") == 50) end, photo,
+    function() rub("Collection chat"); T.appui("a"); pas(2) end, photo,
+    function() local P, Q = BO.prixCollection("chat"); T.appui("y"); T.appui("y"); assert(S.noix == 100 - P and S.coq == 100 - Q and S.meu.k_chat_lit and S.meu.k_chat_bain, "collection"); print("bienvenue", P, Q); assert(BO.reste("m") == 7 and BO.remise("fleur") == 15, "limite"); local c = S.coq; T.appui("a"); assert(S.coq == c, "deja a toi") end, photo,
+    function() rub("Papiers peints"); for i = 1, 8 do T.appui("a"); T.appui("right") end; assert(BO.reste("m") == 0, "reste " .. BO.reste("m")); local n = 0; for k in pairs(S.meu) do if k:find("^mur") then n = n + 1 end end; assert(n == 7, "8 par jour"); assert(BO.reste("d") == 8, "dehors a part") end, photo,
+    function() rub("Sols"); T.appui("r1"); assert(BO.ouvert().L[BO.ouvert().r].forme); S.o[#S.o + 1] = { k = "m_cygne", x = 330, y = 400, v = 0, c = { 3 } }; S.mz.cygne = { lit = "k_chat_lit" }; S.noix = S.noix; local c = S.coq; BO.ouvert().i = 2; T.appui("a"); assert(S.mue and S.mue.k == "nuage" and S.coq == c - 3 and S.fleurs == 6, "forme") end, photo,
+    function() T.appui("b"); T.appui("b"); assert(not BO.ouvert()); S.jour = 9; pas(3); local o; for _, q in ipairs(S.o) do if q.k == "m_nuage" then o = q end end; assert(o and S.mz.nuage.lit == "k_chat_lit" and not S.mz.cygne, "maison changee")
+      BO.appui = BO.appui; S.min = 600; T.appui("a"); fin(); rub("Forme"); T.appui("a"); local c = S.coq; T.appui("a"); assert(S.mue and S.mue.k == "cygne" and S.coq == c, "retour gratuit"); T.appui("b"); T.appui("b"); S.mue = nil
+      -- promos : prix toujours justes
+      S.jour = 20; S.pro = { fin = 22, nx = 30, m = { k_fleur_lit = true, mur24 = true, d_tikibar = true, sol5 = true } }; local a, b = BO.prix("k_fleur_lit"); assert(a == 1 and b == 1, "promo lit"); a, b = BO.prix("d_tikibar"); assert(a + b == 3, "promo bar"); a, b = BO.prix("mur24"); assert(a + b == 1); T.appui("a"); fin(); assert(BO.ouvert().L[1].pro == 50) end, photo,
+    function() T.appui("a") end, photo,
+    function() local k = BO.ouvert().L[1].L[1]; assert(k == "d_tikibar"); local n = S.sac[k] or 0; T.appui("a"); assert(S.sac[k] == n + 1 and BO.reste("d") == 7 and BO.reste("m") == 8, "objet du dehors"); T.appui("b"); T.appui("b"); S.pro = { fin = 22, nx = 30, m = {}, c = "nuage" }; T.appui("a"); fin(); assert(BO.remise("nuage") == 30) end, photo,
+    function() T.appui("b"); assert(T.INT.on and not BO.ouvert()); T.INT.moi.x, T.INT.moi.y = 1200, 930; pas(160) end, photo,
+    function() S.min = 1030; T.INT.moi.x, T.INT.moi.y = 985, 850; T.appui("a"); local _, _, d = T.etat(); assert(d and not d.fin, "ferme le soir"); for _ = 1, 5 do if select(3, T.etat()) then T.appui("a") end end; assert(not BO.ouvert()); S.min = 600 end,
+    function() T.INT.moi.x, T.INT.moi.y = 1000, 850; for _, m in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do for _ = 1, 60 do T.INT.pas(1 / 30, m[1], m[2]) end end; T.appui("x"); assert(not T.INT.edition(), "on n'amenage pas chez lui"); T.appui("b"); assert(not T.INT.on, "sortie"); pas(30) end, photo,
+    function() local x, y = S.x, S.y; assert(T.libre(x, y), "sortie bloquee"); T.appui("a"); assert(T.INT.on and T.INT.k == "arbre", "porte"); T.appui("b"); S.min = 1100; T.appui("a"); assert(not T.INT.on, "porte fermee"); pas(5) end, photo,
+    function() S.min = 600; S.noix, S.coq = 0, 0; assert(not BO.payer(1, 0, "m") and BO.payer(0, 0, "m"), "sans rien")
+      -- la maison change aussi pendant que Myah y dort
+      S.mz.nuage, S.mz.cygne = nil, nil; for i = #S.o, 1, -1 do if S.o[i].k:find("^m_[cnf]") then table.remove(S.o, i) end end
+      S.o[#S.o + 1] = { k = "m_cygne", x = 330, y = 400, v = 0 }; S.mz.cygne = { lit = "k_chat_lit" }; S.jour, S.min = 21, 21 * 60; S.mue = { k = "fleur", j = 22 }; T.INT.entrer("cygne", S.o[#S.o]); T.INT.moi.x, T.INT.moi.y, T.INT.moi.haut = 860, 535, true; T.appui("a"); assert(T.INT.dort(), "dort"); pas(230)
+      assert(T.INT.k == "fleur" and S.mz.fleur.lit == "k_chat_lit" and not S.mue and S.o[#S.o].k == "m_fleur", "nuit " .. tostring(T.INT.k)) end, photo,
+    function() T.appui("b"); assert(not T.INT.on)
+      -- un an : les promos arrivent, durent 3 jours, et ne se suivent pas de trop pres
+      S.x, S.y = 100, 100; S.pro, S.min = nil, 600; local n, c, de = 0, 0, nil
+      for j = 30, 395 do S.jour, S.min = j, 600; for _ = 1, 8 do up(1) end; local p = BO.promo(); if p then n = n + 1; if p.c then c = c + 1 end; for k in pairs(p.m) do local x, y = BO.prix(k); assert(x >= 0 and y >= 0 and x + y > 0, "gratuit " .. k) end; if de and de ~= p then assert(p.fin == j + 2) end; de = p end end
+      print("jours de promo sur un an", n, "dont collections", c); assert(n > 90 and n < 250 and c > 10, "promos")
+      local f = love.filesystem.load("ile.lua")(); assert(f.tvVu and f.bienv, "sauvegarde"); print("BOUTIQUE OK"); love.event.quit() end } end
   -- SWA_TEST=activites : deux semaines de leur vie, a part car c'est long
   if os.getenv("SWA_TEST") == "activites" then E = { function()
       love.math.setRandomSeed(tonumber(os.getenv("SWA_GRAINE")) or os.time())

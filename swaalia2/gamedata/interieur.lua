@@ -18,18 +18,17 @@ return function(T)
   local function meubles() return tab("mz") end
   local function motifs() return tab("sm") end
   local function couleurs(s) local t = tab("coul"); t[s] = t[s] or {}; return t[s] end
-  local function acquis(k) S.meu = S.meu or {}; return S.meu[k] end
+  local function acquis(k) return T.bo().acquis(k) end
   local function ami() return T.habitant(I.k) end      -- chez un habitant, c'est lui qui paie
-  local function prix(k) local p = OBJ[k].prix or { 0, 0 }; if ami() or acquis(k) then return 0, 0 end return p[1], p[2] end
+  local function prix(k) if ami() or acquis(k) then return 0, 0 end return T.bo().prix(k) end
   local OFFERT = { sol = {}, mur = {} }
   for t, L in pairs(PRIX.motifs_offerts) do for _, n in ipairs(L) do OFFERT[t][n] = true end end
   local function prixMotif(t, n)
     if n < 0 or ami() or OFFERT[t][n] or acquis(t .. n) then return 0, 0 end
-    return PRIX.prix_type[t][1], PRIX.prix_type[t][2]
+    return T.bo().prix(t .. n)
   end
   local function payer(a, b)
-    if S.noix < a or S.coq < b then T.dire("Il te manque des [noix] ou des [coq]."); return false end
-    S.noix, S.coq = S.noix - a, S.coq - b; return true
+    return T.bo().payer(a, b, "m")
   end
   local function modeles(e)
     local L = {}
@@ -75,7 +74,8 @@ return function(T)
     I.facade = o and o.c; local e = T.gens().chezLui(k); HOTE = e and { etat = e, dedans = true, dort = e == "dort" } or nil
   end
   local function sortir() I.on = false; ED = nil; MURS.libere(); T.sauver() end
-  local function sol(x, y) if moi.haut then return T.dans(M.piece_haut, x, y) end return T.dans(M.piece_bas, x, y) or y < 975 and y > 760 and x > 720 and x < 1330 and T.dans({ { 640, 830 }, { 760, 755 }, { 1300, 755 }, { 1405, 830 }, { 1300, 926 }, { 1060, 978 }, { 840, 962 } }, x, y) end
+  local SALON = { { 962, 826 }, { 1120, 826 }, { 1236, 878 }, { 1228, 955 }, { 1116, 985 }, { 960, 974 } }   -- chez Monsieur Trouvetout, on reste devant son bureau
+  local function sol(x, y) if I.k == "arbre" then return T.dans(SALON, x, y) end if moi.haut then return T.dans(M.piece_haut, x, y) end return T.dans(M.piece_bas, x, y) or y < 975 and y > 760 and x > 720 and x < 1330 and T.dans({ { 640, 830 }, { 760, 755 }, { 1300, 755 }, { 1405, 830 }, { 1300, 926 }, { 1060, 978 }, { 840, 962 } }, x, y) end
   local hote
   local function gene(x, y)
     if HOTE and not moi.haut then local e, a, b = hote(); if e == "debout" and ((x - a) / 48) ^ 2 + ((y - b) / 22) ^ 2 < 1 then return true end end
@@ -101,6 +101,7 @@ return function(T)
       DO.t = DO.t + dt
       if DO.nuit and not DO.fait and DO.t > 5 then   -- le matin arrive pendant que l'ecran est noir
         DO.fait = true; if S.min > 12 * 60 then S.jour = S.jour + 1 end; S.min = 7 * 60; T.sauver()
+        local f = T.bo().mue(true); if f then I.k = f; I.facade = nil end
       end
       if DO.nuit and DO.t > 6.4 then DO = nil; T.dire("Bonjour Myah ! Bien dormi ?") end
       return
@@ -124,6 +125,7 @@ return function(T)
     local x, y, w, h = cadre(k, "bain"); return (moi.x - x - w / 2) ^ 2 + ((moi.y - y - h) * 1.1) ^ 2 < 160 ^ 2
   end
   local function geste()   -- ce que fait A ici : un seul geste, le plus proche
+    if I.k == "arbre" then if (moi.x - 905) ^ 2 + (moi.y - 800) ^ 2 < 185 ^ 2 then return "boutique", "boutique" end return end
     if pres(moi.haut and TETE or PIED, 70) then return "echelle", "échelle" end
     if litPres() then return "lit", "dormir" end
     if eauPres() then return "eau", meubles().bain:find("_dch$") and "douche" or "bain" end
@@ -141,29 +143,31 @@ return function(T)
       elseif b == "a" and e.t then
         if installe(e) == k then if k >= 0 then motifs()[e.s] = nil; choisir(ED.i); T.dire("Comme au début"); T.sauver() end return end
         local p, q = prixMotif(e.t, k)
-        if payer(p, q) then if p + q > 0 then acquis(e.t); S.meu[e.t .. k] = true end; motifs()[e.s] = k >= 0 and k or nil; tab("coul")[e.s] = nil; T.dire("Installé !"); T.sauver() end
+        if payer(p, q) then if p + q > 0 then T.bo().acquiert(e.t .. k) end; motifs()[e.s] = k >= 0 and k or nil; tab("coul")[e.s] = nil; T.dire("Installé !"); T.sauver() end
       elseif b == "a" then
         if meubles()[e.s] == k then meubles()[e.s] = nil; T.dire("Rangé"); T.sauver(); return end
-        local p, q = prix(k); if payer(p, q) then if not ami() then acquis(k); S.meu[k] = true end; meubles()[e.s] = k; tab("coul")[e.s] = nil; T.dire("Installé !"); T.sauver() end
+        local p, q = prix(k); if payer(p, q) then if not ami() then T.bo().acquiert(k) end; meubles()[e.s] = k; tab("coul")[e.s] = nil; T.dire("Installé !"); T.sauver() end
       elseif b == "x" then   -- repeindre ce qui est installe
         if installe(e) ~= k then return T.dire("Installe-le d'abord.") end
         C.ouvrir(e.t and { { 1, e.n } } or C.zones(OBJ[k], OBJ[k].image), couleurs(e.s), T.sauver)
       elseif b == "y" and not e.t then   -- toute la collection montree, 15 % de moins
-        local c = k:match("^k_(%w-)_"); local P, Q, L = 0, 0, {}
-        for _, f in ipairs(EMP) do if not f.t and f.s ~= "lit2" and f.s ~= "berceau" then local m = "k_" .. c .. "_" .. f.m[1]; if OBJ[m] then L[f.s] = m; local p, q = prix(m); P, Q = P + p, Q + q end end end
-        P, Q = math.floor(P * .85 + .5), math.floor(Q * .85 + .5)
+        local c = k:match("^k_(%w-)_"); local L = {}
+        for _, f in ipairs(EMP) do if not f.t and f.s ~= "lit2" and f.s ~= "berceau" then local m = "k_" .. c .. "_" .. f.m[1]; if OBJ[m] then L[f.s] = m end end end
+        local P, Q = 0, 0; if not ami() then P, Q = T.bo().prixCollection(c) end
         if ED.tout ~= c then ED.tout = c; T.dire(P + Q == 0 and "Encore Y : tout installer" or "Tout : [noix]" .. P .. "  [coq]" .. Q .. "   Encore Y ?"); return end
-        if payer(P, Q) then for s, m in pairs(L) do if meubles()[s] ~= m then tab("coul")[s] = nil end; meubles()[s] = m; if not ami() then acquis(m); S.meu[m] = true end end; T.dire("Tout est installé !"); T.sauver() end
+        if ami() or T.bo().collection(c) then for s, m in pairs(L) do if meubles()[s] ~= m then tab("coul")[s] = nil end; meubles()[s] = m end; T.dire("Tout est installé !"); T.sauver() end
         ED.tout = nil
       elseif b == "b" then ED = nil; if ami() then T.dem().finDeco(I.k) end; if gene(moi.x, moi.y) then moi.x, moi.y, moi.haut = 1130, 950, false end end
       return
     end
-    if b == "x" then   -- chez un habitant, on commence par ce qu'il attend
+    if b == "x" and I.k == "arbre" then return
+    elseif b == "x" then   -- chez un habitant, on commence par ce qu'il attend
       local n, v = 1, ami() and T.dem().veut(I.k)[1]; for i, e in ipairs(EMP) do if e.s == v then n = i end end; choisir(n)
     elseif b == "b" then sortir()
     elseif b == "a" then
       local g = geste()
-      if g == "echelle" then if moi.haut then moi.x, moi.y, moi.haut = PIED[1], PIED[2] + 14, false else moi.x, moi.y, moi.haut = TETE[1], TETE[2], true end
+      if g == "boutique" then T.bo().parle()
+      elseif g == "echelle" then if moi.haut then moi.x, moi.y, moi.haut = PIED[1], PIED[2] + 14, false else moi.x, moi.y, moi.haut = TETE[1], TETE[2], true end
       elseif g == "lit" then DO = { t = 0, s = litPres(), nuit = S.min >= 19 * 60 or S.min < 6 * 60 }
       elseif g == "ami" then
         local H = T.HAB[I.k]
@@ -262,6 +266,25 @@ return function(T)
       else L[#L + 1] = { p = DEB[2] - 8, f = function() GE.debout("ananas2", DEB[1] - 82, DEB[2] - 8, 132, "f") end } end
     end
   end
+  -- le cabinet de Monsieur Trouvetout : ses meubles { x, y, largeur, hauteur, profondeur }, et lui derriere son bureau
+  local TV = { lit = { 715.8, 375, 192.5, 135.9, 500 }, chevet = { 901.4, 333.9, 67.5, 98.6, 422 }, armoire = { 966.6, 267.1, 120.3, 159.9, 420 }, lunette = { 1093.9, 336.2, 68.3, 105.6, 437 }, perchoir = { 1198, 335.4, 70.7, 144.4, 474 },
+    poele = { 689.4, 604, 88.5, 202.6, 792 }, colis = { 600.2, 728.3, 124.2, 211.2, 925 }, papier = { 775.6, 732.9, 49.7, 89.3, 815 }, chaise = { 813, 602, 116, 106, 640 }, bureau = { 804.3, 628.9, 187.9, 173.9, 795 }, table = { 758.5, 816, 188.7, 161.5, 965 },
+    etagere = { 1026.4, 517.9, 158.4, 229.8, 745 }, fauteuil = { 1107.9, 721.3, 115.7, 132.8, 845 }, miroir = { 1201.1, 583.9, 55.9, 83.9, 0 }, lavabo = { 1191.8, 666.1, 99.4, 118.8, 772 }, bain = { 1295.8, 708.1, 126.6, 118, 812 }, tapis = { 1269.4, 787.3, 82.3, 48.9, 700 }, wc = { 1373.4, 798.1, 73, 68.3, 860 } }
+  local function hibou(m)   -- m : ses mains, posees sur le bureau. Il ecrit ; quand Myah s'approche, il la regarde
+    local t = love.timer.getTime(); local u = t % 11; local lit = not T.parle() and not geste() and u > 3 and u < 9.5
+    local i = lit and 2 or (t % 4.3 < .16 or t % 9.7 > 9.54) and 1 or 0; local im = img("assets/ile/tv/" .. (m and "hibm" or "hib") .. i .. ".png"); if not im then return end
+    local w, h = 87, (m and 620 or 550) * .145; G.draw(im, 871, 694, 0, -w / im:getWidth(), h / im:getHeight() * (1 + math.sin(t * 2) * .004), im:getWidth() / 2, 520 / (m and 620 or 550) * im:getHeight())
+  end
+  local COQUE = { bain = 1, wc = 1, colis = 1 }   -- ne depassent pas des murs de l'arbre
+  local function cabinet(L, haut)
+    for n, q in pairs(TV) do if (q[2] < 400) == haut then L[#L + 1] = { p = q[5], f = function()
+      local im = img("assets/ile/tv/" .. n .. ".png"); if not im then return end
+      if n == "bureau" then hibou() end
+      local function d() G.draw(im, q[1], q[2], 0, q[3] / im:getWidth(), q[4] / im:getHeight()) end
+      if COQUE[n] then decoupe({ { 1436, 600 }, { 1436, 715 }, { 1433, 770 }, { 1421, 811 }, { 1400, 857 }, { 1375, 884 }, { 1332, 917 }, { 1000, 1000 }, { 760, 945 }, { 672, 905 }, { 625, 850 }, { 600, 780 }, { 600, 600 } }, d) else d() end
+      if n == "bureau" then hibou(true) end
+    end } end end
+  end
   local function morceau(n, x, y, w, h) local im = img("assets/ile/i/" .. I.k .. n); if im then G.draw(im, x, y, 0, w / im:getWidth(), h / im:getHeight()) end end
   local function etage(haut, de, a)   -- de, a : seulement les profondeurs entre les deux (ce qui est derriere ou devant l'echelle)
     local L = {}
@@ -275,7 +298,8 @@ return function(T)
       end
     end end
     if moi.haut == haut and not ED and not DO and not EAU and moi.y >= (de or 0) and moi.y < (a or 9999) then L[#L + 1] = { p = moi.y, f = function() T.myah(moi.x, moi.y, 132) end } end
-    if HOTE then local M2 = {}; habitants(M2, haut); for _, q in ipairs(M2) do if q.p >= (de or 0) and q.p < (a or 9999) then L[#L + 1] = q end end end
+    local M2 = {}; if I.k == "arbre" then cabinet(M2, haut) end; if HOTE then habitants(M2, haut) end
+    if #M2 > 0 then for _, q in ipairs(M2) do if q.p >= (de or 0) and q.p < (a or 9999) then L[#L + 1] = q end end end
     table.sort(L, function(a, b) return a.p < b.p end); for _, q in ipairs(L) do q.f() end
   end
   local function surfaces()   -- sols et murs, avec l'essai en cours
@@ -315,7 +339,7 @@ return function(T)
     if ED then
       local e, k = EMP[ED.i], ED.L[ED.j]; local la = installe(e) == k; local p, q; if e.t then p, q = prixMotif(e.t, k) else p, q = prix(k) end
       T.boite(20, 386, 600, 88); G.setFont(F.m); G.printf(nom(e, k), 30, 390, 580, "center"); G.setFont(F.s)
-      local pr = la and "Déjà installé" or p + q == 0 and (ami() and "C'est ton ami qui paie" or not e.t and acquis(k) and "À toi" or e.t and acquis(e.t .. k) and "À toi" or "Offert") or "[noix]" .. p .. "  [coq]" .. q
+      local pr = la and "Déjà installé" or p + q == 0 and (ami() and "C'est ton ami qui paie" or not e.t and acquis(k) and "À toi" or e.t and acquis(e.t .. k) and "À toi" or "Offert") or "[noix]" .. p .. "  [coq]" .. q .. (T.bo().enPromo(e.t and e.t .. k or k) and "  Promo !" or "")
       if ami() then for _, v in ipairs(T.dem().veut(I.k)) do if v == e.s then pr = T.HAB[I.k].n .. " attend ton choix" end end end
       G.printf(e.piece .. " " .. ED.i .. "/" .. #EMP .. "    " .. pr, 30, 418, 580, "center")
       local a = not la and "A : installer   " or e.t and (k >= 0 and "A : enlever   " or "") or "A : ranger   "
@@ -324,7 +348,7 @@ return function(T)
     else
       local _, g = geste()
       T.boite(110, 440, 420, 32); G.setFont(F.s)
-      G.printf((g and "A : " .. g .. "   " or "") .. "X : aménager   B : sortir", 110, 446, 420, "center")
+      G.printf((g and "A : " .. g .. "   " or "") .. (I.k == "arbre" and "" or "X : aménager   ") .. "B : sortir", 110, 446, 420, "center")
     end
   end
   I.moi, I.edition, I.dort, I.lave = moi, function() return ED end, function() return DO end, function() return EAU end
