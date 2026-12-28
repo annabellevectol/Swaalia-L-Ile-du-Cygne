@@ -1,0 +1,87 @@
+# Interactions et règles (celles du jeu web)
+
+## Boutons de la base
+
+| Bouton | Dehors | Catalogue | Objet en main |
+|---|---|---|---|
+| A | parler, cueillir, ramasser | prendre ou acheter | poser |
+| B | | fermer | ranger dans le sac |
+| X | catalogue | fermer | retourner |
+| Y | reprendre un objet posé | | autre modèle |
+| L1, R1 | | rubrique | |
+| Start | enregistrer | | |
+
+Au clavier : Z = A, Retour arrière = B, X, Y, Q et E = L1 et R1.
+
+## Monnaie et gains
+
+Deux monnaies : **noix de coco** et **coquillages**. Prix complets : `PRIX.md`.
+
+| Action | Gain |
+|---|---|
+| cocotier, bananier, manguier | 1 fruit, une fois par jour et par arbre, 6 cueillettes par jour en tout |
+| fleur | 1 fleur, compte dans les 6 |
+| demande d'un habitant réussie | 2 coquillages et 1 noix de coco ; toutes les 3 demandes, un papier peint ou un sol en plus |
+| maison d'un ami toute décorée | sa collection offerte ; si Myah l'a déjà : 4 coquillages et 2 noix |
+| coffre au fond de la mer | 20 coquillages et 10 perles, dans 3 plongées sur 10 |
+| hache | du bois, 3 arbres par jour |
+
+Dans la base de départ seulement (à ajuster) : 5 coquillages par jour sur la plage, 6 et 6 au début, pas de limite de 6 cueillettes.
+
+## Limites
+
+- 80 objets au plus sur l'île (sans compter dalles et nature), 6 maisons au plus.
+- 8 achats par jour pour la maison, 8 pour le dehors.
+- Une maison offerte tous les 2 jours, la première tout de suite, au choix : nuage, fleur ou cygne. Un objet de déco offert tous les 2 jours.
+- Un nouvel habitant tous les 2 jours au plus.
+- Changer la forme de sa maison : 3 coquillages et 3 fleurs la première fois, puis gratuit ; prête le lendemain.
+
+## Monsieur Trouvetout (le hibou)
+
+Boutique ouverte de 9 h à 17 h, fermée le dimanche. Une collection entière d'un coup : 15 % de moins. Parfois une promo de 3 jours : quelques articles à moitié prix, ou une collection à -30 %. Au début, une offre de bienvenue pour la première collection.
+
+## Arbres fruitiers
+
+Pousse 2 jours, puis feuilles, fleurs, et fruits au 4e jour. Après la cueillette : feuilles, fleurs le lendemain, fruits le jour d'après. Citron, goyave, papaye, carambole, fruit à pain, cacao.
+
+## Outils
+
+Panier (fruits, fleurs), filet (papillons le jour, lucioles la nuit), canne (au bord de l'eau), hache. La plongée se fait en tenue, **en mer seulement**.
+
+## Ce qu'on fait avec un objet (`ac`)
+
+| `ac` | Effet |
+|---|---|
+| `sit` | s'asseoir (`st` = où, et dans quel sens) |
+| `mot` | un petit mot de Myah |
+| `lampe` | allumer, éteindre |
+| `miam` | manger ou boire |
+| `feu` | allumer le feu, barbecue |
+| `tente` | entrer, aménager, dormir |
+| `cine` | regarder un dessin animé |
+| `surf` | surfer |
+| `scene`, `piano`, `carillon` | musique ; le piano se joue touche par touche |
+| `panneau`, `lettre` | écrire ou lire |
+
+## Habitants
+
+| Maison | Qui | Aime recevoir |
+|---|---|---|
+| chat | Mistigri, couturier | poisson |
+| théière | Verveine, tisanes | fleur |
+| coquillage | Coraline | coquillage |
+| noix de coco | Coco, musicien | fruit |
+| ananas | Sato et sa fille Sana, la famille Tortoluga | fruit |
+
+1. Quelqu'un attend au ponton et demande à vivre ici. Myah dit oui ou pas maintenant, puis choisit où va sa maison.
+2. Il emménage le lendemain et demande le nécessaire : lit, cuisine, salle de bain, canapé. Myah choisit, **c'est l'habitant qui paie**.
+3. Ensuite, environ tous les 2 jours : un meuble, une couleur, un mur ou un sol. Les textes sont dans `habitants.lua` (`bj` bonjour, `q` pourquoi ce meuble, `me` merci, `t` bavardages, `dd` quand il dort).
+4. On peut lui offrir quelque chose du sac. Après 3 cadeaux, il en fait un à son tour.
+
+Planning : le jour ils se promènent ou restent chez eux ; le soir ils rentrent, puis dorment. Chacun a 4 jours d'activité par semaine, de 2 h à 2 h 45 : fruit, pêche, fleur, assis, mer, repos. Jamais deux habitants sur la même activité en même temps.
+
+## Invités
+
+Par téléphone, jusqu'à 2 par jour (île du Cygne ou île Koala). Ils arrivent dans la journée, dorment dans la maison d'hôtes et repartent le lendemain. De 21 h à 7 h, ils dorment.
+
+Pyjama party : 1 à 3 amis. De 18 h à 21 h, barbecue et cinéma, puis tout le monde dort sous la tente.
