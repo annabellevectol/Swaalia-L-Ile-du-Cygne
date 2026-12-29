@@ -14,4 +14,4 @@
 - Il faut le nourrir et le promener ; il se promène aussi tout seul.
 
 ## Animaux de compagnie : dessins demandés à Annabelle
-- 2 planches : le chien, le chat (marche de profil / face / dos, mange à la gamelle, dort). Ils suivent Myah sans laisse.
+- Gif 1 : chien et chat qui marchent (profil, face, dos). Gif 2 : ils mangent à la gamelle et dorment. Planche 3 : niche, litière, gamelles, paniers. Ils suivent Myah sans laisse.

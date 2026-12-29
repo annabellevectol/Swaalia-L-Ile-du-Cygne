@@ -152,6 +152,20 @@
         if (o.fr && q.y > y && Math.abs(x - q.x) < q.w / 2 && y > q.y - o.h * .55) { g.save(); g.beginPath(); g.rect(0, 0, 1400, 800); LOFT.forEach(([a, b], i) => i ? g.lineTo(a, b) : g.moveTo(a, b)); g.closePath(); g.clip('evenodd'); place(g, q, o.fr, o.m); g.restore(); } continue; }
       if (frontY(o, x) > y + 3 && Math.abs(x - q.x) < q.w / 2 + 14 && y > q.y - o.h - 10) { g.save(); if (q.cat === 'canape' || q.cat === 'table') { g.beginPath(); g.rect(0, y - 58, 4000, 4000); g.clip(); } place(g, q, o.sp, o.m); g.restore(); } }   // canapé, table, chaises : on voit Myah à partir de la taille
   };
+  // la chaise de Myah à table : le dossier de la chaise du fond, redressé de face (même modèle et mêmes couleurs que la table)
+  const CHP = { I2: [285, 8, 355, 30, 338, 125], I0: [281, 4, 353, 25, 342, 108], I1: [281, 4, 353, 25, 342, 108], I3: [272, 8, 357, 24, 338, 112], I4: [282, 6, 353, 30, 338, 115], I5: [281, 4, 354, 25, 341, 115], I6: [281, 4, 354, 25, 341, 115] }; let CHA = null, CH0 = null;
+  window.decoDevant = g => {   // efface de g (calque aux coordonnées de la maison) tout ce que la table et ses chaises cachent
+    const o = PLACED.find(o => o.q.id === 'table'), sp = o ? o.sp : CH0 && CH0.complete && CH0.naturalWidth ? CH0 : null, q = o ? o.q : S.find(q => q.id === 'table'); if (!sp || !q) return false; g.globalCompositeOperation = 'destination-out'; place(g, q, sp, o ? o.m : 'tableI2'); g.globalCompositeOperation = 'source-over'; return true;
+  };
+  window.decoChaise = () => {
+    const o = PLACED.find(o => o.q.id === 'table'); if (!o && !CH0) { CH0 = new Image(); CH0.src = D + 'm/tableI2.webp?v=8'; }
+    const sp = o ? o.sp : CH0.complete && CH0.naturalWidth ? CH0 : null, P = CHP[o ? String(o.m).slice(-2) : 'I2']; if (!sp || !P) return null; if (CHA && CHA.sp === sp) return CHA.c;
+    const [ax, ay, bx, by, cx, cy] = P, k = (sp.naturalWidth || sp.width) / 377, W = 208, H = 224, M = 168, h = 214, z = 20, t = document.createElement('canvas'); t.width = W; t.height = H; const g = t.getContext('2d');
+    const a1 = (bx - ax) / M, b1 = (by - ay) / M, c1 = (cx - bx) / h, d1 = (cy - by) / h, dt = a1 * d1 - b1 * c1, A = d1 / dt, B = -b1 / dt, C = -c1 / dt, E = a1 / dt;   // du dessin de biais vers la vue de face
+    g.imageSmoothingQuality = 'high'; g.setTransform(A, B, C, E, z - A * ax - C * ay, z + 6 - B * ax - E * ay); g.drawImage(sp, 0, 0, 377, 377 * sp.height / sp.width);
+    const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.drawImage(t, W / 2, 0, W / 2, H, W / 2, 0, W / 2, H); x.translate(W, 0); x.scale(-1, 1); x.drawImage(t, W / 2, 0, W / 2, H, W / 2, 0, W / 2, H);
+    c.coq = P === CHP.I3; CHA = { sp, c }; return c;
+  };
   let HOL = null;
   window.decoHoles = (g, holes) => {   // les meubles de l'étage posés devant un hublot repassent par-dessus la vue
     if (!holes.length || !PLACED.length) return;

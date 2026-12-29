@@ -9256,7 +9256,19 @@ function platMange() {   // Myah s'assoit derrière la vraie table et mange à l
 }
 function platFin() { const p = IN.sit.plat; standUp(); player.dir4 = 'down'; delete mini.plat; save(); sfx.star && sfx.star(); say('Miam, c\'était délicieux ! Merci, ' + p.de + ' !', 3.4); }
 const platU = () => IN.sit && IN.sit.plat ? ease(clamp(Math.min(IN.sit.t, PLT - IN.sit.t) / .9, 0, 1)) : 0;   // la vue s'approche de la table puis revient
-function platSit() { const [x, y] = [DT_H[0], 500], i = Math.floor(IN.sit.t * 10) % 30; ctx.save(); ctx.beginPath(); ctx.rect(x - 400, y - 400, 800, 800); ctx.ellipse(PLE[0], PLE[1], PLE[2], PLE[3], 0, 0, TAU); ctx.clip('evenodd'); myFrame('mange', 'm' + i, x, PLE[1] - PLE[3] + 3 + 37 * MS * IN_K * .87 * .69, false, 0, IN_K * .87); ctx.restore(); drawTblItems(2); platDraw(); }
+function platSit() { const [x, y] = [DT_H[0], 500], i = Math.floor(IN.sit.t * 10) % 30; ctx.save(); ctx.beginPath(); ctx.rect(x - 400, y - 400, 800, 800); ctx.ellipse(PLE[0], PLE[1], PLE[2], PLE[3], 0, 0, TAU); ctx.clip('evenodd'); const s = MS * IN_K * .87 * .69, yb = PLE[1] - PLE[3] + 3 + 37 * s; myFrame('mange', 'm' + i, x, yb, false, 0, IN_K * .87);
+  const ch = window.decoChaise && decoChaise(); if (ch && brOk(PLMC)) { const k = .355; ctx.drawImage(ch, x - ch.width * k / 2, 477, ch.width * k, ch.height * k);   // sa chaise passe devant les ailes, et son corps devant la chaise
+    const g = PLMX.getContext('2d'), sx = i % 8 * 256, sy = (i >> 3) * 256; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, 256, 256); g.drawImage(myImg('mange'), sx, sy, 256, 256, 0, 0, 256, 256); g.globalCompositeOperation = 'destination-in'; g.drawImage(PLMC, sx, sy, 256, 256, 0, 0, 256, 256); ctx.save(); ctx.filter = 'contrast(1.06)'; ctx.drawImage(PLMX, x - 128 * s, yb - 212 * s, 256 * s, 256 * s); ctx.restore(); }
+  ctx.restore(); if (ch) platJambes(ch); drawTblItems(2); platDraw(); }
+function platJambes(ch) {   // sous la table : les pieds de sa chaise et ses jambes, cachés par le pied de la table et les chaises de devant
+  const K = 3, X0 = 270, Y0 = 560, W = 98, H = 75, c = PLJ; if (c.width !== W * K) { c.width = W * K; c.height = H * K; } const g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, c.width, c.height); g.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K); g.imageSmoothingQuality = 'high';
+  const x = DT_H[0], s = MS * IN_K * .69; g.fillStyle = 'rgba(40,25,10,.25)'; g.beginPath(); g.ellipse(x, 608, 30, 7, 0, 0, TAU); g.fill();
+  if (!ch.coq) [-1, 1].forEach(d => { g.save(); g.translate(x, 0); g.scale(d, 1); g.drawImage(ch, ch.width - 38, 60, 20, 110, 19, 572, 7, 36); g.restore(); });   // les montants du dossier servent de pieds
+  g.drawImage(myImg('sit'), 101, 150, 53, 66, x - 28 * s, 606 - 62 * s, 53 * s, 66 * s);
+  if (!decoDevant(g)) return; ctx.drawImage(c, X0, Y0, W, H);
+}
+const PLJ = document.createElement('canvas');
+const PLMC = Object.assign(new Image(), { src: 'assets/myah/corps_mange.png?v=1' }), PLMX = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });   // Myah sans ses ailes
 const PLE = [318.9, 554, 51, 21];   // le plateau de la table ronde
 let TE = null;
 function tblEdOpen(which) {
