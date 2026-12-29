@@ -231,13 +231,13 @@ body{font-family:Swa,"Trebuchet MS",system-ui,sans-serif;font-synthesis:none;-we
   #fightBar .fbT{background:linear-gradient(0deg,rgba(10,70,100,.55) 0 70%,rgba(220,60,70,.7) 70% 100%)}
   #fightBar.pull .fbL{background:#ffe0dc;border-color:#c7447a;animation:fbshake .25s linear infinite}
   #fightBar.pull .fbT{box-shadow:0 0 14px rgba(255,90,90,.9)}
-  @keyframes fbshake{0%,100%{transform:translateY(-50%) translateX(0)}25%{transform:translateY(-50%) translateX(-3px)}75%{transform:translateY(-50%) translateX(3px)}}
+  @keyframes fbshake{0%,100%{transform:translateY(-60%) translateX(0)}25%{transform:translateY(-60%) translateX(-3px)}75%{transform:translateY(-60%) translateX(3px)}}
   #fightBar.inz #fbZone{background:rgba(70,220,110,.95);box-shadow:0 0 14px rgba(150,255,170,.9)}
   #fbHook{position:absolute;left:-2px;right:-2px;height:10px;margin-bottom:-5px;border-radius:6px;background:#fff;border:2px solid #e95e96;box-shadow:0 0 6px rgba(255,255,255,.9)}
   #fbHook::after{content:'🎣';position:absolute;left:-30px;top:-10px;font-size:20px}
   #fightBar .fbP{width:14px;height:min(46vh,330px);border-radius:9px;background:rgba(10,70,100,.55);border:3px solid rgba(255,255,255,.8);position:relative;overflow:hidden}
   #fbProg{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(0deg,#ffb347,#ffe27a);border-radius:5px}
-  #fightBar .fbL{position:absolute;right:calc(100% + 10px);top:50%;transform:translateY(-50%);width:max-content;max-width:min(230px,40vw);padding:6px 12px;border-radius:14px;background:#fffdf5;color:#4a2c12;font-weight:700;font-size:clamp(13px,1.6vw + 6px,17px);border:3px solid #7a4b24;box-shadow:0 3px 0 rgba(0,0,0,.18);text-align:center}
+  #fightBar .fbL{position:absolute;right:calc(100% + 10px);top:0;transform:translateY(-60%);width:max-content;max-width:min(230px,40vw);padding:6px 12px;border-radius:14px;background:#fffdf5;color:#4a2c12;font-weight:700;font-size:clamp(13px,1.6vw + 6px,17px);border:3px solid #7a4b24;box-shadow:0 3px 0 rgba(0,0,0,.18);text-align:center}
   @media (max-width:600px){
   }
 
@@ -295,7 +295,7 @@ body{font-family:Swa,"Trebuchet MS",system-ui,sans-serif;font-synthesis:none;-we
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .5s ease;z-index:60}
   #fade.on{opacity:1}
   body.soin #inToast{top:auto !important;bottom:calc(150px + env(safe-area-inset-bottom)) !important}body.soin #placeB{display:none !important}@media (orientation:landscape) and (max-height:560px){body.soin #inToast{left:max(14px,env(safe-area-inset-left)) !important;bottom:auto !important;top:50% !important;transform:translateY(-50%) !important;max-width:30vw !important}body.soin #careX{left:max(14px,env(safe-area-inset-left)) !important;transform:none !important;bottom:20px !important}body.soin #careF{bottom:20px !important}}
-  #bSwan{display:none !important}body.mounted:not(.inside):not(.wings) #bSwan{display:grid !important}body.inside #tools,body.inside #bJump,body.inside #hint{display:none !important}body.inside #bFly:not(.kob){display:none !important}
+  #bSwan{display:none !important}body.mounted:not(.inside):not(.wings) #bSwan{display:grid !important}body.inside #tools,body.inside #bJump,body.inside:not(.peche) #hint{display:none !important}body.inside #bFly:not(.kob){display:none !important}
   body.inside.kobo #tools{display:flex !important}
   #tipsB{position:fixed;right:max(10px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 136px);width:42px;height:42px;font-size:20px;display:grid;place-items:center;cursor:pointer;padding:0}
 
@@ -1338,7 +1338,7 @@ body{font-family:Swa,"Trebuchet MS",system-ui,sans-serif;font-synthesis:none;-we
 <script defer src="livres.js?v=11"></script>
 <script defer src="comptoir.js?v=5"></script>
 <script defer src="cygnette.js?v=6"></script>
-<script defer src="game.js?v=1001"></script>
+<script defer src="game.js?v=1002"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>

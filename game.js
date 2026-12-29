@@ -1911,7 +1911,7 @@ if (IS_TOUCH) document.body.classList.add('touch');
 const fishHoldNeeded = () => player.state === 'fishing' && (fs.phase === 'bite' || fs.phase === 'fight');
 {
   const st = document.createElement('style');
-  st.textContent = '#fishBtn{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(108px,calc(env(safe-area-inset-bottom) + 96px));width:112px;height:112px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:54px;z-index:7;background:radial-gradient(circle at 35% 30%,#ffe28a,#f2b64a 70%);border:5px solid #fff;box-shadow:0 6px 0 #a8691a,0 0 22px rgba(255,230,140,.9);touch-action:none;user-select:none;-webkit-user-select:none;animation:fbPulse 1s ease-in-out infinite}#fishBtn.held{background:radial-gradient(circle at 35% 30%,#b9f5b0,#4fcf6e 70%);box-shadow:0 2px 0 #1f7a38,0 0 26px rgba(120,255,150,.95);transform:translateY(4px);animation:none}@keyframes fbPulse{50%{transform:scale(1.07)}}';
+  st.textContent = '@media (max-height:520px) and (pointer:coarse){#fightBar{right:calc(max(22px,env(safe-area-inset-right)) + 134px)!important}}#fishBtn{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(108px,calc(env(safe-area-inset-bottom) + 96px));width:112px;height:112px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:54px;z-index:7;background:radial-gradient(circle at 35% 30%,#ffe28a,#f2b64a 70%);border:5px solid #fff;box-shadow:0 6px 0 #a8691a,0 0 22px rgba(255,230,140,.9);touch-action:none;user-select:none;-webkit-user-select:none;animation:fbPulse 1s ease-in-out infinite}#fishBtn.held{background:radial-gradient(circle at 35% 30%,#b9f5b0,#4fcf6e 70%);box-shadow:0 2px 0 #1f7a38,0 0 26px rgba(120,255,150,.95);transform:translateY(4px);animation:none}@keyframes fbPulse{50%{transform:scale(1.07)}}';
   document.head.appendChild(st);
   const b = document.createElement('div'); b.id = 'fishBtn'; b.textContent = '🎣'; document.body.appendChild(b);
   let id = null;
@@ -4840,7 +4840,7 @@ const FLU_G = [[0, [315, 500, 150, 330]], [0, [437, 500, 345, 73], [500, 573, 23
   [0, [275, 972, 97, 156]], [0, [218, 1083, 100, 126]], [0, [405, 965, 190, 163]], [0, [565, 1026, 132, 132]], [0, [395, 1128, 148, 152]], [0, [548, 1143, 122, 138]], [0, [670, 1080, 210, 280]], [0, [1148, 1122, 150, 235]], [0, [1298, 1020, 137, 122]], [0, [1435, 1013, 132, 122]], [0, [1340, 1130, 128, 150]], [0, [1468, 1122, 132, 158]], [0, [1625, 972, 92, 155]], [0, [1682, 1085, 92, 124]]];   // chaque bouquet du stand (1 : sur les étagères, derrière elle), dans l'ordre où elle les pose
 let FLU = null, fluFum = null;   // FLU : ce qui se passe en ce moment sur l'île
 const fluIm = n => ilImg('assets/ile/fl/' + n + '.webp?v=2'), fluPret = () => ['stand', 'devant', 'fleurs', 'fleurs_b', 'f', 'p', 'd', 'b'].map(fluIm).every(brOk);
-const fluJour = () => { const b = mini.ile; if (!b || !b.vu || !b.nom || party) return false; const h = hr(); const j = (mini.dayNo | 0) % 7; return h >= 8 && h < (dayAuto && j === 6 ? 16 : 17) && (!dayAuto || j < 3 || j === 6); };
+const fluJour = () => { const b = mini.ile; if (!b || !b.vu || !b.nom || party) return false; const h = hr(); const j = (mini.dayNo | 0) % 7; return h >= 8 && h < 17 && (!dayAuto || j === 0 || j === 3); };
 const fluVente = () => { const K = Object.keys(FLU_F), n = Math.floor((mini.dayNo | 0) / 7) * 4 + Math.min(3, (mini.dayNo | 0) % 7); return [0, 1, 2, 3].map(i => K[(n * 4 + i + Math.floor(n / 2)) % 8]); };   // quatre fleurs, qui changent à chaque visite : en deux visites, on voit les huit
 const fluDans = (x, y) => Math.abs(x - FLU.x) < FLU_L && y > FLU.y - 27 * FLU_K && y < FLU.y + 3, fluBloc = (x, y, x0, y0) => !!(FLU && FLU.st && SC === SC_ILE && fluDans(x, y) && !(x0 != null && fluDans(x0, y0)));
 const fluTour = (x, y) => [[101, -13], [76, 21], [-14, 25], [-76, 21], [-101, -13]].map(([a, b]) => [x + a * FLU_K, y + b]);
@@ -4910,7 +4910,7 @@ const fluSpots = () => { const S = FLU; if (!S || S.al || S.m === 'fin' || S.m =
 let fluDit = [];
 function fluParle() {
   if (IN.busy || dlg.open || bedPickOpen() || ILD || $('#fluOv,#fluCo') || !FLU) return; clearInput(); player.mvx = player.mvy = 0; const g = mini.ile.flo, V = fluVente(), port = 'assets/ile/fl/portrait.webp?v=2', dit = (L, f) => { player.state = 'talk'; openDialog('Flora', L, f || (() => { player.state = 'free'; }), port); };
-  if (!g.sal) { g.sal = 1; const n = g.sa = (g.sa | 0) + 1; save(); return dit(n === 1 ? ['Bonjour ! Je m\'appelle Flora. Je vole d\'île en île avec mes fleurs.', 'Je cherche les plus rares, et je les vends sur les plages.', 'Je viens ici du lundi au mercredi, et le dimanche. Regarde, tu vas les adorer !'] : [['Bonjour Myah ! Ta plage sent toujours aussi bon.', 'J\'ai de nouvelles fleurs pour toi.'], ['Coucou Myah ! Mes ailes sont un peu fatiguées, mais mes fleurs sont toutes fraîches.'], ['Myah ! Je pensais justement à toi en cueillant celles-ci.']][n % 3], fluBoutique); }
+  if (!g.sal) { g.sal = 1; const n = g.sa = (g.sa | 0) + 1; save(); return dit(n === 1 ? ['Bonjour ! Je m\'appelle Flora. Je vole d\'île en île avec mes fleurs.', 'Je cherche les plus rares, et je les vends sur les plages.', 'Je viens ici le lundi et le jeudi. Regarde, tu vas les adorer !'] : [['Bonjour Myah ! Ta plage sent toujours aussi bon.', 'J\'ai de nouvelles fleurs pour toi.'], ['Coucou Myah ! Mes ailes sont un peu fatiguées, mais mes fleurs sont toutes fraîches.'], ['Myah ! Je pensais justement à toi en cueillant celles-ci.']][n % 3], fluBoutique); }
   askYN('Flora', 'Que veux-tu faire ?', () => { bedBtns(); fluBoutique(); }, () => { bedBtns(); if (!fluDit.length) fluDit = V.map(k => [FLU_F[k][2]]).concat([['Coupe un petit bout de la tige avant de mettre une fleur dans l\'eau : elle boira mieux.'], ['Un colibri goûte des centaines de fleurs par jour. Moi, je préfère les sentir !'], ['Mélange les petites et les grandes fleurs : ton bouquet sera plus joli.']]).sort(() => Math.random() - .5); dit(fluDit.pop()); }, 'Voir les fleurs', 'Discuter');
 }
 /* les compositions de Flora : toutes prêtes, ou choisies case par case. La composition attend dans le sac (ile.cmp) : on la met d'un coup dans un vase */
@@ -4959,7 +4959,7 @@ function cadTick() { if (cadAtt() || time < (IN.cadK || 0) || IN.t < 3 || IN.wf 
 /* ----- les nouveaux habitants de la mer : placés joliment autour des récifs et dans le bassin. Les poissons se pêchent ; la raie, la tortue et les hippocampes se regardent seulement ----- */
 const NM = { clown: ['Poisson-clown', 9], chirurgien: ['Poisson-chirurgien', 11], zancle: ['Zancle cornu', 10.5], papillon: ['Poisson-papillon à long bec', 10], lune: ['Poisson-lune argenté', 12.5] };   // largeurs de l'île du Cygne (9 à 13), selon l'espèce
 const NM_A = .62, NM_K6 = [10, 11, 11.5, 11, 10.5, 12];   // NM_A : la même transparence que sur l'île du Cygne
-ILE_FISH.push(...[['clown', 152, 612, 0], ['clown', 170, 625, .35], ['clown', 146, 632, .7], ['chirurgien', 905, 668, 2], ['chirurgien', 930, 682, 2.3], ['chirurgien', 896, 690, 2.6], ['zancle', 985, 338, 1], ['zancle', 1012, 352, 1.35], ['papillon', 1050, 410, 3], ['papillon', 560, 716, 4], ['papillon', 584, 726, 4.3], ['lune', 735, 742, 5], ['lune', 400, 700, 1.7]].map(([n, x, y, ph]) => ({ n, x, y, bx: x, by: y, ph, state: 'swim', cool: 0, t: 0, dir: 1 })));
+ILE_FISH.push(...[['clown', 152, 612, 0], ['clown', 170, 625, .35], ['clown', 146, 632, .7], ['chirurgien', 905, 668, 2], ['chirurgien', 930, 682, 2.3], ['chirurgien', 896, 690, 2.6], ['zancle', 985, 338, 1], ['zancle', 1012, 352, 1.35], ['papillon', 1050, 410, 3], ['papillon', 560, 716, 4], ['papillon', 584, 726, 4.3], ['lune', 735, 742, 5], ['lune', 400, 700, 1.7], ['clown', 205, 560, 1.2], ['zancle', 196, 240, 3.3], ['chirurgien', 280, 172, .6], ['papillon', 470, 147, 2.4], ['clown', 620, 160, 4.6], ['zancle', 742, 157, 5.4], ['chirurgien', 884, 145, 1.5], ['lune', 1040, 170, 3.7], ['papillon', 1264, 300, .3], ['clown', 1266, 538, 2.9]].map(([n, x, y, ph]) => ({ n, x, y, bx: x, by: y, ph, state: 'swim', cool: 0, t: 0, dir: 1 })));
 const NM_R = [{ n: 'raie', w: 58, x: 560, y: 786, rx: 250, ry: 12, v: .045, a: NM_A }, { n: 'tortue', w: 40, x: 1200, y: 712, rx: 95, ry: 16, v: .06, a: NM_A }, { n: 'tortue', w: 26, x: 1120, y: 742, rx: 110, ry: 14, v: .06, ph: -.35, a: NM_A }, { n: 'raie', w: 34, x: 420, y: 125, rx: 190, ry: 8, v: .05, ph: 2, a: NM_A }, { n: 'hippocampe', w: 11, x: 98, y: 452, a: NM_A }, { n: 'hippocampe', w: 9, x: 112, y: 462, ph: 1.4, a: NM_A }, { n: 'hippocampe', w: 11, x: 1288, y: 470, ph: .6, a: NM_A, f: 1 }, { n: 'hippocampe', w: 10, x: 1000, y: 712, ph: 2.2, a: NM_A, f: 1 }];
 const nmIm = n => ilImg('assets/ile/p/' + n + '.webp?v=1');
 function nmDessin(im, sx, sw, x, y, w, dir, al, am, ph, nu) {   // nu : sans ombre ; le corps ondule de la tête vers la queue
@@ -7807,12 +7807,25 @@ function kobDefiTalk(n) {   // renvoie { lines, after } ou null
   return { lines: D.remind() };
 }
 function kobFruitNear() { if (SC !== SC_KOBHAK || !kobD.acc.fruit) return null; return KFRU.find(f => !kobD.fr[f.k] && dist(IN.x, IN.y, f.x, f.y) < 36); }
+let ilEauV = null;
+function ilEauPt() {   // l'île privée : l'eau la plus proche, à 78 au plus, comme sur l'île du Cygne
+  const x = IN.x, y = IN.y; if (ilEauV && time >= ilEauV.t && time - ilEauV.t < .25 && Math.abs(x - ilEauV.x) + Math.abs(y - ilEauV.y) < 1) return ilEauV.p; let p = null;
+  for (let r = 3; r <= 78 && !p; r += 3) for (let a = 0; a < 32; a++) { const X = x + Math.cos(a / 16 * Math.PI) * r, Y = y + Math.sin(a / 16 * Math.PI) * r; if (ilWater(X, Y)) { p = { x: X, y: Y, r, lac: inPoly(ILE_POND, X, Y) }; break; } }
+  ilEauV = { t: time, x, y, p }; return p;
+}
+let pecheH = '';
+function kobPecheUI() {   // les deux autres îles : la jauge, le bouton de pêche et les consignes, comme sur l'île du Cygne
+  updateFightBar(); const v = IN.view, t = isK() && v && player.state === 'fishing' && fs.phase === 'bite' ? (IS_TOUCH ? 'Ça mord ! Touche l\'écran !' : 'Ça mord ! Appuie sur Espace !') : '', el = $('#hint');
+  if (t !== pecheH) { pecheH = t; lastHint = null; if (t) { el.innerHTML = ico(t); el._w = el.offsetWidth / 2 + 6; } el.classList.toggle('on', !!t); document.body.classList.toggle('peche', !!t); }
+  if (t) { const X = v.ox + IN.x * v.s, w = Math.min(el._w || 0, innerWidth / 2), L = clamp(X, w, innerWidth - w); el.style.left = Math.round(L) + 'px'; el.style.setProperty('--ax', Math.round(clamp(X - L, 22 - w, w - 22)) + 'px'); el.style.top = Math.round(v.oy + (IN.y - 84) * v.s) + 'px'; }
+}
 const POND_SPOT = [1112, 318], kobAtPond = () => dist(IN.x, IN.y, POND_SPOT[0], POND_SPOT[1]) < 36;   // on pêche aussi à la mare aux nénuphars
-const kobFishNear = () => SC === SC_ILE ? !IN.sw && ILE_FISH.some(f => f.state !== 'gone' && dist(IN.x, IN.y, f.x, f.y) < 125) : SC === SC_KOBHAK && IN.floor === 0 && (dist(IN.x, IN.y, FISH_SPOT[0], FISH_SPOT[1]) < 40 || kobAtPond() || (tool === 'fish' && kobBeachFish.some(f => f.state !== 'gone' && dist(IN.x, IN.y, f.x, f.y) < 130)));   // comme sur l'île du Cygne : canne en main, on pêche au bord de l'eau dès qu'un poisson nage près
+const kobFishNear = () => SC === SC_ILE ? !IN.sw && !IN.wf && !!ilEauPt() : SC === SC_KOBHAK && IN.floor === 0 && (dist(IN.x, IN.y, FISH_SPOT[0], FISH_SPOT[1]) < 40 || kobAtPond() || (tool === 'fish' && kobBeachFish.some(f => f.state !== 'gone' && dist(IN.x, IN.y, f.x, f.y) < 130)));   // comme sur l'île du Cygne : canne en main, on pêche au bord de l'eau dès qu'un poisson nage près
 function kobFruitAct() { const f = kobFruitNear(); if (!f) return false; if (tool !== 'basket') { flashTool('basket'); sfx.no && sfx.no(); say('Prends le panier pour cueillir les fruits ! 🧺', 3.2); return true; } kobD.fr[f.k] = true; sfx.pick(); player.dir4 = 'down'; say('Tu as trouvé une ' + f.n + ' ! (' + nFruit() + '/3)' + (nFruit() >= 3 ? ' Va voir Koki à la boutique !' : ''), 4); save(); return true; }
 function kobFishAct() {
   if (player.state === 'fishing') { fishPress(); return true; }
   if (!kobFishNear()) return false;
+  if (SC === SC_ILE && tool !== 'fish') { hint('Pour pêcher, prends la canne.', 'fish'); return true; }
   setTool('fish'); kobFishing(); return true;
 }
 const MGA = {ch_wood:[0,1634,127,128],ch_glow:[131,1634,125,128],ch_open:[260,1634,113,128],ch_grey:[377,1634,134,128],ch_greyo:[515,1634,107,128],ch_gold:[626,1634,126,128],ch_goldo:[756,1634,106,128],sd_drop:[866,1634,45,72],sd_coin:[915,1634,105,72],sd_star:[1024,1634,72,72],sd_rice:[1100,1634,33,72],sd_blue:[1137,1634,96,72],sd_moon:[1237,1634,63,72],pt_star:[1304,1634,127,128],pt_blue:[1435,1634,119,128],pt_moon:[1558,1634,127,128],pt_drop:[1689,1634,127,128],pt_rice:[1820,1634,119,128],pt_coin:[1943,1634,127,128],vase:[2074,1634,178,200],kraft:[2256,1634,155,256],bouq:[2415,1634,183,256],lp00:[2602,1634,132,144],lp01:[2738,1634,144,144],lp02:[2886,1634,144,144],lp03:[3034,1634,132,144],lp10:[3170,1634,136,144],lp11:[0,1894,140,144],lp12:[144,1894,140,144],lp13:[288,1894,136,144],card:[428,1894,190,132],ring:[622,1894,160,160],hb_foret:[786,1894,142,144],hb_plage:[932,1894,146,144],hb_roch:[1082,1894,146,144],hb_bush:[1232,1894,145,144],hb_eau:[1381,1894,142,144],hb_euca:[1527,1894,149,144],fd_ver:[1680,1894,109,110],fd_fruit:[1793,1894,107,110],fd_grain:[1904,1894,107,110],fd_feuil:[2015,1894,107,110],fd_ins:[2126,1894,108,110],fd_pois:[2238,1894,107,110]};
@@ -8230,7 +8243,7 @@ function kobFishTrophy(k) {
 function drawKobFishingLine() {
   eauGerbe(76);
   if (player.state !== 'fishing' || !fs.phase) return;
-  const sx = IN.x + (player.face || 1) * 18, sy = IN.y - 36;
+  const po = myahPose(), tp = TIPROD[po.name] || [70, -92], tk = MS * ((FIX[po.sheet] && FIX[po.sheet][po.name]) || 1) * IN_K, sx = IN.x + (po.flip ? -1 : 1) * tp[0] * tk, sy = IN.y + tp[1] * tk - (po.lift || 0) * IN_K;   // la ligne part du bout de la canne
   const dip = fs.phase === 'bite' || fs.phase === 'fight' ? Math.sin(time * 30) * 1.2 + 2 : 0;
   if (fs.phase !== 'reel' || player.fr < 17) {
     ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sx, sy);
@@ -8244,13 +8257,13 @@ function drawKobFishingLine() {
 }
 function kobFishing() {
   if (player.state === 'fishing' || !kobFishNear()) return;
-  const fish = kbF().filter(f => f.state !== 'gone').reduce((best, f) => !best || dist(IN.x, IN.y, f.x, f.y) < dist(IN.x, IN.y, best.x, best.y) ? f : best, null);
+  const eau = SC === SC_ILE ? ilEauPt() : null, fish = eau || kbF().filter(f => f.state !== 'gone').reduce((best, f) => !best || dist(IN.x, IN.y, f.x, f.y) < dist(IN.x, IN.y, best.x, best.y) ? f : best, null);
   if (!fish) { say('Pas de poisson par ici… approche-toi de l\'eau', 3); return; }
   const dx = fish.x - IN.x, dy = fish.y - IN.y, d = Math.hypot(dx, dy) || 1;
   player.dir4 = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   player.face = dx >= 0 ? 1 : -1;
-  fs.tx = IN.x + dx / d * 76; fs.ty = IN.y + dy / d * 76;
-
+  if (eau) { fs.tx = eau.x + dx / d * 14; fs.ty = eau.y + dy / d * 14; if (!ilWater(fs.tx, fs.ty)) { fs.tx = eau.x; fs.ty = eau.y; } } else { fs.tx = IN.x + dx / d * 76; fs.ty = IN.y + dy / d * 76; }
+  fs.lac = eau ? eau.lac : null;
   fs.region = 'kob'; eauI('gerbe'); fs.phase = 'cast'; fs.t = 0; fs.caught = false; fs.fish = null; fs.fight = null;
   player.state = 'fishing'; setAnim('fish'); player.fr = 0; sfx.cast();
 }
@@ -8263,7 +8276,7 @@ function updateKobFishing(dt) {
     fs.t += dt; p.fr = 10 + (Math.sin(time * 2.4) * .5 + .5) * 4;
     if (!fs.fish) {
       let best = null, bd = 190;
-      for (const f of kbF()) if (f.state === 'swim' && f.cool <= 0) { const d = dist(f.x, f.y, fs.tx, fs.ty); if (d < bd) { bd = d; best = f; } }
+      for (const f of kbF()) if (f.state === 'swim' && f.cool <= 0 && (fs.lac == null || SC !== SC_ILE || inPoly(ILE_POND, f.bx, f.by) === fs.lac)) { const d = dist(f.x, f.y, fs.tx, fs.ty); if (d < bd) { bd = d; best = f; } }
       if (best) { fs.fish = best; best.state = 'lured'; fs.t = 0; }
       else if (fs.t > 3.4) { say('Pas de poisson par ici… essaie un autre endroit', 3.2); sfx.no(); endFishing(); }
     } else if (fs.fish.state === 'biting') { fs.phase = 'bite'; fs.t = 0; sfx.bite(); }
@@ -11272,7 +11285,7 @@ function update(dt) {
   try { postUpdate(); } catch (e) {}
   if (IN.busy) return;
   chalTick(dt); kitoGreet(dt);
-  if (IN.on) { updateInterior(dt); return; }
+  if (IN.on) { updateInterior(dt); kobPecheUI(); return; }
   if (tipsOpen()) { player.mvx = player.mvy = 0; actQueued = jumpQueued = swanQueued = false; return; }
   time += dt; miniUpdate(dt);
   if (IN.cool > 0) IN.cool -= dt;
@@ -11485,7 +11498,7 @@ function updateFish0(f, dt) {
 
 let hintAt = null, hintWater = false, hintWT = 0, lastHint = null, lastToolsOff = null, flyT = 0, hz = null, hintWaterPt = null;
 function updateFightBar() {
-  { const fb = $('#fishBtn'); if (fb) { const on = IS_TOUCH && fishHoldNeeded(); if ((fb.style.display === 'flex') !== on) fb.style.display = on ? 'flex' : 'none'; fb.classList.toggle('held', on && touchAct); } }   // mobile : le rond du joystick s'allume pendant la touche, et on le tient pour garder le poisson
+  { const fb = $('#fishBtn'); if (fb) { const on = IS_TOUCH && !IN.on && fishHoldNeeded(); if ((fb.style.display === 'flex') !== on) fb.style.display = on ? 'flex' : 'none'; fb.classList.toggle('held', on && touchAct); } }   // mobile : le rond du joystick s'allume pendant la touche, et on le tient pour garder le poisson
   const el = $('#fightBar'); if (!el) return;
   const F = player.state === 'fishing' && fs.phase === 'fight' ? fs.fight : null;
   if (!F) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
@@ -11493,7 +11506,7 @@ function updateFightBar() {
   $('#fbZone').style.height = '70%'; $('#fbZone').style.bottom = '0%';
   $('#fbHook').style.bottom = (Math.min(1, F.T) * 100) + '%'; $('#fbProg').style.height = (F.prog * 100) + '%';
   el.classList.toggle('inz', !!F.inZ); el.classList.toggle('pull', F.mode === 'pull');
-  const hold = IS_TOUCH ? 'le bouton de pêche' : 'Espace', msg = F.mode === 'pull' ? 'Il tire fort ! <b>Relâche</b> !' : 'Il est fatigué ! <b>Maintiens ' + hold + '</b> pour tirer !';
+  const hold = IS_TOUCH ? IN.on ? 'ton doigt sur l\'écran' : 'le bouton de pêche' : 'Espace', msg = F.mode === 'pull' ? 'Il tire fort ! <b>Relâche</b> !' : 'Il est fatigué ! <b>Maintiens ' + hold + '</b> pour tirer\u00a0!';
   const l = el.querySelector('.fbL'); if (l && l.dataset.m !== msg) { l.dataset.m = msg; l.innerHTML = msg; }
 }
 let tapT = null;   // cible touchable dehors (PNJ, buisson, fleur, eau…) : un clic / toucher assez près déclenche Action
