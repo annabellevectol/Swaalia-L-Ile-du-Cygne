@@ -7815,7 +7815,7 @@ function ilEauPt() {   // l'île privée : l'eau la plus proche, à 78 au plus, 
 }
 let pecheH = '';
 function kobPecheUI() {   // les deux autres îles : la jauge, le bouton de pêche et les consignes, comme sur l'île du Cygne
-  updateFightBar(); const v = IN.view, t = isK() && v && player.state === 'fishing' && fs.phase === 'bite' ? (IS_TOUCH ? 'Ça mord ! Touche l\'écran !' : 'Ça mord ! Appuie sur Espace !') : '', el = $('#hint');
+  updateFightBar(); const v = IN.view, t = isK() && v && player.state === 'fishing' && fs.phase === 'bite' ? (IS_TOUCH ? 'Ça mord ! Appuie sur le bouton de pêche !' : 'Ça mord ! Appuie sur Espace !') : '', el = $('#hint');
   if (t !== pecheH) { pecheH = t; lastHint = null; if (t) { el.innerHTML = ico(t); el._w = el.offsetWidth / 2 + 6; } el.classList.toggle('on', !!t); document.body.classList.toggle('peche', !!t); }
   if (t) { const X = v.ox + IN.x * v.s, w = Math.min(el._w || 0, innerWidth / 2), L = clamp(X, w, innerWidth - w); el.style.left = Math.round(L) + 'px'; el.style.setProperty('--ax', Math.round(clamp(X - L, 22 - w, w - 22)) + 'px'); el.style.top = Math.round(v.oy + (IN.y - 84) * v.s) + 'px'; }
 }
@@ -11498,7 +11498,8 @@ function updateFish0(f, dt) {
 
 let hintAt = null, hintWater = false, hintWT = 0, lastHint = null, lastToolsOff = null, flyT = 0, hz = null, hintWaterPt = null;
 function updateFightBar() {
-  { const fb = $('#fishBtn'); if (fb) { const on = IS_TOUCH && !IN.on && fishHoldNeeded(); if ((fb.style.display === 'flex') !== on) fb.style.display = on ? 'flex' : 'none'; fb.classList.toggle('held', on && touchAct); } }   // mobile : le rond du joystick s'allume pendant la touche, et on le tient pour garder le poisson
+  { const h = $('#roueB'), c = player.state === 'fishing' ? 'hidden' : ''; if (h.style.visibility !== c) h.style.visibility = c; }   // pendant la pêche, rien au milieu de l'eau
+  { const fb = $('#fishBtn'); if (fb) { const on = IS_TOUCH && fishHoldNeeded(); if ((fb.style.display === 'flex') !== on) fb.style.display = on ? 'flex' : 'none'; fb.classList.toggle('held', on && touchAct); } }   // mobile : le rond du joystick s'allume pendant la touche, et on le tient pour garder le poisson
   const el = $('#fightBar'); if (!el) return;
   const F = player.state === 'fishing' && fs.phase === 'fight' ? fs.fight : null;
   if (!F) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
@@ -11506,7 +11507,7 @@ function updateFightBar() {
   $('#fbZone').style.height = '70%'; $('#fbZone').style.bottom = '0%';
   $('#fbHook').style.bottom = (Math.min(1, F.T) * 100) + '%'; $('#fbProg').style.height = (F.prog * 100) + '%';
   el.classList.toggle('inz', !!F.inZ); el.classList.toggle('pull', F.mode === 'pull');
-  const hold = IS_TOUCH ? IN.on ? 'ton doigt sur l\'écran' : 'le bouton de pêche' : 'Espace', msg = F.mode === 'pull' ? 'Il tire fort ! <b>Relâche</b> !' : 'Il est fatigué ! <b>Maintiens ' + hold + '</b> pour tirer\u00a0!';
+  const hold = IS_TOUCH ? 'le bouton de pêche' : 'Espace', msg = F.mode === 'pull' ? 'Il tire fort ! <b>Relâche</b> !' : 'Il est fatigué ! <b>Maintiens ' + hold + '</b> pour tirer\u00a0!';
   const l = el.querySelector('.fbL'); if (l && l.dataset.m !== msg) { l.dataset.m = msg; l.innerHTML = msg; }
 }
 let tapT = null;   // cible touchable dehors (PNJ, buisson, fleur, eau…) : un clic / toucher assez près déclenche Action
