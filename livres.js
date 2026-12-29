@@ -71,7 +71,7 @@
       return pg;
     }
     function ui() { const r = !!G.b; $('.ft').style.display = r ? '' : 'none'; $('[data-a=back]').style.visibility = r ? '' : 'hidden'; if (r || !o.shop) $('.ti').textContent = r ? G.b.t : 'La bibliothèque de Myah'; else $('.ti').innerHTML = (o.only === 'puzzles' ? 'Les puzzles' : 'Les livres') + ' · ' + o.n() + ' ' + o.ic; if (r) { $('.ft span').textContent = (G.n + 1) + ' / ' + G.b.p.length; $('[data-a=prev]').disabled = !G.n; $('[data-a=next]').disabled = G.n === G.b.p.length - 1; const nx = G.n + 2; if (nx <= G.b.p.length) new Image().src = A + G.b.k + '_' + nx + '.webp' + V; } }
-    const all = () => !o.shop ? LIVRES : o.only === 'puzzles' ? o.puz : LIVRES;
+    const all = () => !o.shop ? o.mine ? LIVRES.filter(b => own(o, b)) : LIVRES : o.only === 'puzzles' ? o.puz : LIVRES;
     function shelf() { G.b = null; G.an = false; bd.innerHTML = '<div class="sh">' + all().map((b, i) => '<button class="bk' + (own(o, b) || o.shop ? '' : ' no') + '" data-b="' + i + '" style="background:' + b.c + '"><img draggable="false" alt="" src="' + (b.img || A + b.k + '_' + (b.cv || 2) + '.webp' + V) + '">' + b.t + (own(o, b) ? o.shop ? '<i class="ok">à toi</i>' : '' : '<i>' + o.prix(b.k) + ' ' + o.ic + '</i>') + '</button>').join('') + '<p>' + (o.shop ? o.only === 'puzzles' ? 'Quel puzzle veux-tu ?' : 'Quel livre veux-tu ?' : 'Choisis une histoire') + '</p></div>'; ui(); }
     function msg(t) { const q = $('.ms'); if (q) q.remove(); const m = document.createElement('div'); m.className = 'ms'; m.textContent = t; bd.appendChild(m); setTimeout(() => m.remove(), 3800); }
     function pickB(b) {   // lire, ou acheter au comptoir
