@@ -67,7 +67,7 @@
     const t = document.createElement('div'); t.id = 'telToast'; document.body.appendChild(t);
     t.addEventListener('click', () => { if (pend) { const p = pend.p; ringEnd(false); window.__telRing(p.id); return; } t.style.display = 'none'; const s = st(); window.telOpen(); });
   }
-  function toast(icon, txt) { if (pend && icon !== 'n_appel') ringEnd(true); const t = document.getElementById('telToast'); t.innerHTML = ic(icon) + '<span>' + txt + '</span>'; t.style.display = 'flex'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', icon === 'n_colis' ? 9000 : 5000); try { sfx.talk(); } catch (e) {} }
+  function toast(icon, txt) { if (pend && icon !== 'n_appel') ringEnd(true); const t = document.getElementById('telToast'); t.dataset.ic = icon; t.innerHTML = ic(icon) + '<span>' + txt + '</span>'; t.style.display = 'flex'; clearTimeout(t.h); t.h = setTimeout(() => t.style.display = 'none', icon === 'n_colis' ? 9000 : 5000); try { sfx.talk(); } catch (e) {} }
   function badge() { const s = st(); const bag = document.getElementById('bagB'); if (!bag || !s) return; let b = bag.querySelector('.telBd'); if (!b) { b = document.createElement('img'); b.className = 'telBd'; b.alt = ''; b.style.cssText = 'position:absolute;right:-6px;top:-6px;width:28px;height:28px;pointer-events:none'; if (getComputedStyle(bag).position === 'static') bag.style.position = 'relative'; bag.appendChild(b); } const n = s.inbox.length + (s.parcels || []).length; if ((s.parcels || []).length) s.inbox.unshift({ k: 'colis', who: 'x', t: '' }), s.inbox.shift(); b.style.display = n ? '' : 'none'; if (n) b.src = T + ((s.parcels || []).length ? 'n_colis' : s.inbox[0].k === 'appel' ? 'n_appel' : 'n_msg') + '.webp'; }
   const close = () => { ov.style.display = 'none'; ring = null; try { player.state = player.state === 'tel' ? 'free' : player.state; } catch (e) {} };
 
@@ -242,7 +242,9 @@
   // ---------- les événements : colis livrés, appels et messages des habitants ----------
   let nextCall = now() + 240, pend = null, hold = 0;   // pend : l'appel qui sonne en ce moment
   const OWL_MSG = 'Hou hou ! Ce soir, mon stand est sur la grande plage. Viens voir mes trouvailles !';
-  const calm = () => { try { if (dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn()) return false; } catch (e) { return false; } const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!el && el.tagName === 'CANVAS'; };   // jamais pendant un jeu, un dialogue ou un menu
+  let achT = -99; const achat = () => { if (window.enAchat && enAchat()) achT = now(); return now() - achT < 10 && now() >= achT; };   // pendant un achat, et dix secondes après : ni appel ni message
+  setInterval(() => { if (!(window.enAchat && enAchat())) return; achT = now(); const e = document.getElementById('telToast'); if (pend) { const s = st(); ringEnd(false); if (s) s.callHalf = null; nextCall = now() + 45; } else if (e && e.dataset.ic === 'n_msg') e.style.display = 'none'; }, 200);   // un appel commencé juste avant s'arrête sans être « manqué » : il reviendra plus tard ; le message, lui, reste dans le téléphone
+  const calm = () => { try { if (achat() || dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn()) return false; } catch (e) { return false; } const el = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return !!el && el.tagName === 'CANVAS'; };   // jamais pendant un jeu, un dialogue ou un menu
   function ringIn(p) {   // ça sonne : un bandeau avec le portrait, on touche pour répondre (rien ne coupe le jeu)
     pend = { p, end: now() + 14 }; toast('n_appel', (p.k === 'rose' ? 'Maman' : p.k === 'kahn' ? 'Papa' : p.name) + ' t\'appelle ! Touche pour répondre');
     const e = document.getElementById('telToast'), im = e.querySelector('img'), f = face(p); if (f) { im.src = f; im.style.cssText = 'border-radius:50%;object-fit:cover;background:#fff'; } clearTimeout(e.h); e.classList.add('ring');
@@ -263,7 +265,7 @@
       s.tvR = t + 90; hold = t + 8; toast('n_msg', 'On dirait que quelque chose se prépare sur la plage…'); try { save(); } catch (e) {}
     }
     if (t < hold) return badge();   // on laisse le temps de lire
-    let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn(); } catch (e) {}
+    let busy = false; try { busy = dlg.open || player.state !== 'free' || (window.decoOpen && decoOpen()) || telOn() || achat(); } catch (e) {}
     if (!s._clean) { s._clean = 1; s.inbox = s.inbox.filter(m => m.who === 'trouvetout' || m.k === 'colis'); }
     try {   // les promos arrivent au hasard et durent trois jours ; la suivante vient 3 à 6 jours après la fin
       const dn = jourN(), chez = !!(window.surMonIle && surMonIle()); if (s.promoN == null || s.promoN - dn > 12) s.promoN = dn + 1 + (Math.random() * 3 | 0);
