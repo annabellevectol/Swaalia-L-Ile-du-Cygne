@@ -15,3 +15,7 @@
 
 ## Animaux de compagnie : dessins demandés à Annabelle
 - Gif 1 : chien et chat qui marchent (profil, face, dos). Gif 2 : ils mangent à la gamelle et dorment. Planche 3 : niche, litière, gamelles, paniers. Ils suivent Myah sans laisse.
+
+## Animal de compagnie (fait en v1023)
+- Fait : question de Maman au 7e jour, arrivée par le bateau de Zyno le lendemain, 12 pelages, couleurs et nom, balade, besoins sous un nuage, ramassage, croquettes chez Kykah (7 repas).
+- À faire quand les dessins arrivent : niche, paniers, litière (le chat y fera ses besoins), paquet de croquettes, compost (déposer ce qui est ramassé : compteur `pet.cp`).

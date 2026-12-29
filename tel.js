@@ -143,6 +143,7 @@
       h += '<img class="pp" src="' + face(who) + '" alt=""><b class="wn">' + nm2(who.name) + '</b><button class="ac" data-a="call" aria-label="Appeler">' + ic('n_appel') + '</button><button class="bk" data-a="back" aria-label="Retour"></button></div><div class="bd2">';
       (s.log && s.log[who.id] || []).forEach(m => { h += '<div class="bu' + (m.me ? ' me' : '') + '">' + m.t + '</div>'; });
       if (window.ivPeut && ivPeut(who)) { const B = (x, l) => '<button data-a="inv"' + (x == null ? '' : ' data-m="' + x + '"') + ' style="border:2px solid #c9a35a;border-radius:99px;background:#e4d6fa;color:#4b2a7a;font:800 12.5px Swa,&quot;Trebuchet MS&quot;,sans-serif;white-space:nowrap;padding:9px 12px">' + l + '</button>'; h += '<div class="invs" style="align-self:center;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:4px 0 10px">' + (invQ === who.id ? ivChoix(who).map(q => B(q[0], q[1])).join('') : B(null, 'Inviter sur mon île')) + '</div>'; }
+      if (who.k === 'rose' && window.petVeut && petVeut()) h += '<div style="align-self:center;margin:4px 0 10px"><button data-a="pet" style="border:2px solid #c9a35a;border-radius:99px;background:#e4d6fa;color:#4b2a7a;font:800 12.5px Swa,&quot;Trebuchet MS&quot;,sans-serif;padding:9px 12px">Maman, je voudrais un animal !</button></div>';
       h += '</div><button class="snd" data-a="msg" aria-label="Envoyer un message"></button>';
     }
     ov.innerHTML = h + '</div>';
@@ -184,6 +185,7 @@
     if (d.who) { invQ = null; who = find(d.who); view = 'chat'; s.inbox = s.inbox.filter(m => m.who !== who.id); badge(); try { save(); } catch (er) {} return draw(); }
     if (d.a === 'yes') { const p = ring; s.inbox = s.inbox.filter(m => m.who !== p.id || m.k !== 'appel'); badge(); return talk(p, true); }
     if (d.a === 'no') { const p = ring; log(p, 'Appel manqué'); close(); return; }
+    if (d.a === 'pet') { log(who, 'Maman, je voudrais un animal !', true); if (night()) { log(who, NIGHT_TXT); return draw(); } log(who, 'Avec plaisir, ma chérie ! Choisis-le bien.'); draw(); const p = who, x = ov.querySelector('[data-a="pet"]'); if (x) x.style.display = 'none'; setTimeout(() => { if (ov.style.display !== 'flex' || who !== p) return; close(); try { save(); petChoix(); } catch (er) {} }, 2200); return; }
     if (d.a === 'inv' && d.m == null) { invQ = who.id; return draw(); }
     if (d.a === 'inv') { const p = who, c = ivChoix(p).find(q => String(q[0]) === d.m); if (!c) return draw(); invQ = null; log(p, c[2], true); draw(); const x = ov.querySelector('.invs'); if (x) x.style.display = 'none'; setTimeout(() => { log(p, night() && c[0] !== 'p' ? NIGHT_TXT : ivInvite(p, c[0])); try { save(); sfx.talk(); } catch (er) {} if (ov.style.display === 'flex' && view === 'chat') draw(); }, 1100); return; }
     if (d.a === 'call') { if (night() && who.id !== 'trouvetout') { log(who, NIGHT_TXT); return draw(); } return talk(who); }
@@ -234,6 +236,7 @@
     bx.onclick = () => { bx.onclick = null; bx.style.animation = 'none'; bx.src = T + 'colis_anim.webp?t=' + Date.now(); try { sfx.star(); } catch (e) {} setTimeout(() => { bx.classList.add('fond'); pv.querySelector('.it').style.display = 'block'; pv.querySelector('.tx').textContent = p.keys ? 'Tu as reçu toute la collection ' + p.nom + ', ' + p.keys.length + ' meubles d\'un coup ! Va les placer dans le menu Décorer.' : 'Tu as reçu ' + (CATN[p.cat] || 'un nouveau meuble') + ' ! Va le placer dans le menu Décorer.'; pv.querySelector('.ok').style.display = 'block'; (p.keys || [p.key]).forEach(k => decoGrant(k)); s.parcels.shift(); try { save(); } catch (e) {} badge(); }, 1900); };
     pv.querySelector('.ok').onclick = () => { pv.style.display = 'none'; if (s.parcels.length) setTimeout(() => openParcel(end), 250); else if (end) end(); };
   }
+  window.telFace = k => { const p = people().find(q => q.k === k); return p ? face(p) : ''; }; window.telEcrit = (k, t, moi) => { const p = people().find(q => q.k === k); if (p && st()) log(p, t, moi); };
   window.telParcel = openParcel; window.telColis = () => { const s = st(); return s && s.parcels ? s.parcels.length : 0; };
   window.telOpen = id => { setup(); const s = st(); if (!s) return; ov.style.display = 'flex'; try { player.mvx = player.mvy = 0; } catch (e) {} if (id) { who = find(id); view = 'chat'; } else view = 'list'; draw(); };
   window.__telRing = id => { setup(); ring = find(id); view = "ring"; ov.style.display = "flex"; draw(); };
