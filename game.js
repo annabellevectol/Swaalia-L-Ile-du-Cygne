@@ -9234,6 +9234,28 @@ const tblObjs = () => COLL.filter(c => (c.cat === 'coquillages' || c.cat === 'tr
 const nearTbl = () => SC === SC_HOME && IN.on && IN.floor === 0 && dist(IN.x, IN.y, TBL_C[0], TBL_C[1]) < 85 && (tblObjs().length > 0 || jarsBag().length > 0);
 const EV_C = { 3: [238, 580], 4: [345, 560] }, nearEv = w => SC === SC_HOME && IN.on && IN.floor === 0 && !IN.sit && dist(IN.x, IN.y, EV_C[w][0], EV_C[w][1]) < 60 && (tblObjs().length > 0 || jarsBag().length > 0);   // les deux côtés du plan de l'évier
 const nearTbl2 = () => SC === SC_HOME && IN.on && IN.floor === 0 && !IN.sit && dist(IN.x, IN.y, DT_C[0], DT_C[1]) < 85 && (tblObjs().length > 0 || jarsBag().length > 0);
+/* ----- une fois par semaine, un habitant cuisine sa spécialité et la dépose sur la table de la maison -----
+   mini.plat : le plat posé { k, de } ; PLATS : [habitant, plat, son nom, ce qu'il aime cueillir dans les jardinières de Myah] */
+const PLATS = [['kykah', 'puree', 'une purée de patate douce', ['patate']], ['soleil', 'poisson', 'un poisson grillé au citron', ['citronnelle']], ['maima', 'rizcoco', 'un riz coco à la mangue', ['menthe']], ['plume', 'galette', 'des galettes de maïs', ['mais']],
+  ['kykah', 'ragout', 'un ragoût d\'igname aux cacahuètes', ['taro', 'arachide']], ['soleil', 'salade', 'une salade de papaye et de carambole', ['menthe']], ['maima', 'gmangue', 'un gâteau à la mangue', ['mais', 'csucre']], ['plume', 'crabe', 'un crabe au gingembre', ['gingembre']],
+  ['kykah', 'soupe', 'une soupe Uja-Jiji', ['patate', 'taro']], ['soleil', 'plantain', 'des bananes plantains dorées', []], ['maima', 'flan', 'un flan coco à la camomille', ['camomille']], ['plume', 'gbanane', 'un gâteau à la banane', ['mais', 'csucre']],
+  ['kykah', 'beignet', 'des beignets de banane', ['csucre']], ['soleil', 'tipaiki', 'un Tipa Iki', ['gingembre', 'citronnelle']]], PLAT_N = Object.fromEntries(PLATS.map(p => [p[1], p[2]])), platUrl = k => RECIPES[k] ? 'assets/ui/items/d_' + k + '.webp' : 'assets/cook/pl/' + k + '.webp', PLAT_I = {}, PLAT_R = { tipaiki: 0, soupe: 1 };
+const platImg = k => { const im = PLAT_I[k] || (PLAT_I[k] = Object.assign(new Image(), { src: platUrl(k) })); return im.complete && im.naturalWidth ? im : null; }, platLa = () => mini.plat && PLAT_N[mini.plat.k] ? mini.plat : null;
+const nearPlat = () => !!platLa() && SC === SC_HOME && IN.on && IN.floor === 0 && !IN.sit && !IN.shower && !IN.wash && dist(IN.x, IN.y, DT_C[0], DT_C[1]) < 95;
+window.platDuJour = noms => {   // tel.js : au milieu de la semaine, en journée, jamais quand Myah est dans la pièce. Renvoie de quoi écrire le message
+  const d = mini.dayNo | 0, w = Math.floor(d / 7), h = hr(); if (d % 7 < 3 || h < 11 || h >= 20 || mini.platS === w || platLa() || IN.on && SC === SC_HOME) return null; const L = PLATS.filter(p => noms[p[0]]); if (!L.length) return null;
+  const p = L[w % L.length]; mini.platS = w; mini.plat = { k: p[1], de: noms[p[0]] }; platImg(p[1]); let v = null;
+  for (const o of mini.ile && Array.isArray(mini.ile.o) ? mini.ile.o : []) { if (!ILO[o.k] || !ILO[o.k].ja || (o.st | 0) < 5 || !Array.isArray(o.pl) || o.pl.length < 2) continue; const q = jaV(o.pl[0]); if (q && p[3].includes(q.k)) { if (!(IN.on && SC === SC_ILE)) { o.pl.pop(); v = q.n.toLowerCase(); } break; } }   // il se sert un tout petit peu : une seule plante, et jamais la dernière
+  save(); return { id: p[0], de: mini.plat.de, n: p[2], v };
+};
+function platDraw() { const p = platLa(), im = p && platImg(p.k); if (!im) return; const w = 46, h = w * im.naturalHeight / im.naturalWidth, x = DT_H[0], y = 541; ctx.save(); ctx.fillStyle = 'rgba(40,25,10,.28)'; ctx.beginPath(); ctx.ellipse(x, y + h * .32, w * .46, 6, 0, 0, TAU); ctx.fill(); ctx.drawImage(im, x - w / 2, y - h * .58, w, h); ctx.restore(); }
+function platMange() {   // Myah s'assoit et mange, puis la table est débarrassée
+  const p = platLa(); if (!p || $('#plOv')) return; clearInput(); player.state = 'talk'; const nom = PLAT_N[p.k].replace(/^(une?|des) /, ''), V = PLAT_R[p.k] == null, G = EAT2_K[p.k] && EAT2[EAT2_K[p.k]], d = document.createElement('div'); d.id = 'plOv'; let f = 0, fini = 0;
+  d.innerHTML = '<style>#plOv{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(40,25,60,.45);color:#4b2a7a;user-select:none;-webkit-user-select:none}#plOv .pc{position:relative;width:min(92vw,66dvh,460px);background:linear-gradient(#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:22px;padding:10px 12px 12px;text-align:center}#plOv h1{margin:0 46px 8px;font:400 23px/1.3 Pacifico,cursive}#plOv .px{position:absolute;right:9px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #c9a35a;background:#fffaf0;color:#4b2a7a;font:800 18px Swa,sans-serif;padding:0}#plOv .pe{aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:grid;place-items:center;overflow:hidden}#plOv .pe>*{height:96%;aspect-ratio:1;object-fit:contain}#plOv p{margin:8px 0 0;font:800 16px/1.25 Swa,"Trebuchet MS",sans-serif}</style><div class="pc"><button class="px" aria-label="Fermer">✕</button><h1>' + nom[0].toUpperCase() + nom.slice(1) + '</h1><div class="pe">' + (G ? '<img alt="" src="' + G[0].src + '">' : '<div style="background:url(assets/myah/eat.png?v=2) 0 0/800% 400% no-repeat;position:relative">' + (V ? '<img alt="" src="' + platUrl(p.k) + '" style="position:absolute;left:76.5%;bottom:33.5%;width:29%;transform:translateX(-50%)">' : '') + '</div>') + '</div><p>Préparé par ' + p.de + ', rien que pour toi\u00a0!</p></div>';
+  const el = d.querySelector('.pe>*'), S = V ? [5, 6, 7, 6, 7, 5, 6, 7, 6, 7, 5, 6, 7, 7] : [0, 1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 7, 6, 7], N = G ? 60 : S.length, show = () => { if (G) el.src = G[f % 30].src; else el.style.backgroundPosition = S[f] / 7 * 100 + '% ' + (V ? 0 : PLAT_R[p.k]) / 3 * 100 + '%'; if (V && f > 10 && el.firstChild) el.firstChild.remove(); };
+  const kd = e => { e.stopPropagation(); if (e.key === 'Escape') fin(); }, fin = () => { if (fini) return; fini = 1; clearInterval(iv); removeEventListener('keydown', kd, true); d.remove(); delete mini.plat; if (player.state === 'talk') player.state = 'free'; save(); sfx.star && sfx.star(); say('Miam, c\'était délicieux ! Merci, ' + p.de + ' !', 3.4); };
+  const iv = setInterval(() => { if (++f >= N) return fin(); show(); if (f % (G ? 12 : 3) === 2) sfx.blip && sfx.blip(); }, G ? 130 : 650); show(); addEventListener('keydown', kd, true); ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'keyup'].forEach(e => d.addEventListener(e, v => v.stopPropagation(), { passive: true })); d.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.px')) fin(); }); document.body.appendChild(d);
+}
 let TE = null;
 function tblEdOpen(which) {
   which = which || 1; const L = tblObjs(); if (!L.length && !jarsBag().length) return; tutDone('tbl'); treLoad();
@@ -10965,6 +10987,7 @@ function updateInterior(dt) {
     else if (!kobHF() && nearBunkLadder()) bunkClimb();
     else if (!kobHF() && nearShower()) showerOn();
     else if (nearSeat()) sitDown(nearSeat());
+    else if (nearPlat()) platMange();
     else if (nearTbl()) tblEdOpen(1);
     else if (nearTbl2()) tblEdOpen(2);
     else if (nearHang()) hangEdOpen(nearHang());
@@ -11016,7 +11039,8 @@ function tapSpots() {
   }
   if (SC === SC_OBS) SCOPE_SPOTS.forEach((s, i) => { if (dist(IN.x, IN.y, s[0], s[1]) < 120) L.push({ id: 'scope' + i, x: SCOPE_HL[i][0], y: SCOPE_HL[i][1], go: () => { actQueued = false; openScope(i); } }); });
   if (nearTbl()) L.push({ id: 'tbl', x: TBL_C[0], y: TBL_C[1] - 70, go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(1); } });
-  if (nearTbl2()) L.push({ id: 'tbl2', x: DT_H[0], y: DT_H[1], go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(2); } });
+  if (nearPlat()) L.push({ id: 'plat', x: DT_H[0], y: DT_H[1] - 34, go: () => { actQueued = false; platMange(); } });
+  else if (nearTbl2()) L.push({ id: 'tbl2', x: DT_H[0], y: DT_H[1], go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(2); } });
   [3, 4].forEach(w => { if (nearEv(w)) L.push({ id: 'tbl' + w, x: SURF[w].spots[0][0], y: SURF[w].spots[0][1] - 20, go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(w); } }); });
   if (SC === SC_DISP && IN.floor === 0 && kobQ >= 2 && dist(IN.x, IN.y, DESK[0], DESK[1]) < 170) L.push({ id: 'desk', x: DESK[2], y: DESK[3], go: () => { actQueued = false; deskMenu(); } });   // le plan de travail aux flacons : on touche le halo pour préparer les remèdes
   if (SC === SC_MK2 && IN.floor === 0 && dist(IN.x, IN.y, KL_FOUR[0], KL_FOUR[1]) < 110) L.push({ id: 'cookN', x: KL_FOUR[2], y: KL_FOUR[3], go: () => { actQueued = false; openCook(1); } });   // le fourneau de Nuna
@@ -11153,7 +11177,7 @@ function renderInterior(vw, vh) {
   if (SC === SC_HOME && imgSdb.complete && imgSdb.naturalWidth && IN.floor === 0) { const a = 1 - Math.min(1, Math.max(0, IN.sdb || 0)); if (a > .01) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); ctx.restore(); } }
   else if (SC === SC_HOME && imgSdb.complete && imgSdb.naturalWidth) { ctx.drawImage(imgSdb, SDB_BOX[0], SDB_BOX[1]); }   // à l'étage on voit la salle de bain fermée
   if (SC === SC_UKAI && imgUkSdb.complete && imgUkSdb.naturalWidth) { const a = IN.floor === 0 || KT ? 1 - Math.min(1, Math.max(0, IN.sdb || 0)) : 1; if (a > .01) { ctx.save(); ctx.globalAlpha = a; ctx.drawImage(imgUkSdb, UK_SDB_BOX[0], UK_SDB_BOX[1]); ctx.restore(); } }
-  if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); drawTrunkOpen(); brHome(); }
+  if (SC === SC_HOME) { drawHungFrames(); drawTblItems(); platDraw(); drawTrunkOpen(); brHome(); }
   if (SC === SC_UKAI || SC === SC_CARE || SC === SC_HALL || SC === SC_MUS) brHome();
   if (SC === SC_UKAI || SC === SC_BOAT) drawGifts();
   const drawYur = (n0) => { window.__pL = (n0 || SC.npc) === window.__kitoS; try { drawYur0(n0); } finally { window.__pL = 0; } };
@@ -11224,6 +11248,7 @@ function renderInterior(vw, vh) {
     else if (homeToy()) { const o = homeToy(); x = o.x; y = o.y - o.h - 14 - 20 / (IN.zs || 1); t = tap + ' ' + HTOY[o.k][0]; }
     else if (nearPaint()) { x = PAINT_SPOT[0]; y = PAINT_SPOT[1] - 130 - 45 / (IN.zs || 1); t = 'Mini-jeux'; }
     else if (nearScope()) { kind = 'scope'; const hl = SCOPE_HL[nearScope() - 1]; x = hl[0]; y = hl[1] - 60; t = tap + ' la longue vue pour regarder'; }
+    else if (nearPlat()) { x = DT_H[0]; y = DT_H[1] - 54; t = tap + ' le plat pour le manger'; }
     else if (nearTbl()) { kind = 'tbl'; x = TBL_C[0]; y = TBL_C[1] - 70; t = tap + ' la table basse pour y poser un trésor ou un bocal'; }
     else if (nearTbl2()) { kind = 'tbl'; x = DT_H[0]; y = DT_H[1]; t = tap + ' la table pour y poser un trésor ou un bocal'; }
     else if (nearHang()) { kind = 'hang'; const hz = nearHang(); x = (hz.z[0] + hz.z[2]) / 2; y = (hz.z[1] + hz.z[3]) / 2 - 60; t = tap + ' le mur pour accrocher un dessin ou un trésor'; }
@@ -11264,7 +11289,7 @@ function renderInterior(vw, vh) {
       }
       ctx.restore();
     }
-    if (t.fg === 'table') { ctx.save(); ctx.beginPath(); TABLE_FG.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(klImg(), 0, 0); if (SC === SC_HOME) drawTblItems(2); ctx.restore(); }
+    if (t.fg === 'table') { ctx.save(); ctx.beginPath(); TABLE_FG.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(klImg(), 0, 0); if (SC === SC_HOME) { drawTblItems(2); platDraw(); } ctx.restore(); }
     if (t.fg === 'table' && IN._sitUp) { const u = IN._sitUp; ctx.save(); ctx.beginPath(); ctx.rect(u.x - 200, u.y - 400, 400, u.cut - (u.y - 400)); ctx.clip(); ctx.translate(u.x, u.y); ctx.scale(u.fs, u.fs); ctx.translate(-u.x, -u.y); myFrame('sit', u.nm, u.x, u.y, u.f, 0, IN_K); ctx.restore(); }   // le haut du corps passe devant la table, les jambes restent dessous
   };
   const bridgeRopeFg = () => {   // les cordes du pont suspendu passent devant Myah, on la voit entre les cordes

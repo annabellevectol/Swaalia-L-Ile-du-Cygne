@@ -252,6 +252,11 @@
   }
   function ringEnd(missed) { const p = pend && pend.p; pend = null; const e = document.getElementById('telToast'); e.classList.remove('ring'); e.style.display = 'none'; if (missed && p) { log(p, 'Appel manqué'); const s = st(); s.inbox = s.inbox.filter(m => !(m.k === 'appel' && m.who === p.id)); s.inbox.push({ k: 'appel', who: p.id, t: p.name + ' a essayé de t\'appeler' }); badge(); try { save(); } catch (er) {} } }
   window.__telCall = id => ringIn(find(id));
+  function platPose(s) {   // une fois par semaine : un habitant a déposé un plat sur la table de la maison
+    const L = people(), m = platDuJour(Object.fromEntries(L.map(p => [p.k, p.name.replace('Professeur ', '')]))); if (!m) return false; const p = L.find(q => q.k === m.id);
+    log(p, 'Coucou Myah ! Je t\'ai cuisiné ' + m.n + '.' + (m.v ? ' J\'ai cueilli un peu ' + (/^[aeiouy]/.test(m.v) ? 'd\'' : 'de ') + m.v + ' dans ta jardinière, merci !' : '') + ' Le plat t\'attend sur la table, à la maison. Bon appétit !');
+    s.inbox.push({ k: 'msg', who: p.id, t: m.de + ' t\'a déposé un plat à la maison' }); toast('n_msg', m.de + ' t\'a déposé ' + m.n + ' sur la table, à la maison !'); try { save(); } catch (e) {} return true;
+  }
   function tick() {
     setup(); const s = st();
     let playing = false; try { playing = !!started && !cine; } catch (e) {}
@@ -281,6 +286,7 @@
     if (mai && !pend && !night() && calm()) { ileLendemain(1); hold = t + 10; log(mai, 'Coucou, ma petite Myah ! Alors, ton île te plaît ? Si tu veux retourner sur l\'île du Cygne ou sur l\'île Koala, va voir Monsieur Trouvetout dans sa maison-arbre. L\'île du Cygne, c\'est gratuit. Pour l\'île Koala, achète ton ticket chez lui !'); s.inbox.push({ k: 'msg', who: mai.id, t: 'Maïmaï t\'explique comment voyager depuis ton île' }); toast('n_msg', 'Maïmaï t\'a envoyé un message !'); try { save(); } catch (e) {} }
     else if (window.jaMaman && !pend && !night() && calm() && jaMaman()) { const p = people().find(q => q.k === 'rose'); if (p) { jaMaman(1); hold = t + 10; log(p, 'Coucou ma chérie ! Quelle belle jardinière ! Je t\'envoie un premier sachet de chaque graine de notre potager. Quand tu n\'en auras plus, Kykah en vend à l\'épicerie. Bisous !'); s.inbox.push({ k: 'msg', who: p.id, t: 'Maman t\'a envoyé des sachets de graines' }); toast('n_msg', 'Maman t\'a envoyé un sachet de chaque graine !'); try { renderHud(); save(); } catch (e) {} } }
     else if (pend) { if (t > pend.end || !calm()) ringEnd(true); }
+    else if (window.platDuJour && !night() && calm() && platPose(s)) hold = t + 10;
     else if (!night() && calm()) {
       const dn = (window.mini && mini.dayNo) | 0, half = Math.floor(dn / 7) * 2 + (dn % 7 >= 4 ? 1 : 0);   // half : demi-semaine en cours
       const sec = window.ileSecret && ileSecret() ? 3 : 0;
