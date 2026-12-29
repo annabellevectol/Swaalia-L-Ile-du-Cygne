@@ -177,14 +177,14 @@ function dayState() {
 }
 function applyBright() { cv.style.filter = Math.abs(bright - 1) < .01 ? '' : 'brightness(' + bright + ')'; }
 applyBright(); applyAccess();
-/* la musique pendant le jeu, au choix une fois le walkman découvert : 0 = le thème du jeu, 1 = l'appli de streaming du téléphone (le jeu se tait), 2 = les chansons du walkman */
-let musMode = (() => { try { return +localStorage.getItem('sw_mamus') || 0; } catch (e) { return 0; } })(), maMus = musMode === 1, musEl = null;
+/* la musique pendant le jeu, au choix une fois le walkman découvert : 0 = le thème du jeu, 2 = les chansons du walkman */
+let musMode = (() => { try { return localStorage.getItem('sw_mamus') === '2' ? 2 : 0; } catch (e) { return 0; } })(), maMus = musMode === 1, musEl = null;
 const maMuet = () => maMus && !navigator.audioSession && (/iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);   // vieil iPhone : le moindre bruit couperait l'autre appli, alors le jeu ne fait plus aucun bruit
 function maSession() { try { if (navigator.audioSession) navigator.audioSession.type = maMus ? 'ambient' : 'auto'; } catch (e) { } }
 maSession();
 const maVu = () => { try { return musMode > 0 || started && (!!mini.wmVu || stkHas('kb_lanterne')); } catch (e) { return musMode > 0; } };   // le choix apparaît une fois le walkman découvert
 function maTxt() {
-  document.querySelectorAll('.maC').forEach(c => { c.style.display = maVu() ? '' : 'none'; c.classList.toggle('mien', maMus); c.querySelectorAll('.maB').forEach(b => { const m = +b.dataset.m, o = c.id === 'wmMa' ? (m === 1) === maMus : m === musMode; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); }); });
+  document.querySelectorAll('.maC').forEach(c => { c.style.display = maVu() ? '' : 'none'; c.classList.toggle('mien', maMus); c.querySelectorAll('.maB').forEach(b => { const m = +b.dataset.m, o = m === musMode; b.classList.toggle('on', o); b.setAttribute('aria-pressed', o); }); });
   const L = $('#setWm'); if (L) { L.style.display = musMode === 2 ? '' : 'none'; if (musMode === 2) L.innerHTML = WM_TR.map((t, i) => '<button class="wmT' + (i === WM.i ? ' on' : '') + '" data-i="' + i + '"><b>' + (i === WM.i && WM.playing ? '▶' : i + 1) + '</b><span>' + t.n + '</span></button>').join(''); }
 }
 function setMus(m) {
@@ -198,7 +198,7 @@ function audio() { if (maMuet()) return; if (!actx) { try { actx = new (window.A
 let musStarted = false, musGain = null, musRetryAfter = 0;
 function musApply() { if (musMaster) musMaster.gain.value = muted || musMode ? 0 : musVol; try { wmVol(); } catch (e) { } }
 function startMusic() {
-  if (musMode === 2) { if (!wmOpen() && !WM.playing && !document.hidden && Date.now() > musRetryAfter) { musRetryAfter = Date.now() + 800; wmPlay(WM.i, 1); } return; }
+  if (musMode === 2) { if (!wmOpen() && !WM.pz && !WM.playing && !document.hidden && Date.now() > musRetryAfter) { musRetryAfter = Date.now() + 800; wmPlay(WM.i, 1); } return; }
   if (maMus || !actx || Date.now() < musRetryAfter) return; if (musEl && musEl.paused && musStarted) { musEl.play().catch(() => { musRetryAfter = Date.now() + 800; }); return; } if (musStarted) return; musStarted = true;
   try {   // lecture en continu (streaming) : la musique démarre tout de suite, dès l'écran titre, sans attendre tout le fichier
     const el = new Audio('assets/audio/musique.mp3'); el.loop = true; el.preload = 'auto'; el.setAttribute('playsinline', ''); musEl = el;
@@ -797,7 +797,7 @@ function hrBandeau() {   // au petit matin : « Mardi, 7 h »
 }
 function hrTick() { if (started && !cine) ambMaj();   // la petite horloge dans un coin, et le panneau devant une porte fermée
   if (!HRD.el) { const s = document.createElement('style'); s.textContent = '#hrEl{position:fixed;left:50%;transform:translateX(-50%);top:max(6px,env(safe-area-inset-top));z-index:8;pointer-events:none;display:none;background:rgba(255,250,240,.9);border:2px solid #c9a35a;border-radius:999px;padding:1px 9px;min-width:104px;box-sizing:border-box;text-align:center;color:#4b2a7a;font:800 12px Swa,"Trebuchet MS",system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}#hrPan{position:fixed;z-index:7;pointer-events:none;display:none;transform:translate(-50%,-100%);background:linear-gradient(#c8925a,#a87040);border:2px solid #6b4020;border-radius:9px;padding:4px 10px 5px;color:#fff8e6;text-align:center;font:800 13px/1.25 Swa,"Trebuchet MS",system-ui,sans-serif;white-space:nowrap;box-shadow:0 3px 6px rgba(40,20,5,.35)}#hrPan i{display:block;font:700 11px/1.2 Swa,"Trebuchet MS",system-ui,sans-serif}#hrPan u{text-decoration:none;display:block;font-size:11px;margin-bottom:1px}#hrPan u.f{color:#ffd0c0}.hrBan{position:fixed;left:50%;top:14%;transform:translateX(-50%);z-index:45;pointer-events:none;background:linear-gradient(#fff8ea,#f6e3c4);border:3px solid #c9a35a;border-radius:999px;padding:1px 22px 5px;font:400 23px/1.4 Pacifico,cursive;white-space:nowrap;color:#7a4fc0;box-shadow:0 8px 24px rgba(60,30,80,.3);animation:hrB .6s ease-out;transition:opacity .7s}.hrBan.fin{opacity:0}@keyframes hrB{from{opacity:0;margin-top:-26px}to{opacity:1;margin-top:0}}'; document.head.appendChild(s); for (const n of ['hrEl', 'hrPan']) { const d = document.createElement('div'); d.id = n; document.body.appendChild(d); HRD[n] = d; } HRD.el = 1; }
-  const ok = started && !cine && !window.__voyOn && !ILD && !dlg.open, h = hr(), m = dayAuto ? hrMn() : -2, k = ok ? m + '|' + jour() : ''; if (HRD.m !== k) { HRD.m = k; HRD.hrEl.style.display = ok && dayAuto ? 'block' : 'none'; if (ok) HRD.hrEl.textContent = JOURS[jour()] + ' ' + hrTxt(); }
+  const ok = started && !cine && !window.__voyOn && !ILD && !dlg.open; wmMini(ok); const h = hr(), m = dayAuto ? hrMn() : -2, k = ok ? m + '|' + jour() : ''; if (HRD.m !== k) { HRD.m = k; HRD.hrEl.style.display = ok && dayAuto ? 'block' : 'none'; if (ok) HRD.hrEl.textContent = JOURS[jour()] + ' ' + hrTxt(); }
   if (hrBan && ok && !IN.busy && !(IN.lie && IN.lie.fast && !IN.lie.waking) && hrBan < time) { hrBan = 0; if (h >= 7 && h < 12) hrBandeau(); }
   let b = null, bd = 1e9; const P = HRD.hrPan, vu = (id, x, y, px, py, s, ox, oy, r) => { const d = dist(px, py, x, y); if (d < r && d < bd && !ouvert(id)) { bd = d; b = [id, x * s + ox, y * s + oy]; } };
   if (ok && !bedPickOpen() && !IN.busy) { if (!IN.on) { if (!player.mount) HOUSES.forEach(q => OUV[q.id] && !rangee(q.id) && vu(q.id, q.door[0], q.door[1], player.x, player.y, cam.z, -cam.x * cam.z, -cam.y * cam.z, 46)); } else if (IN.view && SC === SC_KOBHAK) KOB_PL.forEach(q => q.id && vu(q.id, q.spot[0], q.spot[1], IN.x, IN.y, IN.view.s, IN.view.ox, IN.view.oy, 80)); else if (IN.view && SC === SC_ILE && !IN.wf && !IN.sw) { const o = ileSt().o.find(q => q.k === 'm_arbre'), q = o && ilMzPorte(o); if (q) vu('trouve', q[0], q[1], IN.x, IN.y, IN.view.s, IN.view.ox, IN.view.oy, 80); } }
@@ -2262,7 +2262,7 @@ function renderHud() { try { shopBtn(); } catch (e) {}
     QUESTS.forEach(q => { h += `<img src="${FICON[q.fe]}" class="${opened[q.id] ? '' : 'off'}" alt="">`; });
     h += `<span>${no}/5</span></div>`;
   } else h += `<div class="row pl"><span>Collection du musée : ${collected}/${COLL.length}</span></div>`;
-  h += '<button class="mapOpen" id="mapOpen"> Carte de l\'île</button><div class="icoRow"><button class="icoB" id="telOpenB" aria-label="Mon téléphone"><img src="assets/tel/ico_tel.webp?v=3" alt=""></button><button class="icoB" id="jrnOpen" aria-label="Mon journal"><img src="assets/journal/diary.png" alt=""></button></div><button class="cygB" id="cygOpenB" aria-label="Ma console">' + (window.cygIco || '') + '</button>' + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
+  h += '<button class="mapOpen" id="mapOpen"> Carte de l\'île</button><div class="icoRow"><button class="icoB" id="telOpenB" aria-label="Mon téléphone"><img src="assets/tel/ico_tel.webp?v=3" alt=""></button><button class="icoB" id="jrnOpen" aria-label="Mon journal"><img src="assets/journal/diary.png" alt=""></button></div><button class="cygB" id="cygOpenB" aria-label="Ma console">' + (window.cygIco || '') + '</button>' + (mini.wmVu ? '<button class="wmSacB" id="wmSacB" aria-label="Mon walkman"><img src="assets/ui/items/walkman.webp" alt=""></button>' : '') + (typeof taAll === 'function' ? ['swan', 'koala'].filter(k => taAll()[k]).map(k => '<button class="mapOpen tamOpen" data-tk="' + k + '"><img src="' + taFr(k) + '" alt="" style="height:1.6em;vertical-align:-7px;margin-right:4px">' + TAP[k].nm + '</button>').join('') : '');
   $('#inv').innerHTML = emoFix(h);
   { const bn = $('#bagN'), count = storyOn() ? no + '/5' : collected + '/' + COLL.length; bn.textContent = count; bn.title = storyOn() ? 'Perles d\'éveil trouvées' : 'Trésors de la collection'; bn.setAttribute('aria-label', bn.title + ' : ' + count); bn.classList.toggle('show', storyOn() ? no > 0 : collected > 0); }
   let t = '<h3> Mes quêtes</h3>'; try { t += brAskRow(); } catch (e) {}
@@ -8073,23 +8073,33 @@ function kwdAct() { if (!kwdNear() || bedPickOpen() || wardOpen()) return false;
 
 /* ----- le walkman de l'observatoire (phare de Kobhak) : les vraies musiques d'Annabelle ----- */
 const WM = { x: 790, y: 742, sx: 782, sy: 750, r: 56, au: null, i: 0, playing: false };
-const WM_TR = [{ n: 'The Shape of Us', f: 'shape' }, { n: 'London To Fort-De-France', f: 'london' }, { n: 'Phanda Flex', f: 'phanda' }, { n: 'Rhythm Sin Fronteras', f: 'rhythm' }];
+const WM_TR = [{ n: 'The Shape of Us', f: 'shape' }, { n: 'London To Fort-De-France', f: 'london' }, { n: 'Phanda Flex', f: 'phanda' }, { n: 'Rhythm Sin Fronteras', f: 'rhythm' }, { n: 'Mirage', f: 'mirage' }, { n: 'Fogo no Mar', f: 'fogo' }];
 const WM_IMG = new Image(); WM_IMG.src = INL.wm_obj;
 const wmOpen = () => $('#wmOv').style.display === 'grid';
-const wmNear = () => SC === SC_MK4 && IN.floor === 0 && !wmOpen() && (dist(IN.x, IN.y, WM.sx, WM.sy) < 120 || dist(IN.x, IN.y, WM.x, WM.y) < 100);
+const wmNear = () => SC === SC_MK4 && !mini.wmVu && IN.floor === 0 && !wmOpen() && (dist(IN.x, IN.y, WM.sx, WM.sy) < 120 || dist(IN.x, IN.y, WM.x, WM.y) < 100);
 function wmVol() { if (!WM.au) return; const v = muted ? 0 : wmOpen() ? .9 : Math.min(1, musVol * .6); if (WM.g) WM.g.gain.value = v; else WM.au.volume = v; }   // pendant le jeu, la chanson suit le réglage de la musique
 function wmList() { $('#wmList').innerHTML = WM_TR.map((t, i) => '<button class="wmT' + (i === WM.i ? ' on' : '') + '" data-i="' + i + '"><b>' + (i === WM.i && WM.playing ? '▶' : (i + 1)) + '</b><span>' + t.n + '</span></button>').join(''); $('#wmPP').innerHTML = WM.playing ? '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></svg>' : '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>'; $('#wmList').querySelectorAll('.wmT').forEach(b => b.onclick = () => wmPlay(+b.dataset.i)); }
 function wmPlay(i, suite) {
-  if (maMus) setMus(0); if (musMaster) musMaster.gain.value = 0;
+  WM.pz = 0; if (maMus) setMus(0); if (musMaster) musMaster.gain.value = 0;
   if (!WM.au) { WM.au = new Audio(); WM.au.preload = 'auto'; WM.au.addEventListener('ended', () => wmPlay((WM.i + 1) % WM_TR.length)); WM.au.addEventListener('pause', () => { WM.playing = false; if (wmOpen()) wmList(); }); WM.au.addEventListener('play', () => { WM.playing = true; if (wmOpen()) wmList(); else maTxt(); }); if (actx) try { WM.g = actx.createGain(); WM.g.connect(actx.destination); actx.createMediaElementSource(WM.au).connect(WM.g); } catch (e) { WM.g = null; } }
   if (!suite || WM.i !== i || !WM.au.src) WM.au.src = 'assets/music/' + WM_TR[i].f + '.mp3'; WM.i = i; wmVol(); WM.au.play().catch(() => { say('Touche Lecture pour lancer la musique', 3); }); wmList();
 }
-function wmStart() { audio(); if (!mini.wmVu) { mini.wmVu = 1; save(); } stkGive('kb_lanterne');   // le jeu des lanternes est retiré : le sticker vient du walkman
-  if (musMaster) musMaster.gain.value = 0; player.dir4 = 'down'; IN.wm = true; $('#wmCf').style.display = 'none'; $('#wmOv').style.display = 'grid'; maTxt(); if (maMus) wmList(); else if (musMode === 2 && WM.playing) { wmVol(); wmList(); } else wmPlay(WM.i, musMode === 2); }
-function wmStop(garde) { IN.wm = false; $('#wmOv').style.display = 'none'; if (garde) { setMus(2); return; } if (WM.au) WM.au.pause(); WM.playing = false; if (musMode === 2) setMus(0); else { musApply(); audio(); } }
+/* une fois trouvé, le walkman est rangé dans le sac : on l'écoute où on veut, en marchant. Dans l'observatoire, Myah s'assoit toujours pour écouter */
+const wmSac = () => { $('#inv').classList.remove('open'); $('#bagB').classList.remove('on'); if (wmOpen()) return; wmStart(!(SC === SC_MK4 && IN.on && IN.floor === 0 && !IN.climb && !IN.sit && !IN.lie && !IN.busy)); };
+$('#inv').addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('#wmSacB')) { e.preventDefault(); e.stopPropagation(); wmSac(); } }, true);
+const wmChx = on => { $('#wmOv').classList.toggle('ch', !!on); $('#wmCf').style.display = on ? 'block' : 'none'; };   // la croix : se promener avec la musique, ou l'arrêter
+const wmPau = () => { if (!WM.au) return wmPlay(WM.i); if (WM.playing) { WM.pz = 1; WM.au.pause(); } else { WM.pz = 0; WM.au.play().catch(() => { }); } };
+let wmMk = '';
+function wmMini(ok) {   // le petit lecteur, sous l'heure, quand on écoute en se promenant (sa croix le range, la musique continue)
+  const on = ok && musMode === 2 && !wmOpen() && !WM.hid && !IN.busy, k = on ? WM.i + '|' + WM.playing : ''; if (k === wmMk) return; wmMk = k; $('#wmMi').style.display = on ? 'flex' : 'none'; document.body.classList.toggle('wmM', !!on); if (!on) return;
+  $('#wmMt').textContent = WM_TR[WM.i].n; $('#wmMpp').innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">' + (WM.playing ? '<rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/>' : '<path d="M7 4v16l13-8z"/>') + '</svg>';
+}
+function wmStart(poche) { audio(); if (!mini.wmVu) { mini.wmVu = WM.neuf = 1; save(); renderHud(); } stkGive('kb_lanterne');   // le jeu des lanternes est retiré : le sticker vient du walkman
+  if (musMaster) musMaster.gain.value = 0; if (!poche) { player.dir4 = 'down'; IN.wm = true; } wmChx(0); $('#wmOv').style.display = 'grid'; maTxt(); if (maMus) wmList(); else if (musMode === 2 && WM.playing) { wmVol(); wmList(); } else wmPlay(WM.i, musMode === 2); }
+function wmStop(garde) { IN.wm = false; $('#wmOv').style.display = 'none'; if (WM.neuf) { WM.neuf = 0; say('Le walkman est rangé dans ton sac : écoute ta musique où tu veux !', 4.5); } WM.hid = 0; if (garde) { setMus(2); return; } if (WM.au) WM.au.pause(); WM.playing = false; if (musMode === 2) setMus(0); else { musApply(); audio(); } }
 function wmAct() { if (!wmNear() || bedPickOpen()) return false; bedAsk = 'walkman'; player.mvx = player.mvy = 0; bedBtns(); $('#bedPickT').textContent = 'Walkman'; $('#bedPickP').textContent = 'Veux-tu écouter la musique ?'; $('#bedPick').style.display = 'grid'; return true; }
 function wmDraw() {
-  if (SC !== SC_MK4 || IN.wm || !WM_IMG.complete || !WM_IMG.naturalWidth) return;   // pendant l'écoute, le walkman est sur Myah
+  if (SC !== SC_MK4 || IN.wm || mini.wmVu || !WM_IMG.complete || !WM_IMG.naturalWidth) return;   // pendant l'écoute, le walkman est sur Myah
   const w = 96, h = w * WM_IMG.naturalHeight / WM_IMG.naturalWidth; ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(WM.x, WM.y, w * .5, 6, 0, 0, TAU); ctx.fill(); ctx.drawImage(WM_IMG, WM.x - w / 2, WM.y - h + 4, w, h); ctx.restore();
   if (!wmOpen()) { mgSpark(WM.x - 30, WM.y - h * .8, 12, 1); mgSpark(WM.x + 26, WM.y - h * .5, 9, 3); }
 }
@@ -10874,7 +10884,7 @@ function tapSpots() {
   if (SC === SC_MK5 && !isEve()) { const k = kobList().find(n => n.k === 'koki'); if (k) L.push({ id: 'koki', x: k.x, y: k.y - 30, go: () => { actQueued = false; kykahShop(null, () => { player.state = 'free'; }, true, KOKI_SHOP.concat(KOALA_SHOP), 'La boutique de l\'île'); } }); }   // on touche Koki : sa boutique s'ouvre
   if (SC === SC_MK5 && dist(IN.x, IN.y, KWD.sx, KWD.sy) < 200) L.push({ id: 'kwd', big: 1, x: KWD.x, y: KWD.y, go: () => { actQueued = false; if (!kwdAct()) 0; } });   // le portant de la boutique : changer de tenue
   if (!kobHF()) MGP.forEach(p => { if (mgOn(p) && dist(IN.x, IN.y, p.sx, p.sy) < (p.r || 46) + 45) L.push({ id: 'mg_' + p.k, big: 1, x: p.x, y: p.y - (p.kind === 'chest' ? p.h * .55 : p.kind === 'vase' ? 30 : 16), go: () => { actQueued = false; if (dist(IN.x, IN.y, p.sx, p.sy) > (p.r || 46)) { IN.x = p.sx; IN.y = p.sy; } mgAct(); } }); });
-  if (SC === SC_MK4 && (wmNear() || dist(IN.x, IN.y, WM.sx, WM.sy) < 120 || dist(IN.x, IN.y, WM.x, WM.y) < 100)) L.push({ id: 'wm', big: 1, x: WM.x, y: WM.y - 28, go: () => { actQueued = false; if (!wmAct()) 0; } });   // le walkman posé au sol
+  if (SC === SC_MK4 && !mini.wmVu && (wmNear() || dist(IN.x, IN.y, WM.sx, WM.sy) < 120 || dist(IN.x, IN.y, WM.x, WM.y) < 100)) L.push({ id: 'wm', big: 1, x: WM.x, y: WM.y - 28, go: () => { actQueued = false; if (!wmAct()) 0; } });   // le walkman posé au sol
   if (IN.floor !== 0) return L;   // petit halo + rond doré devant chaque mini-jeu (comme sur l'île du Cygne)
   if (SC === SC_KOBHAK && IN.floor === 0) KOB_FL.forEach((f, n) => { if (tool === 'basket' && dist(IN.x, IN.y, f.x, f.y) < 38 && kobGrown({ k: 'fl' + n })) L.push({ id: 'kfl' + n, x: f.x, y: f.y - (f.h || 20) * 1.1 - 8, noHalo: true, go: () => { actQueued = false; kobFlPick(f, n); } }); });   // fleurs sauvages à cueillir
   if (SC === SC_KOBHAK && kobQ >= 1 && IN.floor === 0 && KOB_BEDS.some(b => dist(IN.x, IN.y, b.x, b.y) < 45)) { const b = KOB_BEDS.reduce((a, c) => dist(IN.x, IN.y, c.x, c.y) < dist(IN.x, IN.y, a.x, a.y) ? c : a); L.push({ id: 'kbed', x: b.x, y: b.y - 18, dot: true, go: () => { actQueued = false; openGarden(true); } }); }   // les jardinières de Tomba : on plante, on arrose, on cueille
@@ -12609,7 +12619,7 @@ document.querySelectorAll('#levelPick [data-lv]').forEach(b => b.addEventListene
 $('#levelBack').addEventListener('click', () => { $('#levelPick').style.display = 'none'; });
 press($('#newYes'), () => { $('#newConf').style.display = 'none'; if (pendingDel) { deleteSlot(pendingDel); pendingDel = 0; refreshTitle(); } });
 press($('#newNo'), () => { $('#newConf').style.display = 'none'; pendingDel = 0; refreshTitle(); });
-$('#wmMa').onclick = e => { const b = e.target.closest('.maB'); if (!b) return; const v = b.dataset.m === '1'; if (v) { setMus(1); wmList(); } else if (maMus) wmPlay(WM.i); }; $('#wmPP').onclick = () => { if (!WM.au || maMus) return wmPlay(WM.i); if (WM.playing) WM.au.pause(); else WM.au.play().catch(() => {}); }; $('#wmUp').onclick = () => { if (maMus) return wmStop(); $('#wmCf').style.display = 'block'; }; $('#wmCfY').onclick = () => { $('#wmCf').style.display = 'none'; wmStop(); }; $('#wmCfG').onclick = () => { $('#wmCf').style.display = 'none'; wmStop(1); }; $('#wmCfN').onclick = () => { $('#wmCf').style.display = 'none'; }; $('#wmPrev').onclick = () => wmPlay((WM.i + WM_TR.length - 1) % WM_TR.length); $('#wmNext').onclick = () => wmPlay((WM.i + 1) % WM_TR.length);
+$('#wmPP').onclick = wmPau; $('#wmMpp').onclick = wmPau; $('#wmMp').onclick = () => wmPlay((WM.i + WM_TR.length - 1) % WM_TR.length); $('#wmMn').onclick = () => wmPlay((WM.i + 1) % WM_TR.length); $('#wmMx').onclick = () => { WM.hid = 1; wmMini(0); }; $('#wmX').onclick = () => { if ($('#wmOv').classList.contains('ch')) wmChx(0); else wmChx(1); }; $('#wmCfY').onclick = () => wmStop(); $('#wmCfG').onclick = () => { if (!WM.playing) wmPlay(WM.i, 1); wmStop(1); }; $('#wmPrev').onclick = () => wmPlay((WM.i + WM_TR.length - 1) % WM_TR.length); $('#wmNext').onclick = () => wmPlay((WM.i + 1) % WM_TR.length);
 press($('#bedYes'), () => {
   actQueued = false; actBlock = time + 5;
   if (bedAsk === 'crab') { $('#bedPick').style.display = 'none'; bedBtns(); inv.crab = (inv.crab || 0) + 1; renderHud(); say((crabChoiceNew ? '✨ Nouveau dans ta collection ! ' : '') + 'Crabe gardé dans ton sac', 3.2); crabChoiceNew = false; save(); return; }
