@@ -18,4 +18,4 @@
 
 ## Animal de compagnie (fait en v1023)
 - Fait : question de Maman au 7e jour, arrivée par le bateau de Zyno le lendemain, 12 pelages, couleurs et nom, balade, besoins sous un nuage, ramassage, croquettes chez Kykah (7 repas).
-- À faire quand les dessins arrivent : niche, paniers, litière (le chat y fera ses besoins), paquet de croquettes, compost (déposer ce qui est ramassé : compteur `pet.cp`).
+- Fait en v1024 : niche (face et profil), litière, gamelles, panier dans la maison de Myah, bac à compost, ramassage avec gants, promenade. À faire : dessin du paquet de croquettes, gamelle d'eau utile, visite de Tomba le dimanche.
