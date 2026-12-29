@@ -16,7 +16,7 @@ const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 /* ================= images ================= */
 const img = {};
 const MY = window.MYAH;
-MY.wm = { file: 'assets/myah/wm.png', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
+MY.wm = { file: 'assets/myah/wm.png?v=2', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
 const SPR = window.SPR, TR = window.TREES;
 const TALT = { coconut: { file: 'assets/coco3.png?v=1', k: .133, kb: .12, s: {"sapling": [461, 0, 458, 535], "bare": [461, 0, 458, 535], "bud": [461, 0, 458, 535], "full": [0, 0, 457, 535], "bunch": [923, 0, 108, 100]} },
   banana: { file: 'assets/banane2.png?v=1', k: .107, kb: .045, s: {"sapling": [456, 0, 452, 543], "bare": [456, 0, 452, 543], "bud": [456, 0, 452, 543], "full": [0, 0, 452, 543], "bunch": [912, 0, 118, 220]} },
@@ -3276,20 +3276,21 @@ function swanWaitHere() {   // Myah descend ici, Gaïkin l'attend un peu à l'é
 /* Voler avec les ailes offertes par Gaïkin (après la fin de l'histoire, ou dès le début en Balade) */
 const wingsOk = () => endingSeen || (phase === 'returned' && !storyOn()) || level === 'balade';   // les ailes de Gaïkin : après son retour, ou en Balade
 const FLYC = Object.assign(new Image(), { src: 'assets/myah/fly/cloud.png' }), FLYI = {}, FLYM = {};
-const flySet = (u0, n, e, q, a) => Array.from({ length: n }, (_, i) => { const u = u0 + i + e, im = Object.assign(new Image(), { src: u }); im._u = u; im._a = a; FLYM[u] = { ov: Object.assign(new Image(), { src: u0 + i + '_ov' + e }), shoe: Object.assign(new Image(), { src: u0 + i + '_shoe' + e + q }) }; return im; });
+const flySet = (u0, n, e, q, a) => Array.from({ length: n }, (_, i) => { const u = u0 + i + e, im = Object.assign(new Image(), { src: u }); im._u = u; im._a = a; FLYM[u] = { ov: Object.assign(new Image(), { src: u0 + i + '_ov' + e }), shoe: Object.assign(new Image(), { src: u0 + i + '_shoe' + e + q }), g: u0 + i + '_glass.png?v=1' }; return im; });
 // Myah en vol (GIF) : [taille d'un pixel, x du corps, y des pieds]  ; l'animation boucle
-FLYI.down = flySet('assets/myah/vol/mf', 15, '.webp', '', [.1613, 177, 243]); FLYI.side = flySet('assets/myah/vol/ms', 17, '.webp?v=2', '', [.1556, 152, 255]); FLYI.up = flySet('assets/myah/vol/mb', 20, '.webp', '', [.1674, 175, 240]);
+FLYI.down = flySet('assets/myah/vol/mf', 15, '.webp?v=3', '', [.1613, 177, 243]); FLYI.side = flySet('assets/myah/vol/ms', 17, '.webp?v=3', '', [.1556, 152, 255]); FLYI.up = flySet('assets/myah/vol/mb', 20, '.webp?v=3', '', [.1674, 175, 240]);
 const flyFr = set => set[batAile(set.length)];
 function flyPut(im, x, y, K, flip) { const [s, ax, ay] = im._a, k = s * K; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(flyTint(im), -ax * k, -ay * k, im.naturalWidth * k, im.naturalHeight * k); ctx.restore(); }
 const _flyT = {};
 function flyTint(im) {   // Myah en vol avec la tenue du vestiaire : la salopette et les chaussures (dessinées en blanc) prennent la couleur et le motif choisis
   const M = FLYM[im._u || im.src]; if (!M || !M.ov.naturalWidth || !M.shoe.naturalWidth) return im;
   const o = outfit || {}, ovc = o.overall ? 'hsl(' + Math.round(o.overall.h) + ',' + Math.round(o.overall.s * 100) + '%,' + Math.round(Math.max(.35, o.overall.l) * 100) + '%)' : '#c9b4e8',
-    shc = o.shoes ? 'hsl(' + Math.round(o.shoes.h) + ',' + Math.round(o.shoes.s * 100) + '%,' + Math.round(Math.max(.25, o.shoes.l) * 100) + '%)' : '#7a5236', pn = o.pat && o.pat.overall != null && PATIMG.naturalWidth ? o.pat.overall : null;
-  const key = (im._u || im.src) + '|' + ovc + '|' + shc + '|' + pn; if (_flyT[key]) return _flyT[key];
+    shc = o.shoes ? 'hsl(' + Math.round(o.shoes.h) + ',' + Math.round(o.shoes.s * 100) + '%,' + Math.round(Math.max(.25, o.shoes.l) * 100) + '%)' : '#7a5236', pn = o.pat && o.pat.overall != null && PATIMG.naturalWidth ? o.pat.overall : null, gl = o.glasses, gm = gl ? ilImg(M.g) : null, gk = gm && brOk(gm) ? hslStr(gl) : '';
+  const key = (im._u || im.src) + '|' + ovc + '|' + shc + '|' + pn + '|' + gk; if (_flyT[key]) return _flyT[key];
   const W = im.naturalWidth, H = im.naturalHeight, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); g.drawImage(im, 0, 0);
   const part = (mk, fill) => { const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'multiply'; x.fillStyle = fill(x); x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(mk, 0, 0); g.drawImage(t, 0, 0); };
   part(M.ov, x => pn != null ? patFill(x, pn, Math.round(H * .2)) : ovc); part(M.shoe, () => shc);
+  if (gk) { const t = document.createElement('canvas'); t.width = W; t.height = H; const x = t.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'color'; x.fillStyle = gk; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'destination-in'; x.drawImage(gm, 0, 0); lightAdj(x, gl.l, W, H); g.drawImage(t, 0, 0); }   // la monture des lunettes, à sa couleur
   return (_flyT[key] = c);
 }
 function wingsToggle() {
@@ -3797,7 +3798,7 @@ const RAILS = [[[372,181.0],[596,251.3],[596,260.3],[372,190.0]],[[390.8,194.9],
 const BED_SPOT = [926, 304], BED_ANG = -69 * Math.PI / 180;
    // illustrations de Myah endormie : emplacement dans le décor
 
-const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep2.png?v=1'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
+const imgSleep = new Image(); imgSleep.src = 'assets/myah/sleep2.png?v=2'; const SLP = { w: 150, dx: 14, dy: -22, rot: .24 };
 let bedAsk = 'bottom', askQ = null, crabChoiceNew = false;
 function askQuest(txt, yes, no) { askQ = { yes, no }; bedAsk = 'quest'; bedBtns(); $('#bedPickT').textContent = 'Mission'; $('#bedPickP').textContent = txt; $('#bedPick').style.display = 'grid'; }
 const BEDS = { top: { head: [835.6, 97.4], k: .95 }, bottom: { head: [835.6, 182.6], k: .95 } };
@@ -3814,7 +3815,7 @@ function plaidOf(im, p) {   // le plaid du dormeur prend la couleur des draps de
     c.width = im.naturalWidth; c.height = im.naturalHeight; g.drawImage(im, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(' + q.map(v => Math.min(255, v * 1.06 | 0)) + ')'; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(im, 0, 0);
     _plaid[k] = { src, n: window.DECO_N | 0, cv: c }; return c; } catch (e) { return null; }
 }
-const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=3';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
+const imgShower = new Image(); imgShower.src = 'assets/myah/shower2.png?v=4';   // nouvelle Myah sous la douche : 6 images (246×324) jouées en aller-retour
 const _shFr = []; function showerSprite() {
   if (!imgShower.naturalWidth) return imgShower;
   const n = Math.round(imgShower.naturalWidth / 246), seq = [0, 1, 2, 3, 4, 5, 4, 3, 2, 1], k = seq[Math.floor(performance.now() / 160) % seq.length] % n;
@@ -5581,7 +5582,7 @@ const HB = {
     e: { k: 'ananas2', n: 'Sana', h: .82, t: [['Coucou Myah ! Regarde, j\'ai une carapace comme papa !', 'La mienne est plus petite, mais elle va grandir.'], ['Tu sais quoi ? On habite dans un ananas !', 'Un vrai ! Enfin… presque.'], ['Je compte les vagues. Une, deux, trois… Oh, j\'ai perdu le compte !'], ['Papa marche doucement, mais il fait les meilleurs câlins.'], ['Quand je serai grande, je serai exploratrice. Ou vendeuse d\'ananas !']] }, dd: 'Sato et Sana dorment bien au chaud…' } };
 const HB_SX = { noix: .9 };   // Coco, un peu plus fin
 const hbHt = k => HB[k] ? HB[k].h : HB.ananas.e.h;   // la taille d'un habitant, ou de l'enfant qui l'accompagne
-const HB_V = 7.3, HB_PAS = 17.5, IV_PAS = 21, HB_I = {}, hbIm = (k, p) => { const n = k + '_' + p; return HB_I[n] || (HB_I[n] = Object.assign(new Image(), { src: 'assets/ile/hab/' + n + '.webp?v=' + (/(^|_)ananas_/.test(n) ? 5 : /lila|_assis$/.test(n) ? 4 : 2) })); };
+const HB_V = 7.3, HB_PAS = 17.5, IV_PAS = 21, HB_I = {}, hbIm = (k, p) => { const n = k + '_' + p; return HB_I[n] || (HB_I[n] = Object.assign(new Image(), { src: 'assets/ile/hab/' + n + '.webp?v=' + (/(^|_)ananas_/.test(n) ? 5 : /lila|_assis$/.test(n) ? 4 : /_?myah/.test(n) ? 3 : 2) })); };
 const hbSt = k => { const b = ileSt(), A = b.hab && typeof b.hab === 'object' ? b.hab : (b.hab = {}); return A[k] || (A[k] = {}); }, hbLa = k => !!HB[k] && !!hbSt(k).la, hbMeu = k => { const b = ileSt(), q = b.mz && b.mz[k]; return q && Array.isArray(q.o) ? q.o.filter(o => o && ILO[o.k]) : []; }, hbA = (k, n) => HB[k] && HB[k].e && /^litd?$/.test(n) ? hbMeu(k).find(o => hbSlot(k, o.k) === n) : hbMeu(k).find(o => ILO[o.k].slot === n) || (n === 'lit' ? hbMeu(k).find(o => ILO[o.k].slot === 'lit2') : undefined);
 const hbManque = k => hbBase(k).filter(n => !hbA(k, n)), hbListe = L => { const B = ['lavabo', 'wc', 'bain']; return (B.every(n => L.includes(n)) ? L.filter(n => !B.includes(n)).flatMap(n => n === 'evier' ? [n, 'sdb'] : [n]).concat(L.includes('evier') ? [] : 'sdb') : L).map(n => n === 'sdb' ? 'une salle de bain' : n === 'evier' ? 'une cuisine' : n === 'lit' && L.includes('litd') ? 'un lit simple' : HB_UN[n]).join(', ').replace(/, ([^,]*)$/, ' et $1'); };
 const amA = k => !!(mzBiens().ami || {})[k.replace(/_(litd?)2$/, '_$1')];   // commandé chez Monsieur Trouvetout pour un ami : c'est lui qui a payé, ça ne va que chez lui
@@ -7470,7 +7471,7 @@ function kobPrep(id) {   // mini-jeu « façon Cooking Mama » lancé depuis le 
 function kobHold(row, txt) {   // Myah montre ce qu'elle vient de récolter (0 cire, 1 miel, 2 huile, 3 racine)
   const sc = Math.min(1.5, innerHeight / 430), W = 160 * sc, H = 200 * sc, c = Math.floor(Math.random() * 4), o = document.createElement('div');
   o.style.cssText = 'position:fixed;inset:0;z-index:74;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(18,30,14,.5);font-family:Swa,"Trebuchet MS",system-ui,sans-serif';
-  o.innerHTML = '<div style="width:' + W + 'px;height:' + H + 'px;background:url(assets/myah_kob.png?v=1) no-repeat;background-size:' + (W * 4) + 'px ' + (H * 4) + 'px;background-position:-' + (c * W) + 'px -' + (row * H) + 'px;animation:gpop .5s ease"></div><div style="margin-top:10px;background:#fff8e7;border-radius:14px;padding:8px 16px;font-weight:700;color:#5b3b1f;max-width:80vw;text-align:center">' + txt + '</div>';
+  o.innerHTML = '<div style="width:' + W + 'px;height:' + H + 'px;background:url(assets/myah_kob.png?v=2) no-repeat;background-size:' + (W * 4) + 'px ' + (H * 4) + 'px;background-position:-' + (c * W) + 'px -' + (row * H) + 'px;animation:gpop .5s ease"></div><div style="margin-top:10px;background:#fff8e7;border-radius:14px;padding:8px 16px;font-weight:700;color:#5b3b1f;max-width:80vw;text-align:center">' + txt + '</div>';
   player.mvx = player.mvy = 0; sfx.star(); let tm = 0; const end = () => { clearTimeout(tm); o.remove(); };
   o.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); end(); }); document.body.appendChild(o); tm = setTimeout(end, 1800);
 }
@@ -7504,7 +7505,7 @@ const SOI = 'assets/kob_soins.png?v=2', SOW = 3327, SOH = 2054;
 const KANI = new Image();
 const spr = (url, aw, ah, m, h, cls) => { const s = h / m[3]; return '<i class="sp ' + (cls || '') + '" style="width:' + (m[2] * s).toFixed(1) + 'px;height:' + h + 'px;background:url(' + url + ') -' + (m[0] * s).toFixed(1) + 'px -' + (m[1] * s).toFixed(1) + 'px/' + (aw * s).toFixed(1) + 'px ' + (ah * s).toFixed(1) + 'px no-repeat"></i>'; };
 const sprAn = (k, st, h) => spr(SOI, SOW, SOH, KA_M[k + '_' + st], h);
-const sprHeld = (t, h) => KS2_M[t] ? spr(SOI, SOW, SOH, KS2_M[t], h) : spr('assets/myah_soin.png?v=2', 3406, 214, KS_M[t], h);
+const sprHeld = (t, h) => KS2_M[t] ? spr(SOI, SOW, SOH, KS2_M[t], h) : spr('assets/myah_soin.png?v=3', 3406, 214, KS_M[t], h);
 const sprMal = h => spr(SOI, SOW, SOH, KMAL, h);
 const PIPETTE_SVG = h => '<svg viewBox="0 0 40 64" height="' + h + '" style="display:block;margin:auto"><rect x="14" y="2" width="12" height="14" rx="5" fill="#3a2a22"/><rect x="17" y="14" width="6" height="14" fill="#dfe8ec" stroke="#8aa" stroke-width="1.5"/><path d="M8 30h24l-3 30a4 4 0 0 1-4 4H15a4 4 0 0 1-4-4z" fill="#e6962b" stroke="#8a5a14" stroke-width="2"/><rect x="10" y="26" width="20" height="6" rx="2" fill="#8a5a14"/></svg>';
 const TOOLS = [{ k: 'thermo', n: 'Thermomètre' }, { k: 'cuillere', n: 'Sirop' }, { k: 'couverture', n: 'Couverture' }, { k: 'brosse', n: 'Brosse douce' }, { k: 'tisane', n: 'Tisane' }, { k: 'pipette', n: 'Pipette' }, { k: 'baume', n: 'Baume' }, { k: 'gelule', n: 'Gélules' }];
@@ -7578,7 +7579,7 @@ function vetAct() { const v = vetNear(); if (!v) return false; vetFiche(v, () =>
 /* ================= soins sur l'île (Kobhak) : le mini-jeu se joue sur la carte, comme la pêche =================
    1) thermomètre : on touche l'animal ; 2) les objets de la mallette apparaissent en bulles ; 3) un geste par soin ;
    4) l'animal guérit (cœurs, étoile). */
-const MYS = new Image(); MYS.src = 'assets/myah_soin.png?v=2';
+const MYS = new Image(); MYS.src = 'assets/myah_soin.png?v=3';
 let CARE = null;
 const CK_SP = ['hb0', 'hb1', 'hb2'].map(n => { const i = new Image(); i.src = 'assets/cook/' + n + '.png?v=37'; return i; }), HB_TIP = [[55, 257], [93, 257], [96, 254]];   // la main qui étale le baume du bout des doigts (et où sont les doigts sur chaque image)
 const HG = ['hg0', 'hg1', 'hg2'].map(n => { const i = new Image(); i.src = 'assets/cook/' + n + '.png?v=38'; return i; }), HG_TIP = [[57, 306], [67, 322], [150, 390]];   // la main qui donne la gélule (point d'ancrage : la gélule)
@@ -9452,7 +9453,7 @@ function prefPump() {
 }
 const nn = (p, n, e) => Array.from({ length: n }, (_, i) => p + i + e);
 const MG_FILES = {
-  ryt: ['assets/myah/pose.png', 'assets/rythme/chef.png', 'assets/rythme/glow.png', ...nn('assets/rythme/s', 6, '.png'), ...nn('assets/rythme/d', 6, '.png')],
+  ryt: ['assets/myah/pose.png?v=3', 'assets/rythme/chef.png', 'assets/rythme/glow.png', ...nn('assets/rythme/s', 6, '.png'), ...nn('assets/rythme/d', 6, '.png')],
   mem: ['dos0', 'dos5', 'dos10', 'plage3', 'jungle3', 'foret0'].map(n => 'assets/ui/mem/' + n + '.webp'),
   puz: ['assets/puzzle/carte.webp', ...nn('assets/puzzle/p', 12, '.png')],
   puz2: ['cygne', 'colibri'].flatMap(k => ['assets/puzzle/' + k + '_sheet.png', 'assets/puzzle/' + k + '_ghost.jpg']),
@@ -10164,7 +10165,7 @@ function waterStop() {
   try { g.gain.cancelScheduledValues(actx.currentTime); g.gain.setValueAtTime(g.gain.value, actx.currentTime); g.gain.linearRampToValueAtTime(0, actx.currentTime + .4); src.stop(actx.currentTime + .45); } catch (e) {}
 }
 function showerOn() { IN.shower = { t: 0 }; IN.x = SHOWER.x; IN.y = SHOWER.y; player.dir4 = 'down'; waterStart(); setActLabel('Fermer l\'eau'); }
-const BATH = {}; ['wash', 'towel_back', 'towel_backl', 'towel_front'].forEach(n => { const i = new Image(); i.src = 'assets/myah/' + (n === 'wash' ? 'bath_wash' : n) + '.png?v=2'; BATH[n] = i; });
+const BATH = {}; ['towel_back', 'towel_backl', 'towel_front'].forEach(n => { const i = new Image(); i.src = 'assets/myah/' + n + '.png?v=3'; BATH[n] = i; });
 let towelUntil = 0;   // après la douche : Myah reste en serviette quelques secondes
 function bathDraw(n, x, y, h, flip) { const i = BATH[n]; if (!i || !i.complete || !i.naturalWidth) return false; const w = i.naturalWidth * h / i.naturalHeight; ctx.save(); ctx.translate(x, y); if (flip) ctx.scale(-1, 1); ctx.drawImage(i, -w / 2, -h, w, h); ctx.restore(); return true; }
 function showerOff() { if (!IN.shower) return; towelUntil = time + 7; IN.shower = null; waterStop(); setActLabel(''); }
@@ -11619,7 +11620,7 @@ const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(M
 { const PF = {"sit1": 1.083, "sit2": 1.083, "sitp": 1.083, "sit34": 1.083, "sit34b": 1.083, "sitkick": 1.083, "nwin": 1.083, "jump": 1.13, "joy": 1.083, "wave": 1.061, "letter": 1.02, "gift": 1.02, "pet": 1.083, "surprise": 1.0, "dance": 1.13, "point": 1.106, "point2": 1.209, "scope": 1.106, "drum": 1.106}; for (const n in FIX.pose) if (PF[n]) FIX.pose[n] = .69 * PF[n]; for (const n in FIX.walk) FIX.walk[n] = .69 * 1.106; for (const sh of ['walkrod', 'walkbask', 'walknet', 'walkaxe', 'reach', 'scope']) for (const n in (FIX[sh] || {})) FIX[sh][n] = .69 * 1.106;   /* toutes les images (arrêt, gestes, marches) à la même taille que mains libres */ for (const n in FIX.stair) FIX.stair[n] = .69 * 1.106; for (const n in (FIX.climb || {})) FIX.climb[n] = .69 * 1.106; for (const n in FIX.lavabo) FIX.lavabo[n] = .69 * 1.106; }   // Myah a la même taille à pied qu'en action (panier, filet, canne) et dans les poses : tête mesurée sur les masques de lunettes
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
 const TABOU = new Image(); TABOU.src = 'assets/myah/tabouret.png?v=1';   // le marchepied des lavabos, posé au sol
-const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=' + (p === 'glass' ? 31 : 29); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
+const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=' + (p === 'glass' ? 32 : 29); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
 const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
 const STK = [   // stickers : objets de l'île (trim = part du bas retirée : terre, eau)
   { id: 'flower1', k: 'flower1', trim: .2, n: 'Frangipanier' }, { id: 'flower4', k: 'flower4', trim: .2, n: 'Hibiscus' }, { id: 'flower8', k: 'flower8', trim: .2, n: 'Passiflore' },
@@ -11733,9 +11734,9 @@ const BIJOUX = [   // colliers à acheter : chez Kykah (île du Cygne) et chez K
   { id: 'n_hibiscus', nm: 'Collier hibiscus', isl: 'swan', shell: 12 }, { id: 'n_etoile', nm: 'Collier étoile de mer', isl: 'swan', shell: 14 }, { id: 'n_tortue', nm: 'Collier tortue', isl: 'swan', shell: 15 }, { id: 'n_lune', nm: 'Collier lune de nacre', isl: 'swan', shell: 20, perle: 2 },
   { id: 'n_ananas', nm: 'Collier ananas', isl: 'kob', shell: 12 }, { id: 'n_papillon', nm: 'Collier papillon', isl: 'kob', shell: 18 }];
 const LUNETTES = [{ id: 'heart', nm: 'Lunettes cœur', shell: 15 }, { id: 'star', nm: 'Lunettes étoiles', shell: 15 }];   // montures qui remplacent les lunettes de Myah (planches redessinées)
-const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod', 'walkaxe'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=4'; BPIMG[k] = im; });
+const BPIMG = {}; ['walk', 'walkbask', 'walknet', 'walkrod', 'walkaxe'].forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/bp/' + MY[k].file.split('/').pop().split('?')[0] + '?v=5'; BPIMG[k] = im; });
 const GLMK = {}; function glMask(id, sh) { if (!id) return null; GLMK[id] = GLMK[id] || {}; if (!GLMK[id][sh]) { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/mk_' + sh + '_glass.png?v=8'; GLMK[id][sh] = im; } const m = GLMK[id][sh]; return m.naturalWidth ? m : null; }
-const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=6'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
+const GLIMG = {}; function glImg(id, sh) { if (!GLIMG[id]) { GLIMG[id] = {}; Object.keys(MY).forEach(k => { const im = new Image(); im.onload = () => { outfitDirty = true; }; im.src = 'assets/myah/gl_' + id + '/' + MY[k].file.split('/').pop().split('?')[0] + '?v=7'; GLIMG[id][k] = im; }); } return GLIMG[id][sh]; }
 const mySrc = (sh, o) => { if (o) o.glassId = null;   // la couleur de la monture se choisit dans la valise
   const g = o && o.glassId ? glImg(o.glassId, sh) : null; return g && g.naturalWidth ? g : img['m_' + sh]; };
 const BIJ_IMG = {};
@@ -11820,8 +11821,8 @@ function renderFrameOutfit(sheet, i, o, out) {   // une image de Myah, avec sa t
     _fx.globalCompositeOperation = 'destination-in'; _fx.globalAlpha = 1; _fx.drawImage(src, sx, sy, 256, 256, 0, 0, 256, 256);   // la couleur ne dépasse jamais le dessin de Myah (plus de carré ni de tache sur les ailes)
     if (k === 'glass') {   // lunettes : seule la monture (violette) prend la couleur ; verres, yeux et contour noir restent intacts
       const T = _fx.getImageData(0, 0, 256, 256), S = c.getImageData(0, 0, 256, 256), t = T.data, o = S.data;
-      for (let i = 0; i < t.length; i += 4) { if (!t[i + 3]) continue; if ((i >> 2) >= 256 * 118) { t[i + 3] = 0; continue; } const r = o[i], g = o[i + 1], b = o[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0, L = (mx + mn) / 2;
-        const purple = b >= g - 12 && r > g + 14 && sat > .12 && L > 50 && L < 200; t[i + 3] = purple ? Math.round(t[i + 3] * Math.min(1, (b - g + 12) / 12)) : 0; }
+      for (let i = 0; i < t.length; i += 4) { if (!t[i + 3]) continue; if ((i >> 2) >= 256 * 152) { t[i + 3] = 0; continue; } const r = o[i], g = o[i + 1], b = o[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sat = mx ? (mx - mn) / mx : 0, L = (mx + mn) / 2;
+        const purple = b >= g && r > g + 4 && sat > .07 && L > 30 && L < 212; t[i + 3] = purple ? Math.round(t[i + 3] * Math.min(1, (b - g) / 10)) : 0; }
       _fx.putImageData(T, 0, 0);
     }
     c.globalCompositeOperation = 'source-over'; c.drawImage(_ft, 0, 0);
@@ -12175,10 +12176,10 @@ function marker(x, y, sym, col) {
   ctx.fillStyle = col; ctx.strokeStyle = '#7a4b24'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(x, y, 8, 0, TAU); ctx.fill(); ctx.stroke();
   ctx.fillStyle = sym === '✔' ? '#fff' : '#5a3a14'; ctx.font = 'bold 11px Swa,sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sym, x, y + .5);
 }
-const RIDE_IMG = new Image(); RIDE_IMG.src = 'assets/myah/swanride.png?v=2';
+const RIDE_IMG = new Image(); RIDE_IMG.src = 'assets/myah/swanride.png?v=3';
 const RIDE = {"fd": [0, 0, 394, 243], "fu": [398, 0, 332, 242], "fs": [734, 0, 299, 252], "wd": [1037, 0, 202, 228], "wr": [1243, 0, 317, 233], "wl": [1564, 0, 324, 238]}, RIDE_S = .27 / 1.25;   // planche « Myah sur Gaïkin » (fd/fu/fs : en vol, de face/de dos/de côté ; wd/wr/wl : sur l'eau)
-const RIDE2 = { land: flySet('assets/myah/ride/land', 30, '.png', '?v=2'), take: flySet('assets/myah/ride/take', 30, '.png', '?v=2'),   /* décollage, atterrissage */
-  fs: flySet('assets/myah/vol/rs', 16, '.webp', '', [.231, 205, 158]), fd: flySet('assets/myah/vol/rf', 14, '.webp', '', [.231, 229, 165]), fu: flySet('assets/myah/vol/rb', 18, '.webp', '', [.231, 222, 160]) };   /* Myah sur Gaïkin (GIF) : profil, face, dos ; la tenue choisie est recolorée */
+const RIDE2 = { land: flySet('assets/myah/ride/land', 30, '.png?v=4', ''), take: flySet('assets/myah/ride/take', 30, '.png?v=4', ''),   /* décollage, atterrissage */
+  fs: flySet('assets/myah/vol/rs', 16, '.webp?v=3', '', [.231, 205, 158]), fd: flySet('assets/myah/vol/rf', 14, '.webp?v=3', '', [.231, 229, 165]), fu: flySet('assets/myah/vol/rb', 18, '.webp?v=3', '', [.231, 222, 160]) };   /* Myah sur Gaïkin (GIF) : profil, face, dos ; la tenue choisie est recolorée */
 const RIDE2_S = .33;   // mêmes tailles au décollage, en vol et debout à côté de Myah
 function drawRide2(x, y, im, ground, flip, alt) {
   if (!im || !im.complete || !im.naturalWidth) return false;
@@ -12972,7 +12973,7 @@ function giveAnim(need, done) { return done();   // plus d'image de Myah tenant 
     let img, cols, rows, r, c, nm, em;
     if (vi >= 0) { img = 'myah_veg'; cols = 4; rows = 7; r = vi; c = Math.floor(Math.random() * 4); nm = VEG[vi].n; em = VEG[vi].e; }
     else { const g = GIVE_IT[k], cell = g.c[Math.floor(Math.random() * g.c.length)]; img = 'myah_items'; cols = 4; rows = 3; r = Math.floor(cell / 4); c = cell % 4; nm = g.n; em = g.e; }
-    o.innerHTML = '<div style="width:' + W + 'px;height:' + H + 'px;background:url(assets/' + img + '.png?v=93) no-repeat;background-size:' + (W * cols) + 'px ' + (H * rows) + 'px;background-position:-' + (c * W) + 'px -' + (r * H) + 'px;animation:gpop .5s ease-out;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))"></div><div style="margin-top:6px;background:#fff8e6;border-radius:14px;padding:6px 14px;color:#5a3b1c;font-weight:bold;font-size:16px">Myah remet ' + n + ' × ' + nm + ' ' + em + '</div>';
+    o.innerHTML = '<div style="width:' + W + 'px;height:' + H + 'px;background:url(assets/' + img + '.png?v=94) no-repeat;background-size:' + (W * cols) + 'px ' + (H * rows) + 'px;background-position:-' + (c * W) + 'px -' + (r * H) + 'px;animation:gpop .5s ease-out;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4))"></div><div style="margin-top:6px;background:#fff8e6;border-radius:14px;padding:6px 14px;color:#5a3b1c;font-weight:bold;font-size:16px">Myah remet ' + n + ' × ' + nm + ' ' + em + '</div>';
     o.innerHTML = emoFix(o.innerHTML); sfx.star(); tm = setTimeout(next, 1500);
   };
   o.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); next(); }); next();
@@ -13549,7 +13550,7 @@ function cookEat(back, burnt) {   // Myah mange le plat : 8 images de l'atlas, u
     CK.box.innerHTML = cookX() + '<div class="ct"> Myah mange ' + (burnt ? 'son gâteau un peu trop cuit' : r.name) + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><img id="ckEat" src="' + L[0].src + '" style="height:94%;object-fit:contain" alt=""></div><div class="fin"><button class="bt" id="ckEb">↩ Retour</button></div>';
     cookBind(); btn(CK.box.querySelector('#ckEb'), back); const el = CK.box.querySelector('#ckEat'); let f = 0;
     const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); f = (f + 1) % 30; el.src = L[f].src; if (f === 12) sfx.blip && sfx.blip(); if (f === 29) sfx.star && sfx.star(); }, 110); CK.cleanup = () => clearInterval(iv); return; }
-  CK.box.innerHTML = cookX() + '<div class="ct"> Myah mange ' + r.name + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><div id="ckEat" style="height:96%;aspect-ratio:1;background:url(assets/myah/eat.png) 0 0/800% 400% no-repeat;image-rendering:auto"></div></div><div class="fin"><button class="bt" id="ckEb">↩ Retour</button></div>';
+  CK.box.innerHTML = cookX() + '<div class="ct"> Myah mange ' + r.name + ' !</div><div class="cs" style="background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:flex;align-items:center;justify-content:center"><div id="ckEat" style="height:96%;aspect-ratio:1;background:url(assets/myah/eat.png?v=2) 0 0/800% 400% no-repeat;image-rendering:auto"></div></div><div class="fin"><button class="bt" id="ckEb">↩ Retour</button></div>';
   cookBind(); btn(CK.box.querySelector('#ckEb'), back);
   const el = CK.box.querySelector('#ckEat'); let f = 0; const show = () => { el.style.backgroundPosition = (f / 7 * 100) + '% ' + (row / 3 * 100) + '%'; };
   show(); const iv = setInterval(() => { if (!el.isConnected) return clearInterval(iv); f = (f + 1) % 8; show(); if (f === 2 || f === 5) sfx.blip && sfx.blip(); if (f === 7) sfx.star && sfx.star(); }, 650);
