@@ -6864,6 +6864,7 @@ function petStep(dt, neuf) {
     else if (D < 15 && !player.mvx && !player.mvy) { if (!P.ec || !hbVoie(P, P.ec[0], P.ec[1])) P.ec = [1, -1].map(c => [IN.x + c * 31, IN.y + 2]).find(q => petOk(q[0], q[1]) && hbVoie(P, q[0], q[1])); if (P.ec) { but = P.ec; V = 16; } }
     if (!but && besoin && P.km > (besoin === 'pipi' ? 420 : 520) && place()) return petVa(besoin, besoin === 'pipi' ? 4.2 : 3.6);
   } else {   // il se promène tout seul
+    if (besoin && h >= 10 + jour * 5 % 7 && P.km > 40 && place()) return petVa(besoin, besoin === 'pipi' ? 4.2 : 3.6);   // même sans balade, une fois par jour
     if (la && D < 42) { P.but = null; P.w = 1.5; if (P.d === 's') P.w2 = Math.max(P.w2 || 0, 1.6); } else if (P.w > 0) { P.w -= dt; if (P.w <= 0) P.but = null; } else {
       if (!P.but) { if (P.km > 60 && Math.random() < (b.k === 'chat' ? .3 : .16)) { P.km = Math.min(P.km, 91); if (petAl(petLit(), 'dort')) return; return petVa('dort', 14 + Math.random() * 16); } for (let i = 0; i < 24 && !P.but; i++) { const g = Math.random() * TAU, r = 40 + Math.random() * 120, x = P.x + Math.cos(g) * r, y = P.y + Math.sin(g) * r * .6; if (petOk(x, y) && hbVoie(P, x, y)) P.but = [x, y]; } if (!P.but) P.w = 1; }
       if (P.but) { but = P.but; V = 13; if (dist(P.x, P.y, but[0], but[1]) < 2) { but = P.but = null; P.w = 2 + Math.random() * 5; } } }
