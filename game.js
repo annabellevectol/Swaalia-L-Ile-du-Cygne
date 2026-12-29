@@ -5106,7 +5106,7 @@ function mzPeindre(cv, zi, c) {
 }
 const mzPnt = { k: '', cv: null };
 function mzCoque() {   // la façade repeinte, vue de l'intérieur
-  const c = mzCoul(mzK), im = SC_MZI.img; if (!mzPaint(c)) return null; const key = mzK + c.join(); if (mzPnt.k === key) return mzPnt.cv; const zi = ilImg('assets/ile/i/' + mzFic(mzK) + '_p.png?v=1'); if (!brOk(zi) || !brOk(im)) return null;
+  const c = mzCoul(mzK), im = SC_MZI.img; if (!mzPaint(c)) return null; const key = mzK + c.join(); if (mzPnt.k === key) return mzPnt.cv; const zi = ilImg('assets/ile/i/' + mzFic(mzK) + '_p.png?v=' + (mzK === 'ananas' ? 2 : 1)); if (!brOk(zi) || !brOk(im)) return null;
   const v = document.createElement('canvas'); v.width = 1320; v.height = 1125; v.getContext('2d').drawImage(im, 0, 0, 1320, 1125); mzPeindre(v, zi, c); mzPnt.k = key; return mzPnt.cv = v;
 }
 /* ----- les vases fleuris : dix vases à repeindre, que Myah remplit avec les fleurs de son sac (o.fl : jusqu'à sept fleurs). Le bouquet passe derrière le bord de devant du vase ----- */
@@ -5317,7 +5317,7 @@ const MZ_HAUT = [[720, 575], [719, 440], [735, 385], [760, 335], [795, 297], [83
     nuage: [[720, 575], [719, 440], [735, 385], [760, 335], [795, 297], [833, 276], [897, 334], [1179, 258], [1247, 292], [1275, 325], [1295, 365], [1306, 405], [1312, 520], [1200, 575]],
     fleur: [[720, 575], [719, 440], [735, 385], [760, 335], [797, 296], [840, 282], [925, 262], [945, 295], [985, 304], [1030, 288], [1042, 250], [1110, 273], [1172, 262], [1212, 318], [1288, 330], [1297, 370], [1306, 405], [1312, 520], [1200, 575]],
     hote: [[720, 575], [719, 446], [733, 393], [763, 337], [817, 275], [852, 283], [882, 287], [920, 291], [950, 275], [1032, 251], [1107, 235], [1167, 227], [1219, 242], [1264, 272], [1290, 315], [1306, 363], [1312, 446], [1312, 520], [1200, 575]],
-    ananas: [[720, 575], [719, 446], [733, 393], [763, 337], [812, 285], [842, 262], [880, 245], [910, 235], [930, 268], [942, 290], [955, 250], [975, 228], [1000, 262], [1012, 225], [1042, 240], [1060, 293], [1072, 250], [1095, 228], [1140, 240], [1180, 280], [1192, 285], [1186, 242], [1220, 245], [1264, 275], [1292, 330], [1307, 363], [1312, 446], [1312, 520], [1200, 575]] };
+    ananas: [[720, 575], [719, 446], [727, 412], [738, 378], [751, 352], [777, 327], [803, 298], [842, 266], [881, 245], [920, 229], [959, 218], [1011, 209], [1063, 209], [1102, 215], [1141, 226], [1180, 243], [1219, 268], [1258, 307], [1284, 347], [1297, 372], [1309, 420], [1312, 520], [1200, 575]] };
 const MZ_RN = { 1: 'Salon', 2: 'Cuisine', 3: 'Salle de bain', 4: 'Chambre' }, MZ_G = ['Sols et murs', 'Chambre', 'Salon', 'Cuisine', 'Salle de bain', 'Lampes', 'Déco', 'Mes cadres'], MZ_K = 3.1, MZ_LIBRE = { sol: [0, 1, 3, 4, 8, 9, 11, 24, 30], mur: [0, 1, 2, 3, 5, 6, 14, 26] };   // offerts sur l'île ; les autres : ceux achetés à Monsieur Trouvetout
 const MZ_DECO = [...VA_T.map(t => 'va_' + t[0]), 'fleur', 'jardiniere', 'buisson', 'ballons', 'couronne', 'fanions', 'table', 'stand', 'banc', 'transat', 'cheval', 't_etoile', 't_conque', 't_nacre', 't_huitre', 't_turquoise', 't_coffre'];
 const SC_MZI = Object.assign({}, SC_ILE, { img: { complete: false, naturalWidth: 0 }, W: 2000, H: 1125, K: MZ_K, ile: false, floors: [MZ_BAS, MZ_LOFT], blocks: [[[884, 872], [950, 938], [976, 936], [976, 912], [902, 850]], [[1294, 886], [1338, 924], [1380, 886], [1318, 862]]], blocks1: [], exit: [-999, -999], ladder: [[1046, 812], [990, 492]] });
@@ -5368,7 +5368,7 @@ function mzReg() { if (mzReg0 || !window.decoPieces) return; mzReg0 = 1; for (co
 const mzSt = () => { mzReg(); if (mzK === 'arbre') return tvSt(); const b = ileSt(), A = b.mz && typeof b.mz === 'object' ? b.mz : (b.mz = {}), k = mzK || 'chat', q = A[k] || (A[k] = { r: {}, o: [] }); if (!q.r) q.r = {}; if (!Array.isArray(q.o)) q.o = []; if (mzReg0) q.o = q.o.filter(o => o && ILO[o.k] && isFinite(o.x) && isFinite(o.y)); if (mzReg0) { const d2 = mzLit2(q.o); q.o.forEach(o => { if (ILO[o.k].kit) { mzKpos(o, q.o); if (d2 && ILO[o.k].slot === 'commode') o.x -= 105; } }); } return q; };
 const ilSt = () => SC === SC_TEN ? tenSt() : SC === SC_MZI ? mzSt() : ileSt(), ilEch = o => (o.s || 1) * (SC === SC_MZI && ILO[o.k].t !== 'd' && !ILO[o.k].pho ? 2.2 : 1), ilRay = o => (ilD(o).r || 0) * ilEch(o);
 function mzLoad(k) {
-  mzK = ['theiere', 'chat', 'coquillage', 'noix', 'cygne', 'nuage', 'fleur', 'hote', 'ananas', 'arbre'].includes(k) ? k : 'chat'; const L = (n, s) => MZ_IM[n] || (MZ_IM[n] = Object.assign(new Image(), { src: 'assets/ile/i/' + s + '?v=1' })); const F = mzFic(mzK); SC_MZI.img = L(mzK, F + '.jpg'); L(mzK + '_o', F + '_o.png'); L(mzK + '_z', F + '_z.png'); mzReg(); mzC.k = ''; ilImg('assets/ile/i/murs_z.png?v=4');
+  mzK = ['theiere', 'chat', 'coquillage', 'noix', 'cygne', 'nuage', 'fleur', 'hote', 'ananas', 'arbre'].includes(k) ? k : 'chat'; const L = (n, s) => MZ_IM[n] || (MZ_IM[n] = Object.assign(new Image(), { src: 'assets/ile/i/' + s + (k === 'ananas' ? '?v=2' : '?v=1') })); const F = mzFic(mzK); SC_MZI.img = L(mzK, F + '.jpg'); L(mzK + '_o', F + '_o.png'); L(mzK + '_z', F + '_z.png'); mzReg(); mzC.k = ''; ilImg('assets/ile/i/murs_z.png?v=4');
 }
 const mzC = { k: '', cv: null, bk: '', ech: null, ram: null };
 function mzPieces() {   // l'échelle et la rambarde, découpées dans l'image : elles repassent devant Myah
