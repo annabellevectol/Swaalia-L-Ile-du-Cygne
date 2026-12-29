@@ -94,7 +94,8 @@
     }
     function show() { bd.innerHTML = ''; const p = page(); bd.appendChild(p); const q = p.querySelector('img'); fit(p); q.onload = () => fit(p); ui(); }
     function go(k) {   // la page se tourne
-      if (!G.b || G.an) return; const n = G.n + k; if (n < 0 || n >= G.b.p.length) return; const old = bd.querySelector('.pg'); G.n = n; const p = page(); turn(); ui();
+      if (!G.b || G.an) return; const n = G.n + k; if (n < 0 || n >= G.b.p.length) return; const old = bd.querySelector('.pg'); G.n = n; const p = page(); turn(); ui(); if (n === G.b.p.length - 1 && o.onFin) try { o.onFin(G.b.k); } catch (e) {}   // la dernière page : l'histoire est finie
+     
       if (k > 0) { bd.insertBefore(p, old); } else { bd.appendChild(p); } fit(p); p.querySelector('img').onload = () => fit(p); const mv = k > 0 ? old : p, F = [{ transform: 'rotateY(0deg)' }, { transform: 'rotateY(-105deg)' }]; if (!mv.animate) { old.remove(); return; }
       G.an = true; const an = mv.animate(k > 0 ? F : F.reverse(), { duration: 480, easing: 'ease-in-out', fill: 'forwards' }), end = () => { if (!G) return; G.an = false; old.remove(); an.cancel(); }; an.onfinish = end;
     }
