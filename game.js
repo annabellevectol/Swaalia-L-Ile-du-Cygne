@@ -16,6 +16,7 @@ const ease = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
 /* ================= images ================= */
 const img = {};
 const MY = window.MYAH;
+MY.mange = { file: 'assets/myah/mange.png?v=1', cols: 8, names: Array.from({ length: 30 }, (_, i) => 'm' + i) };   // Myah de face, à table, avec sa cuillère (GIF d'Annabelle, sans la table)
 MY.wm = { file: 'assets/myah/wm.png?v=2', cols: 1, names: ['sit'] };   // Myah assise avec le casque (walkman du phare) : recolorée comme les autres poses
 const SPR = window.SPR, TR = window.TREES;
 const TALT = { coconut: { file: 'assets/coco3.png?v=1', k: .133, kb: .12, s: {"sapling": [461, 0, 458, 535], "bare": [461, 0, 458, 535], "bud": [461, 0, 458, 535], "full": [0, 0, 457, 535], "bunch": [923, 0, 108, 100]} },
@@ -9248,14 +9249,15 @@ window.platDuJour = noms => {   // tel.js : au milieu de la semaine, en journée
   for (const o of mini.ile && Array.isArray(mini.ile.o) ? mini.ile.o : []) { if (!ILO[o.k] || !ILO[o.k].ja || (o.st | 0) < 5 || !Array.isArray(o.pl) || o.pl.length < 2) continue; const q = jaV(o.pl[0]); if (q && p[3].includes(q.k)) { if (!(IN.on && SC === SC_ILE)) { o.pl.pop(); v = q.n.toLowerCase(); } break; } }   // il se sert un tout petit peu : une seule plante, et jamais la dernière
   save(); return { id: p[0], de: mini.plat.de, n: p[2], v };
 };
-function platDraw() { const p = platLa(), im = p && platImg(p.k); if (!im) return; const w = 46, h = w * im.naturalHeight / im.naturalWidth, x = DT_H[0], y = 541; ctx.save(); ctx.fillStyle = 'rgba(40,25,10,.28)'; ctx.beginPath(); ctx.ellipse(x, y + h * .32, w * .46, 6, 0, 0, TAU); ctx.fill(); ctx.drawImage(im, x - w / 2, y - h * .58, w, h); ctx.restore(); }
-function platMange() {   // Myah s'assoit et mange, puis la table est débarrassée
-  const p = platLa(); if (!p || $('#plOv')) return; clearInput(); player.state = 'talk'; const nom = PLAT_N[p.k].replace(/^(une?|des) /, ''), V = PLAT_R[p.k] == null, G = EAT2_K[p.k] && EAT2[EAT2_K[p.k]], d = document.createElement('div'); d.id = 'plOv'; let f = 0, fini = 0;
-  d.innerHTML = '<style>#plOv{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(40,25,60,.45);color:#4b2a7a;user-select:none;-webkit-user-select:none}#plOv .pc{position:relative;width:min(92vw,66dvh,460px);background:linear-gradient(#f6ecdb,#ecdcc0);border:3px solid #c9a35a;border-radius:22px;padding:10px 12px 12px;text-align:center}#plOv h1{margin:0 46px 8px;font:400 23px/1.3 Pacifico,cursive}#plOv .px{position:absolute;right:9px;top:8px;width:44px;height:44px;border-radius:50%;border:2px solid #c9a35a;background:#fffaf0;color:#4b2a7a;font:800 18px Swa,sans-serif;padding:0}#plOv .pe{aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 40%,#fff1c9,#f4c98a 70%,#d9a05b);display:grid;place-items:center;overflow:hidden}#plOv .pe>*{height:96%;aspect-ratio:1;object-fit:contain}#plOv p{margin:8px 0 0;font:800 16px/1.25 Swa,"Trebuchet MS",sans-serif}</style><div class="pc"><button class="px" aria-label="Fermer">✕</button><h1>' + nom[0].toUpperCase() + nom.slice(1) + '</h1><div class="pe">' + (G ? '<img alt="" src="' + G[0].src + '">' : '<div style="background:url(assets/myah/eat.png?v=2) 0 0/800% 400% no-repeat;position:relative">' + (V ? '<img alt="" src="' + platUrl(p.k) + '" style="position:absolute;left:76.5%;bottom:33.5%;width:29%;transform:translateX(-50%)">' : '') + '</div>') + '</div><p>Préparé par ' + p.de + ', rien que pour toi\u00a0!</p></div>';
-  const el = d.querySelector('.pe>*'), S = V ? [5, 6, 7, 6, 7, 5, 6, 7, 6, 7, 5, 6, 7, 7] : [0, 1, 2, 3, 4, 1, 2, 3, 4, 5, 6, 7, 6, 7], N = G ? 60 : S.length, show = () => { if (G) el.src = G[f % 30].src; else el.style.backgroundPosition = S[f] / 7 * 100 + '% ' + (V ? 0 : PLAT_R[p.k]) / 3 * 100 + '%'; if (V && f > 10 && el.firstChild) el.firstChild.remove(); };
-  const kd = e => { e.stopPropagation(); if (e.key === 'Escape') fin(); }, fin = () => { if (fini) return; fini = 1; clearInterval(iv); removeEventListener('keydown', kd, true); d.remove(); delete mini.plat; if (player.state === 'talk') player.state = 'free'; save(); sfx.star && sfx.star(); say('Miam, c\'était délicieux ! Merci, ' + p.de + ' !', 3.4); };
-  const iv = setInterval(() => { if (++f >= N) return fin(); show(); if (f % (G ? 12 : 3) === 2) sfx.blip && sfx.blip(); }, G ? 130 : 650); show(); addEventListener('keydown', kd, true); ['pointerdown', 'pointerup', 'touchstart', 'touchmove', 'keyup'].forEach(e => d.addEventListener(e, v => v.stopPropagation(), { passive: true })); d.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.px')) fin(); }); document.body.appendChild(d);
+function platDraw() { const p = platLa(), im = p && platImg(p.k); if (!im) return; const w = 31, h = w * im.naturalHeight / im.naturalWidth, x = DT_H[0], y = IN.sit ? 547 : 552; ctx.save(); ctx.fillStyle = 'rgba(40,25,10,.28)'; ctx.beginPath(); ctx.ellipse(x, y + h * .32, w * .46, 4, 0, 0, TAU); ctx.fill(); ctx.drawImage(im, x - w / 2, y - h * .58, w, h); ctx.restore(); }
+const PLT = 9;   // durée du repas (3 fois l'animation)
+function platMange() {   // Myah s'assoit derrière la vraie table et mange à la cuillère, puis la table est débarrassée
+  const p = platLa(); if (!p || IN.sit) return; clearInput(); if (tool !== 'none') setTool('none'); IN.sit = { t: 0, n: 0, plat: p, seat: { id: 'plat', ap: [IN.x, IN.y], pos: [DT_H[0], DT_H[1]], dir: 'down' } }; setActLabel('');
 }
+function platFin() { const p = IN.sit.plat; standUp(); player.dir4 = 'down'; delete mini.plat; save(); sfx.star && sfx.star(); say('Miam, c\'était délicieux ! Merci, ' + p.de + ' !', 3.4); }
+const platU = () => IN.sit && IN.sit.plat ? ease(clamp(Math.min(IN.sit.t, PLT - IN.sit.t) / .9, 0, 1)) : 0;   // la vue s'approche de la table puis revient
+function platSit() { const [x, y] = [DT_H[0], 500], i = Math.floor(IN.sit.t * 10) % 30; ctx.save(); ctx.beginPath(); ctx.rect(x - 400, y - 400, 800, 800); ctx.ellipse(PLE[0], PLE[1], PLE[2], PLE[3], 0, 0, TAU); ctx.clip('evenodd'); myFrame('mange', 'm' + i, x, PLE[1] - PLE[3] + 3 + 37 * MS * IN_K * .87 * .69, false, 0, IN_K * .87); ctx.restore(); drawTblItems(2); platDraw(); }
+const PLE = [318.9, 554, 51, 21];   // le plateau de la table ronde
 let TE = null;
 function tblEdOpen(which) {
   which = which || 1; const L = tblObjs(); if (!L.length && !jarsBag().length) return; tutDone('tbl'); treLoad();
@@ -10872,6 +10874,9 @@ function updateInterior(dt) {
     else if (b.t < 1.2) b.asked = false;
     return;
   }
+  if (IN.sit && IN.sit.plat) {   // elle mange : on la laisse finir
+    p.mvx = p.mvy = 0; p.state = 'free'; setAnim('idle'); p.dir4 = 'down'; IN.sit.t += dt; actQueued = false; const n = Math.floor((IN.sit.t + 1.6) / 3); if (n !== IN.sit.n) { IN.sit.n = n; sfx.blip && sfx.blip(); } if (IN.sit.t >= PLT) platFin(); return;
+  }
   if (IN.sit) {   // assise : on ne bouge plus, Action ou une direction la relève
     p.mvx = p.mvy = 0; p.state = 'free'; setAnim('idle'); p.dir4 = IN.sit.seat.dir; IN.sit.t += dt;
     if (IN.sit.t > .5 && (actQueued || moving)) { standUp(); actQueued = false; } else { actQueued = false; return; }
@@ -11026,6 +11031,7 @@ function tapSpots() {
   if (SC === SC_KOBHAK && !handsFull()) KOB_PL.forEach(q => { if (dist(IN.x, IN.y, q.spot[0], q.spot[1]) < (q.r || 32) + 55 || (q.hl && dist(IN.x, IN.y, q.hl[0], q.hl[1]) < 85)) L.push({ id: 'kpl_' + q.txt, big: 0, x: q.hl ? q.hl[0] : q.spot[0], y: q.hl ? q.hl[1] : q.spot[1] - 6, go: () => { actQueued = false; if (dist(IN.x, IN.y, q.spot[0], q.spot[1]) > (q.r || 32) + 30 && !(q.hl && dist(IN.x, IN.y, q.hl[0], q.hl[1]) < 70)) { 0; return; } askDisp(true, q); } }); });   // halo doré + rond devant chaque porte de l'île aux Koalas
   if (IN.shower) return [{ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, on: 1, go: () => { tutDone('shower'); showerOff(); } }];
   if (IN.wash) return [{ id: 'wash', x: IN.wash.w.hl[0], y: IN.wash.w.hl[1], on: 1, go: washOff }];
+  if (IN.sit && IN.sit.plat) return [];
   if (IN.sit) { const t = IN.sit.seat; return [{ id: 'sit', x: t.hl ? t.hl[0] : t.pos[0], y: t.hl ? t.hl[1] : t.pos[1] - 95, on: 1, go: standUp }]; }
   if (SC === SC_UKAI && nearUkWc()) L.push({ id: 'ukwc', x: 1200, y: 500, go: ukWc });
   if (SC === SC_CARE && IN.floor === 0) L.push({ id: 'micro', x: 192, y: 640, go: () => { actQueued = false; openMicro(); } });   // le microscope sur le bureau
@@ -11039,7 +11045,7 @@ function tapSpots() {
   }
   if (SC === SC_OBS) SCOPE_SPOTS.forEach((s, i) => { if (dist(IN.x, IN.y, s[0], s[1]) < 120) L.push({ id: 'scope' + i, x: SCOPE_HL[i][0], y: SCOPE_HL[i][1], go: () => { actQueued = false; openScope(i); } }); });
   if (nearTbl()) L.push({ id: 'tbl', x: TBL_C[0], y: TBL_C[1] - 70, go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(1); } });
-  if (nearPlat()) L.push({ id: 'plat', x: DT_H[0], y: DT_H[1] - 34, go: () => { actQueued = false; platMange(); } });
+  if (nearPlat()) L.push({ id: 'plat', x: DT_H[0], y: DT_H[1] - 12, go: () => { actQueued = false; platMange(); } });
   else if (nearTbl2()) L.push({ id: 'tbl2', x: DT_H[0], y: DT_H[1], go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(2); } });
   [3, 4].forEach(w => { if (nearEv(w)) L.push({ id: 'tbl' + w, x: SURF[w].spots[0][0], y: SURF[w].spots[0][1] - 20, go: () => { tutDone('tbl'); actQueued = false; tblEdOpen(w); } }); });
   if (SC === SC_DISP && IN.floor === 0 && kobQ >= 2 && dist(IN.x, IN.y, DESK[0], DESK[1]) < 170) L.push({ id: 'desk', x: DESK[2], y: DESK[3], go: () => { actQueued = false; deskMenu(); } });   // le plan de travail aux flacons : on touche le halo pour préparer les remèdes
@@ -11108,11 +11114,11 @@ function renderInterior(vw, vh) {
      SC !== SC_KOBHAK && (kobScene() || !IN.lie) ? Math.max(fit, vh * (vw > vh ? Math.min(.43, Math.max(.3, 170 / vh)) : .262) / (46 * IN_K)) :   // maisons de l'île du Koala : Myah toujours à la même taille, en plan rapproché
      SC === SC_DISP || SC === SC_MK2 || SC === SC_MK5 ? Math.max(fit, vh / IN_H * .78) : Math.max(fit, sT * (SC === SC_CABIN ? .62 : SC === SC_MK1 || SC === SC_MK3 || SC === SC_MK4 ? .85 : 1));   // la cale : on recule un peu la caméra
   if (KT) KT.zb = [Math.min(sT2, vw / IN_W, (vh - KT.h - 12) / IN_H), Math.max(sT2 * 1.5, vh / IN_H * 3), sT2];
-  const sT3 = KT && KT.zq != null ? clamp(KT.zq, KT.zb[0], KT.zb[1]) : CARE ? Math.max(sT2, Math.min(vh / 190, vw / 150)) : sT2;
+  const sT3 = KT && KT.zq != null ? clamp(KT.zq, KT.zb[0], KT.zb[1]) : CARE ? Math.max(sT2, Math.min(vh / 190, vw / 150)) : IN.sit && IN.sit.plat && IN.sit.t < PLT - .9 ? Math.max(sT2, Math.min(vh / 250, vw / 260)) : sT2;
   if (IN.zsSC !== SC || IN.zs == null) { IN.zs = sT3; IN.zsSC = SC; } else IN.zs += (sT3 - IN.zs) * .1;
   const s = IN.zs;
   const careY = CARE ? 48 : 0;   // pendant un soin : on cadre Myah, l'animal et les outils au-dessus d'eux
-  const camX = IN.lie ? (IN.lie.kob ? KOB_BED.cam[0] : 700) : CARE ? (IN.x + CARE.p.x) / 2 : IN.x, camYt = IN.lie ? (IN.lie.kob ? KOB_BED.cam[1] : 200) : IN.y - 90 * dkz - careY;
+  const camX = IN.lie ? (IN.lie.kob ? KOB_BED.cam[0] : 700) : CARE ? (IN.x + CARE.p.x) / 2 : IN.x + (DT_H[0] - IN.x) * platU(), camYt = IN.lie ? (IN.lie.kob ? KOB_BED.cam[1] : 200) : IN.y + (490 - IN.y) * platU() - 90 * dkz - careY;
   const kz = KT && ktOk() && ktOk()[KT.z], vhK = kz ? vh - KT.h : vh, kx = kz ? kz[1] * SC.W : camX; IN.ktX = kz ? (IN.ktX == null ? IN.x : IN.ktX + (kx - IN.ktX) * .12) : null;   // choix des tissus : la vue va sur le tissu choisi, au-dessus du panneau
   let ox = (vw - IN_W * s) / 2; if (IN_W * s > vw) ox = Math.min(0, Math.max(vw - IN_W * s, vw / 2 - (kz ? IN.ktX : camX) * s));
   let oy = (vh - IN_H * s) / 2 + 6;
@@ -11325,7 +11331,7 @@ function renderInterior(vw, vh) {
   const drawMy = () => { if (IN.apiT && IN.apiT > 0 && time >= IN.apiT) { IN.apiT = 0; IN.smoke = time; }   // au bout de 4 s, pouf : retour à la salopette
     drawMy0(); if (IN.smoke && time - IN.smoke < .9) { const k = (time - IN.smoke) / .9, x = IN.hive ? LAD.x : IN.x, y = IN.hive ? LAD.y : IN.y; if (FLYC.complete && FLYC.naturalWidth) { const h = 58 + k * 16, w = h * FLYC.naturalWidth / FLYC.naturalHeight; ctx.save(); ctx.globalAlpha = .9 * (1 - k * k); ctx.drawImage(FLYC, x - w / 2, y - h * .92, w, h); ctx.restore(); } } if (SC === SC_KOBHAK && IN.hive && IN.hive.top && !IN.hive.busy) drawHalo({ x: RUCHE.x, y: RUCHE.y - 16, r: 11, dot: true });   // en haut de l'échelle : le point lumineux sur la ruche, par-dessus Myah
   if (SC === SC_MK2 && !SC.kl && IN.x > 1040 && IN.y > 640 && SC.img.complete) { ctx.save(); ctx.beginPath(); ROPE_FG.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); ctx.drawImage(SC.img, 0, 0); ctx.restore(); } for (const [P, ok] of [[TOMBA_FG, IN.y < 554 && IN.x > 985 && IN.x < 1185], [SHOP_FG, IN.y < 500 && IN.x > 275 && IN.x < 450]]) if (SC === SC_KOBHAK && ok) { ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip(); const ds = dayState(), a = KOB_IMG[ds.A.n], b = KOB_IMG[ds.B.n]; if (a && a.naturalWidth) ctx.drawImage(a, 0, 0, IN_W, IN_H); if (b && b !== a && ds.u > 0 && b.naturalWidth) { ctx.globalAlpha = ds.u; ctx.drawImage(b, 0, 0, IN_W, IN_H); } ctx.restore(); } if (SC === SC_KOBHAK) bridgeRopeFg(); if (SC === SC_KOBHAK && IN.y < 292 && IN.x > 330 && IN.x < 440) treeFg(); };
-  const drawMy0 = () => { if (IN.wf) { const f = IN.wf, set = FLYI[f.fd === 'up' ? 'up' : f.fd === 'side' ? 'side' : 'down'], im = flyFr(set), fl = f.fd === 'side' && player.face < 0; ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y, 14, 5, 0, 0, TAU); ctx.fill(); ctx.restore(); if (im.complete && im.naturalWidth) flyPut(im, IN.x, IN.y - f.alt - Math.sin(time * 2) * 2, SC.K, fl); return; } if (IN.hive && SC === SC_KOBHAK) { drawHiveMyah(); return; } if (CARE && SC === SC_KOBHAK) { careDrawMyah(); return; } if (IN.wm) { wmDrawMyah(); return; } if (IN.lie) { drawLie(); return; } if (IN.sit) { drawSit(); return; } if (!(IN.wash && IN.wash.w.px)) { const kr = IN.climb ? 0 : kobScene() ? 46 * IN_K * .76 * .2 : 34; ctx.save(); ctx.fillStyle = kobScene() ? 'rgba(0,0,0,.24)' : 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y + (kobScene() ? -2 : 4), kr, kobScene() ? kr * .38 : 12, 0, 0, TAU); ctx.fill(); ctx.restore(); }   // île du Koala : même ombre discrète que sur l'île du Cygne
+  const drawMy0 = () => { if (IN.wf) { const f = IN.wf, set = FLYI[f.fd === 'up' ? 'up' : f.fd === 'side' ? 'side' : 'down'], im = flyFr(set), fl = f.fd === 'side' && player.face < 0; ctx.save(); ctx.globalAlpha = .25; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y, 14, 5, 0, 0, TAU); ctx.fill(); ctx.restore(); if (im.complete && im.naturalWidth) flyPut(im, IN.x, IN.y - f.alt - Math.sin(time * 2) * 2, SC.K, fl); return; } if (IN.hive && SC === SC_KOBHAK) { drawHiveMyah(); return; } if (CARE && SC === SC_KOBHAK) { careDrawMyah(); return; } if (IN.wm) { wmDrawMyah(); return; } if (IN.lie) { drawLie(); return; } if (IN.sit) { if (IN.sit.plat) platSit(); else drawSit(); return; } if (!(IN.wash && IN.wash.w.px)) { const kr = IN.climb ? 0 : kobScene() ? 46 * IN_K * .76 * .2 : 34; ctx.save(); ctx.fillStyle = kobScene() ? 'rgba(0,0,0,.24)' : 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(IN.x, IN.y + (kobScene() ? -2 : 4), kr, kobScene() ? kr * .38 : 12, 0, 0, TAU); ctx.fill(); ctx.restore(); }   // île du Koala : même ombre discrète que sur l'île du Cygne
     if (SC === SC_HOME && (IN.shower || (IN.steam || 0) > .45)) return;   // sous la douche : seulement le dessin de la douche (pas de Myah en double)
     if (IN.wash && IN.wash.w.px) { const q = IN.wash.w.px, n = Math.floor(IN.wash.t * 9) % 22, k = MS * IN_K * FIX.lavabo.lav1; if (TABOU.naturalWidth) ctx.drawImage(TABOU, q[0] - 128 * k, q[1] + (160 - 212) * k, 256 * k, 128 * k); myFrame('lavabo', 'lav' + ((n < 12 ? n : 22 - n) + 1), q[0], q[1], !!q[2], 0, IN_K); return; }   // au lavabo : de profil sur son marchepied, elle se frotte les mains
     const o = myahPose(); ctx.save(); ctx.globalAlpha = 1 * (1 - Math.min(1, .8 * ease(Math.max(IN.steam || 0, puffAmt())) + (SC === SC_HOME ? .2 * ease(IN.steam || 0) : 0)));
@@ -11810,7 +11816,7 @@ const FIX = Object.fromEntries(Object.keys(MY).map(k => [k, Object.fromEntries(M
 /* ================= tenue de Myah (valise) : couleurs + stickers ================= */
 const TABOU = new Image(); TABOU.src = 'assets/myah/tabouret.png?v=1';   // le marchepied des lavabos, posé au sol
 const MK = {}; Object.keys(MY).forEach(k => { MK[k] = {}; ['ov', 'sh', 'shoe', 'hair', 'glass'].forEach(p => { const i = new Image(); i.src = 'assets/myah/mk_' + k + '_' + p + '.png?v=' + (p === 'glass' ? 33 : 30); MK[k][p] = i; }); });   // masques : salopette / t-shirt / chaussures
-const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1;   // cadre de la salopette sur chaque image (pour placer les stickers)
+const MBOX = window.MYMASK || {}; MBOX.wm = [[80, 111, 175, 196]]; FIX.wm.sit = 1; MBOX.mange = Array.from({ length: 30 }, () => [103, 128, 154, 174]);   // cadre de la salopette sur chaque image (pour placer les stickers)
 const STK = [   // stickers : objets de l'île (trim = part du bas retirée : terre, eau)
   { id: 'flower1', k: 'flower1', trim: .2, n: 'Frangipanier' }, { id: 'flower4', k: 'flower4', trim: .2, n: 'Hibiscus' }, { id: 'flower8', k: 'flower8', trim: .2, n: 'Passiflore' },
   { id: 'flower9', k: 'flower9', trim: .2, n: 'Lotus bleu' }, { id: 'flower0', k: 'flower0', trim: .2, n: 'Héliconia' }, { id: 'flower5', k: 'flower5', trim: .2, n: 'Fleur rose' },
@@ -11938,7 +11944,7 @@ function neckView(sheet, name) {
   const m = /^f?(dr|dl)\d*$/.exec(name); if (m && sheet !== 'pose') return m[1] === 'dl' ? '34m' : '34';
   return v;
 }
-let NECKP = null; fetch('assets/myah/neck.json?v=2').then(r => r.json()).then(d => { NECKP = d; outfitDirty = true; }).catch(() => {});   // [0 = de face, 1 / -1 = de profil ; x ; y] du cou sur chaque image de Myah
+let NECKP = null; fetch('assets/myah/neck.json?v=3').then(r => r.json()).then(d => { NECKP = d; outfitDirty = true; }).catch(() => {});   // [0 = de face, 1 / -1 = de profil ; x ; y] du cou sur chaque image de Myah
 const NECK_ST = {   // b : perles du centre vers la nuque (couleur, ou morceau du dessin [x, y, l, h, taille]) ; p : pendentif [x, y, l, h, taille] ou breloque
   shell: { b: [[131, 110, 36, 46, 7], [143, 74, 40, 42, 7], [153, 52, 28, 28, 4.5]], g: [[45, 115, 32, 46, 7], [14, 84, 42, 44, 7], [12, 46, 32, 30, 4.5]], p: [65, 131, 62, 58, 12] },
   n_corail: { b: [[127, 126, 38, 42, 7], [148, 114, 24, 24, 4], [152, 76, 32, 38, 6.5], [152, 52, 26, 26, 4]], g: [[41, 130, 34, 38, 7], [20, 112, 28, 30, 5], [10, 82, 34, 34, 6.5], [30, 56, 26, 26, 4]], p: [73, 136, 46, 46, 11] },

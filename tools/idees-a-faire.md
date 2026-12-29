@@ -13,5 +13,5 @@
 - Cadeau de Papa et Maman au 7e jour sur l'île : choisir entre un chien et un chat.
 - Il faut le nourrir et le promener ; il se promène aussi tout seul.
 
-## Plats des habitants (v1020)
-- Reste à remplacer : Myah qui mange de face à table (gif d'Annabelle, table vide), à la place des images de profil de assets/myah/eat.png.
+## Animaux de compagnie : dessins demandés à Annabelle
+- 2 planches : le chien, le chat (marche de profil / face / dos, mange à la gamelle, dort). Ils suivent Myah sans laisse.
