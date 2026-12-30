@@ -1969,7 +1969,7 @@ const fishHoldNeeded = () => player.state === 'fishing' && (fs.phase === 'bite' 
       }
       if (!t) {
         const st = IN.floor === 1 ? IN_LADDER[1] : [IN_EXIT[0], IN_EXIT[1] - 40];
-        t = reachNearest(IN.x, IN.y, st[0], st[1], okC, 8, SC === SC_HOME ? 120 : 30) || [st[0], st[1]];
+        t = search(st[0], st[1], okC, 8, 200) || reachNearest(IN.x, IN.y, st[0], st[1], okC, 8, 30) || [st[0], st[1]];   // remise près de la porte (ou de l'échelle), jamais coincée entre les meubles
       }
       IN.x = t[0]; IN.y = t[1]; sfx.hop && sfx.hop(); say('Myah est remise sur un chemin libre', 2.8); return;
     }
@@ -2993,7 +2993,7 @@ function sickRoll() {   // appelé chaque nouveau jour de jeu
   if (mini.sickLast == null && !storyOn()) { mini.sickLast = dn - 1; return; }   // Balade : personne n'est malade les deux premiers jours
   if (dn - (mini.sickLast == null ? -99 : mini.sickLast) < 3) return;
   const prev = mini.sick && mini.sick.k, ks = Object.keys(SICK_WHO).filter(k => k !== prev);
-  const k = ks[Math.floor(Math.random() * ks.length)]; let I = SICK_ILL.filter(o => o.fetch !== k); const c = I[Math.floor(Math.random() * I.length)];
+  const k = ks[Math.floor(Math.random() * ks.length)]; let I = SICK_ILL.filter(o => o.fetch !== k && !(k === 'pecheur' && (o.item === 'aloe' || o.item === 'eucalyptus' || (o.items || []).some(([i]) => i === 'aloe' || i === 'eucalyptus'))));   // Zyno malade : jamais un remède qui pousse sur l'île Koala, seul lui peut y emmener Myah const c = I[Math.floor(Math.random() * I.length)];
   mini.sick = Object.assign({ k, day: dn, got: false, ok: false }, c); mini.sickLast = dn; save();
 }
 function sickReward(who) {   // un mélange au hasard : coquillages, graines ou trésor rare
@@ -3005,7 +3005,7 @@ function sickReward(who) {   // un mélange au hasard : coquillages, graines ou 
 }
 let sickUp = null; const SICK_UP_IM = {};   // guéri : petit nuage, puis l'habitant debout à côté du lit (jusqu'à ce qu'on sorte)
 function sickLulia(who, por) {   // retourne true si Lulia parle du malade
-  const S = mini.sick; if (!sickOn() || !S || S.ok) return false; const nm = SICK_WHO[S.k], free = () => { player.state = 'free'; };
+  const S = mini.sick; if (S && S.k === 'pecheur' && !S.ok && ((S.items || []).some(([i]) => i === 'aloe' || i === 'eucalyptus') || S.item === 'aloe' || S.item === 'eucalyptus')) { Object.assign(S, { ill: 'a mal au cœur', item: 'menthe', n: 1, items: null, fetch: null, nm: 'de la menthe', why: 'La menthe fraîche calme le mal au cœur.' }); save(); }   // anciennes parties : remède impossible remplacé if (!sickOn() || !S || S.ok) return false; const nm = SICK_WHO[S.k], free = () => { player.state = 'free'; };
   const IT = S.items || (S.item ? [[S.item, S.n]] : []), has = S.fetch ? S.got : IT.every(([k, n]) => (inv[k] | 0) >= n);
   if (has) { if (!S.fetch) IT.forEach(([k, n]) => { inv[k] -= n; }); S.ok = true; sickUp = { k: S.k, t: time }; save(); renderHud();
     openDialog(who, ['Merci, Myah ! C\'est exactement ce qu\'il fallait.', S.why, nm + ' va déjà beaucoup mieux. Il peut rentrer chez lui !'], () => { free(); sickReward(nm); }, por); return true; }
@@ -11289,7 +11289,7 @@ function updateInterior(dt) {
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
-    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (brOffer(pKey(o), o)) { } else if (o === MAI && (kobhakOpen() || o.met) && window.comptoirOpen) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, extraLines(o)), () => { if (o === YUR) openColl(); }, o.portrait); }
+    else if (SC.npc && IN.floor === 0 && (IN.tapNpc === SC.npc || dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || (SC === SC_HOME ? 110 : 70)))) { IN.tapNpc = null; p.dir4 = 'up'; setAnim('idle'); const o = SC.npc.get(); if (postTalk(o)) { } else if (o === MAI && (kobhakOpen() || o.met) && window.comptoirOpen) maiTicket(o); else if (o === JUL && SC === SC_MUS && !(storyOn() && qState[o.id] !== 'done')) julMus(); else if (o.kid || o.chal) kidTalk(o); else if (o === JUL && storyOn() && (!unlocked(o) || qState[o.id] === 'done' || (qState[o.id] === 'new' && o !== QUESTS.find(z => qState[z.id] !== 'done')))) { openDialog(o.who, o.met ? chatter(o.npc) : (o.met = true, ['Bienvenue au Musée Kaïkiti, Myah ! Je suis Yulia, la directrice. Je veille sur nos trésors. 🏛️', 'Voici le tableau de la collection : les objets en gris sont ceux qu\'il reste à trouver.']), () => { player.state = 'free'; openColl(); }, o.portrait); } else if (o.id) talkTo(o); else openDialog(o.who, o.met ? chatter(o.key) : (o.met = true, extraLines(o)), () => { if (o === YUR) openColl(); }, o.portrait); }
     else if (musAct()) { }
     else if (nearScope()) openScope(nearScope() - 1);
     else if (nearPaint()) askPaint(true);
