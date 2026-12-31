@@ -12114,7 +12114,7 @@ function updateHint() {
       if ((near === '[a-tresor]' || near === '[a-prendre]') && nearQ) hz = { x: nearQ.cx, y: nearQ.cy, r: 15 };   // buisson / coffre : halo, pas de bulle
       else { const ap = IS_TOUCH ? ' — touche le bouton Action' : ' — appuie sur Action'; t = near === '[a-donner]' ? tutHint('give', 'Donner à ' + nearN + ap) : near === '[a-parler]' ? tutHint('talk', 'Parler à ' + nearN + ap) : near; hintAt = nearP; }   // l'aide ne s'affiche qu'une fois   // bulle de texte simple
     }
-    else if (gardenNear()) { hz = { x: GX + 3, y: GY - 6, r: 6, dot: true }; tapT = { x: GX + 3, y: GY - 6 }; t = tutHint('garden', 'Potager 🌱 — ' + (IS_TOUCH ? 'touche le bouton Action' : 'appuie sur Action')); hintAt = [GX, GY - 18]; }
+    else if (gardenNear()) { hz = { x: GX + 3, y: GY - 6, r: 6, dot: true, top: true }; tapT = { x: GX + 3, y: GY - 6 }; t = tutHint('garden', 'Potager 🌱 — ' + (IS_TOUCH ? 'touche le bouton Action' : 'appuie sur Action')); hintAt = [GX, GY - 18]; }
     else if (!DIFF[level].halo && (tool === 'basket' || tool === 'net')) { /* niveau Défi : pas de halo, on cherche soi-même */ }
     else if (tool === 'basket' && (nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK))) { const o = nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK); hz = { x: o.x, y: o.y + 2, r: o.tree ? 11 : 16 }; }   // assez large pour dépasser sous la fleur
     else if (tool === 'axe' && !brFall) { const o = bananas.filter(o => !brIsCut(o) && dist(o.x, o.y, p.x, p.y) < R_PICK).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0]; if (o) hz = { x: o.x, y: o.y + 2, r: 11 }; }
@@ -12803,7 +12803,7 @@ function render() {
   if (started && SC !== SC_KOBHAK) HOUSES.forEach(h => {
     if (h.scene && !closedNow(h)) { const p = doorHalo(h); doorPointHalo(p[0], p[1]); }
   });
-  if (hz && !IN.on) { if (hz.boat || hz.door) boatHalo(hz.x, hz.y); else drawHalo(hz); }
+  if (hz && !IN.on && !hz.top) { if (hz.boat || hz.door) boatHalo(hz.x, hz.y); else drawHalo(hz); }
   if (swanLake() && player.mount && !IN.on) { boatHalo(SW_LAKE[0], SW_LAKE[1]); if (dist(player.x, player.y, SW_LAKE[0], SW_LAKE[1]) < 16) boatHalo(SW_LAKE[0], SW_LAKE[1]); }   // zone d'atterrissage : petit halo lumineux du lac
   const tint = dst.tint, useL = false;   // plus de teinte jour / nuit sur les personnages dehors : mêmes couleurs que dans les maisons (avant : tint[3] > .012)
   if (useL) { if (lcv.width !== cv.width || lcv.height !== cv.height) { lcv.width = cv.width; lcv.height = cv.height; } lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, lcv.width, lcv.height); lctx.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, -cam.x * cam.z * dpr, -cam.y * cam.z * dpr); lctx.imageSmoothingEnabled = true; lctx.imageSmoothingQuality = 'medium'; ctx = lctx; }
@@ -12869,6 +12869,7 @@ function render() {
   else if (p.mount === 'float') items.push({ y: p.y, draw() { if (drawRide(p.x, p.y, 'float', p.alt)) return; drawLegendSpr(ctx, { x: p.x, y: p.y, s: SW_MOUNT, t: time, dir: p.face, mode: 'float', alt: p.alt, sparkle: .12, rider: drawRider }); } });
   /* le nom du lieu s'affiche seulement dans la pastille en haut de l'écran (#placeB) */
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
+  if (hz && hz.top && !IN.on) drawHalo(hz);   // halo du potager par-dessus la jardinière et Myah, entier
   INDOOR_QUEST_LOCATIONS.forEach(({ quest, house }) => {
     const q = QUESTS.find(item => item.id === quest), h = HOUSES.find(item => item.id === house);
     if (!q || !h || !h.lab) return;
