@@ -12116,7 +12116,7 @@ function updateHint() {
       if ((near === '[a-tresor]' || near === '[a-prendre]') && nearQ) hz = { x: nearQ.cx, y: nearQ.cy, r: 15 };   // buisson / coffre : halo, pas de bulle
       else { const ap = IS_TOUCH ? ' — touche le bouton Action' : ' — appuie sur Action'; t = near === '[a-donner]' ? tutHint('give', 'Donner à ' + nearN + ap) : near === '[a-parler]' ? tutHint('talk', 'Parler à ' + nearN + ap) : near; hintAt = nearP; }   // l'aide ne s'affiche qu'une fois   // bulle de texte simple
     }
-    else if (gardenNear()) { hz = { x: GX + 3, y: GY - 6, r: 6, dot: true, top: true }; tapT = { x: GX + 3, y: GY - 6 }; t = tutHint('garden', 'Potager 🌱 — ' + (IS_TOUCH ? 'touche le bouton Action' : 'appuie sur Action')); hintAt = [GX, GY - 18]; }
+    else if (gardenNear()) { hz = { x: GX + 3, y: GY - 6, r: 6, garden: true, top: true }; tapT = { x: GX + 3, y: GY - 6 }; t = tutHint('garden', 'Potager 🌱 — ' + (IS_TOUCH ? 'touche le bouton Action' : 'appuie sur Action')); hintAt = [GX, GY - 18]; }
     else if (!DIFF[level].halo && (tool === 'basket' || tool === 'net')) { /* niveau Défi : pas de halo, on cherche soi-même */ }
     else if (tool === 'basket' && (nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK))) { const o = nearestItem(bananas, p.x, p.y, R_PICK) || nearestItem(flowers, p.x, p.y, R_PICK); hz = { x: o.x, y: o.y + 2, r: o.tree ? 11 : 16 }; }   // assez large pour dépasser sous la fleur
     else if (tool === 'axe' && !brFall) { const o = bananas.filter(o => !brIsCut(o) && dist(o.x, o.y, p.x, p.y) < R_PICK).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0]; if (o) hz = { x: o.x, y: o.y + 2, r: 11 }; }
@@ -12871,7 +12871,13 @@ function render() {
   else if (p.mount === 'float') items.push({ y: p.y, draw() { if (drawRide(p.x, p.y, 'float', p.alt)) return; drawLegendSpr(ctx, { x: p.x, y: p.y, s: SW_MOUNT, t: time, dir: p.face, mode: 'float', alt: p.alt, sparkle: .12, rider: drawRider }); } });
   /* le nom du lieu s'affiche seulement dans la pastille en haut de l'écran (#placeB) */
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-  if (hz && hz.top && !IN.on) drawHalo(hz);   // halo du potager par-dessus la jardinière et Myah, entier
+  if (hz && hz.garden && !IN.on) {   // contour lumineux de la jardinière quand Myah s'approche, rien d'autre ne brille
+    ctx.save(); const pu = .55 + .25 * Math.sin(time * 4);
+    ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
+    ctx.shadowColor = 'rgba(255,214,110,.9)'; ctx.shadowBlur = 7;
+    ctx.strokeStyle = 'rgba(255,224,140,' + pu + ')'; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,246,200,' + (pu * .8) + ')'; ctx.lineWidth = .7; ctx.stroke();
+    ctx.restore(); }
   INDOOR_QUEST_LOCATIONS.forEach(({ quest, house }) => {
     const q = QUESTS.find(item => item.id === quest), h = HOUSES.find(item => item.id === house);
     if (!q || !h || !h.lab) return;
