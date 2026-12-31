@@ -13345,10 +13345,24 @@ function drawMul(im, s, dx, dy, dw, dh, chaud) {   // teinte de l'heure en assom
 function gardenDraw() {
   gdMigrate();
   const im = gImg(GPOT_IMG);
-  ctx.save();   // seulement les 6 cases (terre divisée en 6) dans l'intérieur de la jardinière d'origine : cadre, sol, poteau et décor de la map intacts, aucun patch
+  ctx.save();   // fond marron terre dessiné + lignes des 6 cases faites main, dans le losange des 4 coins d'Annabelle, sans déborder (demandé par Annabelle le 2026-12-31, à la place du morceau d'image)
   ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
-  ctx.globalAlpha = .9;   // légère transparence demandée par Annabelle, pousses et coche restent pleines
-  if (im.complete && im.naturalWidth) drawMul(im, [70, 25, 495, 255], 205.4, 128.1, 54, 27.2, true);   // intérieur de la nouvelle jardinière, teinte de l'heure comme la carte
+  const tn = dayState().tint, ta = tn[3] || 0, warm = tn[0] > 150, tu = Math.min(1, ta / (warm ? .2 : .4));
+  const mul = c => 'rgb(' + c.map((v, i) => Math.round(v * [1 - .38 * tu, 1 - .52 * tu, 1 - .62 * tu][i])).join() + ')';   // teinte de l'heure brun doré chaud, jamais verdâtre
+  ctx.globalAlpha = .97;   // légère transparence gardée, cases bien lisibles
+  ctx.fillStyle = mul([122, 86, 54]); ctx.fill();   // fond marron terre
+  const P = (u, v) => [GIN[0][0] + u * (GIN[1][0] - GIN[0][0]) + v * (GIN[3][0] - GIN[0][0]), GIN[0][1] + u * (GIN[1][1] - GIN[0][1]) + v * (GIN[3][1] - GIN[0][1])];
+  ctx.fillStyle = mul([104, 72, 44]);   // terre remuée dans chaque case, petits sillons doux
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) for (let k = 0; k < 3; k++) {
+    const a = P(c / 3 + .06, r / 2 + .12 + k * .13), b = P((c + 1) / 3 - .06, r / 2 + .12 + k * .13);
+    ctx.strokeStyle = mul(k % 2 ? [96, 66, 40] : [140, 102, 66]); ctx.lineWidth = .9; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  ctx.strokeStyle = mul([183, 139, 90]); ctx.lineWidth = 1.1; ctx.lineJoin = 'round';   // lignes des 6 cases, couleur bois/escaliers douce, nettes, clippées au losange
+  [1 / 3, 2 / 3].forEach(u => { const a = P(u, 0), b = P(u, 1); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+  { const a = P(0, .5), b = P(1, .5); ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+  ctx.strokeStyle = mul([138, 98, 56]); ctx.lineWidth = .5;
+  [1 / 3, 2 / 3].forEach(u => { const a = P(u, 0), b = P(u, 1); ctx.beginPath(); ctx.moveTo(a[0], a[1] + .7); ctx.lineTo(b[0], b[1] + .7); ctx.stroke(); });
+  { const a = P(0, .5), b = P(1, .5); ctx.beginPath(); ctx.moveTo(a[0], a[1] + .7); ctx.lineTo(b[0], b[1] + .7); ctx.stroke(); }
   ctx.restore();
   if (gardenNear()) {   // contour lumineux fin et transparent, sous les pousses et les coches, coupé derrière le poteau (tracé atelier d'Annabelle) : il ne passe jamais par-dessus le poteau, lueur comprise
     ctx.save(); const pu = .28 + .1 * Math.sin(time * 4);
