@@ -42,7 +42,7 @@
 Object.defineProperty(HTMLImageElement.prototype,'src',{configurable:true,enumerable:d.enumerable,get:function(){return d.get.call(this)},set:function(v){if(go||!re.test(String(v)))d.set.call(this,v);else Q.push([this,v]);}});
 function rel(){if(go)return;go=true;Object.defineProperty(HTMLImageElement.prototype,'src',d);for(var i=0;i<Q.length;i++)d.set.call(Q[i][0],Q[i][1]);Q=null;}
 window.__imgGo=rel;addEventListener('DOMContentLoaded',function(){requestAnimationFrame(function(){if(window.requestIdleCallback)window.requestIdleCallback(rel,{timeout:2500});else setTimeout(rel,1800)})});setTimeout(rel,4000);})();</script><style>#chg{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#fff6e4,#f1dcb6);transition:opacity .6s}#chg.out{opacity:0;pointer-events:none}#chg .bx{display:grid;justify-items:center;gap:14px;width:min(80vw,360px);font-family:Swa,system-ui,sans-serif;color:#5a3a1e}#chg img{width:min(46vw,200px);}#chg h2{margin:0;font:400 calc(34px * var(--tz,1)) Pacifico,Georgia,serif;letter-spacing:.04em}#chg .bar{width:100%;height:14px;border-radius:99px;background:#e6cc9b;box-shadow:inset 0 1px 3px rgba(90,58,30,.35);overflow:hidden}#chg .bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c9a35a,#a982d6);transition:width .3s}#chg p{margin:0;font-size:calc(15px * var(--tz,1));opacity:.8}@keyframes chgF{50%{transform:translateY(-8px)}}@media (prefers-reduced-motion:reduce){#chg img{animation:none}}</style><script>/* écran de chargement : toutes les images sont demandées tout de suite, et on attend qu'elles soient prêtes */
-(function(){window.__imgGo&&window.__imgGo();var cur=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!cur||!cur.set)return;var n=0,ok=0,done=false,t0=Date.now(),W=new WeakSet();
+(function(){try{var _rep=+localStorage.getItem('ile-du-cygne-myah-v3-rep')||0;if(_rep>0&&Date.now()-_rep<3*3600e3){var _st=document.createElement('style');_st.textContent='#chg{display:none!important}';document.head.appendChild(_st);}}catch(e){}window.__imgGo&&window.__imgGo();var cur=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');if(!cur||!cur.set)return;var n=0,ok=0,done=false,t0=Date.now(),W=new WeakSet();
 var vu=0,R0=0;try{R0=+localStorage.getItem('swChgN')||0}catch(e){}
 /* la barre suit le vrai chargement : d'abord les fichiers du jeu (jusqu'à 50 %, selon leur poids), puis les images ; elle avance doucement et ne recule jamais */
 function scr(){if(document.readyState==='complete')return 1;var L=document.querySelectorAll('script[src]'),P={},t=0,f=0;performance.getEntriesByType('resource').forEach(function(e){P[e.name]=1});L.forEach(function(e){var k=/\/game\.js/.test(e.src)?20:1;t+=k;if(P[e.src])f+=k});return t>20?f/t:0;}
@@ -1367,7 +1367,7 @@ body.bigtext .card h1,body.bigtext2 .card h1{overflow-wrap:break-word;line-heigh
 <script defer src="livres.js?v=11"></script>
 <script defer src="comptoir.js?v=5"></script>
 <script defer src="cygnette.js?v=6"></script>
-<script defer src="game.js?v=1059"></script>
+<script defer src="game.js?v=1060"></script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { if (navigator.onLine) r.update(); }).catch(() => {});</script>
 </body>
 </html>

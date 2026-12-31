@@ -13094,7 +13094,9 @@ setTimeout(() => autoStart(), 0);
 const repMark = on => { try { if (on) localStorage.setItem(SAVE_KEY + '-rep', String(Date.now())); else localStorage.removeItem(SAVE_KEY + '-rep'); } catch (e) {} };
 const repOk = () => { try { const t = +localStorage.getItem(SAVE_KEY + '-rep') || 0, d = Date.now() - t; return t > 0 && d >= 0 && d < 3 * 3600e3; } catch (e) { return false; } };
 function autoStart() {   // reprise après une autre appli, ou option « écran d'accueil passé »
-  if (_autoTried || !skipTitle || started) return;   // l'écran d'accueil (choix Balade/Aventure et sauvegardes) s'affiche toujours après le chargement beige, sauf option « écran d'accueil passé » dans les réglages let n = 0; try { n = +localStorage.getItem(SAVE_KEY + '-active') || 0; } catch (e) {}
+  if (_autoTried || started) return;
+  if (!skipTitle && !repOk()) return;   // ouverture fraîche : chargement beige puis accueil ; retour d'arrière-plan (< 3 h) ou option « écran d'accueil passé » : reprise directe, sans chargement ni accueil
+  let n = 0; try { n = +localStorage.getItem(SAVE_KEY + '-active') || 0; } catch (e) {}
   if (!n || !readSlot(n)) return; _autoTried = true; repMark(false); slot = n; load(n); startGame(false);
 }
 idbAll(all => { let n = 0; try { for (const k in all) if (k.startsWith(SAVE_KEY + '-s') && !localStorage.getItem(k)) { localStorage.setItem(k, all[k]); n++; } } catch (e) {} if (n && !started) refreshTitle(); autoStart(); });   // sauvegardes retrouvées dans la copie de secours
