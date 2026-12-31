@@ -13338,8 +13338,21 @@ function drawMul(im, s, dx, dy, dw, dh) {   // teinte de l'heure en assombrissem
   g.globalCompositeOperation = 'destination-in'; g.drawImage(im, s[0], s[1], s[2], s[3], 0, 0, w, h);
   g.globalCompositeOperation = 'source-over'; ctx.drawImage(tcv, 0, 0, w, h, dx, dy, dw, dh);
 }
+function gardenPatch() {   // couvre l'ancien potager de la carte (losange exact) avec une herbe clonée de la carte du moment : jour, soir et nuit suivent tout seuls
+  const P = [[195, 144], [230, 124], [277, 141], [235, 167], [205, 155]], dst = dayState();
+  ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
+  const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W;
+    ctx.globalAlpha = al;
+    for (let ty = 0; ty < 3; ty++) for (let tx = 0; tx < 3; tx++) {   // tuile d'herbe pure de la carte, répétée en miroir
+      ctx.save(); ctx.translate(195 + tx * 27.3 + (tx % 2 ? 27.3 : 0), 122 + ty * 15 + (ty % 2 ? 15 : 0)); ctx.scale(tx % 2 ? -1 : 1, ty % 2 ? -1 : 1);
+      ctx.drawImage(im, 578 * k, 63 * k, 27.3 * k, 15 * k, 0, 0, 27.3, 15); ctx.restore(); }
+    ctx.globalAlpha = 1; return true; };
+  if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u);
+  ctx.restore();
+}
 function gardenDraw() {
   gdMigrate();
+  gardenPatch();   // l'ancienne jardinière ne transparaît plus, même avec la transparence
   const h = GPOT.w * 381 / 635 * .81, im = gImg(GPOT_IMG);
   const na = Math.min(1, Math.max(0, nightAmt()));
   ctx.save();   // ombre douce au sol, comme les arbres : la jardinière est posée dans le décor, pas superposée
@@ -13368,7 +13381,8 @@ function gardenDraw() {
       ctx.beginPath(); ctx.moveTo(x + 4.4, cy + .2); ctx.lineTo(x + 6.3, cy + 2.2); ctx.lineTo(x + 9.8, cy - 2); ctx.stroke(); ctx.restore();
     }
   }
-  mapFront([[209, 126], [217, 126], [216, 186], [210, 186]]);   // le poteau de la maison repasse devant la jardinière, teinte du jour comprise
+  mapFront([[210, 125], [219, 125], [220, 132], [218, 140], [221, 142], [221, 148], [219, 150], [219, 158], [221, 160], [221, 166], [219, 168], [219, 178], [221, 180], [220, 184], [210, 184], [209, 180], [210, 168], [208, 166], [208, 160], [210, 158], [210, 150], [208, 148], [208, 142], [210, 140]]);   // poteau entier, silhouette exacte relevée au pixel sur la carte (anneaux et base compris)
+  mapFront([[202, 128], [211, 137], [212, 143], [205, 140], [200, 133]]);   // l'équerre sous le toit, devant la jardinière aussi
 }
 function gNearest() { let bi = -1, bd = 1e9; for (let i = 0; i < 6; i++) { const [x, y] = gSlotXY(i), d = dist(player.x, player.y, x, y + 8); if (d < bd) { bd = d; bi = i; } } return bi; }
 function gGesture(kind, done) {
