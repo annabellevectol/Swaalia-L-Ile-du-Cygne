@@ -13346,7 +13346,7 @@ function gardenDraw() {
   const sg = ctx.createRadialGradient(GPOT.x + GPOT.w / 2, GPOT.y + h - 2, 2, GPOT.x + GPOT.w / 2, GPOT.y + h - 2, GPOT.w * .58);
   sg.addColorStop(0, 'rgba(25,40,18,.34)'); sg.addColorStop(1, 'rgba(25,40,18,0)'); ctx.fillStyle = sg;
   ctx.beginPath(); ctx.ellipse(GPOT.x + GPOT.w / 2, GPOT.y + h - 2, GPOT.w * .58, h * .30, 0, 0, TAU); ctx.fill(); ctx.restore();
-  ctx.save();
+  ctx.save(); ctx.globalAlpha = .90;   // légère transparence : la jardinière se fond dans le décor (pousses et coche restent pleines)
   ctx.translate(GPOT.x + GPOT.w / 2, GPOT.y + h / 2); ctx.rotate(-4 * Math.PI / 180);
   if (im.complete && im.naturalWidth) drawMul(im, [0, 0, im.naturalWidth, im.naturalHeight], -GPOT.w / 2, -h / 2, GPOT.w, h);   // couleurs d'origine, assombrie comme la carte du soir/nuit
   ctx.restore();
