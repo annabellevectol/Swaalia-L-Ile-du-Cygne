@@ -147,13 +147,19 @@ function feteDrawCy(items) { if (!feteOn() || IN.on) return; FETE_CY.forEach(([n
 function feteDrawKob() { if (!feteOn() || SC !== SC_KOBHAK) return; ctx.save(); ctx.globalAlpha = typeof KD_A === 'number' ? KD_A : 1; FETE_KOB.forEach(([n, x, y, h, fl]) => feteItem('kob_' + n, x, y, h, fl)); ctx.restore(); }
 let feteSaid = -1;
 function feteTick() { if (!feteOn() || feteSaid === mini.dayNo || !started || cine || hr() < 7) return; feteSaid = mini.dayNo; setTimeout(() => say(SC === SC_KOBHAK ? 'C\'est la fête du Koala aujourd\'hui ! L\'île est toute décorée.' : 'C\'est la fête du Cygne aujourd\'hui ! L\'île est toute décorée.', 5), 1500); }
-const RAIN = { day: -1, at: 0, until: 0, k: 0, cv: null, D: [], S: [] };
+const RAIN = { day: -1, at: 0, until: 0, k: 0, on: false, cv: null, D: [], S: [] };
+const rainOn = () => !!RAIN.on;   // vrai seulement pendant l'averse : le scintillement des fleurs s'arrête avec la pluie
 function rainTick(dt) {
   feteTick();
   const dn = mini.dayNo || 0;
   if (RAIN.day !== dn) { RAIN.day = dn; RAIN.at = RAIN.until = 0; if (dn > 1 && Math.random() < .3) { RAIN.at = time + 20 + Math.random() * 120; RAIN.until = RAIN.at + 60 + Math.random() * 60; } }
-  const out = started && !cine && (!IN.on || (SC === SC_KOBHAK && IN.floor === 0)), on = RAIN.at && time >= RAIN.at && time < RAIN.until;
-  if (RAIN.at && time >= RAIN.until) { RAIN.at = 0; try { GD().forEach(p => { if (gStage(p) === 0) { p.w = 1; p.e = 0; } }); save(); } catch (e) {} }
+  const out = started && !cine && (!IN.on || (SC === SC_KOBHAK && IN.floor === 0)), on = !!(RAIN.at && time >= RAIN.at && time < RAIN.until);
+  RAIN.on = on;
+  if (on) { try { let ch = false;   // la pluie arrose : pas besoin d'arrosoir, les plantes poussent comme arrosées
+    (typeof gd !== 'undefined' ? gd : []).concat(typeof kobD !== 'undefined' && kobD && kobD.gd || []).forEach(p => { if (p && p.c >= 0 && !p.w) { p.w = 1; p.e = 0; ch = true; } });   // potager maison (6 cases) et jardinières de l'île Koala
+    if (typeof ileSt === 'function' && typeof jaPl === 'function') ileSt().o.forEach(o => { if (ILO[o.k] && ILO[o.k].ja && jaPl(o).length && (o.st | 0) < 5 && !jaBu(o)) { o.st = (o.st | 0) < 2 ? o.ng ? 4 : 2 : o.ng ? 5 : 4; o.aj = mini.dayNo | 0; ch = true; } });   // jardinières de l'île privée : même avance qu'un arrosage
+    if (ch) save(); } catch (e) {} }
+  if (RAIN.at && time >= RAIN.until) { RAIN.at = 0; RAIN.on = false; }
   RAIN.k += ((on && out ? 1 : 0) - RAIN.k) * Math.min(1, dt * 1.2);
   if (RAIN.k < .01) { if (RAIN.cv) RAIN.cv.style.display = 'none'; return; }
   if (!RAIN.cv) { const c = RAIN.cv = document.createElement('canvas'); c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40'; document.body.appendChild(c); for (let i = 0; i < 170; i++) RAIN.D.push({ x: Math.random(), y: Math.random(), v: .9 + Math.random() * .6, l: .6 + Math.random() * .6, a: .25 + Math.random() * .35 }); }
@@ -5188,7 +5194,7 @@ const ilFlK = o => String(o.id).replace(/[\d_-]+$/, ''), ilFlVu = k => { const f
 function ilHalo(o, z) { const p = .5 + .5 * Math.sin(time * 3.2), R = 17 + 2.5 * p, y = o.y + (/^ile_mz/.test(o.id) ? 17 : 0); if (!o.pl && Math.abs(IN.x - o.x) < 13 * z && IN.y > y - 4 * z && IN.y < y + 60 * z) return; ctx.save(); ctx.translate(o.x, y); ctx.scale(z, z); const g = ctx.createRadialGradient(0, 0, 2, 0, 0, R); g.addColorStop(0, 'rgba(255,240,170,.6)'); g.addColorStop(.45, 'rgba(255,214,120,.3)'); g.addColorStop(1, 'rgba(255,214,120,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,' + (.4 + .25 * p) + ')'; ctx.beginPath(); ctx.arc(0, 0, 9 + 3 * p, 0, TAU); ctx.stroke(); ctx.globalAlpha = .85; ctx.fillStyle = '#fff'; ctx.strokeStyle = '#e0a63a'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, TAU); ctx.fill(); ctx.stroke(); ctx.restore(); }
 let ilFlT = 0; const ilFlD = {};   // dès qu'on revient (même après avoir relancé le jeu), la flèche a fini : il ne reste que le halo
 function ilFleches() {   // une petite flèche dorée qui sautille, là où l'on peut aller (ponton, porte, échelle…)
-  if (SC === SC_ILE) for (const o of ileSt().o) if (o.wet > time && ilFl(o)) { ctx.save(); for (let k = 0; k < 6; k++) { const a = time * 2 + k * 1.5, sx = o.x + Math.cos(a) * 14, sy = o.y - 18 + Math.sin(a * 1.3) * 7; ctx.globalAlpha = Math.max(0, .35 + .35 * Math.sin(time * 5 + k * 2)); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 2, 0, TAU); ctx.fill(); } ctx.restore(); }
+  if (SC === SC_ILE) for (const o of ileSt().o) if ((o.wet > time || rainOn()) && ilFl(o)) { ctx.save(); for (let k = 0; k < 6; k++) { const a = time * 2 + k * 1.5, sx = o.x + Math.cos(a) * 14, sy = o.y - 18 + Math.sin(a * 1.3) * 7; ctx.globalAlpha = Math.max(0, .35 + .35 * Math.sin(time * 5 + k * 2)); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 2, 0, TAU); ctx.fill(); } ctx.restore(); }
   if (ILD) return; const mz = SC === SC_MZI || SC === SC_TEN, z = SC === SC_TEN ? 2.3 : mz ? 1.25 : .62, dt = clamp(time - ilFlT, 0, .1), vus = {}; ilFlT = time; tapSpots().forEach(o => { if (o.noHalo || o.pap && !ilNuit()) return; if (o.o) return ilHalo({ id: 'obj', x: o.x, y: o.y, pl: 1 }, z); const kf = ilFlK(o); if (ilFlVu(kf) || /^ile_mz|^pet/.test(o.id)) { ilHalo(o, z * 1.1); return; } if (!vus[kf]) { vus[kf] = 1; const f = ileSt().flv || (ileSt().flv = {}); const neuf = !f[kf]; if (!neuf && !(time - ilFlD[kf] < .7)) f[kf] = 9; else f[kf] = (f[kf] || 0) + dt + .001; ilFlD[kf] = time; if (neuf || f[kf] >= 6) save(); if (f[kf] >= 6) return ilHalo(o, z * 1.1); } const b = Math.abs(Math.sin(time * 3)), sous = !IN.fd && Math.abs(IN.x - o.x) < (mz ? 45 : 22) && Math.abs(IN.y - o.y) < (mz ? 90 : 40), y = (sous ? Math.min(o.y, IN.y) - (mz ? 144 : 67) : o.y - (o.pap ? 8 : 2)) - b * 6 * z;
     ctx.save(); ctx.translate(o.x, y); ctx.scale(z * (1 + (1 - b) * .06), z * (1 - (1 - b) * .06)); ctx.lineJoin = ctx.lineCap = 'round'; const T = () => { ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(-11, -16); ctx.lineTo(-5, -16); ctx.lineTo(-5, -27); ctx.lineTo(5, -27); ctx.lineTo(5, -16); ctx.lineTo(11, -16); ctx.closePath(); }; T(); ctx.lineWidth = 8.5; ctx.strokeStyle = '#7a4a1e'; ctx.stroke(); T(); ctx.lineWidth = 5; ctx.strokeStyle = '#ffd52e'; ctx.stroke(); ctx.fillStyle = '#ffd52e'; ctx.fill(); ctx.beginPath(); ctx.moveTo(-4, -26); ctx.lineTo(-4, -16); ctx.lineWidth = 2.6; ctx.strokeStyle = '#fff6c4'; ctx.stroke(); ctx.restore(); });
 }
@@ -12817,7 +12823,7 @@ function render() {
 
   const items = [];
   bananas.forEach(b => inV(b.x, b.y) && items.push({ y: b.y, draw() { drawTree(b); } }));
-  flowers.forEach(f => f.alive && inV(f.x, f.y) && items.push({ y: f.y, draw() { const n = nightAmt(); if (n > .02) { ctx.save(); ctx.filter = 'brightness(' + (1 - .45 * n).toFixed(2) + ') saturate(' + (1 - .3 * n).toFixed(2) + ')'; } sprDraw('flower' + f.col, f.x, f.y + 1, .42, false, 1); if (n > .02) ctx.restore(); if (f.wet > time) { ctx.save(); for (let k = 0; k < 5; k++) { const a = time * 2 + k * 1.7, sx = f.x + Math.cos(a) * 9, sy = f.y - 8 + Math.sin(a * 1.3) * 5, al = .35 + .35 * Math.sin(time * 5 + k * 2); ctx.globalAlpha = Math.max(0, al); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 1.4, 0, TAU); ctx.fill(); } ctx.restore(); } } }));
+  flowers.forEach(f => f.alive && inV(f.x, f.y) && items.push({ y: f.y, draw() { const n = nightAmt(); if (n > .02) { ctx.save(); ctx.filter = 'brightness(' + (1 - .45 * n).toFixed(2) + ') saturate(' + (1 - .3 * n).toFixed(2) + ')'; } sprDraw('flower' + f.col, f.x, f.y + 1, .42, false, 1); if (n > .02) ctx.restore(); if (f.wet > time || rainOn()) { ctx.save(); for (let k = 0; k < 5; k++) { const a = time * 2 + k * 1.7, sx = f.x + Math.cos(a) * 9, sy = f.y - 8 + Math.sin(a * 1.3) * 5, al = .35 + .35 * Math.sin(time * 5 + k * 2); ctx.globalAlpha = Math.max(0, al); ctx.fillStyle = '#fff3b0'; ctx.beginPath(); ctx.arc(sx, sy, 1.4, 0, TAU); ctx.fill(); } ctx.restore(); } } }));
   QUESTS.forEach(q => {
     if (!inV(q.x, q.y) && !inV(q.cx, q.cy)) return;
     items.push({ y: q.cy, draw() {
