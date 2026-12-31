@@ -13371,12 +13371,12 @@ function gardenDraw() {
       ctx.fillStyle = st ? '#4a2a12' : '#5b3218'; ctx.beginPath(); ctx.ellipse(x, y + .3, 4.4, 2, 0, 0, TAU); ctx.fill();
       ctx.fillStyle = '#f3d9a0'; [[-1.8, -.3], [0, -.8], [1.8, -.3]].forEach(q => { ctx.beginPath(); ctx.ellipse(x + q[0], y + q[1], 1, .65, .5, 0, TAU); ctx.fill(); }); }
     if (st === 4) {   // coche de validation : prêt à récolter
-      const bob = Math.sin(time * 3 + i) * 1.2, cy = y - 20 + bob;
+      const bob = Math.sin(time * 3 + i) * .8, cy = y - 15 + bob;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3;
       ctx.fillStyle = '#3fbf5a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = .8;
-      ctx.beginPath(); ctx.arc(x + 7, cy, 5.5, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(x + 5, cy, 4, 0, 7); ctx.fill(); ctx.stroke(); ctx.shadowBlur = 0;
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      ctx.beginPath(); ctx.moveTo(x + 4.4, cy + .2); ctx.lineTo(x + 6.3, cy + 2.2); ctx.lineTo(x + 9.8, cy - 2); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(x + 3.2, cy + .1); ctx.lineTo(x + 4.6, cy + 1.6); ctx.lineTo(x + 7.1, cy - 1.5); ctx.stroke(); ctx.restore();
     }
   }
   mapFront([[211.1, 133.8], [218.4, 130.9], [218.8, 156], [211.7, 149.6]]);   // poteau redessiné devant entre les deux bords tracés par Annabelle au crayon dans l'atelier (map : gauche x593.1→594.8 y378.6→423.5, droite x613.6→614.6 y370.4→441.4)
@@ -13389,7 +13389,19 @@ function gGesture(kind, done) {
 }
 function gardenAct() {
   gdMigrate();
-  const i = gNearest(), p = gd[i], st = gStage(p);
+  // priorité selon l'objet en main : panier = récolter d'abord, arrosoir = arroser, mains libres = creuser/semer
+  const pick = pred => { let bi = -1, bd = 1e9; for (let j = 0; j < 6; j++) { if (!pred(gd[j], gStage(gd[j]))) continue; const [x, y] = gSlotXY(j), d = dist(player.x, player.y, x, y + 8); if (d < bd) { bd = d; bi = j; } } return bi; };
+  let i = -1;
+  if (tool === 'basket') i = pick((p, st) => st === 4);
+  else if (tool === 'can') i = pick((p, st) => st === 0);
+  else i = pick((p, st) => p.d && p.c < 0);   // trou prêt : semer
+  if (i < 0 && tool === 'none') i = pick((p, st) => st < 0 && !p.d);   // case vide : creuser, seulement mains libres
+  if (i < 0) {
+    if (tool === 'basket') { say(gd.some(p => gStage(p) === 4) ? 'Approche-toi de la coche pour récolter.' : 'Rien n\'est encore prêt à récolter ici.', 2.8); return true; }
+    if (tool === 'can') { say('Rien à arroser ici pour le moment.', 2.8); return true; }
+    i = gNearest();
+  }
+  const p = gd[i], st = gStage(p);
   if (st === 4) {
     if (tool !== 'basket') { flashTool('basket'); say('C\'est prêt ! Prends ton panier pour la récolte.', 3.2); return true; }
     faceTo(gSlotXY(i)[0]); act.kind = 'pick'; act.target = { alive: true, x: gSlotXY(i)[0], y: gSlotXY(i)[1] }; act.done = true; player.state = 'act'; player.fr = 0; setAnim('basket');
