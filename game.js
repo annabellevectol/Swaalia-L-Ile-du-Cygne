@@ -2563,7 +2563,7 @@ const talkCool = o => tool !== 'none' && time - (o.lastTalk === undefined ? -99 
 function talkTo(q) {   // si Myah a des cadeaux : un petit menu à onglets (quête / offrir)
   if (q.npc === 'maman') { const pr = recPending(0); if (pr) { player.state = 'talk'; setAnim('idle'); return recGive(pr, q.who, q.portrait, () => { player.state = 'free'; }); } }
   if (q.id === 'toto' && zyAppel()) { player.state = 'talk'; setAnim('idle'); return openDialog(q.who, zyTxt(), () => { player.state = 'free'; zyDit(); }, q.portrait); }
-  if (q.id === 'toto' && kobhakOpen() && (!storyOn() || qState.toto === 'done')) return zynoOptions(q);   // le vieux pêcheur emmène sur l'île Koala (avec un ticket)
+  if (q.id === 'toto' && !isSick('pecheur') && (!storyOn() || endingSeen)) return zynoOptions(q);   // Balade (et Histoire finie) : Zyno propose toujours les voyages, en plus de la quête et des cadeaux   // le vieux pêcheur emmène sur l'île Koala (avec un ticket)
   const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête';
   if (giftTotal()) { player.state = 'talk'; setAnim('idle'); return offerVeg(q.who, q.portrait, () => { player.state = 'free'; }, () => talkTo0(q), lab); }
   return talkTo0(q);
@@ -9094,7 +9094,7 @@ function voyGo(koa) {
   if ((inv.ticket | 0) > 0) { inv.ticket--; save(); renderHud(); say('Zyno prend ton ticket. En route pour l\'île Koala !', 3); kobTest(); return true; }
   player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket, Myah.', 'Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
 }
-function zynoOptions(q) { player.state = 'talk'; setAnim('idle'); askYN('Zyno, le vieux pêcheur', 'Tu veux voyager vers l\'île Koala, ou discuter ?', () => { bedBtns(); player.state = 'free'; voyGo(); }, () => { bedBtns(); talkTo0(q); }, 'Voyager', 'Discuter'); }
+function zynoOptions(q) { player.state = 'talk'; setAnim('idle'); const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête'; askYN('Zyno, le vieux pêcheur', 'Que veux-tu faire ?', () => { bedBtns(); player.state = 'free'; voyGo(); }, () => { bedBtns(); talkTo0(q); }, 'Voyager', lab, giftTotal() ? 'Offrir un cadeau' : '', () => { bedBtns(); offerVeg(q.who, q.portrait, () => { player.state = 'free'; }); }); }
 // les livres de la bibliothèque : le premier est offert, les autres s'achètent au comptoir de Maïmaï
 const SHOP_PRIX = { boucle: 2, cochons: 3, canard: 4, tortue: 5, navet: 6, pcygnes: 3, pours: 4, pcochons: 5, ptortue: 6, pnavet: 7, pfleurs: 8 }, livOpt = shop => ({ puz: shop ? PUZZLES.filter(z => z.shop).map(z => ({ k: z.id, t: z.name, c: z.shop, img: z.ghost, puz: 1 })) : [], sfx, blip, shop, prix: k => SHOP_PRIX[k] || 2, ic: '<img alt="" src="assets/ui/deco/coquillage.png" style="height:1.2em;width:auto;vertical-align:-.22em">', n: () => inv.shell | 0, has: k => !!(brSt().liv || {})[k] || !!(brSt().puz || {})[k], buy: (k, puz) => { const c = SHOP_PRIX[k] || 2; if ((inv.shell | 0) < c) return false; inv.shell -= c; const b = brSt(), q = puz ? 'puz' : 'liv'; b.achat = (b.achat | 0) + 1; (b[q] = b[q] || {})[k] = 1; save(); renderHud(); return true; }, left: () => 2 - (brSt().achat | 0), lib: () => !!brSt().pose.biblio, onFin: luFini, onClose: toyEnd });
 function maiTicket(o) {   // le comptoir de Maïmaï : l'étal, puis les livres, les puzzles ou le ticket
