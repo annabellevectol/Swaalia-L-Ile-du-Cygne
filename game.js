@@ -13339,7 +13339,7 @@ function drawMul(im, s, dx, dy, dw, dh) {   // teinte de l'heure en assombrissem
   g.globalCompositeOperation = 'source-over'; ctx.drawImage(tcv, 0, 0, w, h, dx, dy, dw, dh);
 }
 function gardenPatch() {   // couvre l'ancien potager de la carte (losange exact) avec une herbe clonée de la carte du moment : jour, soir et nuit suivent tout seuls
-  const P = [[195, 144], [230, 124], [277, 141], [235, 167], [205, 155]], dst = dayState();
+  const P = [[200, 143], [230, 124], [277, 141], [235, 167]], dst = dayState();
   ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
   const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W;
     ctx.globalAlpha = al;
