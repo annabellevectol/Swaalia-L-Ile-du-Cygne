@@ -13350,8 +13350,11 @@ function gardenDraw() {
   ctx.globalAlpha = .9;   // légère transparence demandée par Annabelle, pousses et coche restent pleines
   if (im.complete && im.naturalWidth) drawMul(im, [70, 25, 495, 255], 205.4, 128.1, 54, 27.2, true);   // intérieur de la nouvelle jardinière, teinte de l'heure comme la carte
   ctx.restore();
-  if (gardenNear()) {   // contour lumineux fin et transparent, sous les pousses et les coches
+  if (gardenNear()) {   // contour lumineux fin et transparent, sous les pousses et les coches, coupé derrière le poteau (tracé atelier d'Annabelle) : il ne passe jamais par-dessus le poteau, lueur comprise
     ctx.save(); const pu = .28 + .1 * Math.sin(time * 4);
+    ctx.beginPath(); ctx.rect(190, 115, 90, 60);
+    [[210.5, 133.2], [219, 130.3], [219.4, 156.6], [211.1, 150.2]].forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
+    ctx.clip('evenodd');
     ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
     ctx.shadowColor = 'rgba(255,214,110,.9)'; ctx.shadowBlur = 3;
     ctx.strokeStyle = 'rgba(255,224,140,' + pu + ')'; ctx.lineWidth = .8; ctx.lineJoin = 'round'; ctx.stroke();
