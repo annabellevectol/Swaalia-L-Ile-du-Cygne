@@ -9064,7 +9064,7 @@ function kobTalk() {
     if (a) { lines = a.tell; after = () => { vetS[a.k] = 1; say('Un animal a besoin de toi : va demander conseil au docteur Tarah !', 6); save(); }; }
     else if (VET.some(v => vetS[v.k] === 1) && !n.ko) lines = ['Occupe-toi d\'abord de l\'animal malade, Myah ! Je te dirai si un autre a besoin de toi.'];
   }
-  if (n.k === 'koki' && kobD.apiInfo && !mini.apiOwn && !after) {   // Koki (boutique de la plage) vend la tenue d'apicultrice (2 coquillages, une seule fois)
+  if (n.k === 'koki' && ouvert('koki') && kobD.apiInfo && !mini.apiOwn && !after) {   // Koki (boutique de la plage) vend la tenue d'apicultrice (2 coquillages, une seule fois)
     lines = ['Tu veux récolter le miel de la ruche ? Il te faut une tenue d\'apicultrice, sinon gare aux piqûres !', 'J\'en ai cousu une à ta taille. Elle est à toi pour 2 coquillages.'];
     after = () => { if ((inv.shell | 0) >= 2) { inv.shell -= 2; mini.apiOwn = 1; mini.api = 1; save(); renderHud(); sfx.chest && sfx.chest(); say('Tenue d\'apicultrice achetée ! Tu la retrouves au vestiaire', 4.5); } else say('Il te faut 2 coquillages pour la tenue.', 4); }; }
   if (!n.ko && n.k !== 'maia' && !after) { const df = kobDefiTalk(n); if (df) { lines = df.lines; after = df.after || null; } }
@@ -13660,7 +13660,8 @@ function giveAnim(need, done) { return done();   // plus d'image de Myah tenant 
 /* ----- Kykah, la marchande : 6 coquillages contre un collier ----- */
 function kykahTalk(e) {
   faceTo(e.x); player.state = 'talk'; setAnim('idle'); const free = () => { player.state = 'free'; }, first = !e.met; e.met = true;
-  openDialog(e.who, first ? e.lines.concat(['Regarde ma boutique : colliers, épicerie (farine, sucre, œufs, épices), bocaux et aquariums, contre des coquillages !']) : [kyWant() ? 'Bonjour Myah ! Tu prépares un ' + RECIPES[kyWant()].name + ' ? J\'ai ce qu\'il te faut !' : 'Bonjour Myah ! Regarde ce que j\'ai en vitrine aujourd\'hui.'], () => kykahShop(e, free), e.portrait);   // la boutique s'ouvre toujours (les colliers y sont aussi)
+  const fermee = !ouvert('epicerie');
+  openDialog(e.who, fermee ? e.lines.concat([ouvMot('epicerie')]) : first ? e.lines.concat(['Regarde ma boutique : colliers, épicerie (farine, sucre, œufs, épices), bocaux et aquariums, contre des coquillages !']) : [kyWant() ? 'Bonjour Myah ! Tu prépares un ' + RECIPES[kyWant()].name + ' ? J\'ai ce qu\'il te faut !' : 'Bonjour Myah ! Regarde ce que j\'ai en vitrine aujourd\'hui.'], fermee ? free : () => kykahShop(e, free), e.portrait);   // fermée : Kykah parle, mais pas de fenêtre boutique
 }
 
 
@@ -13701,6 +13702,8 @@ function kyBuyAll(id, sh) {   // achète tout ce qui peut l'être, et dit ce qui
   if (got) { save(); renderHud(); shopBtn(); try { sfx.chest(); } catch (e) {} } return rest || (kyPlan(id, sh).some(i => i.miss) ? 'Merci Myah ! C\'est dans ton sac.' : 'Merci Myah ! Tu as tout, va vite cuisiner.');
 }
 function kykahShop(e, free, epOnly, list, title) {
+  const shopId = title && title.startsWith("L'étal") || title === 'La poissonnerie de Papa' ? null : title === 'La poissonnerie de Kahn' ? 'poissonnerie' : title === "La boutique de l'île" ? 'koki' : 'epicerie';   // les étals du marché sur l'île privée ont leurs propres jours
+  if (shopId && !ouvert(shopId)) { say(ouvMot(shopId), 4); if (free) free(); else player.state = 'free'; return; }   // boutique fermée : pas de fenêtre, pas d'achats
   const EPL0 = list || (FLU && FLU.qui === 'ky' && IN.on && SC === SC_ILE ? VOY_FR.concat(EPI) : EPI), petEp = !list && mini.ile && (mini.ile.pet || mini.ile.pq && mini.ile.pq.e === 3) ? [PET_CR] : [], EPL = petEp.concat(EPL0);
   clearInput(); player.state = 'talk';
   let o = document.getElementById('kshop'); if (o) o.remove();
