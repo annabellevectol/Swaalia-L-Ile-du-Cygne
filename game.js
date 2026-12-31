@@ -12953,11 +12953,10 @@ function scheduleFrame() {
 function frame(now) {
   if (document.hidden) return; if (window.__cyg) { lastT = now; return scheduleFrame(); }   // la console est allumée : l'île fait une pause
   const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; if (IN.wm && SC !== SC_MK4) wmStop(); if (started && IN.on && !IN.busy && kobScene()) kobPillTick();
-    const sleepDebut = IN.lie && (IN.lie.ten || IN.lie.mz) ? .55 + .37 / 12 : .62;   // île privée (tente et maisons) : la nuit file dès 20 h du jeu
-  const sleepFast = sleepSkip && dayAuto && started && IN.on && IN.lie && !IN.lie.eau && !IN.lie.waking && dayT >= sleepDebut && dayT < .92 && (IN.lie.fast || IN.lie.kob || allHome());
-  if (sleepSkip && started && IN.on && IN.lie && !IN.lie.kob && !IN.lie.fast && !IN.lie.hinted && dayT >= sleepDebut && dayT < .92 && !sleepFast) { IN.lie.hinted = true; say('Il y a encore du monde dehors : la nuit ne passera vite que quand tous les habitants seront rentrés.', 4.5); }   // Myah dort la nuit : le temps file jusqu'au matin
+    const sleepDebut = .55 + .37 / 12;   // partout où Myah se couche : dès 20 h du jeu et avant le lever du jour, la nuit file jusqu'au matin
+  const sleepFast = sleepSkip && dayAuto && started && IN.on && IN.lie && !IN.lie.eau && !IN.lie.waking && dayT >= sleepDebut && dayT < .92;   // Myah dort la nuit : le temps file jusqu'au matin
   if (sleepFast) IN.lie.fast = true;
-  else if (IN.lie && IN.lie.fast && !IN.lie.waking && (dayT >= .92 || dayT < .62)) { IN.lie.waking = true; say('Bonjour Myah ! Il fait jour.', 3.2); getUp(); }
+  else if (IN.lie && IN.lie.fast && !IN.lie.waking && (dayT >= .92 || dayT < sleepDebut)) { IN.lie.waking = true; say('Bonjour Myah ! Il fait jour.', 3.2); getUp(); }
   if (started && ready() && scGarde()) return scheduleFrame();
   try { rainTick(dt); } catch (e) {}
   if (dayAuto) { const d0 = dayT; dayT = (dayT + dt * (sleepFast ? 120 : 1) * dayRate(dayT)) % 1; if (d0 < .92 && dayT >= .92) { hrBan = time + 1.6; mini.dayNo = (mini.dayNo || 0) + 1; brNewDay(); MI.items = MI.items.filter(i => i.kind !== 'shell'); jarsExpire(); } }   // nouveau jour : les coquillages changent
