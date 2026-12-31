@@ -9089,10 +9089,10 @@ function kobTalk() {
 const TICKET_IMG = 'assets/spr/ticket_koala.png?v=1';
 function askYN(t, p, yes, no, by, bn, ba, alt) { askQ = { yes, no, alt }; bedAsk = 'quest'; player.mvx = player.mvy = 0; bedBtns(by, bn, ba); $('#bedPickT').textContent = t; $('#bedPickP').textContent = p; $('#bedPick').style.display = 'grid'; }
 function voyGo(koa) {
-  if (!koa && ileOpen() && ileSue() && !isSick('pecheur')) { askYN('Voyage', 'Où veux-tu aller ?', () => { bedBtns(); voyGo(true); }, () => { bedBtns(); player.state = 'free'; }, 'L\'île Koala', 'Rester ici', 'Mon île', () => { bedBtns(); player.state = 'free'; kobTest(SC_ILE); }); return; }   // pas de ticket pour aller sur sa propre île
+  if (!koa && ileSue() && !isSick('pecheur')) { askYN('Voyage', 'Où veux-tu aller ?', () => { bedBtns(); voyGo(true); }, () => { bedBtns(); player.state = 'free'; }, 'L\'île Koala (ticket)', 'Rester ici', 'Mon île (gratuit)', () => { bedBtns(); player.state = 'free'; kobTest(SC_ILE); }); return; }   // des qu'elle est connue : son ile est gratuite, le ticket est seulement pour l'ile Koala
   if (isSick('pecheur')) { say('Pas de voyage aujourd\'hui : Zyno est au Poste de Soin, il n\'a pas la forme.', 3.8); return false; }   // avec un ticket : on le donne et on part ; sans ticket : on explique où l'acheter
   if ((inv.ticket | 0) > 0) { inv.ticket--; save(); renderHud(); say('Zyno prend ton ticket. En route pour l\'île Koala !', 3); kobTest(); return true; }
-  player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket, Myah.', 'Tu peux en acheter un au Comptoir de Maïmaï : il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
+  player.state = 'talk'; openDialog('Zyno, le vieux pêcheur', ['Tu n\'as pas de ticket pour l\'île Koala, Myah.', 'Le ticket, c\'est seulement pour l\'île Koala : achète-le au Comptoir de Maïmaï, il coûte 2 fleurs et 2 noix de coco.'], () => { player.state = 'free'; }); return false;
 }
 function zynoOptions(q) { player.state = 'talk'; setAnim('idle'); const lab = qState[q.id] === 'done' ? 'Discuter' : 'Faire la quête'; askYN('Zyno, le vieux pêcheur', 'Que veux-tu faire ?', () => { bedBtns(); player.state = 'free'; voyGo(); }, () => { bedBtns(); talkTo0(q); }, 'Voyager', lab, giftTotal() ? 'Offrir un cadeau' : '', () => { bedBtns(); offerVeg(q.who, q.portrait, () => { player.state = 'free'; }); }); }
 // les livres de la bibliothèque : le premier est offert, les autres s'achètent au comptoir de Maïmaï
@@ -9114,7 +9114,7 @@ function kobTest(to = SC_KOBHAK) {   // accès direct pour tester l'île Kobhak 
 }
 const nearHelm = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, KOB_SPOT[0], KOB_SPOT[1]) < 42;
 const kobhakOpen = () => mini.zyK != null && (!storyOn() || endingSeen);   // l'île Kobhak s'ouvre à la fin de l'histoire (Aventure, Défi), et tout de suite en mode libre (Balade)
-function askHelm(force) { if (!kobhakOpen() || bedPickOpen() || IN.busy || (!force && IN.askV && IN.t < IN.askV)) return; bedAsk = 'voyage'; bedBtns(); $('#bedPickT').textContent = 'Voyage'; $('#bedPickP').textContent = 'Veux-tu partir pour l\'île Kobhak, l\'île du koala ?'; $('#bedPick').style.display = 'grid'; }
+function askHelm(force) { if ((!kobhakOpen() && !ileSue()) || bedPickOpen() || IN.busy || (!force && IN.askV && IN.t < IN.askV)) return; bedAsk = 'voyage'; bedBtns(); $('#bedPickT').textContent = 'Voyage'; $('#bedPickP').textContent = ileSue() ? 'Veux-tu partir en voyage ? L\'île Koala demande un ticket, ton île, c\'est gratuit !' : 'Veux-tu partir pour l\'île Kobhak, l\'île du koala ?'; $('#bedPick').style.display = 'grid'; }
 const VOY_FILE = { map: 'midi', mapx_apm: 'apm', mapx_coucher: 'coucher', mapx_nuit: 'nuit', mapx_lever: 'lever' };
 let voyBusy = false;
 function voyage(dest) {   // fondu, traversée illustrée (selon l'heure du jeu), puis arrivée
@@ -11292,7 +11292,7 @@ function updateInterior(dt) {
   if (IN.askD && !nearPl() && !KOB_PL.some(q => dist(IN.x, IN.y, q.spot[0], q.spot[1]) <= 90)) IN.askD = 0;
   const npl = nearPl(); if (!npl || npl !== kobZone.q) { kobZone.q = npl; kobZone.t = IN.t; }   // depuis quand Myah est dans la zone de cette porte
   // (plus de question automatique : on touche le halo doré devant la porte)   // boutique : on ne propose d'entrer qu'après 15 s dans la zone (le bouton Action, lui, entre tout de suite)
-  if (nearHelm() && kobhakOpen() && !(IN.askV && IN.t < IN.askV)) { askHelm(); return; }
+  if (nearHelm() && (kobhakOpen() || ileSue()) && !(IN.askV && IN.t < IN.askV)) { askHelm(); return; }
   if (IN.askP && !nearPaint() && dist(IN.x, IN.y, PAINT_SPOT[0], PAINT_SPOT[1]) > 90) IN.askP = 0;
   if (nearPaint() && !(IN.askP && IN.t < IN.askP)) { askPaint(); return; }
   const exitRadius = 28, exitDist = IN.floor === 0 ? dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) : Infinity;
@@ -11325,7 +11325,7 @@ function updateInterior(dt) {
     else if (kobFruitAct()) { }
     else if (kobFishAct()) { }
     else if (kobAmbNet()) { }
-    else if (!kobHF() && nearHelm() && kobhakOpen()) askHelm(true);
+    else if (!kobHF() && nearHelm() && (kobhakOpen() || ileSue())) askHelm(true);
     else if (!kobHF() && nearTrunk()) askTrunk(true);
     else if (!kobHF() && homeToy()) toyOpen(homeToy());
     else if (!kobHF() && nearBunkLadder()) bunkClimb();
@@ -13089,9 +13089,7 @@ function refreshTitle() {
   box.querySelectorAll('.sl-d').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); pendingDel = +b.dataset.n; $('#newTxt').textContent = 'La partie ' + pendingDel + ' sera effacée pour toujours.'; $('#newConf').style.display = 'grid'; }));
 }
 refreshTitle();
-let _autoTried = false;
-const cancelAutoStart = () => { _autoTried = true; };
-['pointerdown', 'keydown', 'click'].forEach(event => document.addEventListener(event, cancelAutoStart, true));
+let _autoTried = false;   // un appui pendant le chargement n'annule pas la reprise : sinon on reste bloqué sur l'accueil
 setTimeout(() => autoStart(), 0);
 /* le téléphone ferme parfois le jeu pendant qu'on est dans une autre appli : au retour, on reprend là où on était, sans repasser par l'accueil (3 h au plus) */
 const repMark = on => { try { if (on) localStorage.setItem(SAVE_KEY + '-rep', String(Date.now())); else localStorage.removeItem(SAVE_KEY + '-rep'); } catch (e) {} };
