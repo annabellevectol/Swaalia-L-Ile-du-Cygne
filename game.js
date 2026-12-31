@@ -91,7 +91,8 @@ for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const x = cx *
 [4770, 4771, 4999, 5000, 5227, 5228, 5229, 5456, 5457, 5684, 5685, 5686, 5913, 5914, 6142, 6143, 10870, 10871, 11099, 11100, 11101, 11329, 11330, 11331, 11559, 11560, 11561, 11789, 11790, 16849, 17078, 17307, 17308, 17535, 17536, 17537, 17764, 17765, 17993, 17994].forEach(i => { WALK[i] = 1; });   // petits passages gardés entre les portes et le chemin
 [[286, 394, 310, 413], [315, 380, 349, 411], [345, 409, 390, 434], [445, 422, 460, 434], [444, 428, 500, 440], [526, 330, 544, 337]].forEach(([a, b, c, d]) => { for (let cy = Math.floor(b / C); cy * C < d; cy++) for (let cx = Math.floor(a / C); cx * C < c; cx++) { const x = cx * C + C / 2, y = cy * C + C / 2; if (x > a && x < c && y > b && y < d) WALK[cy * GW + cx] = 1; } });   // sable de la grande plage : d'anciens objets, qui n'existent plus, bloquaient encore le passage
 for (let cy = 0; cy < GH; cy++) for (let cx = 0; cx < GW; cx++) { const x = cx * C + C / 2, y = cy * C + C / 2; if (y > 98 && y < 196 && Math.abs(x - (572.5 - (y - 106) * .176)) < 5) WALK[cy * GW + cx] = 1; }   // l'échelle du musée, du ponton de l'étang jusqu'à la terrasse
-const walkable = (x, y) => cell(WALK, x, y) === 1 && !(window.__brBlk && window.__brBlk(x, y));   // les cadeaux posés sur l'île : Myah les contourne
+const GIN_BLK = [[202, 139.7], [232.1, 124.5], [262.5, 140.5], [230.4, 159]];   // jardinière 6 cases (coins d'Annabelle élargis) : Myah la contourne, jamais dedans ni à travers le contour
+const walkable = (x, y) => cell(WALK, x, y) === 1 && !inPolyW(GIN_BLK, x, y) && !(window.__brBlk && window.__brBlk(x, y));   // les cadeaux posés sur l'île : Myah les contourne
 const isWater = (x, y) => cell(SEA, x, y) === 1 || cell(POND, x, y) === 1;
 function snapMask(m, x, y, R = 60) {
   if (cell(m, x, y)) return [x, y];
@@ -13335,11 +13336,11 @@ function gdMigrate() {   // anciennes 9 cases → 6 emplacements, sans perdre de
     gd[i] = { c: -1, w: 0, e: 0, v: 0 }; }
 }
 const gSlotXY = i => GSLOT[i];
-function drawMul(im, s, dx, dy, dw, dh) {   // teinte de l'heure en assombrissement proportionnel, comme les cartes du soir/nuit : pas de voile coloré par-dessus
+function drawMul(im, s, dx, dy, dw, dh, chaud) {   // teinte de l'heure en assombrissement proportionnel, comme les cartes du soir/nuit : pas de voile coloré par-dessus
   const tn = dayState().tint, a = tn[3] || 0;
   if (a < .03) { ctx.drawImage(im, s[0], s[1], s[2], s[3], dx, dy, dw, dh); return; }
   const warm = tn[0] > 150, u = Math.min(1, a / (warm ? .2 : .4));
-  const f = warm ? [1 - .06 * u, 1 - .45 * u, 1 - .52 * u] : [1 - .58 * u, 1 - .45 * u, 1 - .15 * u];
+  const f = chaud ? [1 - .38 * u, 1 - .52 * u, 1 - .62 * u] : warm ? [1 - .06 * u, 1 - .45 * u, 1 - .52 * u] : [1 - .58 * u, 1 - .45 * u, 1 - .15 * u];   // chaud : teinte du soir/nuit du potager brun doré comme le décor, jamais verdâtre
   const S = Math.min(2, dpr * cam.z), w = Math.max(2, Math.ceil(dw * S)), h = Math.max(2, Math.ceil(dh * S));
   if (tcv.width !== w || tcv.height !== h) { tcv.width = w; tcv.height = h; }
   const g = tcv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.drawImage(im, s[0], s[1], s[2], s[3], 0, 0, w, h);
@@ -13353,17 +13354,22 @@ function gardenDraw() {
   ctx.save();   // seulement les 6 cases (terre divisée en 6) dans l'intérieur de la jardinière d'origine : cadre, sol, poteau et décor de la map intacts, aucun patch
   ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
   ctx.globalAlpha = .9;   // légère transparence demandée par Annabelle, pousses et coche restent pleines
-  if (im.complete && im.naturalWidth) drawMul(im, [70, 25, 495, 255], 205.4, 128.1, 54, 27.2);   // intérieur de la nouvelle jardinière, teinte de l'heure comme la carte
+  if (im.complete && im.naturalWidth) drawMul(im, [70, 25, 495, 255], 205.4, 128.1, 54, 27.2, true);   // intérieur de la nouvelle jardinière, teinte de l'heure comme la carte
   ctx.restore();
   for (let i = 0; i < 6; i++) {
     const p = gd[i], st = gStage(p), [x, y] = gSlotXY(i);
-    if (p.d && p.c < 0) { ctx.fillStyle = '#3a2215'; ctx.beginPath(); ctx.ellipse(x, y, 3.4, 1.5, 0, 0, TAU); ctx.fill(); }
+    if (p.d && p.c < 0) {   // le trou creusé se voit, comme sur l'île privée
+      ctx.fillStyle = '#6b4423'; ctx.beginPath(); ctx.ellipse(x, y + .4, 5, 2.3, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#241207'; ctx.beginPath(); ctx.ellipse(x, y, 4.2, 1.9, 0, 0, TAU); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,230,190,.55)'; ctx.lineWidth = .7; ctx.beginPath(); ctx.ellipse(x, y + .5, 4.6, 2.1, 0, .15 * Math.PI, .85 * Math.PI); ctx.stroke(); }
     if (st >= 2) {
       const v = VEG[p.c], u = 'assets/ui/items/' + ['p1_', 'p2_', 'pl_'][st - 2] + (v.im || v.k) + '.webp', pi = gImg(u);
       if (pi.complete && pi.naturalWidth) { const H = st === 2 ? 9 : st === 3 ? 13 : 17, Wd = H * pi.naturalWidth / pi.naturalHeight;
         drawMul(pi, [0, 0, pi.naturalWidth, pi.naturalHeight], x - Wd / 2, y - H + 2, Wd, H); }
     }
-    if (st === 0) { ctx.fillStyle = '#5b3218'; ctx.beginPath(); ctx.ellipse(x, y, 2.6, 1.2, 0, 0, TAU); ctx.fill(); }
+    if (st === 0 || st === 1) {   // la graine posée se voit dans la case, avant et après l'arrosage, comme sur l'île privée
+      ctx.fillStyle = st ? '#4a2a12' : '#5b3218'; ctx.beginPath(); ctx.ellipse(x, y + .3, 4.4, 2, 0, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#f3d9a0'; [[-1.8, -.3], [0, -.8], [1.8, -.3]].forEach(q => { ctx.beginPath(); ctx.ellipse(x + q[0], y + q[1], 1, .65, .5, 0, TAU); ctx.fill(); }); }
     if (st === 4) {   // coche de validation : prêt à récolter
       const bob = Math.sin(time * 3 + i) * 1.2, cy = y - 20 + bob;
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 3;
