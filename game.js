@@ -12872,13 +12872,7 @@ function render() {
   else if (p.mount === 'float') items.push({ y: p.y, draw() { if (drawRide(p.x, p.y, 'float', p.alt)) return; drawLegendSpr(ctx, { x: p.x, y: p.y, s: SW_MOUNT, t: time, dir: p.face, mode: 'float', alt: p.alt, sparkle: .12, rider: drawRider }); } });
   /* le nom du lieu s'affiche seulement dans la pastille en haut de l'écran (#placeB) */
   items.sort((a, b) => a.y - b.y).forEach(o => o.draw());
-  if (hz && hz.garden && !IN.on) {   // contour lumineux de la jardinière quand Myah s'approche, rien d'autre ne brille
-    ctx.save(); const pu = .28 + .1 * Math.sin(time * 4);
-    ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
-    ctx.shadowColor = 'rgba(255,214,110,.9)'; ctx.shadowBlur = 3;
-    ctx.strokeStyle = 'rgba(255,224,140,' + pu + ')'; ctx.lineWidth = .8; ctx.lineJoin = 'round'; ctx.stroke();
-    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,246,200,' + (pu * .8) + ')'; ctx.lineWidth = .4; ctx.stroke();
-    ctx.restore(); }
+
   INDOOR_QUEST_LOCATIONS.forEach(({ quest, house }) => {
     const q = QUESTS.find(item => item.id === quest), h = HOUSES.find(item => item.id === house);
     if (!q || !h || !h.lab) return;
@@ -13356,6 +13350,13 @@ function gardenDraw() {
   ctx.globalAlpha = .9;   // légère transparence demandée par Annabelle, pousses et coche restent pleines
   if (im.complete && im.naturalWidth) drawMul(im, [70, 25, 495, 255], 205.4, 128.1, 54, 27.2, true);   // intérieur de la nouvelle jardinière, teinte de l'heure comme la carte
   ctx.restore();
+  if (gardenNear()) {   // contour lumineux fin et transparent, sous les pousses et les coches
+    ctx.save(); const pu = .28 + .1 * Math.sin(time * 4);
+    ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath();
+    ctx.shadowColor = 'rgba(255,214,110,.9)'; ctx.shadowBlur = 3;
+    ctx.strokeStyle = 'rgba(255,224,140,' + pu + ')'; ctx.lineWidth = .8; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.shadowBlur = 0; ctx.strokeStyle = 'rgba(255,246,200,' + (pu * .8) + ')'; ctx.lineWidth = .4; ctx.stroke();
+    ctx.restore(); }
   for (let i = 0; i < 6; i++) {
     const p = gd[i], st = gStage(p), [x, y] = gSlotXY(i);
     if (p.d && p.c < 0) {   // le trou creusé se voit, comme sur l'île privée
