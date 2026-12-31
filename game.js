@@ -756,7 +756,7 @@ function owlSol() {
 }
 const rangee = id => foireOn && (id === 'epicerie' || id === 'poissonnerie');   // boutique rangée pour la brocante : ni porte ni panneau
 const NUAGES = [[1, 296, 340, 190], [2, 455, 377, 168]].map(([i, x, y, w]) => ({ x, y, w, im: ['', '_nuit'].map(n => { const m = new Image(); m.src = 'assets/fete/nuage' + i + n + '.webp?v=1'; return m; }) }));
-function foireFumee(items) {   // « pouf » : deux gros nuages magiques gonflent, cachent les stands le temps du changement, puis s'envolent (images d'Annabelle)
+function foireFumee(items) {   // deux gros nuages gonflent, cachent les stands le temps du changement, puis s'envolent (images d'Annabelle)
   const t = foireF ? time - foireF : 9; if (t < 0 || t > 3) return;
   items.push({ y: 470, draw() {
     const nuit = partyMix();
@@ -4888,9 +4888,9 @@ const FLU_K = 1.22, FLU_S = .103 * FLU_K, FLU_H = 70, FLU_L = 82 * FLU_K, FLU_N 
   r_jasmin: ['Jasmin', 4, 'Le jasmin sent encore plus fort le soir.'] };
 /* les marchands voyageurs : Kykah le mardi et le vendredi, Koki le mercredi et le samedi, Papa le dimanche. De 8 h à 17 h, leur étal est sur la plage de Myah et leur boutique est fermée. ambA : qui est parti en ce moment */
 const AMB = {
-  ky: { c: 'kykah', k: 'kykah', n: 'Kykah', j: [1, 4], id: 'epicerie', h: 4, bul: 'Des fruits frais ?', vu: 'Kykah a installé son étal sur ta plage !', un: ['Coucou Myah ! Surprise, j\'ai apporté ma boutique jusqu\'ici !', 'Flora m\'a prêté son nuage magique : pouf, et tout est installé.', 'Je viens le mardi et le vendredi, avec des fruits de l\'île du Cygne.'], b: [['Bonjour Myah ! Les fruits sont tout frais, cueillis ce matin.'], ['Coucou ! Ta plage est parfaite pour vendre des mangues.'], ['Myah ! J\'ai rempli mes paniers pour toi.']] },
-  ko: { c: 'koki', k: 'k_koki', n: 'Koki', j: [2, 5], id: 'koki', bul: 'Coucou, Myah !', vu: 'Koki a installé l\'étal des koalas sur ta plage !', un: ['Bonjour Myah ! Voilà ma boutique, version voyage.', 'Flora m\'a prêté son nuage magique. J\'ai fermé les yeux, et hop !', 'Je viens le mercredi et le samedi. Regarde, j\'ai même les peluches.'], b: [['Bonjour Myah ! J\'ai recousu tous mes coussins avant de venir.'], ['Coucou ! Un petit souvenir de l\'île Koala ?'], ['Te voilà ! J\'ai du lait de coco bien frais.']] },
-  ka: { c: 'kahn', k: 'kahn', n: 'Papa', j: [6], id: 'poissonnerie', bul: 'Du poisson frais !', vu: 'Papa a installé sa poissonnerie sur ta plage !', un: ['Coucou ma chérie ! Aujourd\'hui, ma poissonnerie est chez toi.', 'Flora m\'a prêté son nuage magique. Même les crabes ont adoré le voyage !', 'Je viens tous les dimanches. Comme ça, on se voit !'], b: [['Te voilà, ma chérie ! La pêche a été bonne ce matin.'], ['Coucou ma chérie ! Tu as bien dormi sur ton île ?'], ['Regarde ces beaux poissons ! Lequel te plaît ?']] } };
+  ky: { c: 'kykah', k: 'kykah', n: 'Kykah', j: [1, 4], id: 'epicerie', h: 4, bul: 'Des fruits frais ?', vu: 'Kykah a installé son étal sur ta plage !', un: ['Coucou Myah ! Surprise, j\'ai apporté ma boutique jusqu\'ici !', 'Je viens le mardi et le vendredi, avec des fruits de l\'île du Cygne.'], b: [['Bonjour Myah ! Les fruits sont tout frais, cueillis ce matin.'], ['Coucou ! Ta plage est parfaite pour vendre des mangues.'], ['Myah ! J\'ai rempli mes paniers pour toi.']] },
+  ko: { c: 'koki', k: 'k_koki', n: 'Koki', j: [2, 5], id: 'koki', bul: 'Coucou, Myah !', vu: 'Koki a installé l\'étal des koalas sur ta plage !', un: ['Bonjour Myah ! Voilà ma boutique, version voyage.', 'Je viens le mercredi et le samedi. Regarde, j\'ai même les peluches.'], b: [['Bonjour Myah ! J\'ai recousu tous mes coussins avant de venir.'], ['Coucou ! Un petit souvenir de l\'île Koala ?'], ['Te voilà ! J\'ai du lait de coco bien frais.']] },
+  ka: { c: 'kahn', k: 'kahn', n: 'Papa', j: [6], id: 'poissonnerie', bul: 'Du poisson frais !', vu: 'Papa a installé sa poissonnerie sur ta plage !', un: ['Coucou ma chérie ! Aujourd\'hui, ma poissonnerie est chez toi.', 'Je viens tous les dimanches. Comme ça, on se voit !'], b: [['Te voilà, ma chérie ! La pêche a été bonne ce matin.'], ['Coucou ma chérie ! Tu as bien dormi sur ton île ?'], ['Regarde ces beaux poissons ! Lequel te plaît ?']] } };
 let ambA;   // indéfini au démarrage
 const ambId = id => !!(ambA && AMB[ambA].id === id), ambC = c => !!(ambA && (AMB[ambA].c === c || ambA === 'ky' && c === 'kito'));
 function ambJ() {   // qui devrait être sur la plage de Myah, maintenant ?
@@ -4967,7 +4967,7 @@ function fluDraw(q) {
   const im = n => { const i = fluT(n); if (fluOk(i)) ctx.drawImage(i, X + 190 * s, Y + 185 * s, 1620 * s, 1190 * s); };
   if (q === 'fond') { if (!S.st) return; ctx.save(); const om = fluOmbre(); if (om) ctx.drawImage(om, X + 190 * s - 40 * 1620 * s / om._w, Y + 185 * s, om.width * 1620 * s / om._w, om.height * 1620 * s / om._w); im('e_' + S.qui); ctx.restore(); return; }
   if (q === 'devant') { if (S.st) im('d_' + S.qui); return; }
-  if (q === 'fum') { if (fluFum) nuagePouf([fluT(fluNu(S.qui))], S.x, S.y - 54 * FLU_K, 262 * FLU_K, fluFum.t, 1.3, 1.1); return; }   // le nuage magique : vert pastel pour Flora, bleu pour papa, rose pour Koki, orange pour Kykah
+  if (q === 'fum') { if (fluFum) nuagePouf([fluT(fluNu(S.qui))], S.x, S.y - 54 * FLU_K, 262 * FLU_K, fluFum.t, 1.3, 1.1); return; }   // le nuage d'installation : vert pastel pour Flora, bleu pour papa, rose pour Koki, orange pour Kykah
   if (S.qui !== 'fl') { if (S.st) { const y = S.py - (AMB[S.qui].h || 0); ilGr(S.px, y, IL_GR, () => ivDraw(AMB[S.qui].k, S.px, y, 1.4, { d: 'f', f: 1, ph: 0, zb: 1 })); fluBul(S); } return; }
   const der = S.m === 'der', b = fluIm(der ? 'b' : S.d), k = FLU_H / 319; if (!brOk(b)) return; ctx.save();
   if (der) { const n = 22, u = Math.floor((S.ab || 0) * 7) % (2 * n - 2), i = u < n ? u : 2 * n - 2 - u; ctx.drawImage(b, i * 250, 0, 250, 350, S.px - 125 * k, S.py - 344 * k, 250 * k, 350 * k); }   // derrière le comptoir, elle compose un bouquet
