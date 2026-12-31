@@ -13343,21 +13343,6 @@ function gardenDraw() {
   ctx.beginPath(); GIN.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
   ctx.globalAlpha = .9;   // légère transparence demandée par Annabelle, pousses et coche restent pleines
   if (im.complete && im.naturalWidth) drawMul(im, [70, 25, 495, 255], 205.4, 128.1, 54, 27.2);   // intérieur de la nouvelle jardinière, teinte de l'heure comme la carte
-  { // barres entre les cases, couleur des escaliers de la maison échantillonnée sur la map (183,139,90), teinte de l'heure comme drawMul
-    const tn = dayState().tint, a = tn[3] || 0, warm = tn[0] > 150, u = a < .03 ? 0 : Math.min(1, a / (warm ? .2 : .4));
-    const f = warm ? [1 - .06 * u, 1 - .45 * u, 1 - .52 * u] : [1 - .58 * u, 1 - .45 * u, 1 - .15 * u];
-    const col = c => 'rgb(' + c.map((v, i) => Math.round(v * f[i])).join() + ')';
-    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
-    const ext = (p, q, n) => { const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy) || 1; return [[p[0] - dx / L * n, p[1] - dy / L * n], [q[0] + dx / L * n, q[1] + dy / L * n]]; };
-    const bars = [ext(mid(GSLOT[0], GSLOT[3]), mid(GSLOT[2], GSLOT[5]), 14),
-                  ext(mid(GSLOT[0], GSLOT[1]), mid(GSLOT[3], GSLOT[4]), 10),
-                  ext(mid(GSLOT[1], GSLOT[2]), mid(GSLOT[4], GSLOT[5]), 10)];
-    ctx.lineCap = 'round';
-    for (const [w, c] of [[1.7, [138, 98, 56]], [1.1, [183, 139, 90]]]) {
-      ctx.strokeStyle = col(c); ctx.lineWidth = w; ctx.beginPath();
-      bars.forEach(([p, q]) => { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }); ctx.stroke();
-    }
-  }
   ctx.restore();
   for (let i = 0; i < 6; i++) {
     const p = gd[i], st = gStage(p), [x, y] = gSlotXY(i);
