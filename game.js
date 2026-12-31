@@ -13338,28 +13338,25 @@ function drawMul(im, s, dx, dy, dw, dh) {   // teinte de l'heure en assombrissem
   g.globalCompositeOperation = 'destination-in'; g.drawImage(im, s[0], s[1], s[2], s[3], 0, 0, w, h);
   g.globalCompositeOperation = 'source-over'; ctx.drawImage(tcv, 0, 0, w, h, dx, dy, dw, dh);
 }
-function gardenPatch() {   // couvre l'ancien potager de la carte (losange exact) avec une herbe clonée de la carte du moment : jour, soir et nuit suivent tout seuls
-  const P = [[200, 143], [230, 124], [277, 141], [235, 167]], dst = dayState();
+function gardenPatch() {   // seule la pointe droite de l'ancien potager dépasse de la nouvelle jardinière opaque : on la couvre avec le vrai sol juste à côté, en miroir (continuité au bord, teinte de l'heure comprise), sans herbe rapportée ni sol effacé
+  const P = [[259, 133], [278, 141], [263, 155], [256, 147]], dst = dayState();
   ctx.save(); ctx.beginPath(); P.forEach((q, i) => i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1])); ctx.closePath(); ctx.clip();
   const one = (n, al) => { const im = img[n]; if (!im || !im.naturalWidth) return false; const k = im.naturalWidth / W;
-    ctx.globalAlpha = al;
-    for (let ty = 0; ty < 3; ty++) for (let tx = 0; tx < 3; tx++) {   // tuile d'herbe pure de la carte, répétée en miroir
-      ctx.save(); ctx.translate(195 + tx * 27.3 + (tx % 2 ? 27.3 : 0), 122 + ty * 15 + (ty % 2 ? 15 : 0)); ctx.scale(tx % 2 ? -1 : 1, ty % 2 ? -1 : 1);
-      ctx.drawImage(im, 578 * k, 63 * k, 27.3 * k, 15 * k, 0, 0, 27.3, 15); ctx.restore(); }
-    ctx.globalAlpha = 1; return true; };
+    ctx.save(); ctx.globalAlpha = al; ctx.translate(554, 0); ctx.scale(-1, 1);   // miroir autour de x=277 : le sol du chemin et de l'herbe se prolonge
+    ctx.drawImage(im, 277 * k, 122 * k, 20 * k, 40 * k, 277, 122, 20, 40); ctx.restore(); return true; };
   if (!one(dst.A.n, 1)) one('map', 1); if (dst.B !== dst.A && dst.u > .002) one(dst.B.n, dst.u);
   ctx.restore();
 }
 function gardenDraw() {
   gdMigrate();
-  gardenPatch();   // l'ancienne jardinière ne transparaît plus, même avec la transparence
+  gardenPatch();   // pointe droite de l'ancienne couverte par le vrai sol en miroir
   const h = GPOT.w * 381 / 635 * .81, im = gImg(GPOT_IMG);
   const na = Math.min(1, Math.max(0, nightAmt()));
   ctx.save();   // ombre douce au sol, comme les arbres : la jardinière est posée dans le décor, pas superposée
   const sg = ctx.createRadialGradient(GPOT.x + GPOT.w / 2, GPOT.y + h - 2, 2, GPOT.x + GPOT.w / 2, GPOT.y + h - 2, GPOT.w * .58);
   sg.addColorStop(0, 'rgba(25,40,18,.34)'); sg.addColorStop(1, 'rgba(25,40,18,0)'); ctx.fillStyle = sg;
   ctx.beginPath(); ctx.ellipse(GPOT.x + GPOT.w / 2, GPOT.y + h - 2, GPOT.w * .58, h * .30, 0, 0, TAU); ctx.fill(); ctx.restore();
-  ctx.save(); ctx.globalAlpha = .90;   // légère transparence : la jardinière se fond dans le décor (pousses et coche restent pleines)
+  ctx.save();   // jardinière opaque : elle recouvre l'ancienne, rien ne transparaît en dessous
   ctx.translate(GPOT.x + GPOT.w / 2, GPOT.y + h / 2); ctx.rotate(-4 * Math.PI / 180);
   if (im.complete && im.naturalWidth) drawMul(im, [0, 0, im.naturalWidth, im.naturalHeight], -GPOT.w / 2, -h / 2, GPOT.w, h);   // couleurs d'origine, assombrie comme la carte du soir/nuit
   ctx.restore();
