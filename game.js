@@ -2718,7 +2718,7 @@ function bookShow(done) {
   const old = document.getElementById('bkOv'); if (old) old.remove();
   const el = document.createElement('div'); el.id = 'bkOv';
   el.style.cssText = 'position:fixed;inset:0;z-index:9998;background:rgba(10,8,26,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Swa,"Trebuchet MS",system-ui,sans-serif;color:#fff4dc;user-select:none;touch-action:manipulation';
-  el.innerHTML = '<style>#bkW{position:relative;width:min(96vw,calc((100vh - 125px) * 1264 / 848));aspect-ratio:1264/848}#bkW #bkC{pointer-events:none;position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;display:block;filter:drop-shadow(0 8px 24px #000a)}.bkP{position:absolute;top:13%;height:69%;width:31%;overflow:hidden;color:#4a3320;font-family:Swa,"Segoe Script","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;line-height:1.45;text-align:left}#bkL{left:12.6%}#bkR{left:56%}#bkT{font-size:calc(clamp(15px,3.2vw,22px) * var(--tz,1));margin:10px 0 0;text-align:center;min-height:1.4em}#bkB{margin:8px 0 0}#bkB button{font:inherit;font-size:calc(clamp(15px,3.4vw,21px) * var(--tz,1));background:#ffd36e;color:#4a2a10;border:3px solid #b9822a;border-radius:16px;padding:8px 22px;cursor:pointer}</style><div id="bkW"><canvas id="bkC" width="1264" height="848"></canvas><div class="bkP" id="bkL"></div><div class="bkP" id="bkR"></div></div><div id="bkT"></div><div id="bkB"></div>';
+  el.innerHTML = '<style>#bkW{position:relative;width:min(96vw,calc((100vh - 125px) * 1264 / 848));aspect-ratio:1264/848}#bkW #bkC{pointer-events:none;position:absolute!important;left:0!important;top:0!important;width:100%!important;height:100%!important;max-width:none!important;display:block}.bkP{position:absolute;top:13%;height:69%;width:31%;overflow:hidden;color:#4a3320;font-family:Swa,"Segoe Script","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;line-height:1.45;text-align:left}#bkL{left:12.6%}#bkR{left:56%}#bkT{font-size:calc(clamp(15px,3.2vw,22px) * var(--tz,1));margin:10px 0 0;text-align:center;min-height:1.4em}#bkB{margin:8px 0 0}#bkB button{font:inherit;font-size:calc(clamp(15px,3.4vw,21px) * var(--tz,1));background:#ffd36e;color:#4a2a10;border:3px solid #b9822a;border-radius:16px;padding:8px 22px;cursor:pointer}</style><div id="bkW"><canvas id="bkC" width="1264" height="848"></canvas><div class="bkP" id="bkL"></div><div class="bkP" id="bkR"></div></div><div id="bkT"></div><div id="bkB"></div>';
   document.body.appendChild(el);
   const cv = el.querySelector('#bkC'), c = cv.getContext('2d'), L = el.querySelector('#bkL'), R = el.querySelector('#bkR'), T = el.querySelector('#bkT'), B = el.querySelector('#bkB'), Wd = el.querySelector('#bkW');
   const fit = () => { const f = Wd.clientWidth * .035; L.style.fontSize = R.style.fontSize = f + 'px'; };
@@ -14735,16 +14735,30 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
   setInterval(spawn, 85);
 })();
 
-// Hors ligne : télécharge tout le jeu dans la mémoire de l'appareil, puis seulement ce qui a changé
+// Hors ligne : télécharge tout le jeu dans la mémoire de l'appareil, puis seulement ce qui a changé.
+// À CHAQUE mise en ligne : incrémenter la version dans sw.js (VERSION) au même numéro que
+// game.js?v=… dans index.html, et CV ci-dessous ; offline.json est régénéré par le robot du dépôt.
+// Au redémarrage, si la liste hors ligne a changé, un bandeau prévient l'enfant de la mise à jour.
 (() => { const b = document.getElementById('setOff'); let busy = false;
+  const CV = 'swaalia-v1085', CA = 'swaalia-assets';   // mêmes caches que sw.js : version + images/sons gardés
+  const estAsset = f => f.startsWith('assets/') || /^icon(192|512)\.png$/.test(f);
   const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const getMap = () => { try { return JSON.parse(LS('swaaliaOffMap') || '{}'); } catch (e) { return {}; } };
+  async function propre(res) { if (!res || !res.redirected) return res; const buf = await res.clone().arrayBuffer(), h = new Headers(res.headers); h.delete('content-encoding'); h.delete('content-length'); return new Response(buf, { status: 200, statusText: 'OK', headers: h }); }
   async function manifest() { const r = await fetch('offline.json?t=' + Date.now()); if (!r.ok) throw new Error('liste ' + r.status); const j = await r.json(); return Array.isArray(j) ? { v: 'old', files: Object.fromEntries(j.map(f => [f, '?'])) } : j; }
+  async function aTelecharger(M, old) {   // fichiers changés OU absents du cache (ex. cache purgé par une ancienne version)
+    const files = Object.keys(M.files), todo = [];
+    for (let i = 0; i < files.length; i += 100) await Promise.all(files.slice(i, i + 100).map(async f => {
+      if (old[f] !== M.files[f]) { todo.push(f); return; }
+      try { const m = await caches.match(f, { ignoreSearch: true }); if (!m || m.redirected) todo.push(f); } catch (e) { todo.push(f); }
+    }));
+    return todo;
+  }
   async function dl(show, M) {
     if (busy) return; busy = true; show('Préparation…');
-    try { M = M || await manifest(); const c = await caches.open('swaalia-v1'), old = getMap(), todo = Object.keys(M.files).filter(f => old[f] !== M.files[f]); let n = 0, ko = 0; const done = Object.assign({}, old);
+    try { M = M || await manifest(); const old = getMap(), todo = await aTelecharger(M, old); let n = 0, ko = 0; const done = Object.assign({}, old);
       for (let i = 0; i < todo.length; i += 6) {
-        await Promise.all(todo.slice(i, i + 6).map(async f => { try { const r = await fetch(f, { cache: 'no-cache' }); if (r.ok) { await c.put(f, r); done[f] = M.files[f]; } else ko++; } catch (er) { ko++; } n++; }));
+        await Promise.all(todo.slice(i, i + 6).map(async f => { try { const r = await fetch(f, { cache: 'no-cache' }); if (r.ok) { const c = await caches.open(estAsset(f) ? CA : CV); await c.put(f, await propre(r)); if (f === 'index.html') { const r2 = await fetch('./', { cache: 'no-cache' }); if (r2.ok) await c.put('./', await propre(r2)).catch(() => {}); } done[f] = M.files[f]; } else ko++; } catch (er) { ko++; } n++; }));
         show('Téléchargement… ' + Math.round(n * 100 / Math.max(1, todo.length)) + ' %');
       }
       LSet('swaaliaOffMap', JSON.stringify(done));
@@ -14756,7 +14770,8 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
   if (!('caches' in window) || !('serviceWorker' in navigator)) { if (b) b.style.display = 'none'; return; }
   if (b) { if (LS('swaaliaOff')) b.textContent = 'Prêt à jouer hors ligne (mettre à jour)'; b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); dl(t => { b.textContent = t; }); }); }
   function ask(title, txt, btn, M) {   // petit bandeau en bas de l'écran : il ne bloque pas le jeu
-    document.getElementById('offBan')?.remove(); if (started) return;   // jamais pendant le jeu ni pendant l'histoire
+    if (document.getElementById('stOv') || document.getElementById('bkOv')) return false;   // pas pendant le livre d'images ni le livre de la légende : on réessaiera
+    document.getElementById('offBan')?.remove();
     const d = document.createElement('div'); d.id = 'offBan'; d.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));z-index:99999;width:min(460px,94vw);box-sizing:border-box;background:#fff8e8;border:3px solid #c9a26a;border-radius:18px;padding:10px 40px 10px 14px;color:#4a2c6a;font-family:Swa,system-ui,sans-serif;box-shadow:0 4px 14px rgba(40,20,60,.25)';
     d.innerHTML = '<button data-a="n" aria-label="Fermer" style="position:absolute;right:6px;top:6px;width:30px;height:30px;border:0;border-radius:50%;background:#f3e2c3;color:#5a3412;font-weight:800;font-size:calc(16px * var(--tz,1));line-height:1">×</button><div style="font-weight:800;font-size:calc(15px * var(--tz,1))">' + title + '</div><div style="font-size:calc(13px * var(--tz,1));margin:2px 0 8px">' + txt + '</div><div id="offBar" style="font-size:calc(13px * var(--tz,1));min-height:0"></div><div id="offBtns"><button data-a="y" style="border:2px solid #7a56a8;background:#a982d6;color:#fff;border-radius:99px;padding:7px 16px;font-weight:800;font-size:calc(14px * var(--tz,1))">' + btn + '</button></div>';
     document.body.appendChild(d);
@@ -14764,12 +14779,20 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
       if (a.dataset.a !== 'y') { d.remove(); return; }
       d.querySelector('#offBtns').innerHTML = '';
       dl((t, end) => { d.querySelector('#offBar').textContent = t; if (b) b.textContent = t; if (end) setTimeout(() => d.remove(), 2500); }, M); });
+    return true;
   }
-  if (navigator.onLine) setTimeout(async () => { let M; try { M = await manifest(); } catch (e) { return; }
-    const have = LS('swaaliaOff');
-    if (have && have !== M.v) { const old = getMap(), n = Object.keys(M.files).filter(f => old[f] !== M.files[f]).length; if (n) ask('Mise à jour du jeu', 'Il y a des nouveautés ! Je mets à jour le jeu sur cet appareil pour pouvoir y jouer sans internet (' + n + ' fichier' + (n > 1 ? 's' : '') + ').', 'Mettre à jour', M); else LSet('swaaliaOff', M.v); }
-    else if (!have && Date.now() - (+LS('swaaliaOffAsk2') || 0) > 864e5) { LSet('swaaliaOffAsk2', Date.now()); ask('Jouer sans internet ?', 'Je peux télécharger tout le jeu sur cet appareil (environ 170 Mo, mieux en Wi-Fi). Ta partie est déjà sauvegardée dessus.', 'Télécharger', M); }
-  }, 2500);
+  async function verifier(essai) {   // à chaque redémarrage du jeu : prévenir s'il y a une mise à jour hors ligne
+    if (!navigator.onLine) return; let M; try { M = await manifest(); } catch (e) { return; }
+    const have = LS('swaaliaOff'); let montre = true;
+    if (have && have !== M.v) { const old = getMap(), n = Object.keys(M.files).filter(f => old[f] !== M.files[f]).length;
+      if (n) montre = ask('Mise à jour du jeu', 'Il y a des nouveautés ! Je mets à jour le jeu sur cet appareil pour pouvoir y jouer sans internet (' + n + ' fichier' + (n > 1 ? 's' : '') + ').', 'Mettre à jour', M); else LSet('swaaliaOff', M.v); }
+    else if (have) {   // même liste, mais le cache a pu être purgé : vérifier les fichiers essentiels
+      let manque = false; for (const f of ['index.html', 'game.js', 'beauty.js']) { try { const m = await caches.match(f, { ignoreSearch: true }); if (!m || m.redirected) manque = true; } catch (e) { manque = true; } }
+      if (manque) montre = ask('Mise à jour du jeu', 'Je remets le jeu à jour sur cet appareil pour pouvoir y jouer sans internet.', 'Mettre à jour', M); }
+    else if (Date.now() - (+LS('swaaliaOffAsk2') || 0) > 864e5) { LSet('swaaliaOffAsk2', Date.now()); montre = ask('Jouer sans internet ?', 'Je peux télécharger tout le jeu sur cet appareil (environ 170 Mo, mieux en Wi-Fi). Ta partie est déjà sauvegardée dessus.', 'Télécharger', M); }
+    if (!montre && essai < 12) setTimeout(() => verifier(essai + 1), 8000);   // livre ouvert : on prévient juste après
+  }
+  setTimeout(() => verifier(0), 1500);
 })();
 
 /* ----- petit tutoriel d'arrivée : 4 cartes, une seule fois par appareil, dès que Myah est libre de bouger ----- */
