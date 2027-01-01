@@ -10764,7 +10764,7 @@ const nearWash = () => (SC === SC_HOME || SC === SC_UKAI) && IN.floor === 0 && !
 function sitDown(t) { IN.sit = { seat: t, t: 0 }; player.dir4 = t.dir; player.face = t.dir === 'left' ? -1 : 1; setActLabel('Se lever'); }
 function standUp() { const t = IN.sit && IN.sit.seat; IN.sit = null; if (t) { IN.x = t.ap[0]; IN.y = t.ap[1]; } setActLabel(''); }
 function washOn(w) { IN.wash = { w, t: 0 }; IN.x = w.x; IN.y = w.y; player.dir4 = 'left'; player.face = -1; waterStart(); setActLabel('Fermer l\'eau'); }
-const TAPS = { lavI2: [1116, 484, 492], lavI0: [1114, 472, 491], lavI1: [1111, 477, 486], planI2: [463, 456, 474], planI0: [469, 466, 483], planI1: [465, 462, 474], planI3: [467, 449, 472], planI4: [465, 449, 476], planI5: [467, 450, 475], planI6: [468, 445, 477], lavI3: [1111, 464, 482], lavI4: [1110, 460, 484], lavI5: [1112, 462, 486], lavI6: [1110, 460, 486] };   // bout du robinet et fond de la vasque, par modèle
+const TAPS = { lavI0: [1162, 511, 520], lavI1: [1162, 511, 520], lavI2: [1162, 511, 520], lavI3: [1162, 511, 520], lavI4: [1162, 511, 520], lavI5: [1162, 511, 520], lavI6: [1162, 511, 520], planI0: [254, 435, 454], planI1: [254, 435, 454], planI2: [254, 435, 454], planI3: [254, 435, 454], planI4: [254, 435, 454], planI5: [254, 435, 454], planI6: [254, 435, 454] };   // bout du robinet et fond de la vasque, par modèle
 function washWater() {   // l'eau coule du robinet, avec des ronds et des bulles
   const w = IN.wash && IN.wash.w; if (!w) return; const sl = (window.decoState && decoState() || {}).slots || {}, m = w.sc ? null : (sl[w.id === 'bath' ? 'lavabo' : 'evier'] || {}).m, [x, y, z] = TAPS[m] || [w.tap[0], w.tap[1], w.basin[1]]; muJet(x, y, z);
 }
