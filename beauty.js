@@ -228,7 +228,8 @@
     if (tab === 'top') { O.appendChild(opt('tx', IC('none'), B.top < 0, () => { B.top = -1; ui(); })); for (let i = 0; i < N.top; i++) O.appendChild(opt('it big', '', B.top === i, () => { B.top = i; ui(); }, 'th_top' + i + '.png')); target = c => B.topCol = c; }
     if (tab === 'mk') { ZONES.forEach(z => O.appendChild(opt('tx', ZI[z], zone === z && !erase, () => { zone = z; erase = false; ui(); })));
       O.appendChild(opt('tx', IC('glitter'), glit, () => { glit = !glit; erase = false; ui(); })); O.appendChild(opt('tx', IC('sponge'), erase, () => { erase = !erase; ui(); }));
-      target = c => { erase = false; const m = B.mk[zone]; if (m) { if (glit && zone !== 'yeux') { if (m.gcol) m.gcol = c; } else if (m.col) m.col = c; } }; }
+      target = c => { erase = false; if (zone === 'yeux') { B.mk.yeux = { col: c, gl: false }; return; }   /* yeux : la pastille colore tout de suite, sans devoir d'abord toucher le visage */
+        const m = B.mk[zone]; if (m) { if (glit) m.gcol = c; else m.col = c; } }; }
     if (tab === 'bij') { const sub = ov.dataset.bij || 'ear';
       [['ear', IC('ear')], ['neck', IC('neck')], ['glass', IC('glass')], ['clip', '<img src="' + A + 'clip0.png' + V + '">']].forEach(([k, l]) => O.appendChild(opt('tx', l, sub === k, () => { ov.dataset.bij = k; ui(); })));
       O.appendChild(document.createElement('br')).style.cssText = 'flex-basis:100%';
