@@ -2577,7 +2577,12 @@ function talkTo0(q) {
   if (st === 'done') return openDialog(q.who, opened[q.id] ? chatter(q.npc) : [q.inside ? 'Mon coffre est caché ' + q.inside.where + ' ✨ Cherche-le, Myah !' : 'Cherche le buisson qui scintille ' + (q.where || 'près de moi') + ', Myah !'], opened[q.id] ? freeO : free, q.portrait);
   if (st === 'new' && isEve()) return openDialog(q.who, ['Il se fait tard, Myah. Reviens demain matin, on en reparlera !'], freeO, q.portrait);   // pas de mission proposée la nuit tombée
   if (st === 'new') {
-    const accept = () => { qState[q.id] = 'active'; { const dk = Object.keys(q.need || {}).find(k => RECIPES[k]); if (dk && !((inv[dk] | 0) >= q.need[dk])) setTimeout(() => shopSet(dk, 'dish'), 900); } if (q.tool) flashTool(q.tool); save(); renderHud(); if (hasAll(q)) setTimeout(() => talkTo0(q), 100); else free0(); };
+    const accept = () => { qState[q.id] = 'active'; const gifted = q.id === 'rose' && firstSeedsGift(false);   // Miraaï offre les premières graines dès sa demande
+      const goShop = () => { const dk = Object.keys(q.need || {}).find(k => RECIPES[k]); if (dk && !((inv[dk] | 0) >= q.need[dk])) shopSet(dk, 'dish'); };
+      if (q.tool) flashTool(q.tool); save(); renderHud();
+      if (hasAll(q)) setTimeout(() => talkTo0(q), 100);
+      else if (gifted) { player.state = 'talk'; openDialog(q.who, ['Tiens, ma chérie, je t\'offre les premières graines pour le potager.', 'Plante du maïs et de la canne à sucre : Kykah les échangera contre de la farine et du sucre pour le gâteau. Pour en avoir plus ensuite, Kykah vend des sachets à l\'épicerie.'], () => { free0(); setTimeout(goShop, 500); }, q.portrait); }
+      else { free0(); setTimeout(goShop, 900); } };
     if (!storyOn()) return openDialog(q.who, questText(q, 'start'), () => askQuest('Aider ' + String(q.who).split(',')[0].trim() + ' ?', accept, () => { free0(); say('D\'accord, reviens quand tu veux !', 2.6); }), q.portrait);   // Balade : jamais obligé, et dans l\'ordre qu\'on veut
     return openDialog(q.who, q.start, accept, q.portrait);
   }
@@ -13414,6 +13419,11 @@ function gGesture(kind, done) {
 }
 function gardenAct() {
   gdMigrate();
+  if (firstSeedsGift(false)) {   // première venue au potager : Miraaï offre les premières graines, puis on jardine au prochain appui
+    player.state = 'talk'; setAnim('idle');
+    openDialog('Miraaï, ta maman', ['Tiens, ma chérie, je t\'offre les premières graines pour le potager.', 'Plante du maïs et de la canne à sucre : Kykah les échangera contre de la farine et du sucre pour le gâteau. Pour en avoir plus ensuite, Kykah vend des sachets à l\'épicerie.'], () => { player.state = 'free'; }, (QUESTS[0] && QUESTS[0].portrait) || '');
+    return true;
+  }
   // priorité selon l'objet en main : panier = récolter d'abord, arrosoir = arroser, mains libres = creuser/semer
   const pick = pred => { let bi = -1, bd = 1e9; for (let j = 0; j < 6; j++) { if (!pred(gd[j], gStage(gd[j]))) continue; const [x, y] = gSlotXY(j), d = dist(player.x, player.y, x, y + 8); if (d < bd) { bd = d; bi = j; } } return bi; };
   let i = -1;
@@ -13518,6 +13528,17 @@ function gardenRender() {
   $('#gPick').classList.toggle('on', G.sel >= 0 && gStage(GD()[G.sel]) === -1);
 }
 const SD_GIFT = { mais: 2, csucre: 1, patate: 2, taro: 1, plantain: 2, arachide: 2 };   // ce que demandent le gâteau de maïs, la soupe, le Tipa Iki, la purée violette et l'huile
+function firstSeedsGift(msg) {   // les premières graines, offertes par Maman (Miraaï), une seule fois par partie
+  if ((inv.sd_plantain | 0) > 0) { inv.sd_patate = (inv.sd_patate | 0) + inv.sd_plantain; inv.sd_plantain = 0; save(); }   // anciennes graines de plantain : utilisables en patates douces au potager
+  if (inv.sd_gift) return false;
+  const deja = VEG.some(v => (inv['sd_' + v.k] | 0) > 0) || (gd || []).some(p => p && p.c >= 0);   // déjà des graines, ou déjà planté : pas de doublon
+  inv.sd_gift = 1;
+  if (deja) { save(); return false; }
+  Object.entries(SD_GIFT).forEach(([k, n]) => { const kk = k === 'plantain' ? 'patate' : k; inv['sd_' + kk] = (inv['sd_' + kk] | 0) + n; });   // le plantain pousse sur les arbres : ses graines deviennent des patates douces
+  save(); try { gdSeedLbl(); renderHud(); } catch (e) {}
+  if (msg === 'say') setTimeout(() => say('Maman : « Tiens, ma chérie, je t\'offre les premières graines pour le potager. Pour en avoir plus, Kykah en vend à l\'épicerie. »', 7), 300);
+  return true;
+}
 const seedKey = j => (GK ? 'sdk_' : 'sd_') + GV()[j].k;
 function gdSeedLbl() { document.querySelectorAll('#gPick .gsn').forEach(e => { e.textContent = '×' + (inv[seedKey(+e.dataset.j)] | 0); }); }
 function openGarden(kob) {
@@ -13531,7 +13552,7 @@ function openGarden(kob) {
   gardenMsg(GD().every(p => p.c < 0) ? 'Touche une case de terre pour planter un légume' : 'Touche une case : plante, arrose ou cueille !');
   if (inv.sd_plantain > 0) { inv.sd_patate = (inv.sd_patate | 0) + inv.sd_plantain; inv.sd_plantain = 0; save(); gdSeedLbl(); }   // le plantain pousse maintenant sur les arbres : ses graines deviennent des patates douces
   if (GK && !kobD.aloeG) { kobD.aloeG = 1; inv.sdk_aloe = (inv.sdk_aloe | 0) + 3; save(); gdSeedLbl(); setTimeout(() => say('Tomba : « Tiens, 3 graines d\'aloe vera pour ma jardinière. Son gel soigne les coups de soleil ! »', 6), 300); }
-  if (!GK && !inv.sd_gift) { inv.sd_gift = 1; Object.entries(SD_GIFT).forEach(([k, n]) => { inv['sd_' + k] += n; }); save(); gdSeedLbl(); setTimeout(() => say('Maman : « Tiens, ma chérie, juste les graines qu\'il te faut pour nos recettes. Pour en avoir plus, Kykah en vend à l\'épicerie. »', 7), 300); }   // le premier sachet, offert par Maman
+  if (!GK) firstSeedsGift('say');   // le premier sachet, offert par Maman
   clearInterval(G.tick); G.tick = setInterval(() => { if (G.el.classList.contains('on')) gardenRender(); }, 400);
 }
 function closeGarden() { clearInput(); if (!G.el) return; G.el.classList.remove('on'); clearInterval(G.tick); G.sel = -1; if (player.state === 'talk') player.state = 'free'; save(); renderHud(); }
@@ -13614,6 +13635,8 @@ function shopItems() {
     (RMD[L.k] || []).forEach(([k]) => { const kk = ingKey(k); if (!kk || seen[kk]) return; seen[kk] = 1; it.push({ k: kk, nm: SHOP_NM[kk] || (ING[k] ? ING[k][0].replace(/ \(.*\)/, '') : kk), n: 1, have: kobHS()[kk] | 0 }); });
     return { title: r.n, where: 'Prépare-le au poste de soin du dispensaire (île du Koala)', it }; }
   const r = RECIPES[L.k]; if (!r) return null; const it = [];
+  try { const q = QUESTS.find(q => qState[q.id] === 'active' && q.need && q.need[L.k] != null);   // ce que la quête demande en plus du plat passe au-dessus de la liste (les noix de coco de Maman, au-dessus du gâteau)
+    if (q) Object.entries(q.need).forEach(([k, n]) => { if (k !== L.k && !RECIPES[k]) it.push({ k, nm: SHOP_NM[k] || k, n, have: inv[k] | 0 }); }); } catch (e) {}
   Object.entries(r.need || {}).forEach(([k, n]) => it.push({ k, nm: SHOP_NM[k] || k, n, have: inv[k] | 0 }));
   Object.entries(r.kneed || {}).forEach(([k, n]) => it.push({ k, nm: SHOP_NM[k] || k, n, have: kobHS()[k] | 0 }));
   return { title: r.emoji + ' ' + r.name, where: r.nuna ? 'Cuisine-le au fourneau de Nuna (île du Koala)' : 'Cuisine-le dans la cuisine de la maison de Myah', it };
