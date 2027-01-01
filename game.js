@@ -2384,7 +2384,7 @@ function perchVisible() { return level === 'balade' || phase === 'appeared' || p
 const swanLake = () => (phase === 'returned' || level === 'balade') && !cine;
 let swanWait = null;   // Gaïkin attend Myah près d'un lieu (musée, phare…) : [x, y]
 const swanSpot = () => swanLake() ? (swanWait || SW_LAKE) : D.perch;
-const swanHaloNear = () => swanLake() && !handsFull() && perchVisible() && !perchAway() && player.state === 'free' && !dlg.open && !bedPickOpen() && !player.mount && dist(swanSpot()[0], swanSpot()[1], player.x, player.y) < 80;
+const swanHaloNear = () => swanLake() && perchVisible() && !perchAway() && player.state === 'free' && !dlg.open && !bedPickOpen() && !player.mount && dist(swanSpot()[0], swanSpot()[1], player.x, player.y) < 80;
 function perchAway() { return (player.mount && player.mount !== 'wings') || leavers.some(l => l.t < 1.3 && l.fromPerch); }
 
 const pondClose = () => { const cx = Math.floor(player.x / C), cy = Math.floor(player.y / C); for (let dy = -20; dy <= 20; dy++) for (let dx = -20; dx <= 20; dx++) { const x = cx + dx, y = cy + dy; if (x >= 0 && y >= 0 && x < GW && y < GH && POND[y * GW + x] && Math.hypot(dx, dy) * C <= 78) return true; } return false; };
@@ -2453,13 +2453,13 @@ function doAction() {
 
   if ((!storyOn() || qState.toto === 'done') && !handsFull() && boatTapNear() && !zyProche()) { askBoatChoice(); return; }
   if (crabAction()) return;   // le crabe passe avant les interactions alentours
-  if (foire() && !handsFull() && dist(STAND_H.x, STAND_H.y, player.x, player.y) < R_NPC + 10 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); hibPlage(1); return; }   // toucher le stand : le catalogue du hibou
-  if (owlHere() && !handsFull() && dist(HIB.x, HIB.y, player.x, player.y) < R_NPC) {   // Monsieur Trouvetout sur la plage
+  if (foire() && dist(STAND_H.x, STAND_H.y, player.x, player.y) < R_NPC + 10 && dist(HIB.x, HIB.y, player.x, player.y) >= R_NPC) { faceTo(STAND_H.x); hibPlage(1); return; }   // toucher le stand : le catalogue du hibou
+  if (owlHere() && dist(HIB.x, HIB.y, player.x, player.y) < R_NPC) {   // Monsieur Trouvetout sur la plage
     faceTo(HIB.x); setAnim('idle');
     hibPlage();
     return;
   }
-  if (tool === 'axe' && brTreeAct()) return;   // hache en main : on coupe
+  if (tool === 'axe' && !QUESTS.some(q => dist(q.x, q.y, player.x, player.y) < R_NPC && !isSick(q.npc) && !ivAbs(q.npc)) && !EXTRAS.some(e => shopOut(e) && dist(e.x, e.y, player.x, player.y) < R_NPC) && brTreeAct()) return;   // hache en main : on coupe, sauf près d'un habitant : on discute d'abord
   // cibles proches : coffre, PNJ, cygne
   let target = null, bd = 1e9;
   for (const q of QUESTS) {
@@ -2468,11 +2468,10 @@ function doAction() {
     if (dn < R_NPC && dn < bd && !talkCool(q) && !isSick(q.npc) && !ivAbs(q.npc)) { bd = dn; target = { kind: 'npc', q }; }
   }
   for (const e of EXTRAS) { if (!shopOut(e)) continue; const d = dist(e.x, e.y, player.x, player.y); if (d < R_NPC && d < bd && !talkCool(e)) { bd = d; target = { kind: 'extra', e }; } }
-  if (target && handsFull() && (target.kind === 'npc' || target.kind === 'extra')) target = null;   // mains occupées : pas de discussion
-  if (target && tool === 'fish' && target.kind !== 'swan' && bd > 20 && waterNear()) target = null;   // canne en main au bord de l'eau : on pêche, sans être interrompue par un PNJ qui passe à côté
+  // objet en main : on peut discuter et remettre une quête sans ranger l'objet (il reste en main)
   if (target && (target.kind === 'npc' || target.kind === 'extra')) (target.q || target.e).lastTalk = time;
-  if (perchVisible() && !perchAway() && !handsFull()) { const sp = swanSpot(), ds = dist(sp[0], sp[1], player.x, player.y); if (ds < R_SWAN && ds < bd) { bd = ds; target = { kind: 'swan' }; } }
-  { const dA = !handsFull() && doorAt(); if (dA && target && target.kind !== 'chest' && dist(dA.door[0], dA.door[1], player.x, player.y) < bd) target = null; }   // sur le halo d'une porte : on entre, même si un habitant est juste à côté
+  if (perchVisible() && !perchAway()) { const sp = swanSpot(), ds = dist(sp[0], sp[1], player.x, player.y); if (ds < R_SWAN && ds < bd) { bd = ds; target = { kind: 'swan' }; } }
+  { const dA = doorAt(); if (dA && target && target.kind !== 'chest' && dist(dA.door[0], dA.door[1], player.x, player.y) < bd) target = null; }   // sur le halo d'une porte : on entre, même si un habitant est juste à côté
   if (target && (target.kind === 'npc' || target.kind === 'extra') && postTalk(target.q || target.e)) return;
   if (target && target.kind === 'swan' && gardenNear() && dist(GX, GY + 14, player.x, player.y) < bd) target = null;   // Gaïkin qui attend près du potager ne bloque plus le potager
   if (target && target.kind === 'extra' && target.e.key === 'kykah') return kykahTalk(target.e);
@@ -2486,11 +2485,11 @@ function doAction() {
   }
 
   if (gardenNear() && gardenAct()) return;   // potager prioritaire : l'arbre et la porte ne volent plus la place
-  if (!handsFull() && doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
+  if (doorAt()) { const h = doorAt(); h.askUntil = 0; askEnter(h); return; }   // jamais d'entrée automatique : on demande toujours
   if (tool === 'none' && brOpen() && nearestItem(bananas, player.x, player.y, R_PICK)) { flashTool('axe'); return hint('Pour cueillir, prends le panier. Pour avoir du bois, prends la hache.', 'basket'); }
   if (tool === 'can') { const f = nearestItem(flowers, player.x, player.y, R_PICK); if (f) { faceTo(f.x); gGesture('gpour', () => { f.wet = time + 20; sfx.splash && sfx.splash(); say('Les fleurs scintillent ! ✨', 2.6); }); return; } }
   if (tool !== 'basket' && tool !== 'can' && !handsFull() && (nearestItem(bananas, player.x, player.y, R_PICK) || nearestItem(flowers, player.x, player.y, R_PICK))) return hint('Pour cueillir, prends le panier [panier] (touche 1)', 'basket');   // près des fleurs, sans panier : on le dit, au lieu de proposer d'entrer
-  if (!handsFull() && doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
+  if (doorNear()) { const h = doorNear(); h.askUntil = 0; askEnter(h); return; }
   if (gardenNear() && gardenAct()) return;
   if (miniAction()) return;
   if (tool === 'none') {
@@ -2558,8 +2557,10 @@ function endFishing() { releaseFish(); player.state = 'free'; fs.phase = ''; fs.
 function collect(kind, x, y, sp) { inv[kind]++; if (!mini.seen) mini.seen = {}; mini.seen[kind] = 1; if (sp) spAdd(kind, sp); save(); renderHud(); flyers.push({ kind, x, y: y - 14, t: 0 }); }
 
 /* ----- PNJ ----- */
-// après avoir parlé à un habitant, 20 s sans nouveau message si on a un outil en main (récolter près de lui)
-const talkCool = o => tool !== 'none' && time - (o.lastTalk === undefined ? -99 : o.lastTalk) < 20;
+// après avoir parlé à un habitant, 20 s sans nouveau message si on a un outil en main (récolter près de lui),
+// sauf si une quête/demande est prête à lui remettre : discuter objet en main doit toujours marcher
+const talkReady = o => (o.id && qState[o.id] === 'active' && hasAll(o)) || (MI.deliv && MI.deliv.to.ref === o) || (() => { const r = postReq(o); return !!(r && Object.entries(r.need).every(([i, n]) => (inv[i] || 0) >= n)); })();
+const talkCool = o => tool !== 'none' && !talkReady(o) && time - (o.lastTalk === undefined ? -99 : o.lastTalk) < 20;
 function talkTo(q) {   // si Myah a des cadeaux : un petit menu à onglets (quête / offrir)
   if (q.npc === 'maman') { const pr = recPending(0); if (pr) { player.state = 'talk'; setAnim('idle'); return recGive(pr, q.who, q.portrait, () => { player.state = 'free'; }); } }
   if (q.id === 'toto' && zyAppel()) { player.state = 'talk'; setAnim('idle'); return openDialog(q.who, zyTxt(), () => { player.state = 'free'; zyDit(); }, q.portrait); }
@@ -5659,8 +5660,8 @@ const mzOk = (x, y, e, m) => inPoly(e ? MZ_LOFT : m ? MZ_BAS : SC_MZI.floors[0],
 const ilPres = o => { const x = o.x, y = o.y; for (let r = 6; r < 420; r += 6) for (let i = 0; i < 24; i++) { o.x = x + Math.cos(i / 24 * TAU) * r; o.y = y + Math.sin(i / 24 * TAU) * r; if (mzCanPut(o)) return true; } return false; };   // lâché dans un mur ou hors de la pièce : il se pose à l'endroit possible le plus proche du doigt
 const mzCanPut = o => { const d = ILO[o.k]; if (!d) return false; if (d.pho) return !phoMur() || phoTient(o); if (d.kit || d.vas && vaSur(o)) return true; if (d.mur || d.haut) return mzInt(o.x, o.y); return mzOk(o.x, o.y, mzHaut(o.x, o.y), 1); };
 let tvFerm = 0;
-function mzEntre(o) { if (IN.busy) return; const k = o.k.slice(2); if (chOn(o)) { if (hbSt(k).pk && hbAg[k]) return hbParle(k); if (time > tvFerm) { tvFerm = time + 5; say(chTxt(k), 4.5); } return; } if (k === 'arbre' && !tvLa()) { if (time > tvFerm) { tvFerm = time + 5; sfx.no && sfx.no(); say(tvMot(), 4.5); } return; } mzLoad(k); sfx.door ? sfx.door() : sfx.hop && sfx.hop(); swapScene(() => { ileSt().dans = k; if (k === 'hote' && ivL().length && ivNuit()) setTimeout(() => say('Chut… ' + ivNoms() + (ivL().length > 1 ? ' dorment.' : ' dort.'), 4), 900); setTool('none'); setScene(SC_MZI); IN.floor = 0; IN.zs = IN.camY = IN.dk = null; IN.climb = null; IN.x = 1168; IN.y = 962; IN.mzT = IN.t + 1.2; player.dir4 = 'up'; save(); if (k === 'arbre') { tvAccueil(); return; } IN.hbDeh = HB[k] ? !!hbAg[k] || hbLa(k) && hbDehors(k) : false; if (HB[k] && !hbLa(k)) { const M = hbManque(k); if (M.length) { setTimeout(() => { if (SC === SC_MZI && mzK === k && !ILD) say('Cette maison attend quelqu\'un ! Il lui faut ' + hbListe(M) + '. C\'est offert : touche la petite maison, à droite.', 6); }, 900); return; } } if (HB[k]) return; if (!ileSt().mzVu) { ileSt().mzVu = 1; setTimeout(() => say('Ta maison est vide ! Touche la petite maison, à droite, pour la décorer.', 5), 900); } }); }
-function mzSort() { if (IN.busy) return; swapScene(() => { const o = ileSt().o.find(q => q.k === 'm_' + mzK); setScene(SC_ILE); IN.floor = 0; IN.zs = IN.camY = IN.dk = null; IN.climb = null; const p = o && (ilMzPorte(o) || [ilMzR(o).x, o.y]); IN.x = p ? p[0] : 560; IN.y = p ? p[1] + 9 : 560; if (!ilGround(IN.x, IN.y)) { IN.x = 560; IN.y = 560; } [IN.x, IN.y] = ilLibre(IN.x, IN.y); player.dir4 = 'down'; save(); }); }
+function mzEntre(o) { if (IN.busy) return; const k = o.k.slice(2); if (chOn(o)) { if (hbSt(k).pk && hbAg[k]) return hbParle(k); if (time > tvFerm) { tvFerm = time + 5; say(chTxt(k), 4.5); } return; } if (k === 'arbre' && !tvLa()) { if (time > tvFerm) { tvFerm = time + 5; sfx.no && sfx.no(); say(tvMot(), 4.5); } return; } mzLoad(k); sfx.door ? sfx.door() : sfx.hop && sfx.hop(); if (tool !== 'none') IN.prevTool = tool; swapScene(() => { ileSt().dans = k; if (k === 'hote' && ivL().length && ivNuit()) setTimeout(() => say('Chut… ' + ivNoms() + (ivL().length > 1 ? ' dorment.' : ' dort.'), 4), 900); setTool('none'); setScene(SC_MZI); IN.floor = 0; IN.zs = IN.camY = IN.dk = null; IN.climb = null; IN.x = 1168; IN.y = 962; IN.mzT = IN.t + 1.2; player.dir4 = 'up'; save(); if (k === 'arbre') { tvAccueil(); return; } IN.hbDeh = HB[k] ? !!hbAg[k] || hbLa(k) && hbDehors(k) : false; if (HB[k] && !hbLa(k)) { const M = hbManque(k); if (M.length) { setTimeout(() => { if (SC === SC_MZI && mzK === k && !ILD) say('Cette maison attend quelqu\'un ! Il lui faut ' + hbListe(M) + '. C\'est offert : touche la petite maison, à droite.', 6); }, 900); return; } } if (HB[k]) return; if (!ileSt().mzVu) { ileSt().mzVu = 1; setTimeout(() => say('Ta maison est vide ! Touche la petite maison, à droite, pour la décorer.', 5), 900); } }); }
+function mzSort() { if (IN.busy) return; swapScene(() => { const o = ileSt().o.find(q => q.k === 'm_' + mzK); setScene(SC_ILE); if (IN.prevTool && IN.prevTool !== 'none') { setTool(IN.prevTool); IN.prevTool = 'none'; } IN.floor = 0; IN.zs = IN.camY = IN.dk = null; IN.climb = null; const p = o && (ilMzPorte(o) || [ilMzR(o).x, o.y]); IN.x = p ? p[0] : 560; IN.y = p ? p[1] + 9 : 560; if (!ilGround(IN.x, IN.y)) { IN.x = 560; IN.y = 560; } [IN.x, IN.y] = ilLibre(IN.x, IN.y); player.dir4 = 'down'; save(); }); }
 function mzStep(dt, ix, iy, mag, run, moving) {
   if (mzK === 'arbre' && !tvLa() && !IN.busy && !dlg.open && !bedPickOpen() && !$('#kitOv')) { mzSort(); tvFerm = time + 5; setTimeout(() => say('Monsieur Trouvetout ferme sa boutique. Ça ouvre ' + ouvQuand('trouve') + ' !', 4.5), 900); return; }   // le soir, on ressort avec lui
   muRange(); kiStep(dt); if (hbIn.joie > 0 && !dlg.open) hbIn.joie -= dt; const act = actQueued; actQueued = false; if (!mzOk(IN.x, IN.y, IN.floor)) { let b = null, bd = 1e9; for (const q of IN.floor ? MZ_LOFT : MZ_BAS) { const d = dist(q[0], q[1], IN.x, IN.y); if (d < bd) { bd = d; b = q; } } const c = IN.floor ? [1000, 465] : [1060, 880]; for (let u = .05; u <= 1; u += .05) { const x = b[0] + (c[0] - b[0]) * u, y = b[1] + (c[1] - b[1]) * u; if (mzOk(x, y, IN.floor)) { IN.x = x; IN.y = y; break; } } }
@@ -6639,7 +6640,7 @@ function ileStep(dt, ix, iy, mag, run, moving) {
       const L0 = sp * dt * .9, a0 = Math.atan2(iy, ix); for (const da of [.5, -.5, 1, -1, 1.35, -1.35]) { const tx = x0 + Math.cos(a0 + da) * L0, ty = y0 + Math.sin(a0 + da) * L0; if (ok(tx, ty)) { IN.x = tx; IN.y = ty; break; } }
     }
   }
-  if (act) { if (tool === 'fish' && kobFishAct()) return; if (ilOutil()) return; if (ilAmPier()) return ilPierAsk(); { const v = ivPres(); if (v) return ivParle(v); const k = hbPres(); if (k) return hbParle(k); } for (const o of ileSt().o) { const q = ilMzPorte(o); if (q && dist(IN.x, IN.y, q[0], q[1]) < 34) return ilEntre(o); } { const j = jxPres(30); if (j) return jxOuvre(ILO[j.k].jeu); const q = tool === 'fish' ? null : dqPres(28); if (q) return dqFait(q); const a = arPres(40); if (a && a.pj != null && tool !== 'fish') return arDit(a); } if (kobFishAct()) return; if (tool !== 'fish') { if (petCompo(30)) return coFait(); if (petTas(26)) return petRamasse(); if (petVide(26)) return petRemplir(); if (petPres(44)) return petMenu(); } say(tool === 'fish' ? 'Approche-toi de l\'eau pour pêcher.' : 'Touche la petite maison pour décorer ton île !', 3); }
+  if (act) { const v0 = ivPres(); if (v0) return ivParle(v0); const k0 = hbPres(); if (k0) return hbParle(k0); if (FLU && !FLU.al && dist(IN.x, IN.y, FLU.px, FLU.py) < 52) return fluParle(); if (tool === 'fish' && kobFishAct()) return; if (ilOutil()) return; if (ilAmPier()) return ilPierAsk(); for (const o of ileSt().o) { const q = ilMzPorte(o); if (q && dist(IN.x, IN.y, q[0], q[1]) < 34) return ilEntre(o); } { const j = jxPres(30); if (j) return jxOuvre(ILO[j.k].jeu); const q = tool === 'fish' ? null : dqPres(28); if (q) return dqFait(q); const a = arPres(40); if (a && a.pj != null && tool !== 'fish') return arDit(a); } if (kobFishAct()) return; if (tool !== 'fish') { if (petCompo(30)) return coFait(); if (petTas(26)) return petRamasse(); if (petVide(26)) return petRemplir(); if (petPres(44)) return petMenu(); } say(tool === 'fish' ? 'Approche-toi de l\'eau pour pêcher.' : 'Touche la petite maison pour décorer ton île !', 3); }
 }
 /* ----- le surf (GIF d'Annabelle, complété : assets/ile/n/surf.webp, 6 × 5 images ; surf_z : les couleurs de la planche ; surf_t : la combinaison). On touche la planche posée sur l'île, on glisse sur la mer, on revient sur la plage pour s'arrêter ----- */
 const SFG = { w: 308, h: 348, x: 164, y: 289, k: .17 }, surfC = new Map(), surfIm = n => ilImg('assets/ile/n/' + n + '?v=1');
@@ -6741,7 +6742,7 @@ function ilCadre(s) {   // le cadre autour de l'objet choisi
 }
 const ilPortes = () => ileSt().o.map(o => { const q = ilMzPorte(o); return q && dist(IN.x, IN.y, q[0], q[1]) < 90 ? { id: 'ile_mz' + Math.round(o.x) + '_' + Math.round(o.y), x: q[0], y: q[1] - 16, go: () => { actQueued = false; ilEntre(o); } } : null; }).filter(Boolean);
 const ilEntre = o => mzEntre(o);
-const ileSpots = () => IN.sw && IN.sw.sf ? (ILD || IN.busy ? [] : [{ id: 'ile_saut', x: IN.x, y: IN.y - 20, noHalo: true, go: () => { actQueued = true; } }]) : IN.fd && IN.sw ? fdSpots() : !ILD && IN.sw && !IN.sw.sf && !IN.fdF && ilTenue() && fdMer() ? [{ id: 'ile_fond', x: IN.x, y: IN.y + 48, go: () => { actQueued = false; fdIn(); } }] : ILD || IN.sw || IN.dv || IN.wf || dist(IN.x, IN.y, ILE_TIP[0], ILE_TIP[1]) > 135 ? (ILD || IN.sw || IN.dv || IN.wf ? [] : IN.pa ? [] : IN.as ? IN.as.per === 'haut' ? perSpots() : dqSpots() : tool === 'can' ? (q => q && ILO[q.k].ja && !IN.ja ? dqSpots() : [])(dqPres(34)) : ['net', 'basket', 'axe'].includes(tool) ? ilOutSpots() : hbSpots().concat(ilPortes(), jxSpots(), dqSpots(), vaSpots(), fluSpots(), petSpots())) : [{ id: 'ile_ponton', x: ILE_TIP[0], y: ILE_TIP[1], go: () => { actQueued = false; ilPierGo(); } }];
+const ileSpots = () => IN.sw && IN.sw.sf ? (ILD || IN.busy ? [] : [{ id: 'ile_saut', x: IN.x, y: IN.y - 20, noHalo: true, go: () => { actQueued = true; } }]) : IN.fd && IN.sw ? fdSpots() : !ILD && IN.sw && !IN.sw.sf && !IN.fdF && ilTenue() && fdMer() ? [{ id: 'ile_fond', x: IN.x, y: IN.y + 48, go: () => { actQueued = false; fdIn(); } }] : ILD || IN.sw || IN.dv || IN.wf || dist(IN.x, IN.y, ILE_TIP[0], ILE_TIP[1]) > 135 ? (ILD || IN.sw || IN.dv || IN.wf ? [] : IN.pa ? [] : IN.as ? IN.as.per === 'haut' ? perSpots() : dqSpots() : tool === 'can' ? (q => q && ILO[q.k].ja && !IN.ja ? dqSpots() : []).concat(hbSpots(), fluSpots()) : ['net', 'basket', 'axe'].includes(tool) ? ilOutSpots().concat(hbSpots(), fluSpots()) : hbSpots().concat(ilPortes(), jxSpots(), dqSpots(), vaSpots(), fluSpots(), petSpots())) : [{ id: 'ile_ponton', x: ILE_TIP[0], y: ILE_TIP[1], go: () => { actQueued = false; ilPierGo(); } }];
 function ilPierGo() { if (!inPoly(ILE_PIER, IN.x, IN.y)) { IN.x = 400 * ILE_S; IN.y = 905 * ILE_S; } ilPierAsk(); }
 /* ----- décorer ----- */
 const ILE_SABLE = [[[214,454],[393,459],[387,475],[454,497],[502,481],[526,483],[534,526],[609,553],[641,569],[694,553],[769,548],[823,566],[897,572],[1036,593],[801,716],[588,716],[299,657],[214,534]], [[785,398],[801,377],[855,382],[881,473],[833,457],[796,433]]], ilSable = (x, y) => plaDe(x, y) === 'h' ? plaSab(x, y) : ILE_SABLE.some(P => inPoly(P, x, y)), ilHerbe = o => o.k !== 'coco' && (ILO[o.k].t === 'a' || !!ILO[o.k].ar);   // les cocotiers poussent aussi sur le sable, les autres arbres seulement dans l'herbe
@@ -7225,8 +7226,8 @@ const tenLits = () => tenSt().o.filter(o => ILO[o.k].lit), tenHote = o => ILO[o.
 const tenProf = o => { if (tenK === 'perche') return cabProf(o); if (ILO[o.k].mur) return -1; const l = tenHote(o); return l ? l.y + o.y / 1e4 : o.y; };
 const tenPeut = o => tenK === 'perche' ? cabPeut(o) : o.x > 40 && o.x < 1960 && (ILO[o.k].mur ? o.y > 180 && o.y < 800 : o.y > (ILO[o.k].lit ? 940 : 780) && o.y < 1118 && !(ILO[o.k].lit && tenPris(o)));
 function tenMet() { const b = ileSt(), k = b.tenK === 'tipi' || b.tenK === 'perche' ? b.tenK : 'tente', o = b.o[b.tenI]; tenK = k; tenO = o && o.k === 'd_' + k ? o : b.o.find(q => q.k === 'd_' + k) || null; SC_TEN.img = tenIm[k] || (tenIm[k] = Object.assign(new Image(), { src: 'assets/ile/t/' + k + '_i0.webp?v=1' })); SC_TEN.floors = [TEN_SOL[k], TEN_SOL[k]]; slNew(); }   // on revient dans la bonne tente, même après avoir quitté le jeu
-function tenEntre(o) { if (IN.busy) return; sfx.hop && sfx.hop(); dqLeve(1); const k = o.k === 'd_tipi' ? 'tipi' : 'tente'; swapScene(() => { const b = ileSt(); b.tenK = k; b.tenI = b.o.indexOf(o); tenMerci = null; setTool('none'); setScene(SC_TEN); IN.floor = 0; IN.zs = IN.cx = IN.camY = IN.dk = null; IN.climb = null; IN.x = 1000; IN.y = 1066; IN.mzT = IN.t + 1.2; player.dir4 = 'up'; slNew(); save(); if (!ileSt().tenVu) { ileSt().tenVu = 1; save(); setTimeout(() => { if (SC === SC_TEN && !IN.lie) say('Touche un lit pour dormir à la belle étoile, ou la petite maison pour tout aménager !', 6); }, 1000); } }); }
-function tenSort() { if (IN.busy) return; if (tenK === 'perche') return cabSort(); swapScene(() => { setScene(SC_ILE); IN.floor = 0; IN.zs = IN.cx = IN.camY = IN.dk = null; const o = ileSt().o.includes(tenO) ? tenO : ileSt().o.find(q => q.k === 'd_' + tenK); IN.x = o ? o.x : 560; IN.y = o ? o.y + 12 : 560; [IN.x, IN.y] = ilLibre(IN.x, IN.y); player.dir4 = 'down'; save(); }); }
+function tenEntre(o) { if (IN.busy) return; sfx.hop && sfx.hop(); dqLeve(1); if (tool !== 'none') IN.prevTool = tool; const k = o.k === 'd_tipi' ? 'tipi' : 'tente'; swapScene(() => { const b = ileSt(); b.tenK = k; b.tenI = b.o.indexOf(o); tenMerci = null; setTool('none'); setScene(SC_TEN); IN.floor = 0; IN.zs = IN.cx = IN.camY = IN.dk = null; IN.climb = null; IN.x = 1000; IN.y = 1066; IN.mzT = IN.t + 1.2; player.dir4 = 'up'; slNew(); save(); if (!ileSt().tenVu) { ileSt().tenVu = 1; save(); setTimeout(() => { if (SC === SC_TEN && !IN.lie) say('Touche un lit pour dormir à la belle étoile, ou la petite maison pour tout aménager !', 6); }, 1000); } }); }
+function tenSort() { if (IN.busy) return; if (tenK === 'perche') return cabSort(); swapScene(() => { setScene(SC_ILE); if (IN.prevTool && IN.prevTool !== 'none') { setTool(IN.prevTool); IN.prevTool = 'none'; } IN.floor = 0; IN.zs = IN.cx = IN.camY = IN.dk = null; const o = ileSt().o.includes(tenO) ? tenO : ileSt().o.find(q => q.k === 'd_' + tenK); IN.x = o ? o.x : 560; IN.y = o ? o.y + 12 : 560; [IN.x, IN.y] = ilLibre(IN.x, IN.y); player.dir4 = 'down'; save(); }); }
 const tenDur = (x, y) => tenLits().some(l => { const [w, h] = ilBox(l); return Math.abs(x - l.x) < w * .5 && y < l.y - h * .06 && y > l.y - h * 1.1; });
 const tenLitPres = () => { if (ILD || IN.lie) return null; const D = l => { const [w, h] = ilBox(l); return Math.hypot(Math.max(0, Math.abs(IN.x - l.x) - w * .3), Math.max(0, Math.abs(IN.y - l.y + h * .3) - h * .3)); }; return tenLits().map(l => [D(l) + Math.abs(IN.x - l.x) * .2, l]).filter(q => q[0] < 190).sort((a, b) => a[0] - b[0]).map(q => q[1])[0] || null; };
 function tenStep(dt, ix, iy, mag, run, moving) {
@@ -9065,7 +9066,7 @@ function drawKobN(n) {
 }
 function kobTalk() {
   const mal = q => q.ko && kobQ === 4 && !kobKoa[q.k] ? 1 : 0;
-  if (SC !== SC_KOBHAK && IN.floor !== 0) return false; if (kobHF()) return false; const n = kobList().filter(q => dist(IN.x, IN.y, q.x, q.y) < 58 && !(SC === SC_DISP && q.coolUntil && IN.t < q.coolUntil)).sort((a, b) => mal(b) - mal(a) || dist(IN.x, IN.y, a.x, a.y) - dist(IN.x, IN.y, b.x, b.y))[0]; if (!n) return false;   // un koala encore malade passe avant ses voisins
+  if (SC !== SC_KOBHAK && IN.floor !== 0) return false; const n = kobList().filter(q => dist(IN.x, IN.y, q.x, q.y) < 58 && !(SC === SC_DISP && q.coolUntil && IN.t < q.coolUntil)).sort((a, b) => mal(b) - mal(a) || dist(IN.x, IN.y, a.x, a.y) - dist(IN.x, IN.y, b.x, b.y))[0]; if (!n) return false;   // un koala encore malade passe avant ses voisins
   if (mgBouquetGive(n.k)) return true;
   if (n.k === 'nuna') { const pr = recPending(1); if (pr) { n.walk = false; n.wait = 6; player.state = 'talk'; recGive(pr, 'Nuna', '', () => { player.state = 'free'; }); return true; } }
   if (SC === SC_DISP) IN.lastKobN = n; const T = KOB_TALK[n.k]; const first = !kobSeen[n.k]; kobSeen[n.k] = true; n.walk = false; n.wait = 6;
@@ -9384,7 +9385,7 @@ const sleepNow = k => isEve() && !party && dodo(k);
   const cd = Object.getOwnPropertyDescriptor(SC_CABIN, 'npc'); Object.defineProperty(SC_CABIN, 'npc', { configurable: true, get: () => sleepNow() ? null : cd.get() });
 }
 const nearHatch = () => SC === SC_BOAT && IN.floor === 0 && dist(IN.x, IN.y, HATCH_SPOT[0], HATCH_SPOT[1]) < 42;
-function goScene(sc, x, y) { swapScene(() => { setScene(sc); IN.floor = 0; IN.camY = null; IN.dk = null; IN.zs = null; IN.exitArmed = false; IN.x = x; IN.y = y; IN.cool = 1; player.dir4 = sc === SC_CABIN || sc.dp || sc === SC_KOBHAK ? 'down' : 'up'; if (sc === SC_BOAT) IN.askH = IN.t + 60; sfx.hop && sfx.hop(); }); }
+function goScene(sc, x, y) { if (KOB_PL.some(q => q.sc === sc) && tool !== 'none') IN.prevTool = tool; swapScene(() => { setScene(sc); if (sc === SC_KOBHAK && IN.prevTool && IN.prevTool !== 'none') { setTool(IN.prevTool); IN.prevTool = 'none'; } IN.floor = 0; IN.camY = null; IN.dk = null; IN.zs = null; IN.exitArmed = false; IN.x = x; IN.y = y; IN.cool = 1; player.dir4 = sc === SC_CABIN || sc.dp || sc === SC_KOBHAK ? 'down' : 'up'; if (sc === SC_BOAT) IN.askH = IN.t + 60; sfx.hop && sfx.hop(); }); }
 function askHatch(force) { if (bedPickOpen() || IN.busy || (!force && IN.askH && IN.t < IN.askH)) return; bedAsk = 'cabin'; bedBtns(); $('#bedPickT').textContent = 'Cabine'; $('#bedPickP').textContent = 'Veux-tu descendre dans la cabine ?'; $('#bedPick').style.display = 'grid'; }
 const OBS_SKY = {   // [haut du ciel, bas du ciel, force des étoiles, mer]
   map: [[96, 196, 245], [205, 238, 251], 0, [38, 150, 190]],
@@ -10659,7 +10660,7 @@ function klLum() {   // le soir, les lampes et le poêle éclairent doucement
   KLP('d', [[1110, 1045], [1060, 870]]).flat().forEach((v, i) => { DESK[i] = v; }); KLP('a', [[805, 1490], [795, 1380]]).flat().forEach((v, i) => { KL_FOUR[i] = v; }); }
 const closedNow = h => !!OUV[h.id] && !ouvert(h.id);
 function enterHouse(h) { floaters.length = 0; sparks.length = 0;   // pas de vieux messages qui traînent en changeant de lieu
-  if (handsFull()) { say('Range ton objet pour entrer.', 2.5); return; }
+  // objet en main : il est rangé automatiquement dedans et repris en sortant (IN.prevTool)
   if (h.id === 'cabanon' && !brOpen()) { say('L\'atelier est fermé à clé. Il s\'ouvrira quand tu auras sauvé l\'île !', 4); return; }
   if (!h.shop && denyHouseDuringQuest(h)) return;
   if (rangee(h.id)) { IN.cool = 4; return; }
@@ -11327,7 +11328,7 @@ function updateInterior(dt) {
   if (actQueued) {
     actQueued = false;
     if (!handsFull() && IN.floor === 0 && dist(IN.x, IN.y, IN_EXIT[0], IN_EXIT[1]) < exitRadius) leavePlace();
-    else if (SC === SC_KOBHAK && !handsFull() && nearPl()) askDisp(true, nearPl());
+    else if (SC === SC_KOBHAK && nearPl()) askDisp(true, nearPl());
     else if (icNear()) icTouch(icNear());
     else if (SC.shopGo && SC.npc && IN.floor === 0 && dist(IN.x, IN.y, SC.npc.x, SC.npc.y) < (SC.npc.r || 70) + 30) { p.dir4 = 'up'; setAnim('idle'); SC.shopGo(); }   // boutiques : on achète en parlant au vendeur
     else if (SC.shopAt && IN.floor === 0 && dist(IN.x, IN.y, SC.shopAt[0], SC.shopAt[1]) < SC.shopAt[2]) SC.shopGo();
@@ -11337,10 +11338,10 @@ function updateInterior(dt) {
     else if (nearPaint()) askPaint(true);
     else if (nearHatch()) askHatch(true);
     else if (!kobHF() && nearDesk()) deskMenu();   // le poste de soin passe avant les habitants qui sont à côté
-    else if ((tool === 'fish' || player.state === 'fishing') && kobFishAct()) { }   // canne en main : on pêche d'abord
+    else if (kobScene() && kobTalk()) { }   // habitant proche : discuter/remettre d'abord, objet en main conservé
+    else if ((tool === 'fish' || player.state === 'fishing') && kobFishAct()) { }   // canne en main : on pêche
     else if (tool === 'basket' && (kobPlantNear() || soinNear()) && kobGather()) { }
-    else if (kobShellNear() && kobShellPick()) { }   // panier en main : la cueillette passe avant les conversations
-    else if (!kobHF() && kobScene() && kobTalk()) { }
+    else if (kobShellNear() && kobShellPick()) { }
     else if (kobGather()) { }
     else if (!kobHF() && vetAct()) { }
     else if (!kobHF() && vetFeedAct()) { }
@@ -11393,7 +11394,7 @@ function tapSpots() {
   if (IN.floor !== 0) return L;   // petit halo + rond doré devant chaque mini-jeu (comme sur l'île du Cygne)
   if (SC === SC_KOBHAK && IN.floor === 0) KOB_FL.forEach((f, n) => { if (tool === 'basket' && dist(IN.x, IN.y, f.x, f.y) < 38 && kobGrown({ k: 'fl' + n })) L.push({ id: 'kfl' + n, x: f.x, y: f.y - (f.h || 20) * 1.1 - 8, noHalo: true, go: () => { actQueued = false; kobFlPick(f, n); } }); });   // fleurs sauvages à cueillir
   if (SC === SC_KOBHAK && kobQ >= 1 && IN.floor === 0 && KOB_BEDS.some(b => dist(IN.x, IN.y, b.x, b.y) < 45)) { const b = KOB_BEDS.reduce((a, c) => dist(IN.x, IN.y, c.x, c.y) < dist(IN.x, IN.y, a.x, a.y) ? c : a); L.push({ id: 'kbed', x: b.x, y: b.y - 18, dot: true, go: () => { actQueued = false; openGarden(true); } }); }   // les jardinières de Tomba : on plante, on arrose, on cueille
-  if (SC === SC_KOBHAK && !handsFull()) KOB_PL.forEach(q => { if (dist(IN.x, IN.y, q.spot[0], q.spot[1]) < (q.r || 32) + 55 || (q.hl && dist(IN.x, IN.y, q.hl[0], q.hl[1]) < 85)) L.push({ id: 'kpl_' + q.txt, big: 0, x: q.hl ? q.hl[0] : q.spot[0], y: q.hl ? q.hl[1] : q.spot[1] - 6, go: () => { actQueued = false; if (dist(IN.x, IN.y, q.spot[0], q.spot[1]) > (q.r || 32) + 30 && !(q.hl && dist(IN.x, IN.y, q.hl[0], q.hl[1]) < 70)) { 0; return; } askDisp(true, q); } }); });   // halo doré + rond devant chaque porte de l'île aux Koalas
+  if (SC === SC_KOBHAK) KOB_PL.forEach(q => { if (dist(IN.x, IN.y, q.spot[0], q.spot[1]) < (q.r || 32) + 55 || (q.hl && dist(IN.x, IN.y, q.hl[0], q.hl[1]) < 85)) L.push({ id: 'kpl_' + q.txt, big: 0, x: q.hl ? q.hl[0] : q.spot[0], y: q.hl ? q.hl[1] : q.spot[1] - 6, go: () => { actQueued = false; if (dist(IN.x, IN.y, q.spot[0], q.spot[1]) > (q.r || 32) + 30 && !(q.hl && dist(IN.x, IN.y, q.hl[0], q.hl[1]) < 70)) { 0; return; } askDisp(true, q); } }); });   // halo doré + rond devant chaque porte de l'île aux Koalas
   if (IN.shower) return [{ id: 'shower', x: SHOWER.x, y: SHOWER.y - 128, on: 1, go: () => { tutDone('shower'); showerOff(); } }];
   if (IN.wash) return [{ id: 'wash', x: IN.wash.w.hl[0], y: IN.wash.w.hl[1], on: 1, go: washOff }];
   if (IN.sit && IN.sit.plat) return [];
@@ -12146,7 +12147,7 @@ function updateHint() {
     }
     for (const e of EXTRAS) { const d = dist(e.x, e.y, p.x, p.y); if (d < R_NPC && d < bd) { bd = d; near = '[a-parler]'; nearN = nm(e.who); nearP = [e.x, e.y]; } }
     if (perchVisible() && !perchAway() && !swanLake()) { const ds = dist(D.perch[0], D.perch[1], p.x, p.y); if (ds < R_SWAN && ds < bd) { bd = ds; near = phase === 'appeared' ? '[a-donner]' : '[a-parler]'; nearN = 'le Cygne'; nearP = [D.perch[0], D.perch[1]]; } }
-    { const dA = !handsFull() && doorAt(); if (dA && near !== null && !nearQ && dist(dA.door[0], dA.door[1], p.x, p.y) < bd) near = null; }   // sur le halo d'une porte, la porte passe avant l'habitant voisin
+    { const dA = doorAt(); if (dA && near !== null && !nearQ && dist(dA.door[0], dA.door[1], p.x, p.y) < bd) near = null; }   // sur le halo d'une porte, la porte passe avant l'habitant voisin
     if (near !== null && bd < 1e9) {
       tapT = nearP ? { x: nearP[0], y: nearP[1] - 20 } : nearQ ? { x: nearQ.cx, y: nearQ.cy } : null;
       if ((near === '[a-tresor]' || near === '[a-prendre]') && nearQ) hz = { x: nearQ.cx, y: nearQ.cy, r: 15 };   // buisson / coffre : halo, pas de bulle
@@ -12160,7 +12161,7 @@ function updateHint() {
     else if (tool === 'fish') { if (time - hintWT > .25) { hintWT = time; hintWaterPt = waterNear(); } if (hintWaterPt && dist(hintWaterPt.x, hintWaterPt.y, p.x, p.y) < 16) { const isW = (x, y) => cell(POND, x, y) === 1 || cell(SEA, x, y) === 1, ring = (x, y) => { for (let a = 0; a < 10; a++) if (!isW(x + Math.cos(a * .628) * 11, y + Math.sin(a * .628) * 5)) return false; return isW(x, y); }; let hp = null, hd = 1e9; for (let oy = -24; oy <= 24; oy += 3) for (let ox = -24; ox <= 24; ox += 3) { const x = hintWaterPt.x + ox, y = hintWaterPt.y + oy, d = Math.hypot(ox, oy); if (d < hd && ring(x, y)) { hd = d; hp = { x, y }; } } if (hp) hz = { x: hp.x, y: hp.y, r: 9 }; else tapT = { x: hintWaterPt.x, y: hintWaterPt.y }; } }
   }
   if (!hz && p.state === 'free' && !cine && !dlg.open && !bedPickOpen() && !handsFull() && boatTapNear()) hz = { x: BOAT_HALO[0], y: BOAT_HALO[1], r: 24, boat: 1 };
-  else if (!hz && p.state === 'free' && !cine && !dlg.open && !bedPickOpen() && !p.mount && !handsFull() && doorNear()) { const h = doorNear(); tapT = { x: h.door[0], y: h.door[1] }; }
+  else if (!hz && p.state === 'free' && !cine && !dlg.open && !bedPickOpen() && !p.mount && doorNear()) { const h = doorNear(); tapT = { x: h.door[0], y: h.door[1] }; }
   if (swanLake() && player.mount && dist(player.x, player.y, SW_LAKE[0], SW_LAKE[1]) < 16 && !(bubble.t > 0)) { t = IS_TOUCH ? 'Touche le bouton Descendre' : 'Appuie sur C pour descendre'; hintAt = [SW_LAKE[0], SW_LAKE[1] - 24]; }
   if (!hz && swanHaloNear()) hz = { x: swanSpot()[0], y: swanSpot()[1] - 2, r: 24, boat: 1, swan: 1 };
   if (hz && !tapT && p.state === 'free') tapT = { x: hz.x, y: hz.y };
