@@ -14,7 +14,7 @@
 // Safari refuse une réponse redirigée servie par le service worker pour une navigation
 // (« Response served by service worker has redirections ») et Cloudflare redirige /index.html
 // vers / : toute réponse redirigée est reconstruite propre avant d'être servie ou mise en cache.
-const VERSION = '1085';
+const VERSION = '1086';
 const C = 'swaalia-v' + VERSION;      // page et scripts de cette version
 const CA = 'swaalia-assets';          // images, sons, polices : gardés entre les versions
 const estAsset = p => p.startsWith('/assets/') || /\/icon(192|512)\.png$/.test(p);

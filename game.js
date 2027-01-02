@@ -3037,13 +3037,27 @@ function sickReward(who) {   // un mélange au hasard : coquillages, graines ou 
   save(); renderHud();
 }
 let sickUp = null; const SICK_UP_IM = {};   // guéri : petit nuage, puis l'habitant debout à côté du lit (jusqu'à ce qu'on sorte)
+const SICK_WHERE = {   // où trouver chaque remède, dit simplement par Lulia (vérifié dans les boutiques/potagers du jeu)
+  gingembre: 'Le gingembre pousse dans ton potager : Kykah vend les graines à son épicerie.',
+  citron: 'Les citrons verts s\'achètent chez Kykah à l\'épicerie, ou chez Koki sur l\'île Koala.',
+  coconut: 'Les noix de coco se cueillent sur les cocotiers, panier en main.',
+  camomille: 'La camomille pousse dans ton potager : Kykah vend les graines à son épicerie.',
+  menthe: 'La menthe pousse dans ton potager : Kykah vend les graines à son épicerie.',
+  citronnelle: 'La citronnelle pousse dans ton potager, et Koki en vend aussi sur l\'île Koala.',
+  eucalyptus: 'L\'eucalyptus se cueille au pied des grands eucalyptus de l\'île Koala, panier en main. Prends le bateau de Zyno !',
+  aloe: 'L\'aloe vera pousse dans la jardinière de Tomba, sur l\'île Koala. Prends le bateau de Zyno !' };
+const SICK_FETCH_WHERE = {
+  maima: 'Maïmaï en a un à son comptoir : va le lui demander, elle te le donnera.',
+  kykah: 'Kykah en a un à son épicerie : va le lui demander, elle te le donnera. Pas besoin de l\'acheter !',
+  poggi: 'Poggi en a une : va la lui demander, il te la donnera.' };
 function sickLulia(who, por) {   // retourne true si Lulia parle du malade
   const S = mini.sick; if (S && S.k === 'pecheur' && !S.ok && ((S.items || []).some(([i]) => i === 'aloe' || i === 'eucalyptus') || S.item === 'aloe' || S.item === 'eucalyptus')) { Object.assign(S, { ill: 'a mal au cœur', item: 'menthe', n: 1, items: null, fetch: null, nm: 'de la menthe', why: 'La menthe fraîche calme le mal au cœur.' }); save(); }   // anciennes parties : remède impossible remplacé
   if (!sickOn() || !S || S.ok) return false; const nm = SICK_WHO[S.k], free = () => { player.state = 'free'; };
   const IT = S.items || (S.item ? [[S.item, S.n]] : []), has = S.fetch ? S.got : IT.every(([k, n]) => (inv[k] | 0) >= n);
   if (has) { if (!S.fetch) IT.forEach(([k, n]) => { inv[k] -= n; }); S.ok = true; sickUp = { k: S.k, t: time }; save(); renderHud();
     openDialog(who, ['Merci, Myah ! C\'est exactement ce qu\'il fallait.', S.why, nm + ' va déjà beaucoup mieux. Il peut rentrer chez lui !'], () => { free(); sickReward(nm); }, por); return true; }
-  openDialog(who, ['Oh, tu tombes bien, Myah ! ' + nm + ' ' + S.ill + '.', S.fetch ? 'Il me manque ' + S.nm + ' : va en demander à ' + (SICK_WHO[S.fetch] || 'Maïmaï') + ', s\'il te plaît.' : 'Il me manque ' + S.nm + ' pour le soigner. Tu peux m\'en rapporter ?'].concat(IT.some(([k]) => k === 'aloe' || k === 'eucalyptus') && !IT.every(([k, n]) => (inv[k] | 0) >= n) ? ['Ça ne pousse que sur l\'île Koala : prends le bateau de Zyno et va en cueillir là-bas !'] : []), free, por); return true;
+  const ou = S.fetch ? [SICK_FETCH_WHERE[S.fetch] || ('Va en demander à ' + (SICK_WHO[S.fetch] || 'Maïmaï') + ', s\'il te plaît.')] : IT.filter(([k, n]) => (inv[k] | 0) < n && SICK_WHERE[k]).map(([k]) => SICK_WHERE[k]);   // Lulia dit où trouver ce qui manque, à chaque fois qu'on lui reparle
+  openDialog(who, ['Oh, tu tombes bien, Myah ! ' + nm + ' ' + S.ill + '.', 'Il me manque ' + S.nm + ' pour le soigner. Tu peux m\'en rapporter ?'].concat(ou), free, por); return true;
 }
 function sickFetch(k, who, por) {   // l'habitant qui a l'objet demandé par Lulia le donne
   const S = mini.sick; if (!sickOn() || !S || S.ok || S.got || S.fetch !== k) return false;
@@ -5017,7 +5031,9 @@ function cmpDessin(can, f, v) {   // le bouquet dans un vase, à la taille du ca
   const o = cmpVase(f, v), sp = ilSprite(o), q = can.getBoundingClientRect(), z = Math.min(2, devicePixelRatio || 1), W = Math.round(q.width * z), H = Math.round(q.height * z); if (!sp || !W) return false; can.width = W; can.height = H; const g = can.getContext('2d'), k = Math.min(W * .96 / sp.width, H * .83 / sp.height, H * .5 / (sp.height / (sp._k || 1))); g.imageSmoothingQuality = 'high'; g.drawImage(sp, (W - sp.width * k) / 2, H * .98 - sp.height * k, sp.width * k, sp.height * k); return true;
 }
 function ambParle() {   // Kykah, Koki ou Papa : un petit mot à chaque visite, puis la boutique
-  const q = FLU.qui, A = AMB[q], g = mini.ile.flo, bout = () => { player.state = 'talk'; const lib = () => { player.state = 'free'; }; if (q === 'ky') kykahShop({ x: IN.x, y: IN.y }, lib, false, null, 'L\'étal de Kykah'); else if (q === 'ko') kykahShop(null, lib, true, KOKI_SHOP.concat(KOALA_SHOP), 'L\'étal de Koki'); else kykahShop(null, lib, true, FISH_SHOP, 'La poissonnerie de Papa'); };
+  const q = FLU.qui, A = AMB[q], g = mini.ile.flo;
+  if (q === 'ky' && sickOn() && mini.sick && mini.sick.fetch === 'kykah' && !mini.sick.got && !mini.sick.ok) { player.state = 'talk'; setAnim('idle'); if (sickFetch('kykah', 'Kykah', ivPortrait('kykah'))) return; }   // remède demandé par Lulia : Kykah le donne même à son étal, avant la boutique
+  const bout = () => { player.state = 'talk'; const lib = () => { player.state = 'free'; }; if (q === 'ky') kykahShop({ x: IN.x, y: IN.y }, lib, false, null, 'L\'étal de Kykah'); else if (q === 'ko') kykahShop(null, lib, true, KOKI_SHOP.concat(KOALA_SHOP), 'L\'étal de Koki'); else kykahShop(null, lib, true, FISH_SHOP, 'La poissonnerie de Papa'); };
   if (g.sal) return bout(); g.sal = 1; const T = g.sb || (g.sb = {}), n = T[q] = (T[q] | 0) + 1; save(); player.state = 'talk'; openDialog(A.n, n === 1 ? A.un : A.b[n % 3], bout, ivPortrait(A.k));
 }
 const cmpSac = f => { const B = Object.assign({}, spSync('flower')); return f.map(k => k && B[k] > 0 ? (B[k]--, 1) : 0); };   // les fleurs qu'on apporte à Flora ne coûtent rien : lesquelles viennent du sac ?
@@ -14740,7 +14756,7 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
 // game.js?v=… dans index.html, et CV ci-dessous ; offline.json est régénéré par le robot du dépôt.
 // Au redémarrage, si la liste hors ligne a changé, un bandeau prévient l'enfant de la mise à jour.
 (() => { const b = document.getElementById('setOff'); let busy = false;
-  const CV = 'swaalia-v1085', CA = 'swaalia-assets';   // mêmes caches que sw.js : version + images/sons gardés
+  const CV = 'swaalia-v1086', CA = 'swaalia-assets';   // mêmes caches que sw.js : version + images/sons gardés
   const estAsset = f => f.startsWith('assets/') || /^icon(192|512)\.png$/.test(f);
   const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const getMap = () => { try { return JSON.parse(LS('swaaliaOffMap') || '{}'); } catch (e) { return {}; } };
