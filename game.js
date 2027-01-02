@@ -495,7 +495,7 @@ function chatter(key) {
   { const b = blague(key); if (b) return b; }
   if (phase === 'returned' && storyOn() && CHAT_END[key] && Math.random() < .6) { const e = CHAT_END[key]; let j; do { j = Math.floor(Math.random() * e.length); } while (e.length > 1 && j === chatLast['e_' + key]); chatLast['e_' + key] = j; return e[j]; }   // après la fin : surtout des phrases sur le retour de Gaïkin
   const a = CHAT[key]; if (!a) return ['Belle journée sur l\'île, n\'est-ce pas ?'];
-  const choices = level === 'balade' ? a.filter(lines => !lines.some(line => /\bplumes?\b|pirate|Autrefois|Quand Gaïkin volait/i.test(line))) : a;
+  const choices = level === 'balade' ? a.filter(lines => !lines.some(line => /\bplumes?\b|pirate|Autrefois|Quand Gaïkin volait|trouble|brouill|redevien|était si clair|comme avant|Gaïkin est parti|depuis que Gaïkin|lac tombe malade|inquièt/i.test(line))) : a;   // Balade, mode libre : pas de phrases d'eau trouble ni d'inquiétude de l'histoire en discussion libre
   if (!choices.length) return ['Belle journée sur l\'île, n\'est-ce pas ?'];
   let i; do { i = Math.floor(Math.random() * choices.length); } while (choices.length > 1 && i === chatLast[key]);
   chatLast[key] = i; return choices[i];
@@ -2828,7 +2828,7 @@ const ENDING_SLIDES = [
   { heart: 1, text: 'Morale de l\'histoire : continue de rêver et d\'imaginer de grandes choses, toujours !' }
 ];
 function startEnding() {
-  if (!storyOn()) { openDialog('Gaïkin, le grand Cygne', ['Merci, Myah ! Grâce à toi, mes plumes brillent de nouveau et le lac est redevenu clair.', 'Appelle-moi quand tu veux : nous pourrons voler ensemble au-dessus de l\'île.'], () => { player.state = 'free'; say('Bouton Cygne ou touche C : appelle Gaïkin pour voler !', 5); }); return; }
+  if (!storyOn()) { openDialog('Gaïkin, le grand Cygne', ['Bonjour, Myah ! Quelle belle journée sur le lac.', 'Appelle-moi quand tu veux : nous pourrons voler ensemble au-dessus de l\'île.'], () => { player.state = 'free'; say('Bouton Cygne ou touche C : appelle Gaïkin pour voler !', 5); }); return; }
   endingSeen = true; rideT = 0; save();
   const back = () => { player.mvx = player.mvy = 0; player.state = 'free'; };
   storyShow([...ENDING_SLIDES,
@@ -14756,7 +14756,7 @@ Object.assign(window, { save, nightAmt, npcPortrait, openDialog, renderHud, mgMe
 // game.js?v=… dans index.html, et CV ci-dessous ; offline.json est régénéré par le robot du dépôt.
 // Au redémarrage, si la liste hors ligne a changé, un bandeau prévient l'enfant de la mise à jour.
 (() => { const b = document.getElementById('setOff'); let busy = false;
-  const CV = 'swaalia-v1086', CA = 'swaalia-assets';   // mêmes caches que sw.js : version + images/sons gardés
+  const CV = 'swaalia-v1087', CA = 'swaalia-assets';   // mêmes caches que sw.js : version + images/sons gardés
   const estAsset = f => f.startsWith('assets/') || /^icon(192|512)\.png$/.test(f);
   const LS = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, LSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
   const getMap = () => { try { return JSON.parse(LS('swaaliaOffMap') || '{}'); } catch (e) { return {}; } };
